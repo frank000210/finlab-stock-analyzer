@@ -166,6 +166,53 @@ h2.lesson-title { margin: 4px 0 4px; font-size: 27px; line-height: 1.4; color: v
 .pager a:hover { border-color: var(--teal); color: var(--teal); }
 .pager a small { display: block; font-size: 12px; color: var(--muted); }
 
+/* ===== 豐富課文模式（比照晨興聖言＋codebase-to-course） ===== */
+.fig {
+  margin: 14px 0; padding: 10px; border: 1px solid var(--rule); border-radius: 10px;
+  background: var(--box); text-align: center;
+}
+.fig img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
+.fig figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+.table-wrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--rule); border-radius: 10px; }
+table.course-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+table.course-table th, table.course-table td {
+  padding: 10px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top;
+}
+table.course-table th { background: var(--box); color: var(--teal); font-weight: 700; }
+table.course-table tr:last-child td { border-bottom: none; }
+
+.code-pair {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px;
+  margin: 14px 0; border: 1px solid var(--box-line); border-radius: 12px; padding: 14px; background: var(--box);
+}
+.code-pair pre {
+  margin: 0; padding: 12px 14px; border-radius: 8px; overflow-x: auto;
+  background: #0f172a; color: #e2e8f0; font: 13px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+.code-explain h4 { margin: 0 0 6px; font-size: 15px; color: var(--teal); }
+.code-explain p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.7; }
+.code-explain ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.code-explain li { margin-bottom: 4px; }
+
+.orig-box {
+  border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; background: var(--paper);
+}
+.orig-box h4 { margin: 18px 0 8px; font-size: 16.5px; color: var(--teal); border-left: 3px solid var(--teal); padding-left: 10px; }
+.orig-box blockquote {
+  margin: 10px 0; padding: 10px 16px; background: var(--box); border-left: 4px solid var(--teal);
+  border-radius: 0 8px 8px 0; font-weight: 600;
+}
+.term-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+.term-card {
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--box-line); background: var(--box); font-size: 14px;
+}
+.term-card strong { display: block; color: var(--teal); font-family: ui-monospace, Consolas, monospace; margin-bottom: 3px; }
+
+@media (max-width: 900px) {
+  .code-pair { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; padding: 10px; }
   .layout.collapsed { grid-template-columns: 1fr; }

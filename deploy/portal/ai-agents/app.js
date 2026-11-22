@@ -104,49 +104,77 @@
       + (next ? '<a href="#L' + next.id + '" style="text-align:right"><small>下一課 →</small>' + String(next.id).padStart(2, '0') + '. ' + esc(next.shortTitle) + '</a>' : '<span></span>')
       + '</nav>';
 
-    contentEl.innerHTML = ''
-      + '<header class="lesson-head">'
-      + '  <span class="stage-tag">' + esc(stageObj ? stageObj.title : '') + ' · 第 ' + String(lesson.id).padStart(2, '0') + ' 課</span>'
-      + '  <h2 class="lesson-title">' + esc(lesson.title) + '</h2>'
-      + '  <div class="orig-title">原課程對照：' + esc(lesson.origTitle) + '</div>'
-      + '</header>'
-      + '<div class="ai-toolbar">'
-      + '  <div class="ai-jumps">'
-      + '    <a href="#sec-one">一句話</a>'
-      + '    <a href="#sec-analogy">生活類比</a>'
-      + '    <a href="#sec-flow">運作圖解</a>'
-      + '    <a href="#sec-tips">重點與地雷</a>'
-      + '    <a href="#sec-quiz">隨堂自檢</a>'
-      + '  </div>'
-      + '  <div class="ai-actions">'
-      + '    <button type="button" class="btn-done' + (isDone ? ' is-done' : '') + '" id="btn-toggle-done">'
-      + (isDone ? '✓ 已完成本課' : '標記本課完成') + '</button>'
-      + '  </div>'
-      + '</div>'
-      + '<section class="sec" id="sec-one"><h3>💡 一句話搞懂這堂課</h3><div class="one-liner">' + esc(lesson.oneLiner) + '</div></section>'
-      + '<section class="sec" id="sec-analogy"><h3>🍱 生活化類比</h3><div class="analogy-card">' + esc(lesson.analogy) + '</div></section>'
-      + '<section class="sec" id="sec-flow"><h3>🗺️ 核心運作圖解</h3><div class="flow-grid">' + flowHtml + '</div></section>'
-      + '<section class="sec" id="sec-tips"><h3>🛠️ 實作重點與常見地雷</h3>'
-      + '  <div class="two-col">'
-      + '    <div class="panel ok"><h4>✅ 什麼時候該用／實作重點</h4><ul>' + tipsHtml + '</ul></div>'
-      + '    <div class="panel warn"><h4>⚠️ 常見地雷與避坑指南</h4><ul>' + pitfallsHtml + '</ul></div>'
-      + '  </div>'
-      + '</section>'
-      + '<section class="sec" id="sec-quiz"><h3>📝 隨堂自檢（3 題）</h3>' + quizHtml + '</section>'
-      + pagerHtml;
+    var padId = String(lesson.id).padStart(2, '0');
+    fetch('/ai-agents/lessons/' + padId + '.html')
+      .then(function (r) { return r.ok ? r.text() : null; })
+      .then(function (richHtml) {
+        if (richHtml) {
+          contentEl.innerHTML = ''
+            + '<header class="lesson-head">'
+            + '  <span class="stage-tag">' + esc(stageObj ? stageObj.title : '') + ' · 第 ' + padId + ' 課（完整精譯＋整理補充版）</span>'
+            + '  <h2 class="lesson-title">' + esc(lesson.title) + '</h2>'
+            + '  <div class="orig-title">原課程對照：' + esc(lesson.origTitle) + '</div>'
+            + '</header>'
+            + '<div class="ai-toolbar">'
+            + '  <div class="ai-jumps">'
+            + '    <a href="#sec-digest">📌 重點整理</a>'
+            + '    <a href="#sec-original">📖 原課程繁中全文</a>'
+            + '    <a href="#sec-code">💻 程式碼對照</a>'
+            + '    <a href="#sec-extra">📚 補充與自檢</a>'
+            + '  </div>'
+            + '  <div class="ai-actions">'
+            + '    <button type="button" class="btn-done' + (isDone ? ' is-done' : '') + '" id="btn-toggle-done">'
+            + (isDone ? '✓ 已完成本課' : '標記本課完成') + '</button>'
+            + '  </div>'
+            + '</div>'
+            + richHtml
+            + pagerHtml;
+        } else {
+          contentEl.innerHTML = ''
+            + '<header class="lesson-head">'
+            + '  <span class="stage-tag">' + esc(stageObj ? stageObj.title : '') + ' · 第 ' + padId + ' 課</span>'
+            + '  <h2 class="lesson-title">' + esc(lesson.title) + '</h2>'
+            + '  <div class="orig-title">原課程對照：' + esc(lesson.origTitle) + '</div>'
+            + '</header>'
+            + '<div class="ai-toolbar">'
+            + '  <div class="ai-jumps">'
+            + '    <a href="#sec-one">一句話</a>'
+            + '    <a href="#sec-analogy">生活類比</a>'
+            + '    <a href="#sec-flow">運作圖解</a>'
+            + '    <a href="#sec-tips">重點與地雷</a>'
+            + '    <a href="#sec-quiz">隨堂自檢</a>'
+            + '  </div>'
+            + '  <div class="ai-actions">'
+            + '    <button type="button" class="btn-done' + (isDone ? ' is-done' : '') + '" id="btn-toggle-done">'
+            + (isDone ? '✓ 已完成本課' : '標記本課完成') + '</button>'
+            + '  </div>'
+            + '</div>'
+            + '<section class="sec" id="sec-one"><h3>💡 一句話搞懂這堂課</h3><div class="one-liner">' + esc(lesson.oneLiner) + '</div></section>'
+            + '<section class="sec" id="sec-analogy"><h3>🍱 生活化類比</h3><div class="analogy-card">' + esc(lesson.analogy) + '</div></section>'
+            + '<section class="sec" id="sec-flow"><h3>🗺️ 核心運作圖解</h3><div class="flow-grid">' + flowHtml + '</div></section>'
+            + '<section class="sec" id="sec-tips"><h3>🛠️ 實作重點與常見地雷</h3>'
+            + '  <div class="two-col">'
+            + '    <div class="panel ok"><h4>✅ 什麼時候該用／實作重點</h4><ul>' + tipsHtml + '</ul></div>'
+            + '    <div class="panel warn"><h4>⚠️ 常見地雷與避坑指南</h4><ul>' + pitfallsHtml + '</ul></div>'
+            + '  </div>'
+            + '</section>'
+            + '<section class="sec" id="sec-quiz"><h3>📝 隨堂自檢（3 題）</h3>' + quizHtml + '</section>'
+            + pagerHtml;
+        }
 
-    document.getElementById('btn-toggle-done').addEventListener('click', function () {
-      var m = loadDoneMap();
-      var key = String(lesson.id);
-      if (m[key]) delete m[key]; else m[key] = true;
-      saveDoneMap(m);
-      renderSidebar(lesson.id);
-      renderLesson(lesson.id);
-    });
+        document.getElementById('btn-toggle-done').addEventListener('click', function () {
+          var m = loadDoneMap();
+          var key = String(lesson.id);
+          if (m[key]) delete m[key]; else m[key] = true;
+          saveDoneMap(m);
+          renderSidebar(lesson.id);
+          renderLesson(lesson.id);
+        });
 
-    renderSidebar(lesson.id);
-    document.title = '第 ' + String(lesson.id).padStart(2, '0') + ' 課：' + lesson.shortTitle + ' — AI Agent 18 堂課筆記';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+        renderSidebar(lesson.id);
+        document.title = '第 ' + padId + ' 課：' + lesson.shortTitle + ' — AI Agent 18 堂課筆記';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
   }
 
   menuToggleEl.addEventListener('click', function () {
