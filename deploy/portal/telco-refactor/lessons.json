@@ -1,0 +1,131 @@
+{
+  "title": "Copilot × 電信訂單系統 200 萬行架構重構",
+  "stages": [
+    { "id": 1, "title": "第一階段：系統盤點與專家確認（01～03 課）" },
+    { "id": 2, "title": "第二階段：安全護欄與目標藍圖（04～06 課）" },
+    { "id": 3, "title": "第三階段：SDLC 多 Agent 平行重構（07～09 課）" },
+    { "id": 4, "title": "第四階段：驗證、專家簽核與上線（10～12 課）" }
+  ],
+  "lessons": [
+    {
+      "id": 1,
+      "stage": 1,
+      "shortTitle": "200 萬行破冰：切出 5G 新申裝邊界",
+      "title": "200 萬行、12,000 支程式怎麼開始？用 Copilot 切出「5G 門號新申裝」第一條主線",
+      "caseFocus": "5G 門號新申裝（門市／線上全流程全景與範圍界定）",
+      "sdlcArtifact": "多 Agent 編制表、.github/copilot-instructions.md 與 5G 新申裝邊界清單",
+      "summary": "算清 Context Window 數學帳，建立 GitHub Copilot Desktop 規範與只讀 Analyst Agent，從 12,000 支程式中精準框出 5G 門號新申裝相關程式。",
+      "smeGate": "電信領域專家確認「5G 門號新申裝」的業務起點（選號）到終點（出帳開通）邊界是否無遺漏。"
+    },
+    {
+      "id": 2,
+      "stage": 1,
+      "shortTitle": "靜態相依地圖：呼叫鏈與上帝物件",
+      "title": "不急著改碼，先畫出「5G 門號新申裝」在 12,000 支程式裡的相依地圖",
+      "caseFocus": "追蹤 Legacy 5G 新申裝 JSP/Servlet 到 Oracle Stored Procedure 的呼叫鏈",
+      "sdlcArtifact": "《模組相依圖譜 (Call Graph)》與《技術債熱點清單》",
+      "summary": "透過靜態分析工具產生 Call Graph 並經由 MCP 餵給 Copilot Desktop，找出與 5G 新申裝耦合最深的共用資料表與巨型 Service。",
+      "smeGate": "確認哪些共用資料表（如 CUST_MASTER、SIM_INV）跨越多個業務不可隨意更動。"
+    },
+    {
+      "id": 3,
+      "stage": 1,
+      "shortTitle": "SDLC 閘門①：架構規格與需求分析",
+      "title": "指派 Analyst Agent 逆向還原《5G 新申裝架構規格書》與《需求分析文件》",
+      "caseFocus": "還原「雙證件檢核、門號數上限、5G 資費補貼計算」隱藏商業規則",
+      "sdlcArtifact": "《現況系統架構規格書》＆《5G 新申裝需求分析文件》",
+      "summary": "讓 Analyst Agent 分批閱讀 5G 新申裝程式切片，產出給人類看的規格與需求文件，再由電信領域專家逐條審核修正。",
+      "smeGate": "閘門 ①：領域專家正式簽核《現況架構規格書》與《需求分析文件》，未簽核絕不進入開發。"
+    },
+    {
+      "id": 4,
+      "stage": 2,
+      "shortTitle": "特徵測試：鎖死 5G 新申裝既有行為",
+      "title": "老系統沒測試不敢動刀：用 Testing Agent 補上特徵測試保護網",
+      "caseFocus": "為「5G 資費月租折扣與設備補貼試算」建立 Golden Master 黃金測試集",
+      "sdlcArtifact": "Java JUnit 5 特徵測試套件 ＋ Vue Vitest 元件快照測試",
+      "summary": "在不改動 Legacy 程式碼的前提下，讓 Testing Agent 錄製既有輸入／輸出並寫成自動化測試，確保後續重構邏輯零失真。",
+      "smeGate": "領域專家抽檢邊界測試案例（例如高齡優惠、企業戶統編、預繳抵扣順序）。"
+    },
+    {
+      "id": 5,
+      "stage": 2,
+      "shortTitle": "SDLC 閘門②：Vue 3 + Spring Boot 目標架構",
+      "title": "DDD 限界上下文切分：設計「5G 新申裝」前後端現代化藍圖",
+      "caseFocus": "拆出 4 個限界上下文：新申裝編排、資費計價、門號庫存、帳務開通",
+      "sdlcArtifact": "《目標微服務架構書》＆ OpenAPI 3.0 / TypeScript 型別合約",
+      "summary": "由 Architect Agent 規劃 Vue 3 + TypeScript 前端與 Java / Spring Boot 後端分層架構，定義嚴格的 DTO 與錯誤碼合約。",
+      "smeGate": "閘門 ②：領域專家與架構師共同拍板新舊介面合約與拆分優先順序。"
+    },
+    {
+      "id": 6,
+      "stage": 2,
+      "shortTitle": "Copilot 記憶工程與 Custom Agents",
+      "title": "讓 5 個 Agent 講同一種電信語言：Copilot 指令與領域詞彙表工程",
+      "caseFocus": "統一「MSISDN、ICCID、IMEI、IMSI、資費代碼」在 Vue 3 與 Spring Boot 中的命名",
+      "sdlcArtifact": "企業級 .github/copilot-instructions.md ＋ 5 份 Custom Agent 設定檔",
+      "summary": "解決多 Agent 協作時命名飄移與風格不一致的問題，把電信領域詞彙表與前後端開發準則寫入 Copilot 永久記憶。",
+      "smeGate": "領域專家核對詞彙表，確保程式碼英文命名與電信業務術語 100% 對齊。"
+    },
+    {
+      "id": 7,
+      "stage": 3,
+      "shortTitle": "絞殺榕第一刀：Vue 3 選號與資格預檢",
+      "title": "不停機抽離第一塊：用 Vue 3 + TS 與 Spring Boot 重寫「選號與黑名單預檢」",
+      "caseFocus": "抽出 5G 門號選號清單與證件／欠費預檢 API（低風險唯讀為主）",
+      "sdlcArtifact": "Vue 3 選號與預檢頁面 ＋ Spring Boot Precheck 服務 ＋ 防腐層 (ACL)",
+      "summary": "實作 Strangler Fig Pattern（絞殺榕模式），建立新舊系統防腐層與 Feature Flag，讓新申裝第一關先跑在現代化架構上。",
+      "smeGate": "確認選號鎖定逾時（TTL）與黑名單攔截訊息與舊系統完全一致。"
+    },
+    {
+      "id": 8,
+      "stage": 3,
+      "shortTitle": "SDLC 閘門③：攻堅 5G 資費與綁約試算引擎",
+      "title": "多 Agent 接力攻堅核心：重構「5G 資費方案與手機綁約計價引擎」",
+      "caseFocus": "將 8,000 行巢狀 if-else 資費計算拆解為 Spring Boot 策略模式＋Vue 3 即時試算",
+      "sdlcArtifact": "Spring Boot Pricing Engine ＋ Vue 3 強型別試算面板 ＋ 黃金比對報告",
+      "summary": "演練 Planner → Coding → Testing 多 Agent 流水線，把最複雜的 5G 資費與手機補貼規則安全重寫並通過 100% 特徵測試。",
+      "smeGate": "閘門 ③：領域專家實測極端資費組合（VIP 折抵＋攜碼／新辦差異＋預繳金額）。"
+    },
+    {
+      "id": 9,
+      "stage": 3,
+      "shortTitle": "Git Worktree × 多 Agent 平行重構",
+      "title": "12,000 支程式怎麼加速？用 Git Worktree 讓多個 Agent 平行重構不打架",
+      "caseFocus": "同時推進「門號庫存鎖定」與「NCC 實名制／帳務開通介接」兩個模組",
+      "sdlcArtifact": "多 Worktree 平行開發 SOP ＋ 跨模組整合契約測試",
+      "summary": "示範如何開立獨立 Git Worktree 隔離各個 Refactor Agent 的工作區，由總控協調合約變更並安全合併。",
+      "smeGate": "確認分散式交易失敗時（例如庫存已鎖但開通失敗）的 Saga 補償沖銷邏輯。"
+    },
+    {
+      "id": 10,
+      "stage": 4,
+      "shortTitle": "QA Agent 自動審查與影響半徑評估",
+      "title": "AI 審查 AI：用 QA Agent 把關資安、N+1 查詢與影響半徑",
+      "caseFocus": "自動化審查 5G 新申裝前後端 PR（個資遮罩、樂觀鎖防超賣門號、TypeScript 嚴格檢查）",
+      "sdlcArtifact": "自動化 PR Review Gate 規則 ＋ Blast Radius 影響半徑報告",
+      "summary": "設定 QA / Security Agent 在每個 Pull Request 自動抓出潛在並行超賣門號、證件個資外洩與效能瓶頸。",
+      "smeGate": "確認身分證字號與雙證件影像在 Log 與前端 State 中皆已正確遮罩。"
+    },
+    {
+      "id": 11,
+      "stage": 4,
+      "shortTitle": "SDLC 閘門④：影子流量比對與專家驗收",
+      "title": "零風險上線的秘密：5G 新申裝「影子流量雙跑比對」與專家總驗收",
+      "caseFocus": "同一筆線上 5G 新申裝請求同時送進 Legacy 與 Spring Boot，自動比對 100% 回應差異",
+      "sdlcArtifact": "7 天 Shadow Traffic 零差異比對報告 ＋ UAT 簽核書",
+      "summary": "用 Agent 分析影子流量差異日誌，修掉最後 0.1% 隱藏邊界差異，取得領域專家正式 UAT 放行。",
+      "smeGate": "閘門 ④：領域專家簽核 UAT 驗收報告，授權進入正式切換。"
+    },
+    {
+      "id": 12,
+      "stage": 4,
+      "shortTitle": "灰度切換、下線舊碼與沉澱團隊 Skill",
+      "title": "SDLC 完美閉環：1%→100% 灰度切換、安全下線舊碼並產出企業重構 Skill",
+      "caseFocus": "完成 5G 門號新申裝全面切換至 Vue 3 + Spring Boot，並複用到下一個電信業務（如續約／攜碼）",
+      "sdlcArtifact": "灰度監控儀表板 ＋ 舊碼下線清單 ＋ 企業級 Copilot 重構 Skill",
+      "summary": "實作 Canary 灰度發布與即時回滾保護，安全移除老舊程式，並把這套 SDLC 多 Agent 經驗沉澱為可複用的團隊 Skill。",
+      "smeGate": "結案審核：確認新申裝成功率、平均回應延遲達標且舊模組已乾淨封存。"
+    }
+  ]
+}

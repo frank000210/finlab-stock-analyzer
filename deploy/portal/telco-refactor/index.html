@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot × 電信訂單系統 200 萬行架構重構（12 堂課）</title>
+<meta name="description" content="以 5G 門號新申裝貫穿全課程：如何用 GitHub Copilot Desktop 與多 Agent 遵循 SDLC，將 200 萬行電信訂單系統重構為 Vue 3 + TypeScript 與 Java / Spring Boot。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312706c'/%3E%3Cpath d='M8 22V10l8 6 8-6v12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/theme/theme.css">
+<script src="/theme/theme.js"></script>
+<link rel="stylesheet" href="/telco-refactor/styles.css">
+</head>
+<body>
+<div class="layout" id="layout">
+  <aside class="side" aria-label="課程目錄">
+    <div class="side-head">
+      <div class="crumbs"><a href="/">← 回服務入口</a></div>
+      <h1 class="kai">電信系統 AI 重構</h1>
+      <button type="button" class="side-collapse" id="side-collapse" aria-label="收合左側目錄" title="收合左側目錄">‹</button>
+    </div>
+    <div class="progress-box" id="progress-box" aria-live="polite">
+      <div class="progress-head">
+        <span>學習進度（5G 新申裝主線）</span>
+        <strong id="progress-text">0 / 12 堂</strong>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false">☰ 展開 12 堂課程目錄</button>
+    <nav class="menu" id="menu" aria-label="12 堂課章節"></nav>
+    <div class="sources">
+      <h2>課程主線與技術棧</h2>
+      <ul>
+        <li><span>📌 貫穿案例：5G 門號新申裝（200 萬行 / 12,000 支程式）</span></li>
+        <li><span>🎨 目標前端：Vue 3.0 + TypeScript</span></li>
+        <li><span>⚙️ 目標後端：Java / Spring Boot</span></li>
+        <li><a href="https://github.com/Azure-Samples/modernize-monolith-workshop" target="_blank" rel="noopener">Azure Modernize Monolith Workshop</a><span>微軟單體系統重構參考架構</span></li>
+      </ul>
+    </div>
+  </aside>
+
+  <button type="button" class="side-expand" id="side-expand" aria-label="展開左側目錄">›<span>目錄</span></button>
+
+  <main class="content" id="content" tabindex="-1">
+    <p class="muted">載入課程資料中…</p>
+  </main>
+</div>
+<script src="/telco-refactor/app.js"></script>
+</body>
+</html>

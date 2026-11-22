@@ -1,0 +1,268 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位</h3>
+  <div class="one-liner">
+    面對 200 萬行、12,000 支程式的大型電信訂單系統，絕對不能把整個 Repo 塞進 AI；正確做法是先用 SDLC 第一步「靜態切邊界」，從巨獸裡精準框出「5G 門號新申裝」這條主線（縮小 98% 上下文），再讓多 Agent 分工接力！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 為什麼 200 萬行不能直接讓一個 AI 一次重構？</strong><br>
+    算一筆真實的數學帳：平均 1 行 Java / JSP / SQL 約佔 10～15 Tokens，<strong>200 萬行 ＝ 2,000 萬～3,000 萬 Tokens</strong>！就算是目前上下文視窗最大的模型，也裝不下整個專案；就算硬塞進幾十萬字無關的「固網帳務、漫遊拆帳」程式碼，模型注意力會被嚴重稀釋（<strong>Context Rot 上下文腐敗</strong>），改了 A 壞了 B。<br>
+    <strong>解方</strong>：用我們整個課程貫穿的主線——「<strong>5G 門號新申裝</strong>」，先切出只佔系統 2% 的相關程式（約 180 支程式、4.2 萬行），讓所有 Agent 在乾淨、聚焦的視窗裡工作！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">Agent 1｜Analyst</span>
+      <div class="step-title">分析專員（只讀不改）</div>
+      <div class="step-desc">讀取 5G 新申裝老舊程式切片，逆向整理業務規則，產出《架構規格書》與《需求分析》。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">Agent 2｜Testing</span>
+      <div class="step-title">測試專員（先鎖行為）</div>
+      <div class="step-desc">在動任何一行舊碼前，先寫出「特徵測試（JUnit / Vitest）」把現有行為鎖死。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">Agent 3｜Architect &amp; Coder</span>
+      <div class="step-title">架構師與重構專員</div>
+      <div class="step-desc">依藍圖把舊碼拆成 <strong>Vue 3 + TypeScript</strong> 前端與 <strong>Java / Spring Boot</strong> 後端服務。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">Agent 4｜QA + 領域專家</span>
+      <div class="step-title">品質審查 ＋ SME 閘門</div>
+      <div class="step-desc">QA Agent 檢查資安與影響半徑，每個 SDLC 關卡必由<strong>電信領域專家（SME）</strong>審核放行。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學與貫穿案例「5G 門號新申裝」</h3>
+
+  <h4>1. 認識我們貫穿全 12 課的戰場：<code>TelcoOrder-Legacy</code></h4>
+  <p>在真實電信業中，核心訂單系統往往跑了 10～15 年，累積超過 <strong>200 萬行程式碼、12,000 支程式</strong>。它的典型症狀是：</p>
+  <ul>
+    <li><strong>前後端緊密耦合</strong>：早期 JSP / Struts / jQuery 把畫面驗證、5G 資費折扣試算、甚至 SQL 查詢全混寫在同一個 3,000 行檔案裡。</li>
+    <li><strong>資料庫跨模組共用</strong>：沒有明確 API 邊界，訂單模組直接讀寫庫存表 <code>SIM_INV</code> 與帳務表 <code>BILL_ACCT</code>。</li>
+    <li><strong>沒有自動化測試、文件過期</strong>：資深工程師離職後，沒人敢輕易改動 5G 綁約違約金或補貼邏輯。</li>
+  </ul>
+
+  <h4>2. 本課程唯一主線：5G 門號新申裝的 6 大業務環節</h4>
+  <p>從第 1 課到第 12 課，我們將一步步把下面這條「5G 門號新申裝」完整重構為現代化架構：</p>
+  <div class="flow-grid">
+    <div class="flow-step"><span class="step-no">環節 1</span><div class="step-title">選號與資格檢核</div><div class="step-desc">挑選 5G 門號、驗證雙證件、查黑名單與門號申裝上限。</div></div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-step"><span class="step-no">環節 2</span><div class="step-title">5G 資費與綁約試算</div><div class="step-desc">選月租方案（如 1399 型）、手機專案價、預繳金額與合約期。</div></div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-step"><span class="step-no">環節 3</span><div class="step-title">門號與 SIM 鎖定</div><div class="step-desc">保留 MSISDN 與實體/eSIM ICCID 庫存，防並行超賣。</div></div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-step"><span class="step-no">環節 4</span><div class="step-title">實名制開通與出帳</div><div class="step-desc">呼叫核心網（Provisioning）開通 5G 服務並建立帳務檔。</div></div>
+  </div>
+
+  <h4 style="margin-top:18px">3. 目標現代化技術棧（重構前後對照）</h4>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>層級</th><th>❌ Legacy 現況（200 萬行單體）</th><th>✅ 目標現代化架構（本課程重構目標）</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>前端介面</strong></td>
+          <td>JSP + jQuery 全域變數混寫，資費試算與 DOM 操作絞在一起</td>
+          <td><strong>Vue 3.0 + TypeScript</strong>（<code>&lt;script setup lang="ts"&gt;</code>、Pinia 狀態管理、強型別 API 合約）</td>
+        </tr>
+        <tr>
+          <td><strong>後端服務</strong></td>
+          <td>巨型 Servlet / EJB，單一類別動輒 4,000 行，直接拼裝 SQL</td>
+          <td><strong>Java 21 / Spring Boot 3</strong>（Controller → UseCase Service → Domain → Repository 清楚分層）</td>
+        </tr>
+        <tr>
+          <td><strong>開發與重構方式</strong></td>
+          <td>人工肉眼翻程式碼，改一處怕壞十處</td>
+          <td><strong>GitHub Copilot Desktop ＋ SDLC 多 Agent 協作 ＋ 領域專家閘門簽核</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>4. SDLC 四大專家審核閘門（Governance）</h4>
+  <p>AI 的產出再快，電信訂單只要算錯一筆預繳金額或漏鎖一個門號就是重大客訴。因此整門課嚴格遵守 SDLC，由領域專家（SME）把守 4 道閘門：<strong>① 現況規格與需求簽核（第 3 課）</strong> → <strong>② 目標架構與合約簽核（第 5 課）</strong> → <strong>③ 核心計價邏輯抽檢（第 8 課）</strong> → <strong>④ 影子流量零差異 UAT 簽核（第 11 課）</strong>。</p>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（Step-by-Step）</h3>
+  <p class="muted">請跟著以下 4 個步驟，在你的專案中建立「多 Agent 重構的第一天標準配置」，先不改任何舊程式碼，而是把範圍縮小、建立 Copilot 專案規則與第一位分析 Agent！</p>
+
+  <div class="code-pair">
+    <pre><code># 檔案路徑：.github/copilot-instructions.md
+# 電信訂單系統重構全域規範（所有 Copilot Agent 自動載入）
+
+## 1. 系統規模與紅線
+- 本系統為 200 萬行 Legacy 電信訂單系統，當前重構主線僅限「5G 門號新申裝」。
+- 未經領域專家（SME）簽核規格書前，禁止修改既有 Java / JSP / SQL 程式碼。
+- 禁止直接更改既有共用資料表（如 CUST_MASTER、SIM_INV）Schema。
+
+## 2. 目標技術棧標準
+- 前端一律使用 Vue 3.0 Composition API + TypeScript（嚴格模式，禁止 any）。
+- 後端一律使用 Java 21 + Spring Boot 3，採 Controller / Service / Domain 分層。
+- 涉及證件字號（ID Number）與門號個資，Log 一律必須遮罩。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜建立企業級 <code>.github/copilot-instructions.md</code></h4>
+      <p>在 GitHub Copilot Desktop / VS Code 中，這個檔案就像所有 AI Agent 上工前必讀的「員工手冊」，每次開新對話都會自動遵守。</p>
+      <ul>
+        <li><strong>鎖定技術棧</strong>：明確規定 Vue 3 + TypeScript（禁止 <code>any</code>）與 Java / Spring Boot 分層。</li>
+        <li><strong>設下紅線</strong>：在還沒有產出規格書與測試前，鎖住舊資料庫與舊程式碼不被亂改。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>---
+name: telco-analyst
+description: "只讀分析專員：專門盤點 5G 門號新申裝相關的 Legacy 程式與商業規則，產出給領域專家審核的規格文件。"
+tools: ["search", "read_file"]
+---
+
+你是電信訂單系統的資深系統分析師（只讀模式，嚴禁編輯任何程式碼）。
+請針對指定檔案進行盤點，並固定用台灣繁體中文輸出以下 4 段報告：
+1. **程式入口與觸發點**：前端頁面或 API URL。
+2. **核心商業規則（給領域專家核對）**：條列所有檢核條件、資費計算公式與門檻常數。
+3. **資料表讀寫清單**：列出讀取或寫入的 Table（標註是否跨模組共用）。
+4. **未知風險與待問領域專家問題清單**。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜定義第一位 SDLC 專員：<code>.github/agents/telco-analyst.agent.md</code></h4>
+      <p>在 GitHub Copilot Desktop 中使用 Custom Agents（自訂代理），把「只讀分析」獨立成專屬角色，工具權限只開 <code>search</code> 與 <code>read_file</code>，從權限上保證它<strong>絕對不會手癢去改舊程式碼</strong>！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># tools/scope_5g_activation.py — 從 12,000 支程式切出 5G 新申裝邊界
+import pathlib, re, json
+
+REPO = pathlib.Path("./legacy-telco-order")
+ENTRY_KEYWORDS = re.compile(r"(newActivation|New5GOrder|ACTIVATE_5G|5G新申裝)", re.I)
+
+matched_files = []
+total_lines = 0
+for p in REPO.rglob("*"):
+    if p.suffix in (".java", ".jsp", ".js", ".sql"):
+        txt = p.read_text(encoding="utf-8", errors="ignore")
+        if ENTRY_KEYWORDS.search(txt):
+            lines = txt.count("\n") + 1
+            total_lines += lines
+            matched_files.append({"file": str(p.relative_to(REPO)), "lines": lines})
+
+summary = {"matched_count": len(matched_files), "total_lines": total_lines, "files": matched_files[:50]}
+pathlib.Path("docs/5g-activation-scope.json").write_text(
+    json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+)
+print(f"鎖定 5G 新申裝相關程式：{len(matched_files)} 支（共 {total_lines:,} 行）")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜先縮小 98% 上下文，再叫 Copilot 出馬</h4>
+      <p>面對 12,000 支程式，先用輕量掃描腳本找出所有與「5G 門號新申裝」相關的檔案並存成清單 <code>docs/5g-activation-scope.json</code>（實務上通常可從 200 萬行收斂到 <strong>~180 支、約 4.2 萬行</strong>）。</p>
+      <ul>
+        <li>之後只要把這份清單交給 <code>@telco-analyst</code> 分批讀取，就完全不會塞爆 Context Window！</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 目標前端契約：src/types/activation.ts (Vue 3 + TypeScript)
+export interface FiveGPlanOption {
+  planCode: string;       // 例如 "5G_1399_30M"
+  monthlyFee: number;
+  contractMonths: 24 | 30 | 36;
+  deviceSubsidy: number;  // 手機專案補貼金額
+}
+
+export interface FiveGActivationRequest {
+  idNumber: string;       // 身分證字號（送後端前做格式檢核）
+  selectedMsisdn: string; // 挑選的 5G 門號
+  planCode: string;
+}
+
+// 目標後端契約：FiveGActivationController.java (Spring Boot 3)
+@RestController
+@RequestMapping("/api/v1/5g/activations")
+public class FiveGActivationController {
+    private final FiveGActivationService service;
+
+    @PostMapping("/precheck")
+    public ResponseEntity&lt;PrecheckResult&gt; precheck(
+            @Valid @RequestBody FiveGActivationRequest req) {
+        return ResponseEntity.ok(service.verifyEligibility(req));
+    }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜預覽我們第 5～8 課要重構出的目標合約</h4>
+      <p>把原本混在 3,000 行 JSP 裡的 5G 新申裝邏輯，清楚定義成前後端強型別契約：</p>
+      <ul>
+        <li><strong>Vue 3 + TypeScript</strong>：在編譯期就攔截欄位拼錯或型別錯誤（例如合約月數只允許 <code>24 | 30 | 36</code>）。</li>
+        <li><strong>Java / Spring Boot</strong>：<code>Controller</code> 只負責收參數與 <code>@Valid</code> 驗證，商業邏輯乾淨抽進 <code>Service</code>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="SDLC 多 Agent 啟動流程模擬器">
+    <strong>🔎 互動式 SDLC 多 Agent 重構啟動模擬器（點按 1～4 步看協作過程）</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 切出 5G 邊界</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. Analyst 產規格</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. SME 專家審核</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 放行寫測試與重構</button>
+    </div>
+    <div class="trace-panel active">
+      執行 <code>scope_5g_activation.py</code>，從 200 萬行 / 12,000 支程式中精準框出與「5G 門號新申裝」相關的 <strong>180 支程式</strong>，寫入 <code>docs/5g-activation-scope.json</code>。
+    </div>
+    <div class="trace-panel">
+      在 GitHub Copilot Desktop 呼叫 <code>@telco-analyst</code> 分批讀取那 180 支程式（每次只塞 5~10 支），自動彙整出《5G 門號新申裝現況規格書》與《隱藏規則疑問清單》。
+    </div>
+    <div class="trace-panel">
+      <strong>SDLC 關鍵閘門 ①</strong>：將規格書交給電信領域專家審核（例如確認：「雙證件檢核失敗時，究竟是擋單還是轉人工門市複審？」），專家修正並簽核後，文件才算定案！
+    </div>
+    <div class="trace-panel">
+      憑藉專家簽核的規格書，接續由 <code>@telco-tester</code> 寫下 JUnit 特徵測試鎖死舊行為，再啟動 <code>Vue 3 + Spring Boot</code> 重構專員安全拆模組！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、術語卡與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ 本課（第 1 課）SDLC 領域專家審核檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>業務邊界完整</strong>：「5G 門號新申裝」起點（門市/官網選號）到終點（開通＋帳務建檔）是否已全數納入？有沒有漏掉「未成年法定代理人同意」或「外籍人士護照居留證」分支？</li>
+      <li>[ ] <strong>不可觸碰紅線確認</strong>：已標記哪些共用資料表（<code>CUST_MASTER</code>、<code>SIM_INV</code>）在重構第一階段絕對不能改 Schema？</li>
+      <li>[ ] <strong>規範檔已就位</strong>：<code>.github/copilot-instructions.md</code> 是否已明確寫入 Vue 3 + TypeScript 與 Java / Spring Boot 開發規範及個資遮罩要求？</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背重構與 SDLC 術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Context Rot</strong>上下文腐敗：塞入過多無關程式時，AI 注意力被稀釋導致遺漏邏輯或改錯。</div>
+      <div class="term-card"><strong>Bounded Context</strong>限界上下文：DDD 切分邊界（如「5G 新申裝」與「固網帳務」分開處理）。</div>
+      <div class="term-card"><strong>Custom Agents (.agent.md)</strong>GitHub Copilot 自訂角色檔：把只讀分析、寫測試、編碼權限嚴格隔離。</div>
+      <div class="term-card"><strong>SME Gate</strong>領域專家閘門：AI 產出的規格與結果必須經電信業務專家簽核才能進下一階段。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼 200 萬行電信訂單系統不能買最大視窗的模型一次全部餵進去重構？</summary>
+      <div class="quiz-ans">200 萬行約等於 2,000～3,000 萬 Tokens，不僅遠超視窗上限，還會引發「Context Rot（上下文腐敗）」，讓無關模組干擾推理。必須先切出「5G 門號新申裝」邊界縮小上下文。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 在 GitHub Copilot Desktop 建立 <code>@telco-analyst</code> 時，為什麼只給它 <code>search</code> 和 <code>read_file</code> 工具？</summary>
+      <div class="quiz-ans">遵守 SDLC 職責分離與最小權限原則！分析階段的目標是盤點現況與產出規格給專家核對，限制唯讀權限能徹底杜絕 AI 未經同意就亂改既有程式。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 產出《5G 新申裝架構規格書》後，可以直接交給編碼 Agent 開始寫 Spring Boot 嗎？</summary>
+      <div class="quiz-ans">不行！必須先經過領域專家（SME）審核簽核，確認 AI 沒有誤讀老舊程式裡的電信商業規則或例外條件，才能進入寫特徵測試與重構階段。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 我們選擇將前端重構為 Vue 3 + TypeScript 而不是維持 jQuery，最大的工程好處是什麼？</summary>
+      <div class="quiz-ans">Vue 3 + TypeScript 具備強型別介面合約（例如嚴格限定資費代碼與合約期 <code>24 | 30 | 36</code>），搭配後端 Spring Boot DTO 能讓 AI 在編譯期就抓出前後端欄位不合的錯誤。</div>
+    </details>
+  </div>
+</section>
