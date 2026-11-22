@@ -231,6 +231,50 @@ public class FiveGActivationController {
   </div>
 
   <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用 Skill 與工具（未納入主步驟但推薦搭配）</strong>
+    <p class="muted" style="margin:4px 0 8px">主步驟只示範 1 個最核心的 <code>legacy-entry-tracer</code> 以免失焦；以下為業界實戰常搭配的靜態分析與 Vibe Coding 名牌 Skill，後續課程也會依 SDLC 階段逐步實戰：</p>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>來源</th><th>核心用途</th><th>預計實戰課次</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OpenSpec</strong><br>（<code>Fission-AI/OpenSpec</code>）</td>
+            <td>開源 Spec-Driven 套件</td>
+            <td>用 <code>proposal.md</code>、<code>specs/</code>、<code>design.md</code>、<code>tasks.md</code> 把需求與架構變成「AI 與專家都能對照驗收」的規格合約。</td>
+            <td>第 3、5 課（規格與架構閘門）</td>
+          </tr>
+          <tr>
+            <td><strong>Superpowers</strong><br>（<code>obra/superpowers</code>）</td>
+            <td>社群著名工程紀律 Skill</td>
+            <td>強制執行「Brainstorming → Git Worktree 隔離 → 寫計畫 → TDD 紅綠重構 → 兩階段 Subagent 審查」，杜絕 AI 亂改碼。</td>
+            <td>第 4、8、9 課（測試與平行重構）</td>
+          </tr>
+          <tr>
+            <td><strong>acquire-codebase-knowledge</strong></td>
+            <td><code>github/awesome-copilot</code></td>
+            <td>系統化掃描大型陌生 Repo 結構與建置檔，快速產出 <code>ARCHITECTURE.md</code>。</td>
+            <td>第 2 課（系統探索）</td>
+          </tr>
+          <tr>
+            <td><strong>callgraph / dependency-graph</strong></td>
+            <td><code>GeRiY/callgraph</code><br><code>athola/claude-night-market</code></td>
+            <td>用靜態索引回答「誰呼叫這支程式？」並產出 Mermaid 相依圖與影響半徑，不必整包塞進視窗。</td>
+            <td>第 2、10 課（相依與影響評估）</td>
+          </tr>
+          <tr>
+            <td><strong>graphify (AST 知識圖譜)</strong></td>
+            <td>Tree-sitter + MCP</td>
+            <td>預先將 200 萬行 Java / Vue / SQL 解析成可查詢的圖譜，讓 Copilot 透過 MCP 秒查結構。</td>
+            <td>第 2 課（大型專案進階）</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
     <strong>🔑 本課必背重構與靜態分析術語卡</strong>
     <div class="term-grid">
       <div class="term-card"><strong>Entry-Point Tracing</strong>入口反查追蹤：從 UI 中文標籤／URL 順藤摸瓜一路追到後端與 SQL。</div>
