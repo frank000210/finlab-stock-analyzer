@@ -1,0 +1,223 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段終點閉環</h3>
+  <div class="one-liner">
+    拿到第 11 課專家簽核的零差異上線護照後，第 12 課邁入最後一哩路：採 <strong>Canary 灰度切換（1% → 10% → 50% → 100%）</strong> 搭配 SLO 自動回滾守護，將全部「5G 門號新申裝」流量穩定接上 <strong>Vue 3 + Spring Boot</strong>、安全下線老舊 JSP 程式碼，並透過 <strong>OpenSpec <code>/opsx:archive</code></strong> 把整趟 12 課的戰法沉澱成團隊專屬 Skill，無縫複製到下一個電信大模組！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 從「做完一個模組」升級成「打造重構 12,000 支程式的標準化生產線」！</strong><br>
+    電信系統有 200 萬行，拆完「5G 門號新申裝」（約 4.2 萬行）只是漂亮的第一勝；我們還有「5G 門號續約」「攜碼 MNP」「違約金試算」「固網升速」等幾十個模組等著翻新！<br>
+    第 12 課最重要的事，是透過 <code>/opsx:archive</code> 更新全系統真相規格庫，並且把第 1～11 課所有成功的規範與教訓打包成一套企業專屬的 <strong><code>telco-sdlc-refactor</code> Skill</strong>——讓下一條業務主線重構速度快 3 倍！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">收尾 1｜灰度發布</span>
+      <div class="step-title">Canary 1%→100% 切換</div>
+      <div class="step-desc">逐步放大正式切換比例，嚴密監控開通成功率、延遲與帳務對帳指標。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">收尾 2｜SLO 自動回滾</span>
+      <div class="step-title">異常 30 秒內退回</div>
+      <div class="step-desc">一旦 5xx 錯誤率超過 0.5% 或 P95 延遲飆升，自動切回舊版不影響營業。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">收尾 3｜清理技術債</span>
+      <div class="step-title">下線舊 JSP / Action 檔</div>
+      <div class="step-desc">確認連續 30 天穩定零舊流量後，透過 <code>callgraph</code> 確認無其他引用再安全刪除舊碼。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">收尾 4｜經驗資產化</span>
+      <div class="step-title">OpenSpec 歸檔 ＋ Skill 沉澱</div>
+      <div class="step-desc">執行 <code>/opsx:archive</code> 並產出團隊重構 Skill，複製到下一個電信模組！</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：安全下線舊碼的三道確認，與複用企業 Skill</h3>
+
+  <h4>1. 怎麼確定可以「安全刪除」老舊的 <code>step2_5g_apply.jsp</code> 和 <code>Ord001Action.java</code>？</h4>
+  <p>在 200 萬行系統裡「刪錯一行舊碼」跟「寫錯一行新碼」一樣危險！下線 Legacy 程式碼前，分析人員與架構師必須確認通過這三道檢核：</p>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>安全刪除關卡</th><th>驗證做法</th><th>如果沒過怎麼辦？</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 線上 30 天零流量觀察期</strong></td>
+          <td>檢查 Gateway 與舊系統 Tomcat Access Log，確認 <code>Ord001Action</code> 在 100% 灰度後連續 30 天呼叫次數為 <code>0</code>。</td>
+          <td>發現竟然還有夜間排程呼叫舊 URL → 補上排程遷移後重新計時。</td>
+        </tr>
+        <tr>
+          <td><strong>2. Reverse Callers 零引用驗證</strong></td>
+          <td>再跑一次第 2 課的 <code>callgraph</code> <code>trace_callers</code>，確認 <code>CommonOrderManager</code> 或攜碼模組沒有直接呼叫它。</td>
+          <td>若有跨模組共用函式，僅移除新申裝分支，共用部分留給下一波拆解。</td>
+        </tr>
+        <tr>
+          <td><strong>3. 權限隔離封存（Deprecation Tag）</strong></td>
+          <td>先加上 <code>@Deprecated</code> 與監控警報一週，再正式從 Git 移除檔案（永遠保有 Git 歷史紀錄可復原）。</td>
+          <td>不隨意做不可恢復的硬刪除，保留清楚的移除 PR 與結案原因。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>OpenSpec Archive + 企業重構 Skill</code>）</h3>
+  <p class="muted">本課完成最後兩件大事：設定灰度與自動回滾指標（SLO），以及把整個 12 課的實戰結晶打包成全團隊可重複呼叫的企業級 Skill！</p>
+
+  <div class="code-pair">
+    <pre><code># 灰度切換與健康度閘門設定（application-canary.yml）
+telco:
+  canary:
+    fiveg-activation-weight: 10     # 逐步推進：1 → 10 → 50 → 100
+    auto-rollback-policy:
+      max-error-rate-percent: 0.5   # 5xx 錯誤率超過 0.5% 自動切回 Legacy
+      max-p95-latency-ms: 800       # P95 回應超過 800ms 觸發警報與降級
+      zero-billing-drop-check: true # 每 5 分鐘核對已開通訂單與帳務立帳筆數必須 1:1 一致</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜設定灰度切換百分比與自動保護 SLO</h4>
+      <p>灰度發布最核心的就是「<strong>客觀保護指標</strong>」！除了看網站有沒有掛（5xx），電信業最關鍵的是 <code>zero-billing-drop-check</code>（確保開通門號跟帳務建檔筆數永遠 1:1 一致，絕不漏收月租）。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 100% 穩定運行 30 天後，執行 OpenSpec 變更歸檔：
+/opsx:archive 5g-new-activation
+
+# OpenSpec 自動做的事：
+# 1. 將 openspec/changes/5g-new-activation/specs/*.md 的新增／修改規則，
+#    正式合併進 openspec/specs/（成為全公司唯一生效規格！）。
+# 2. 將本次歷史提案、SME 簽核紀錄與 7 天影子比對摘要移至 archive/ 永久留存。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜執行 OpenSpec <code>/opsx:archive</code> 更新企業知識真相庫</h4>
+      <p>至此，「5G 門號新申裝」不再是一個沒有文件的黑箱！公司正式擁有一份永遠與 Vue 3 ＋ Spring Boot 程式碼同步的最新規格基線。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 檔案路徑：.github/skills/telco-sdlc-refactor/SKILL.md
+---
+name: telco-sdlc-refactor
+description: "電信 200 萬行訂單系統標準 SDLC 多 Agent 重構流程。重構「5G 續約」「攜碼 MNP」「固網寬頻」等新業務模組時載入。"
+---
+
+# 電信訂單系統 SDLC 重構團隊 SOP（經 5G 新申裝實戰驗證）
+1. **切邊界**：從中文 UI 與語系檔出發（`legacy-entry-tracer`）＋ `callgraph` 查相依與 CRUD 矩陣。
+2. **定規格（閘門 ①）**：用 OpenSpec `/opsx:propose` 產出 WHEN-THEN 規格與裁決清單，SME 簽核後始得動工。
+3. **築測試＋定合約（閘門 ②）**：依 Superpowers TDD 寫 JUnit `@CsvSource` ＋ Vitest 特徵測試，再用 OpenAPI 3.0 對齊 Vue 3 + TS 與 Spring Boot 3 DTO。
+4. **平行重構＋雙審查（閘門 ③～④）**：Strangler Fig ＋ ACL ＋ Git Worktree 平行施工 → `@telco-qa` 審查 → 7 天影子流量零差異 UAT 簽核 → Canary 灰度上線與歸檔！</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜把 12 課心法沉澱成團隊共用的企業級 Skill</h4>
+      <p>這就是把「一次專案的努力」變成「全公司可複製能力」的關鍵一步！以後無論換誰帶團隊用 GitHub Copilot Desktop 重構下一個模組（例如 <strong>攜碼 MNP</strong>），AI 一開始就知道全部 4 道專家閘門與 Vue 3 / Spring Boot 規範！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 下一步複用展示（直接對 Copilot Desktop 下這句就能啟動下一個電信大模組）：
+
+請載入 `telco-sdlc-refactor` 技能，參考已歸檔的 `5g-new-activation` 成功經驗，
+幫我們啟動下一個重構主線——「攜碼移入（MNP Port-In）」的步驟 1：
+請先切換為 @telco-analyst 只讀模式，從門市畫面中文按鈕與錯誤訊息反查 MNP 入口與呼叫鏈。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜一鍵啟動下一個 200 萬行電信重構戰役</h4>
+      <p>從第一課戰戰兢兢不敢改任何一行老程式，到第 12 課擁有完整可複用的多 Agent SDLC 生產線，你已經真正掌握用 AI 駕馭百萬行級企業系統重構的系統工程方法論！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="SDLC 重構完美閉環與 Skill 複用模擬器">
+    <strong>🔎 互動式全流程總結模擬器：從 200 萬行黑箱到標準化重構工廠</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. Canary 1%→100%</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 安全退役舊碼</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. OpenSpec 歸檔</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 複用到下一個模組</button>
+    </div>
+    <div class="trace-panel active">
+      開啟 Canary 灰度切換（1% → 10% → 50% → 100%），全程開通成功率維持 99.98%、P95 延遲從 1.4 秒降到 180 毫秒，帳務 1:1 零漏單！
+    </div>
+    <div class="trace-panel">
+      穩定 30 天且確認 <code>callgraph</code> 無其他模組引用後，透過正式 PR 安全下線舊 <code>step2_5g_apply.jsp</code> 與 <code>Ord001Action.java</code>，減少技術債。
+    </div>
+    <div class="trace-panel">
+      執行 <code>/opsx:archive 5g-new-activation</code>，將簽核規格與實戰經驗正式升格為團隊長期知識庫基線。
+    </div>
+    <div class="trace-panel">
+      把整套方法論封裝進 <code>.github/skills/telco-sdlc-refactor/SKILL.md</code>，下一季馬上用同一套 SDLC 多 Agent 生產線推進「攜碼 MNP」與「5G 續約」！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）結案檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ 第 12 課全案結案與經驗傳承檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>Canary 100% 穩定達標</strong>：全台灣門市 5G 門號新申裝已 100% 運行於 Vue 3 + Spring Boot，帳務與開通對帳 1:1 吻合。</li>
+      <li>[ ] <strong>舊碼下線安全乾淨</strong>：舊檔案下線前已確認連續 30 天零流量且經 <code>callgraph</code> 驗證無殘餘跨模組引用。</li>
+      <li>[ ] <strong>團隊 Skill 已建立</strong>：<code>.github/skills/telco-sdlc-refactor/SKILL.md</code> 與 <code>openspec/specs/</code> 已合併至主分支供全員複用。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用發布治理與知識沉澱工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>適用範圍</th><th>在企業規模化重構中的價值</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OpenSpec (<code>/opsx:archive</code>)</strong></td>
+            <td>規格基線歸檔與演進</td>
+            <td>強制讓每次重構完的檔案都更新回企業單一規格庫，徹底消滅「系統文件過期」問題。</td>
+          </tr>
+          <tr>
+            <td><strong>Superpowers 完整工程鏈</strong></td>
+            <td>跨專案工程紀律複用</td>
+            <td>結合 <code>brainstorming</code>、<code>using-git-worktrees</code>、TDD 與兩階段審查，確保 AI 不會在後續模組偷懶失控。</td>
+          </tr>
+          <tr>
+            <td><strong>Argo Rollouts / K8s Canary</strong></td>
+            <td>自動化漸進式發布</td>
+            <td>依 Prometheus / Grafana 錯誤率指標自動推進 1% → 100% 或在異常時秒級退回舊版。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Canary Release (灰度發布)</strong>先放 1% 真實流量試水溫，確認 SLO 指標綠燈再逐步放到 100%。</div>
+      <div class="term-card"><strong>SLO Auto-Rollback</strong>以錯誤率、延遲與對帳一致率作為觸發門檻，異常時自動回退舊版。</div>
+      <div class="term-card"><strong>OpenSpec Archive</strong>將本次變更提案併入公司永久規格庫並封存歷史簽核證據的動作。</div>
+      <div class="term-card"><strong>Enterprise Skill Distillation</strong>將實戰跑通的多 Agent SOP 封裝成團隊共用 <code>SKILL.md</code> 資產。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. Canary 灰度切換階段監控電信系統時，為什麼除了 HTTP 5xx 錯誤率外還要監控「開通 vs 帳務 1:1 一致」？</summary>
+      <div class="quiz-ans">因為最可怕的 Bug 往往不會回傳 500 錯誤，而是靜默漏掉立帳或核心網回寫（Silent Data Corruption）；加上業務筆數對帳守護才能確保營收零損失。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 當 5G 新申裝在線上切換至 100% 第一天跑得很順時，隔天就能把 Legacy 舊 JSP/Action 刪掉了嗎？</summary>
+      <div class="quiz-ans">太急了！電信系統常有月底出帳、週期對帳或跨月退租等低頻批次相依；標準做法是保持零流量觀察 30 天並確認 <code>callgraph</code> 無反向引用後再透過 PR 安全退役。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 整個重構結束後執行 OpenSpec <code>/opsx:archive</code> 有什麼長期好處？</summary>
+      <div class="quiz-ans">它會把你這次寫好並經領域專家簽核的 5G 新申裝規格併入系統主規格目錄 <code>openspec/specs/</code>，未來無論交接新人或接手開發新促銷案都有權威文件可查。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 學完這 12 堂課，面對一個全新的 200 萬行模組（如「攜碼 MNP」），分析人員的第一個動作是什麼？</summary>
+      <div class="quiz-ans">不是叫 AI 開始寫 Spring Boot！而是載入沉澱好的 <code>telco-sdlc-refactor</code> Skill，從畫面上看得到的中文業務線索出發，順藤摸瓜建立邊界、相依地圖與 OpenSpec 規格交領域專家審核（閘門 ①）。</div>
+    </details>
+  </div>
+</section>

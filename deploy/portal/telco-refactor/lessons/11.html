@@ -1,0 +1,239 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位（閘門 ④）</h3>
+  <div class="one-liner">
+    單元測試全過還不夠——真實世界有太多測試沒想到的怪資料！第 11 課示範電信業零風險上線的終極驗證法「<strong>影子流量雙跑比對（Shadow Traffic）</strong>」：讓同一筆真實線上 5G 新申裝試算與預檢同時跑在舊系統與 Spring Boot 新系統（只取舊系統回應給客戶），並由 <strong>Diff Analyst Agent</strong> 自動整理 7 天差異報告交由領域專家執行 <strong>SDLC 閘門 ④（UAT 總簽核）</strong>！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 什麼是「影子流量（Shadow Traffic）」？跟第 12 課「灰度切換（Canary）」差在哪？</strong><br>
+    想像培訓一位新航空機長：<strong>影子流量</strong>就像讓新機長坐在副駕駛座（或模擬機即時同步飛），同一批真實氣流與儀表數據同時輸入給老機長和新機長算，但真正控制飛機的是老機長——<strong>就算新系統算出偏差或當機，線上客戶 0 感知！</strong>等到連續 7 天上萬筆訂單算出來的結果和老系統 100% 吻合、領域專家簽字認可（閘門 ④），第 12 課才正式把控制權 1%→10%→100% 交給新系統（Canary）。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">步驟 1｜鏡像分流</span>
+      <div class="step-title">Traffic Mirroring</div>
+      <div class="step-desc">網關將線上請求同步送給舊系統，並「非同步複寫一份」打到新 Spring Boot（僅比對不影響用戶）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">步驟 2｜隔離副作用</span>
+      <div class="step-title">Shadow Safe Guard</div>
+      <div class="step-desc">影子請求嚴禁真的向 NCC 發開通電報或寫入帳務，外部介接改走讀取驗證模式。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">步驟 3｜AI 智慧分類差異</span>
+      <div class="step-title">Diff Analyst Agent</div>
+      <div class="step-desc">自動過濾時間戳／TraceID 等無害雜訊，只標出「真金額差異」或「錯誤碼不同」。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">SDLC 閘門 ④</span>
+      <div class="step-title">7 天零差異 UAT 簽核</div>
+      <div class="step-desc">分析人員將差異歸因報表呈現給電信領域專家，全數歸零後簽發上線許可證！</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：如何讓 AI 從 10 萬筆雙跑 Log 中抓出最後 0.1% 誤差？</h3>
+
+  <h4>1. 人工比對雙跑差異為什麼會崩潰？</h4>
+  <p>電信門市一天若有 2 萬筆 5G 新申裝試算與預檢請求，直接用肉眼看 JSON Diff，光是交易時間 <code>timestamp</code>、流水號 <code>orderSeq</code> 不同就會跳出 2 萬筆「假警報」，沒人看得完！必須教 Diff Analyst Agent 先把差異分成三類，只把「真 Bug」和「刻意修正的舊 Bug」挑出來給領域專家審核：</p>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>差異分類</th><th>5G 新申裝雙跑實際例子</th><th>處理方式與 SME 確認標準</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>A. 無害雜訊（Ignore）</strong></td>
+          <td><code>serverTime</code> 相差 3ms、<code>traceId</code> 流水號格式不同。</td>
+          <td>在比對規則白名單直接忽略，不干擾分析人員視線。</td>
+        </tr>
+        <tr>
+          <td><strong>B. 預期改善差異（Expected Diff）</strong></td>
+          <td>19 歲客戶申裝：舊系統擋下（舊民法 20 歲），新系統依第 3 課決議放行（18 歲）。</td>
+          <td>對應 OpenSpec SME 裁決紀錄，確認為「刻意修復的正確差異」並歸檔核可。</td>
+        </tr>
+        <tr>
+          <td><strong>C. 真實 Bug（Must Fix!）</strong></td>
+          <td>某「企業戶＋雙證件專案」新系統少算 500 元預繳折抵或回錯錯誤碼。</td>
+          <td><strong>高危阻擋！</strong> 立刻補進第 4 課 JUnit 5 <code>@CsvSource</code>、修復程式碼後再重跑 7 天驗收。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心架構：<code>Shadow Traffic + Diff Analyst</code>）</h3>
+  <p class="muted">本課示範如何在 Spring Cloud Gateway 掛上安全的影子鏡像分流、如何在 Spring Boot 遮斷副作用寫入，以及如何讓 Copilot Diff Agent 自動幫領域專家產出 UAT 簽核報告。</p>
+
+  <div class="code-pair">
+    <pre><code># 網關影子流量鏡像設定（Nginx / Envoy / Gateway 概念範例）
+location /api/v1/5g/activations/quote {
+    # 1. 真實用戶永遠只收到安全穩定的舊系統回應
+    proxy_pass http://legacy-telco-order;
+
+    # 2. 背景非同步鏡像複寫一份流量打給新 Spring Boot 服務（不阻塞用戶）
+    mirror /shadow-new-5g;
+    mirror_request_body on;
+}
+
+location = /shadow-new-5g {
+    internal;
+    proxy_pass http://springboot-5g-order$request_uri;
+    proxy_set_header X-Shadow-Traffic "true";
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜在網關安全開啟影子鏡像分流</h4>
+      <p>透過 <code>mirror</code> 機制把真實門市流量複製一份並加上 Header <code>X-Shadow-Traffic: true</code> 送到新 Spring Boot；新系統就算回應慢或報錯，也<strong>完全不會影響前台用戶的任何一毫秒體驗</strong>。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 後端影子比對記錄器（ShadowCompareRecorder.java）— 確保零副作用並記錄真實 Diff
+@Service
+public class ShadowCompareRecorder {
+
+    public void recordIfShadow(PricingQuoteRequest req, PricingQuote newRes, PricingQuote legacyRes) {
+        if (!Objects.equals(newRes.prepaymentAmount(), legacyRes.prepaymentAmount())
+                || !Objects.equals(newRes.deviceSubsidyPrice(), legacyRes.deviceSubsidyPrice())) {
+            shadowDiffRepo.save(ShadowDiffLog.of(req.planCode(), legacyRes, newRes));
+        }
+    }
+}
+
+// 核心鐵律：偵測到 Header X-Shadow-Traffic == "true" 時，
+// Gateway 層直接替換為 DryRun（只驗證格式，不真的寄簡訊或扣庫存）！</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜精準鎖死比對欄位並防止副作用寫入</h4>
+      <p>在計價試算與預檢驗證上，我們只比對核心金額、補貼價與合格狀態碼，直接跳過流水號與時間戳；更重要的是透過 <code>X-Shadow-Traffic</code> 嚴格禁止影子請求重複扣庫存或打真實外部開通！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 貼給 Copilot Desktop（Diff Analyst Agent 模式，讀取 7 天比對匯總報表）：
+
+請分析 `reports/shadow-7days-diff-summary.json` 中共 142,800 筆「5G 門號新申裝」雙跑記錄，
+產出一份給電信領域專家（SME）簽核的《UAT 差異分析與放行報告》：
+1. 列出總筆數、完全一致率（Target &gt;= 99.9%，剩餘差異須有明確合法解釋）。
+2. 將所有不一致案例依「A. 無害時間戳雜訊 / B. 第 3 課已裁決之預期改善 / C. 未預期商業計算差異」分類。
+3. 針對 C 類差異（若有），比對 `FiveGPricingPolicy.java` 與舊版 `FiveGPricingCalc.java` 找出根因，
+   並自動生成對應的 JUnit 5 `@CsvSource` 測試資料列準備補漏！</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜讓 AI 幫領域專家消化 14 萬筆雙跑數據</h4>
+      <p>分析人員與領域專家不需要在幾萬行 JSON 裡大海撈針！Copilot 會在幾秒鐘內整理出清晰的比例圖表與需要人工拍板的少數例外案例。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 產出範例：SDLC 閘門 ④《5G 門號新申裝 UAT 總驗收簽核證書》
+- 雙跑驗證期間：7 天（總流量 142,800 筆真實線上請求）
+- 前後系統 100% 一致：142,418 筆（99.73%）
+- 分類 B（預期改善差異）：380 筆（皆為 18～19 歲客戶，依閘門 ① 裁決放行，核對無誤）
+- 分類 C（發現並已修復）：2 筆（原企業統編戶多重折扣四捨五入差 1 元 → 已修復並補入 JUnit 黃金測試，第 7 天差異歸零）
+- 領域專家（SME）總簽核結果：✅ UAT PASSED（授權進入第 12 課灰度切換上線）</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜取得領域專家簽發的零差異上線護照</h4>
+      <p>當雙跑 14 萬筆訂單只抓出那 2 筆差 1 元的極端邊界並修復驗證通過後，全團隊（工程師、BA、維運、主管）對切過去新系統的信心達到 100%！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="影子流量雙跑與 UAT 簽核模擬器">
+    <strong>🔎 互動式 SDLC 閘門 ④ 模擬器：看 14 萬筆雙跑如何揪出最後 0.1% 誤差</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 線上鏡像雙跑</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 揪出 1 元四捨五入差</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 修復並回補測試</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. SME 閘門 ④ 簽核</button>
+    </div>
+    <div class="trace-panel active">
+      開啟 Nginx / Gateway 鏡像後，連續 7 天共有 142,800 筆真實門市 5G 申裝請求同時送給舊系統與 Spring Boot 新系統。
+    </div>
+    <div class="trace-panel">
+      Diff Analyst Agent 過濾掉時間戳與預期 18 歲規則差異後，精準指出有 2 筆「企業戶＋預繳拆帳」出現 1 元四捨五入落差！
+    </div>
+    <div class="trace-panel">
+      團隊在 <code>FiveGPricingPolicy</code> 修好無條件捨去 vs 四捨五入規則，並立刻將該企業戶組合補進第 4 課的 JUnit 黃金測試集。
+    </div>
+    <div class="trace-panel">
+      <strong>SDLC 閘門 ④ 通過</strong>：重測與最後 48 小時真實流量差異數徹底歸 0，電信領域專家正式簽署 UAT 驗收放行！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ SDLC 閘門 ④ 影子流量 UAT 領域專家總驗收檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>零副作用嚴格隔離</strong>：確認影子流量這 7 天內，沒有重複發送任何 1 筆實名開通或簡訊給真實客戶。</li>
+      <li>[ ] <strong>差異全數可解釋</strong>：除了已簽核的新民法 18 歲門檻等刻意調整項目外，未知商業差異（C 類）為 <strong>0 筆</strong>。</li>
+      <li>[ ] <strong>效能不輸舊系統</strong>：確認 Spring Boot 新服務在雙跑高併發時的平均回應延遲（P95 Latency）優於或持平於 Legacy。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用雙跑驗證與觀測工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>適用範圍</th><th>在影子比對與驗收的角色</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Scientist4J (GitHub 開源庫)</strong></td>
+            <td>Java 程式碼層雙跑實驗</td>
+            <td>若不想在網關分流，也可直接在 Java 方法內部包裝 <code>science.run(legacyFn, newSpringFn)</code> 自動記錄結果差異與耗時！</td>
+          </tr>
+          <tr>
+            <td><strong>OpenSpec Verification</strong></td>
+            <td>規格驗收勾選追蹤</td>
+            <td>把 UAT 結果回填進 OpenSpec 驗收清單，證明每一個 <code>Scenario</code> 都在真實線上流量驗證成功。</td>
+          </tr>
+          <tr>
+            <td><strong>Grafana + OpenTelemetry</strong></td>
+            <td>延遲與差異儀表板</td>
+            <td>即時在監控螢幕展示新舊系統的錯誤率、回應時間（P95）與 Diff 歸零曲線給主管看。</td>
+          </tr>
+          <tr>
+            <td><strong>Superpowers（<code>verification-before-completion</code>）</strong></td>
+            <td>實證驗收紀律</td>
+            <td>強制要求先拿到 7 天真實雙跑數據與回歸全綠證據，才允許發起領域專家 UAT 簽核。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Shadow Traffic (影子流量)</strong>把真實線上請求背景複製給新系統跑一遍但不採用其回應，實現零風險真實驗證。</div>
+      <div class="term-card"><strong>Dry-Run Guard</strong>影子流量防護鎖：偵測到測試標頭時禁止觸發外部真實扣款／開通副作用。</div>
+      <div class="term-card"><strong>Expected Diff</strong>預期改善差異：新系統依專家裁決修復舊 Bug 而產生的合法結果不同。</div>
+      <div class="term-card"><strong>UAT Sign-Off</strong>使用者驗收簽核（SDLC 閘門 ④），確認可安全進入正式切換上線。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 如果第 4 課的 30 條特徵測試已經全綠燈了，為什麼第 11 課還要跑「影子流量雙跑」？</summary>
+      <div class="quiz-ans">人工想出來的 30 條測試案例很難窮舉電信門市每天發生的幾萬種怪異資料與組合；只有拿真實線上流量在不影響用戶的前提下跑一遍，才能揪出最後 0.1% 隱藏誤差。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 開啟影子流量給新 Spring Boot 服務時，最危險、絕對必須在程式層擋下來的事是什麼？</summary>
+      <div class="quiz-ans">「重複產生外部寫入副作用」！例如對同一位客戶扣兩次門號庫存、打兩次 NCC 實名制或寄出兩封確認簡訊；必須靠 <code>X-Shadow-Traffic</code> 標頭攔截改跑只驗證不寫入模式。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 雙跑報告發現「19 歲客戶」新舊結果不同（舊系統阻擋、新系統放行），該算作新系統 Bug 嗎？</summary>
+      <div class="quiz-ans">不算 Bug，這是「預期改善差異（Expected Diff）」！因為在第 3 課閘門 ① 時電信領域專家已經明確簽核依現行民法改為 18 歲。Diff Agent 會特別標註這類差異避免誤判。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 影子流量抓出一筆之前沒發現的「企業戶四捨五入差 1 元」時，除了改好程式碼之外還應該做什麼？</summary>
+      <div class="quiz-ans">一定要把這組企業戶測試資料補充進第 4 課的 JUnit 5 黃金特徵測試套件裡！讓這個邊界案例從此被自動化測試永久鎖住，不會在未來重構又犯錯。</div>
+    </details>
+  </div>
+</section>

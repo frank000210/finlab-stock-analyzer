@@ -1,0 +1,254 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位</h3>
+  <div class="one-liner">
+    第 1 課幫我們從畫面中文線索框出了「5G 門號新申裝」入口；第 2 課的任務是「還不要動任何一行程式」，先用靜態呼叫圖（Call Graph）把 12,000 支程式裡的相依脈絡、共用資料表與「上帝物件」全部攤在陽光下！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 分析人員視角：為什麼一定要先畫「相依地圖」？</strong><br>
+    就像拆解一棟 15 年老大樓的電線管路：你以為自己只是改動「5G 新申裝」房間的開關（<code>Ord001Action.java</code>），結果那條電線竟然跟「固網寬頻帳單」共用同一顆總開關（<code>CommonOrderManager.java</code> 或 Oracle Stored Procedure <code>SP_LOCK_MSISDN</code>）！<br>
+    透過靜態分析工具先畫出呼叫鏈（Call Graph）與資料表讀寫矩陣（CRUD Matrix），分析人員與領域專家才能在動刀前精準看見<strong>爆炸半徑（Blast Radius）</strong>。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">盤點維度 1</span>
+      <div class="step-title">前端 → 後端入口鏈</div>
+      <div class="step-desc">釐清哪幾個舊 JSP / jQuery 畫面呼叫了哪支 Struts Action 或 Servlet。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">盤點維度 2</span>
+      <div class="step-title">上帝物件（God Class）</div>
+      <div class="step-desc">抓出動輒 3,000～8,000 行、同時被新申裝／續約／退租共用的巨型 Service。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">盤點維度 3</span>
+      <div class="step-title">共用資料表與 SP</div>
+      <div class="step-desc">盤點 <code>CUST_MASTER</code>、<code>SIM_INV</code>、<code>ORDER_HDR</code> 與 Oracle Stored Procedure 耦合點。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">盤點維度 4</span>
+      <div class="step-title">外部電信介接點</div>
+      <div class="step-desc">標出呼叫黑名單聯徵、NCC 實名制、核心網 Provisioning 與帳務系統的介面。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：用靜態分析解開 12,000 支程式的蜘蛛網</h3>
+
+  <h4>1. 為什麼單靠 Copilot 全文搜尋不夠？</h4>
+  <p>在第 1 課我們用文字反查找到了 5G 新申裝的入口畫面，但在大型 Java 專案中，文字搜尋常會漏掉三種「隱性相依」：</p>
+  <ul>
+    <li><strong>多型與介面實作（Interface / Spring Bean）</strong>：程式碼寫的是 <code>pricingService.calc(...)</code>，純文字搜尋根本不知道執行期實際跑的是 <code>FiveGPricingCalc.java</code>。</li>
+    <li><strong>動態表單與設定檔路由</strong>：舊式 <code>struts-config.xml</code> 或 <code>web.xml</code> 把 URL 對應到完全看不出關聯的類別名稱。</li>
+    <li><strong>資料庫暗通道（Shared DB &amp; Trigger）</strong>：A 程式寫入 <code>ORDER_HDR</code>，Oracle Trigger 偷偷觸發 B 模組扣減 <code>SIM_INV</code> 門號庫存——程式碼裡完全沒有直接呼叫！</li>
+  </ul>
+
+  <h4>2. 靜態相依地圖的四大產出物（SDLC 探索標準）</h4>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>分析產出</th><th>回答什麼關鍵問題？</th><th>對 5G 新申裝重構的價值</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>呼叫鏈圖（Call Graph）</strong></td>
+          <td>按下「送出 5G 申裝」後，依序經過哪些 Java 類別與方法？</td>
+          <td>鎖定這條主線真正會碰到的 ~180 支程式，排除其餘 11,800 支雜訊。</td>
+        </tr>
+        <tr>
+          <td><strong>被呼叫清單（Reverse Callers）</strong></td>
+          <td>如果我改了 <code>CustEligibilityService</code>，還有哪些非新申裝功能會跟著壞？</td>
+          <td>避免「改新申裝卻把攜碼 MNP 或固網續約弄掛」的慘劇。</td>
+        </tr>
+        <tr>
+          <td><strong>資料表 CRUD 矩陣</strong></td>
+          <td>哪支程式對 <code>SIM_INV</code> 做 Read，哪支做 Write / Lock？</td>
+          <td>劃定未來 Spring Boot 微服務的資料庫邊界與防腐層（ACL）位置。</td>
+        </tr>
+        <tr>
+          <td><strong>技術債熱點排行</strong></td>
+          <td>哪些檔案行數最長、圈複雜度最高、被修改最頻繁？</td>
+          <td>決定「第 7 課先拆低風險外圍、第 8 課再攻堅 8,000 行資費引擎」的順序。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>3. 案例實況：5G 門號新申裝的隱藏耦合地圖</h4>
+  <p>透過靜態分析後，分析人員驚訝地發現：原本以為單純的「5G 新申裝送出」按鈕，背後竟一路貫穿 <code>step2_5g_apply.jsp</code> → <code>Ord001Action.java</code> → <code>CommonOrderManager.java</code>（6,400 行上帝物件！）→ <code>SP_LOCK_MSISDN</code>（Oracle 預存程序）。這些真相在動手重構前就全部被揭露出來。</p>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>callgraph</code>）</h3>
+  <p class="muted">本課主步驟聚焦使用 <strong><code>callgraph</code>（靜態呼叫圖 MCP / Skill）</strong> 搭配 Copilot Desktop，讓不懂深層 Java 語法的分析人員也能一鍵產出完整的 5G 新申裝相依圖譜與 CRUD 矩陣。</p>
+
+  <div class="code-pair">
+    <pre><code>// 檔案路徑：.vscode/mcp.json（GitHub Copilot Desktop 掛載靜態呼叫圖 MCP）
+{
+  "servers": {
+    "telco-callgraph": {
+      "command": "npx",
+      "args": ["-y", "callgraph-mcp", "--root", "./legacy-telco-order", "--lang", "java,ts,vue"]
+    }
+  }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜在 Copilot Desktop 接上 <code>callgraph</code> 靜態分析 MCP</h4>
+      <p>不需要手寫任何解析腳本！只要在專案 <code>.vscode/mcp.json</code> 接上呼叫圖 MCP，Copilot 就會多出 <code>trace_callees</code>（往下追呼叫誰）與 <code>trace_callers</code>（往上追誰呼叫我）兩個精準工具，免去靠運氣亂猜檔案。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 直接貼進 GitHub Copilot Desktop（@telco-analyst 模式）：
+
+請根據第 1 課找到的入口檔案（資格預檢頁 `step1_apply.jsp` 與資費送單頁 `step2_5g_apply.jsp` → `Ord001Action.java`），
+使用 telco-callgraph MCP 工具幫我繪製「5G 門號新申裝」完整相依地圖（只讀不改碼）：
+
+1. 呼叫 trace_callees 往下展開 4 層 Java 呼叫鏈，輸出 Mermaid flowchart 圖。
+2. 針對呼叫鏈裡超過 1,000 行的檔案，呼叫 trace_callers 反向查出它同時被哪些「非新申裝」功能共用，標記為【高風險共用上帝物件】。
+3. 整理所有被讀取或寫入的 Oracle 資料表與 Stored Procedure，產出 CRUD 矩陣表並存成 `docs/5g-dependency-map.md`。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜讓 Copilot 運用靜態工具產出呼叫鏈與反向相依</h4>
+      <p>這段指令把分析工作交給確定性的靜態圖譜工具，再由 Copilot 翻譯成分析人員與領域專家一眼看得懂的 Mermaid 圖與風險表。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>%% Copilot 自動產出於 docs/5g-dependency-map.md 的呼叫鏈片段：
+flowchart LR
+  UI["step2_5g_apply.jsp (前端舊畫面)"] --&gt; ACT["Ord001Action.java"]
+  ACT --&gt; CHK["CustEligibilityService.java (雙證件/黑名單)"]
+  ACT --&gt; GOD["⚠️ CommonOrderManager.java (6,400行上帝物件)"]
+  GOD --&gt; PRC["FiveGPricingCalc.java (5G 資費補貼)"]
+  GOD --&gt; SP1[("Oracle SP_LOCK_MSISDN -&gt; SIM_INV")]
+  GOD --&gt; EXT["NccRealNameClient.java (實名制介接)"]</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜看懂 AI 產出的「上帝物件」與紅燈警報</h4>
+      <p>圖中標上 ⚠️ 的 <code>CommonOrderManager.java</code> 同時被「5G 新申裝」「門號續約」「固網移機」呼叫！有了這張圖，團隊立刻達成共識：<strong>絕對不能直接硬改這支 6,400 行舊檔案，而要採第 7 課的絞殺榕模式漸進抽離</strong>。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 對應的資料庫 CRUD 矩陣（供第 5 課 Spring Boot 微服務拆分與 SME 審核）
+| 資料表 / 預存程序 | 5G 新申裝動作 | 是否跨模組共用 | 重構階段保護策略 |
+|---|---|---|---|
+| CUST_MASTER (客戶主檔) | R / W | 是（全公司共用） | 嚴禁改 Schema，透過既有 API/ACL 讀寫 |
+| SIM_INV (門號與 SIM 庫存) | R / LOCK / W | 是（門市＋官網） | 必須維持樂觀鎖／SP 原子鎖定防超賣 |
+| FIVEG_PLAN_RATE (資費表) | R (唯讀) | 否（計價專用） | 最適合優先由 Spring Boot 快取讀取 |
+| ORDER_5G_EXT (5G 擴充單) | W (新增) | 否（新申裝專屬） | 可直接歸屬新申裝微服務管理 |</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜建立資料表 CRUD 邊界矩陣</h4>
+      <p>電信系統最常出事故的就是「改壞共用資料表」。這張表把「唯讀安全表」「新申裝專屬表」和「全公司共用禁區表」一次切分清楚，直接成為第 3 課與第 5 課的輸入依據！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="靜態呼叫圖分析模擬器">
+    <strong>🔎 互動式相依探索模擬器：看 <code>callgraph</code> 如何避開 12,000 支程式雜訊</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 預建靜態索引</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 向下追蹤 Callees</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 向上反查 Callers</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 輸出熱點與 CRUD 表</button>
+    </div>
+    <div class="trace-panel active">
+      本機靜態解析器掃描 12,000 支 Java/JSP/SQL 檔案，在數十秒內建立輕量符號索引，<strong>消耗 0 個 LLM Token</strong>。
+    </div>
+    <div class="trace-panel">
+      Copilot 透過 MCP 查詢 <code>Ord001Action.submitNew5G()</code> 的下游呼叫鏈，精準抓出介面背後的實作類別 <code>FiveGPricingCalc</code>，不會漏掉多型呼叫。
+    </div>
+    <div class="trace-panel">
+      發現 <code>CommonOrderManager</code> 行數達 6,400 行異常龐大，自動觸發 <code>trace_callers</code> 向上反查，證實還有「4G 轉 5G 升速」「攜碼 MNP」等 7 個模組也依賴它！
+    </div>
+    <div class="trace-panel">
+      產出 <code>docs/5g-dependency-map.md</code> 與資料表 CRUD 矩陣，交由電信領域專家核對共用資料表紅線，準備進入第 3 課規格撰寫！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ 本課（第 2 課）SDLC 領域專家審核檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>隱藏批次／Trigger 確認</strong>：呼叫鏈沒看到的「夜間帳務批次程式」或「Oracle Trigger」是否已由資深維運人員補充進 CRUD 矩陣？</li>
+      <li>[ ] <strong>外部介接清單核對</strong>：NCC 實名制、聯徵黑名單、簡訊 OTP、核心網開通等外部介面是否皆已列出並標註逾時規則？</li>
+      <li>[ ] <strong>共用禁區共識</strong>：<code>CUST_MASTER</code>、<code>SIM_INV</code> 等共用表已鎖定為「第一階段只透過防腐層存取、絕不改表結構」。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用靜態分析與圖譜 Skill / 工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>來源</th><th>何時選用它？</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>acquire-codebase-knowledge</strong></td>
+            <td><code>github/awesome-copilot</code></td>
+            <td>剛接手完全陌生的 200 萬行專案時，第一天先跑一次自動生成全站 <code>STACK.md</code> 與 <code>ARCHITECTURE.md</code>。</td>
+          </tr>
+          <tr>
+            <td><strong>dependency-graph</strong></td>
+            <td><code>athola/claude-night-market</code></td>
+            <td>需要快速找出跨套件循環相依（Circular Dependency）與匯出模組級 Mermaid 相依圖時使用。</td>
+          </tr>
+          <tr>
+            <td><strong>graphify (Tree-sitter AST)</strong></td>
+            <td>開源知識圖譜工具</td>
+            <td>專案同時混雜 Java、SQL Stored Procedure、Vue、XML 設定檔，想建一套可重複查詢的本機圖譜資料庫時適用。</td>
+          </tr>
+          <tr>
+            <td><strong>ArchUnit / jdeps（Java 原生）</strong></td>
+            <td>JDK / Java 生態系</td>
+            <td>專門針對 Java Bytecode 做 100% 精確的套件相依分析，並可在後續 Spring Boot CI 裡當作架構護欄。</td>
+          </tr>
+          <tr>
+            <td><strong>OpenSpec</strong>（<code>/opsx:propose</code>）</td>
+            <td><code>Fission-AI/OpenSpec</code></td>
+            <td>取得本課的相依圖譜與 CRUD 矩陣後，第 3 課接著用 OpenSpec 產出正式規格書交專家簽核。</td>
+          </tr>
+          <tr>
+            <td><strong>Superpowers</strong>（<code>writing-plans</code>）</td>
+            <td><code>obra/superpowers</code></td>
+            <td>將相依地圖上的高風險上帝物件拆解成「不動舊碼、依序剝離」的小步驟實作計畫。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Call Graph</strong>函式呼叫圖：記錄方法 A 呼叫方法 B 的靜態樹狀關係。</div>
+      <div class="term-card"><strong>Reverse Callers</strong>反向呼叫者：查出「還有誰依賴我」，評估修改影響半徑。</div>
+      <div class="term-card"><strong>God Class (上帝物件)</strong>承擔過多職責、數千行以上且被全系統高度耦合的危險類別。</div>
+      <div class="term-card"><strong>CRUD Matrix</strong>資料表讀寫矩陣：標明各業務對每張表的 Create/Read/Update/Delete 權責。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼在 200 萬行 Java 專案裡，只用關鍵字全文搜尋容易漏掉真正執行的程式？</summary>
+      <div class="quiz-ans">因為 Java 存在介面多型（Interface/Impl）、XML 設定檔路由以及資料庫 Trigger／Stored Procedure 等「隱性相依」，必須靠靜態 Call Graph 工具與 DB 盤點才能完整抓出來。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 發現 <code>CommonOrderManager.java</code> 有 6,400 行且被 7 個電信業務共用，應該立刻直接重寫它嗎？</summary>
+      <div class="quiz-ans">絕對不要！直接改動全系統共用的上帝物件爆炸半徑太大；應先標記為高風險點，後續採「絞殺榕模式」將 5G 新申裝的新邏輯抽離到獨立的 Spring Boot 服務。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 掛載 <code>callgraph</code> MCP 工具對 Context Window 有什麼直接好處？</summary>
+      <div class="quiz-ans">本機靜態索引消耗 0 個 LLM Token，Copilot 只需針對當下目標方法透過 MCP 查詢精準的上下游清單，不必把數百個無關檔案讀進視窗。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 製作「資料表 CRUD 矩陣」為什麼需要領域專家和 DBA 一起確認？</summary>
+      <div class="quiz-ans">因為 Java 原始碼看不見資料庫層的 Trigger、View 或外圍夜間帳務批次程式，只有結合專家與 DBA 審核，才能避免重構後帳務對帳異常。</div>
+    </details>
+  </div>
+</section>

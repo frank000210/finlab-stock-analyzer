@@ -1,0 +1,237 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位</h3>
+  <div class="one-liner">
+    第 5 課定好了架構藍圖與 OpenAPI 合約，接下來就要讓多個 Agent 分頭寫 Vue 3 與 Spring Boot 程式了；但在多 Agent 開工前，第 6 課必須先做好「<strong>Copilot 記憶工程</strong>」——把電信統一詞彙（<code>MSISDN</code>、<code>ICCID</code>、<code>IMEI</code>、<code>IMSI</code>）與前後端開發規範寫進團隊檔案，讓所有 Agent 講同一種話、不再各寫各的！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 為什麼沒有共用記憶工程，多 Agent 協作一定會失控？</strong><br>
+    想像 5 位不同專員在不同時間上工：A 專員把門號叫做 <code>phoneNumber</code>，B 專員叫 <code>mobileNo</code>，C 專員用 <code>msisdn</code>；前端用 <code>any</code> 偷懶、後端卻忘記在 Log 遮罩身分證字號！<br>
+    透過 GitHub Copilot 的三層記憶檔——<strong>① 全域手冊 <code>.github/copilot-instructions.md</code></strong> ＋ <strong>② 路徑專屬規則 <code>.github/instructions/*.instructions.md</code></strong> ＋ <strong>③ 五大權限隔離代理 <code>.github/agents/*.agent.md</code></strong>——讓每個 Agent 一上線就自動遵守電信領域專家核定的詞彙表與安全標準。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">記憶第 1 層</span>
+      <div class="step-title">copilot-instructions.md</div>
+      <div class="step-desc">全專案必讀規範：電信統一詞彙（MSISDN/ICCID）、紅線與個資遮罩原則。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">記憶第 2 層</span>
+      <div class="step-title">*.instructions.md</div>
+      <div class="step-desc">依資料夾動態載入：寫 Vue 3 時只載入 TS 規則，寫 Java 時只載入 Spring Boot 規則。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">記憶第 3 層</span>
+      <div class="step-title">5 份 .agent.md 專員</div>
+      <div class="step-desc">analyst、tester、architect、coder、qa 各自只拿完成職責所需的最小工具權限。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">領域對齊</span>
+      <div class="step-title">Ubiquitous Language</div>
+      <div class="step-desc">電信領域專家核對中英文對照表，消滅前後端與資料庫之間的「名詞翻譯失真」。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：電信通用詞彙表與 5 大 SDLC 代理權限隔離</h3>
+
+  <h4>1. 領域專家一定要核對的「5G 門號新申裝統一詞彙表」</h4>
+  <p>在 200 萬行 Legacy 舊碼中，同一個概念常出現五種拼法。在進入大規模重構前，必須先在記憶檔鎖定唯一標準英文詞彙：</p>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>電信領域中文名詞</th><th>Legacy 常見混亂命名</th><th>✅ 本專案唯一標準命名（Vue 3 &amp; Spring Boot 通用）</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>行動門號（手機號碼）</strong></td>
+          <td><code>tel_no</code> / <code>phone</code> / <code>svc_num</code></td>
+          <td><code>msisdn</code>（Mobile Station International Subscriber Directory Number）</td>
+        </tr>
+        <tr>
+          <td><strong>SIM 卡卡號（實體／eSIM）</strong></td>
+          <td><code>sim_card</code> / <code>card_id</code></td>
+          <td><code>iccid</code>（Integrated Circuit Card Identifier）</td>
+        </tr>
+        <tr>
+          <td><strong>用戶識別碼 / 手機裝置碼</strong></td>
+          <td><code>user_chip</code> / <code>handset_sn</code></td>
+          <td><code>imsi</code>（SIM 卡內核用戶碼）／ <code>imei</code>（手機設備識別碼）</td>
+        </tr>
+        <tr>
+          <td><strong>5G 資費方案與合約期別</strong></td>
+          <td><code>rate_id</code> / <code>pkg_cd</code> / <code>period</code></td>
+          <td><code>planCode</code>（如 <code>5G_1399</code>）／ <code>contractMonths</code>（<code>24 | 30 | 36</code>）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>2. 為什麼要使用「路徑分層（applyTo）」指令？</h4>
+  <p>如果把 500 條 Spring Boot 規範和 500 條 Vue 3 規範全塞進單一的 <code>copilot-instructions.md</code>，不只浪費 Context Tokens，還會互相干擾！使用 GitHub Copilot 支援的 <code>.github/instructions/*.instructions.md</code> 搭配 <code>applyTo</code> 路徑過濾器，只有在編輯 <code>frontend/src/**</code> 時才注入 Vue 3 規則，編輯 <code>backend/src/**</code> 時才注入 Java 規則。</p>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>Copilot Memory &amp; Custom Agents</code>）</h3>
+  <p class="muted">本課實作如何將第 1 課的基礎規範升級為「路徑分層記憶 ＋ 電信詞彙表 ＋ 5 位權限隔離 Custom Agents」，讓整個團隊的多 Agent 同步對齊。</p>
+
+  <div class="code-pair">
+    <pre><code># 檔案路徑：.github/instructions/vue3.instructions.md
+---
+applyTo: "frontend/src/**/*.{vue,ts}"
+---
+
+# Vue 3.0 + TypeScript 前端強制開發規範
+1. 一律使用 `&lt;script setup lang="ts"&gt;`，嚴禁使用 Options API 或 `any` 型別。
+2. 所有欄位名稱必須遵守電信詞彙表：`msisdn`、`iccid`、`imei`、`imsi`、`planCode`、`contractMonths`。
+3. 身分證字號輸入欄與螢幕顯示於提交後必須執行隱碼處理（如 `A12****789`），禁止印進 `console.log`。
+4. 跨步驟表單狀態一律放進 Pinia Store，API 型別必須引用自動對齊合約 `types/activation.contract.ts`。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜建立前端專屬路徑記憶檔（<code>vue3.instructions.md</code>）</h4>
+      <p>透過 YAML 標頭的 <code>applyTo</code>，只有當 Copilot 打開 Vue 3 / TypeScript 檔案時才會載入這份規範，精準節省 Context Window 又保證前端程式碼 100% 一致。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 檔案路徑：.github/instructions/springboot.instructions.md
+---
+applyTo: "backend/src/main/java/**/*.java"
+---
+
+# Java 21 / Spring Boot 3 後端強制開發規範
+1. Controller 僅負責參數 `@Valid` 驗證與 HTTP 回應，嚴禁在 Controller 寫商業計算邏輯。
+2. DTO 一律使用 Java 21 `record`，欄位命名對齊 `msisdn`、`iccid`、`planCode`、`contractMonths`。
+3. 對外連線舊系統資料庫（如 `SIM_INV`、`CUST_MASTER`）必須經過 `infrastructure/legacy/` 防腐層（ACL）。
+4. Log 輸出絕對禁止出現明文 `idNumber`，統一使用 `MaskingUtil.maskId(...)`。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜建立後端專屬路徑記憶檔（<code>springboot.instructions.md</code>）</h4>
+      <p>把「Java Record」、「Domain 分層」、「防腐層隔離」與「個資 Log 遮罩」變成所有後端 Coding Agent 的反射動作。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 檔案路徑：.github/agents/telco-qa.agent.md（5 大專員之一：QA 安全審查官）
+---
+name: telco-qa
+description: "QA 審查專員：依據 OpenSpec 規格與企業詞彙表審查程式碼變更，只產出審查意見不直接亂改業務邏輯。"
+tools: ["search", "read_file", "run_terminal"]
+---
+
+你必須依以下清單審查每次「5G 門號新申裝」PR 變更：
+1. 【詞彙檢查】是否有殘留 Legacy 命名（如 `tel_no`、`sim_card`）未轉成 `msisdn` / `iccid`？
+2. 【個資檢查】Log 或錯誤訊息是否意外印出完整身分證字號或雙證件路徑？
+3. 【架構檢查】Vue 檔是否有 `any`？Spring Boot Domain 層是否違法依賴 Controller 或舊 DB Entity？
+4. 執行 `mvn test` 與 `npm run typecheck`，確認全過才給 PASS。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜補齊 5 大 SDLC 專員的權限隔離編制</h4>
+      <p>完整的 5 位 Custom Agents（<code>telco-analyst</code>、<code>telco-tester</code>、<code>telco-architect</code>、<code>telco-coder</code>、<code>telco-qa</code>）各自擁有不同工具權限：寫規格與審查者只讀，寫測試者只動 <code>test/</code>，實作者只能在通過測試後修改 <code>src/</code>！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 貼進 GitHub Copilot Desktop 驗證記憶生效（測試 Prompt）：
+
+請切換為 @telco-qa 角色，對剛新增的 `backend/src/.../PricingQuoteRequest.java` 與
+`frontend/src/modules/fiveg-activation/types/activation.contract.ts` 進行合規檢查：
+確認 `msisdn`、`iccid`、`planCode` 與 `idNumber` 遮罩規則是否皆符合專案 instructions。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜實測 Copilot 是否真的記住團隊規範</h4>
+      <p>在大量平行重構前，先用一句簡單指令測試記憶工程是否生效——你會看到 Copilot Desktop 的回覆區下方顯示「已載入 <code>copilot-instructions.md</code>、<code>springboot.instructions.md</code> 與 <code>vue3.instructions.md</code>」。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="Copilot 分層記憶運作模擬器">
+    <strong>🔎 互動式記憶工程模擬器：點按 1～4 步看 Copilot 如何動態載入規範</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 開啟全域手冊</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 編輯 Vue 3 檔</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 切換 Java 檔</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. QA 專員把關</button>
+    </div>
+    <div class="trace-panel active">
+      開啟 <code>TelcoOrder</code> 工作區時，全域 <code>copilot-instructions.md</code> 自動載入，鎖定電信標準詞彙（<code>msisdn</code>、<code>iccid</code>、<code>imei</code>、<code>imsi</code>）。
+    </div>
+    <div class="trace-panel">
+      點擊編輯 <code>frontend/src/views/FiveGActivationWizard.vue</code>，Copilot 自動掛載 <code>vue3.instructions.md</code>，強制生成無 <code>any</code> 的 Composition API 程式碼。
+    </div>
+    <div class="trace-panel">
+      切換到 <code>backend/src/.../FiveGActivationController.java</code>，前端規範自動卸載並改載入 <code>springboot.instructions.md</code>，保持 Context 清爽零干擾！
+    </div>
+    <div class="trace-panel">
+      功能寫完交給唯讀的 <code>@telco-qa</code>，依據同一份規格與詞彙表執行獨立檢查，杜絕球員兼裁判的盲點。
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ 本課（第 6 課）領域專家與團隊規範審核檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>領域詞彙表零歧義</strong>：<code>MSISDN</code>（門號）、<code>ICCID</code>（SIM 卡號）、<code>IMEI</code>（手機序號）、<code>IMSI</code>（用戶識別碼）與資費代碼在前後端翻譯完全一致。</li>
+      <li>[ ] <strong>5 大 Agent 權限已鎖定</strong>：分析與審查 Agent 無法改碼，測試 Agent 只動測試目錄，無法私自放寬規格斷言。</li>
+      <li>[ ] <strong>路徑分層正常觸發</strong>：已實際在 Copilot Desktop 驗證編輯 Vue 與 Java 檔時會正確切換對應的 <code>.instructions.md</code>。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用記憶與 Agent 編排工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 設定格式</th><th>來源</th><th>補全 Copilot 記憶工程的用途</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OpenSpec Source of Truth</strong></td>
+            <td><code>openspec/specs/</code></td>
+            <td>把已歸檔通過的 5G 業務規則當成專案長期記憶庫，新加入的 Agent 一查就能對齊歷史規格。</td>
+          </tr>
+          <tr>
+            <td><strong>Superpowers Progress Ledger</strong></td>
+            <td><code>obra/superpowers</code></td>
+            <td>將長任務進度持續紀錄於 <code>.superpowers/sdd/progress.md</code>，即使對話視窗重置也能從斷點無縫接續。</td>
+          </tr>
+          <tr>
+            <td><strong>Copilot Prompt Files (<code>.prompt.md</code>)</strong></td>
+            <td>GitHub Copilot 官方標準</td>
+            <td>把分析人員高頻使用的「產生新資費測試案例」「產出 SME 審查摘要」存成一鍵執行的可重複提示範本。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Ubiquitous Language</strong>DDD 統一語言：業務專家、前端、後端與 AI 共同遵守的唯一詞彙表。</div>
+      <div class="term-card"><strong>Path-Scoped Instructions</strong>透過 <code>applyTo</code> 依檔案路徑動態注入的規範，防止提示詞過長污染視窗。</div>
+      <div class="term-card"><strong>Least Privilege Agent</strong>最小權限代理：依角色只開放必要工具（如 QA 不可隨意改業務碼）。</div>
+      <div class="term-card"><strong>MSISDN / ICCID</strong>電信核心識別：手機門號（MSISDN）與 SIM 卡唯一卡號（ICCID）。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼不要把 Vue 3、Spring Boot、Oracle SQL 的全部規範都塞進同一個 <code>copilot-instructions.md</code>？</summary>
+      <div class="quiz-ans">全部塞在一起會消耗大量無效 Context Tokens，導致「上下文腐敗」。改用 <code>applyTo</code> 路徑專屬指令檔，寫哪一層程式就只載入那一層規範，精準度大幅提升。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 多 Agent 協作時如果沒有「電信領域統一詞彙表」會發生什麼災難？</summary>
+      <div class="quiz-ans">前端 Agent 可能把門號寫成 <code>phoneNo</code>，後端寫成 <code>svcNum</code>，資料庫叫 <code>TEL_NO</code>，造成前後端 API 接不上、測試與需求文件對不起來。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 為什麼需要讓電信領域專家（SME）參與審核第 6 課的英文標準詞彙表？</summary>
+      <div class="quiz-ans">很多電信簡稱（例如 <code>ICCID</code> SIM 卡號 vs <code>IMSI</code> 用戶碼 vs <code>IMEI</code> 手機序號）很容易被一般工程師或 AI 混用；由領域專家一次對齊能避免後續開通介接全部傳錯欄位。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. <code>@telco-qa</code> 代理為什麼不應該擁有改寫正式業務程式的權限？</summary>
+      <div class="quiz-ans">為了防止「球員兼裁判」！QA Agent 的任務是客觀依據規格檢查 Bug 與資安風險；若允許它自己順手改碼，可能會為了讓檢查通過而改壞原本商業條件。</div>
+    </details>
+  </div>
+</section>

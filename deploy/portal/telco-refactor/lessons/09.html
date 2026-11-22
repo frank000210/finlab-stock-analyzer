@@ -1,0 +1,245 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位</h3>
+  <div class="one-liner">
+    第 9 課要同時攻下 5G 新申裝最關鍵的 <strong>Wave 3 雙模組：「門號／SIM 庫存鎖定」</strong> 與 <strong>「NCC 實名制與核心網開通介接」</strong>！為了加速且不讓兩組 AI 改同一個資料夾互相覆蓋，我們啟動 <strong>Superpowers（<code>using-git-worktrees</code>）</strong>，讓多個 Copilot Workspace 在獨立工作樹安全平行開發！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 什麼是 Git Worktree？為什麼多 Agent 平行重構非它不可？</strong><br>
+    如果兩位專員共用同一個本機資料夾，A 正在把「門號鎖定」切換成新分支、B 同時跑 Maven 編譯測試寫壞的「開通介接」，兩個人的檔案和 Git 狀態會瞬間絞成一團！<br>
+    <strong>Git Worktree</strong> 允許同一份 Git 倉庫同時在硬碟掛載 2～3 個完全獨立的工作目錄（例如 <code>../wt-sim-inv</code> 專攻門號庫存、<code>../wt-provisioning</code> 專攻開通 Saga 補償）。因為雙方在第 5 課早已簽好共同的 OpenAPI 與 Domain Event 合約，平行做完再跑合約測試合併，速度翻倍卻零衝突！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">Worktree A</span>
+      <div class="step-title">門號與 SIM 庫存鎖定</div>
+      <div class="step-desc">用 Spring Boot JPA <code>@Version</code> 樂觀鎖＋TTL 逾時機制，防高併發一號兩賣！</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">Worktree B</span>
+      <div class="step-title">NCC 實名制與開通 Saga</div>
+      <div class="step-desc">呼叫核心網失敗時自動執行補償交易（Saga），立刻釋放剛鎖定的門號與 SIM！</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">平行協作靠合約</span>
+      <div class="step-title">介面先行（Port &amp; Event）</div>
+      <div class="step-desc">Worktree B 透過第 5 課定好的 <code>NumberLockPort</code> 介面開發，不用枯等 A 寫完。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">合併閘門</span>
+      <div class="step-title">契約與整併驗證</div>
+      <div class="step-desc">兩邊通過獨立測試後再依次合併回主重構分支，跑一次完整端到端測試。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：高併發不超賣與失敗自動補償（Saga）</h3>
+
+  <h4>1. 熱門 5G 門號（如 <code>09xx-888-888</code>）高併發防超賣怎麼做？</h4>
+  <p>週年慶開賣時，可能 50 個門市人員同時看到同一個漂亮門號，在同一秒按下鎖號！舊系統靠龐大的 Oracle Stored Procedure <code>SP_LOCK_MSISDN</code> 鎖整張表常常鎖死卡住。在 Spring Boot 中，我們在 <code>SimInventoryEntity</code> 加上樂觀鎖（<code>@Version</code>）搭配預留 TTL（例如鎖定 15 分鐘內完成開通），誰慢 1 毫秒就直接收到清楚的 <code>E-INV-001</code> 提示請他改選其他門號，不拖垮資料庫！</p>
+
+  <h4>2. 開通一半失敗怎麼辦？電信業最重要的「Saga 補償模式」</h4>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>交易階段</th><th>正常流程（Happy Path）</th><th>⚠️ 失敗補償動作（Saga Compensation）</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Step 1</strong></td>
+          <td>鎖定客戶挑選的 5G 門號（<code>MSISDN</code>）與 SIM（<code>ICCID</code>）。</td>
+          <td>若後續步驟失敗 → 自動呼叫 <code>release(lock)</code> 釋放門號回到可選池。</td>
+        </tr>
+        <tr>
+          <td><strong>Step 2</strong></td>
+          <td>送出 NCC 實名制檢核與核心網（Provisioning）開通 5G 網路權限。</td>
+          <td>若核心網回傳逾時／失敗 → 觸發 Step 1 補償解鎖門號，並明確通知門市「開通未成立」。</td>
+        </tr>
+        <tr>
+          <td><strong>Step 3</strong></td>
+          <td>寫入帳務建檔（Billing）啟動首期月租計費。</td>
+          <td>絕對嚴格順序：必須前兩步皆成功才立帳，確保「絕不會門號沒通卻跟客戶收月租」！</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>Superpowers using-git-worktrees</code>）</h3>
+  <p class="muted">以下示範如何在專案開立兩個隔離的 Git Worktree 分頭讓 Copilot Desktop 平行實作「樂觀鎖扣庫存」與「開通 Saga 補償」，互不干擾。</p>
+
+  <div class="code-pair">
+    <pre><code># 1. 開立兩個隔離 Worktree（分別給兩個 Copilot Desktop 視窗使用）
+git fetch origin
+git worktree add ../wt-sim-inv -b feat/wave3-sim-inventory
+git worktree add ../wt-provisioning -b feat/wave3-provisioning-saga
+
+# 2. 給兩個視窗的 Copilot 分工指令（自然語言下單即可）：
+# 視窗 A：「請實作 NumberLockPort 與 SimInventoryEntity JPA 樂觀鎖（15 分鐘 TTL）。」
+# 視窗 B：「請透過 NumberLockPort 介面實作 ProvisioningSagaUseCase 開通與失敗補償。」</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜使用 Git Worktree 開立兩間獨立辦公室並平行派工</h4>
+      <p>兩位 Copilot Agent 分別在 <code>../wt-sim-inv</code> 和 <code>../wt-provisioning</code> 工作，各自執行 Maven 測試與 Git commit，徹底消除「檔案編輯到一半被另一個 Agent 蓋掉」的風險；合併後再用 <code>git worktree remove</code> 清理！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// Worktree A：SimInventoryEntity.java（JPA @Version 樂觀鎖防門號超賣）
+@Entity
+@Table(name = "SIM_INV")
+public class SimInventoryEntity {
+    @Id
+    private String msisdn;       // 行動門號主鍵
+
+    private String iccid;        // SIM 卡號
+    private String status;       // AVAILABLE | RESERVED | ACTIVATED
+    private Instant reservedUntil;
+
+    @Version
+    private Long version;        // 樂觀鎖版號：兩個人同時搶號，後寫入者必丟 OptimisticLockException
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜Worktree A：實作高併發門號與 SIM 樂觀鎖</h4>
+      <p>只要加上 <code>@Version</code>，當兩間門市同一毫秒搶同一個 5G 黃金門號，資料庫層保證只有第一筆能成功更新 <code>version</code>，第二筆會安全攔截並回傳 <code>E-INV-001</code>，絕不超賣！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// Worktree B：ProvisioningSagaUseCase.java（開通失敗自動釋放鎖號）
+@Service
+public class ProvisioningSagaUseCase {
+    private final NumberLockPort numberLockPort;
+    private final CoreNetworkGateway networkGateway;
+
+    public ActivationReceipt execute(ConfirmOrderCommand cmd) {
+        ReservationToken lock = numberLockPort.reserve(cmd.msisdn(), cmd.iccid());
+        try {
+            networkGateway.activateFiveGProfile(cmd.msisdn(), cmd.imsi(), cmd.planCode());
+            return ActivationReceipt.success(cmd.msisdn());
+        } catch (ProvisioningException ex) {
+            // 關鍵補償（Saga）：核心網開通失敗，立即釋放剛鎖住的門號與 SIM 卡！
+            numberLockPort.release(lock);
+            throw ex;
+        }
+    }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜Worktree B：實作開通與失敗自動補償（Saga）</h4>
+      <p>透過第 5 課定好的 <code>NumberLockPort</code> 介面，Worktree B 不需等 A 寫完資料庫實作就能直接完成開通與 <code>try ... catch</code> 自動補償釋號邏輯，並用 Mockito 驗證「失敗必呼叫 <code>release()</code>」！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 貼給 Worktree B 審查整合的指令（合併兩組工作成果後執行）：
+
+已將 `feat/wave3-sim-inventory` 與 `feat/wave3-provisioning-saga` 合併至整合分支。
+請執行以下整合驗收：
+1. 撰寫併發搶號測試：模擬 2 個執行緒同時呼叫 `reserve("0912345678", "8988600001")`，驗證 1 成功、1 拋出 `E-INV-001`。
+2. 模擬核心網超時失敗測試：驗證 `ProvisioningSagaUseCase` 失敗後，資料庫內該門號狀態已成功恢復為 `AVAILABLE`（不可卡死成孤兒鎖號）。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜整合驗收併發鎖與孤兒鎖號補償</h4>
+      <p>合併兩個平行分支後，最關鍵的是驗證「跨模組真正接起來時會不會卡死門號」。跑過這兩條整合測試，Wave 3 最硬核的部分就站穩了！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="Git Worktree 平行開發與 Saga 補償模擬器">
+    <strong>🔎 互動式模擬器：看雙 Worktree 平行實作 ＋ 失敗自動補償過程</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 雙 Worktree 平行開工</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 合約無縫對接</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 搶號樂觀鎖保護</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 開通失敗補償釋號</button>
+    </div>
+    <div class="trace-panel active">
+      兩個 Copilot 視窗分別在 <code>../wt-sim-inv</code> 與 <code>../wt-provisioning</code> 平行撰寫「門號庫存鎖」與「開通 Saga」，開發時間直接減半且零編輯衝突。
+    </div>
+    <div class="trace-panel">
+      因為第 5 課預先簽了共同 Port 介面（<code>NumberLockPort</code>），兩個分支合回主線時 Spring Bean 直接無痛組裝接線。
+    </div>
+    <div class="trace-panel">
+      兩間門市同時點選門號 <code>0988-123-456</code>：門市甲搶到（<code>version 1 → 2</code>），門市乙立刻被 JPA 樂觀鎖安全擋下並提示換號。
+    </div>
+    <div class="trace-panel">
+      當核心網暫時忙碌報錯時，<code>catch</code> 區塊自動呼叫 <code>release(lock)</code> 把門號恢復成 <code>AVAILABLE</code>，確保不會產出「扣號沒開通、客戶也收不到貨」的僵屍單！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ 本課（第 9 課）庫存與開通補償領域專家檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>搶號鎖定時限合理</strong>：門市挑選門號後保留時間（TTL，例如 15 分鐘）是否符合現場作業流程？逾時是否自動釋回選號池？</li>
+      <li>[ ] <strong>Saga 補償不遺漏</strong>：確認若核心網開通成功但寫入帳務失敗時，應採「重試入帳佇列＋告警人工對帳」，不可盲目直接斷網。</li>
+      <li>[ ] <strong>未改動共用 Schema</strong>：確認直接在現有 <code>SIM_INV</code> 增加樂觀鎖或對接既有 <code>SP_LOCK_MSISDN</code> 皆已通過 DBA 審查。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用平行開發與交易可靠性工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>適用範圍</th><th>在多代理平行重構的價值</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>GitHub Copilot Coding Agent</strong></td>
+            <td>雲端背景非同步發 PR</td>
+            <td>把明確的 GitHub Issue（已綁好 OpenSpec）派給雲端 Copilot Agent 背景實作並回報 PR，人類只需 Review。</td>
+          </tr>
+          <tr>
+            <td><strong>Testcontainers (Oracle / Postgres)</strong></td>
+            <td>真實資料庫整合測試</td>
+            <td>在本機啟動真實資料庫容器測試 JPA <code>@Version</code> 樂觀鎖併發衝突，比 H2 記憶體庫精準十倍。</td>
+          </tr>
+          <tr>
+            <td><strong>Spring State Machine / Temporal</strong></td>
+            <td>複雜長流程狀態機</td>
+            <td>若電信企業申裝含人工徵信需跨越多天流程，可用持久化狀態機接管步驟轉移與補償重試。</td>
+          </tr>
+          <tr>
+            <td><strong>OpenSpec（<code>tasks.md</code> 跨組追蹤）</strong></td>
+            <td>雙 Worktree 整合核對</td>
+            <td>用共同的介面契約與任務清單協調 A／B 兩個分支進度，確保合併前雙邊介面一致。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Git Worktree</strong>同一倉庫同時掛載多個獨立工作目錄，是多 Agent 平行寫碼不互相覆蓋的關鍵。</div>
+      <div class="term-card"><strong>Optimistic Lock (@Version)</strong>樂觀鎖：靠資料列版號檢查併發修改衝突，避免高併發搶同一門號超賣。</div>
+      <div class="term-card"><strong>Saga Compensation</strong>分散式補償模式：某步驟失敗時，自動執行反向動作釋放已預留資源（如退鎖門號）。</div>
+      <div class="term-card"><strong>Reservation TTL</strong>門號保留有效期限：防止客戶只挑號不結帳導致門號永久卡死。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼同時開兩個 Copilot 視窗重構不同模組時，必須搭配 Git Worktree？</summary>
+      <div class="quiz-ans">因為共用同一個目錄會導致分支互相切換、編譯與未提交檔案被另一個 Agent 覆蓋；Git Worktree 讓每個 Agent 擁有完全隔離的檔案目錄與編譯空間。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. Worktree A 跟 Worktree B 同時開發，為什麼 B 不用枯等 A 先寫完才能動手？</summary>
+      <div class="quiz-ans">因為第 5 課已經先簽核定案了 Port 介面合約（<code>NumberLockPort</code>），Worktree B 只要對著介面程式與假物件（Mock）就能完整開發與單元測試。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 如果兩家門市在同一毫秒點選同一個 5G 門號，JPA <code>@Version</code> 如何保護不出意外？</summary>
+      <div class="quiz-ans">資料庫更新條件會自動帶上舊版號（<code>WHERE version = ?</code>）；第一筆更新成功後版號 +1，第二筆會因影響筆數為 0 觸發樂觀鎖例外，安全拒絕並提示換號。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 為什麼「鎖門號」跟「NCC 開通」之間一定要設計 Saga 補償（<code>release</code>）？</summary>
+      <div class="quiz-ans">因為實名制開通是外部電信核心網呼叫，無法用單一資料庫 Transaction 包住；若沒有補償釋放機制，每次外部系統網路抖動都會造成大量門號永久被鎖死無法販售。</div>
+    </details>
+  </div>
+</section>

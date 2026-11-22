@@ -24,7 +24,7 @@
     <div class="flow-step">
       <span class="step-no">Agent 3｜Architect &amp; Coder</span>
       <div class="step-title">架構師與重構專員</div>
-      <div class="step-desc">依藍圖把舊碼拆成 <strong>Vue 3.0 + TypeScript</strong> 前端與 <strong>Java / Spring Boot</strong> 後端服務。</div>
+      <div class="step-desc">依藍圖拆成 <strong>Vue 3.0 + TS</strong> 前端與 <strong>Spring Boot</strong> 後端（第 6 課起細分為獨立專員）。</div>
     </div>
     <div class="flow-step">
       <span class="step-no">Agent 4｜QA + 領域專家</span>
@@ -40,7 +40,7 @@
   <h4>1. 認識我們貫穿全 12 課的戰場：<code>TelcoOrder-Legacy</code></h4>
   <p>在真實電信業中，核心訂單系統往往跑了 10～15 年，累積超過 <strong>200 萬行程式碼、12,000 支程式</strong>。它的典型症狀是：</p>
   <ul>
-    <li><strong>檔案命名混亂且無文件</strong>：程式可能叫 <code>Ord001Action.java</code>、<code>CustActvBean.java</code> 或 <code>step2_check.jsp</code>——光看檔名根本猜不到哪支在管「5G 門號新申裝」。</li>
+    <li><strong>檔案命名混亂且無文件</strong>：程式可能叫 <code>Ord001Action.java</code>、<code>CustActvBean.java</code>、<code>step1_apply.jsp</code>（資格預檢入口）或 <code>step2_5g_apply.jsp</code>（資費送單頁）——光看檔名根本猜不到哪支在管「5G 門號新申裝」。</li>
     <li><strong>前後端緊密耦合</strong>：早期 JSP / Struts / jQuery 把畫面驗證、5G 資費折扣試算、甚至 SQL 查詢全混寫在同一個 3,000 行檔案裡。</li>
     <li><strong>資料庫跨模組共用</strong>：沒有明確 API 邊界，訂單模組直接讀寫庫存表 <code>SIM_INV</code> 與帳務表 <code>BILL_ACCT</code>。</li>
   </ul>
@@ -88,7 +88,7 @@
 </section>
 
 <section class="sec" id="sec-code">
-  <h3>💻 三、GitHub Copilot Desktop 實作練習（分析人員視角，零 Python）</h3>
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>legacy-entry-tracer</code>）</h3>
   <p class="muted">身為分析人員，你不需要自己寫任何 Python 或 Java 掃描程式！只要透過以下 4 步設定好 Copilot 規範、靜態追蹤 Skill 與只讀分析代理，就能直接用自然語言請 Copilot 從「畫面中文文字」一路追出完整程式清單。</p>
 
   <div class="code-pair">
@@ -132,7 +132,7 @@ description: "當分析人員只知道業務名稱或畫面上看到的中文按
       <h4>步驟 1｜掛載「順藤摸瓜靜態分析 Skill」與只讀代理</h4>
       <p>GitHub Copilot 原生支援 <code>.github/skills/&lt;skill-name&gt;/SKILL.md</code>！我們把分析人員「只知道中文畫面、不知道英文檔名」的痛點寫進 Skill，並搭配只讀的 <code>telco-analyst</code> 代理，讓 Copilot 自動幫你追蹤呼叫鏈。</p>
       <ul>
-        <li><strong>可搭配的開源靜態分析 Skill / MCP</strong>：GitHub 官方 <code>acquire-codebase-knowledge</code>、<code>GeRiY/callgraph</code>（函數呼叫圖 MCP）、或 <code>graphify</code>（AST 知識圖譜），第 2 課會教怎麼串接。</li>
+        <li><strong>後續進階擴充</strong>：第 2 課會進一步搭配靜態呼叫圖工具繪製完整相依地圖，其餘延伸 Skill 清單整理在下方「補充資料」。</li>
       </ul>
     </div>
   </div>
@@ -159,9 +159,9 @@ description: "當分析人員只知道業務名稱或畫面上看到的中文按
   </div>
 
   <div class="code-pair">
-    <pre><code>// 目標前端契約：src/types/activation.ts (Vue 3 + TypeScript)
+    <pre><code>// 目標前端契約：frontend/src/modules/fiveg-activation/types/activation.contract.ts
 export interface FiveGPlanOption {
-  planCode: string;       // 例如 "5G_1399_30M"
+  planCode: string;       // 例如 "5G_1399"
   monthlyFee: number;
   contractMonths: 24 | 30 | 36;
   deviceSubsidy: number;  // 手機專案補貼金額
@@ -207,7 +207,7 @@ public class FiveGActivationController {
       分析人員打開 GitHub Copilot Desktop，只提供畫面上看到的中文按鈕「5G 門號新申裝」與「雙證件檢核」，觸發 <code>legacy-entry-tracer</code> Skill。
     </div>
     <div class="trace-panel">
-      Copilot 先在 <code>messages_zh_TW.properties</code> 查到 Key <code>btn.5g.new.apply</code>，再追到 <code>step1_apply.jsp</code> → <code>Ord001Action.java</code> → <code>EligibilityServiceBean.java</code> → <code>SIM_INV</code> 資料表，把 12,000 支程式收斂出 180 支清單！
+      Copilot 先在 <code>messages_zh_TW.properties</code> 查到 Key <code>btn.5g.new.apply</code>，再追到 <code>step1_apply.jsp</code> / <code>step2_5g_apply.jsp</code> → <code>Ord001Action.java</code> → <code>CustEligibilityService.java</code> → <code>SIM_INV</code> 資料表，把 12,000 支程式收斂出 180 支清單！
     </div>
     <div class="trace-panel">
       <strong>SDLC 關鍵閘門 ①</strong>：分析人員與領域專家核對 Copilot 整理出的規則（例如確認：「欠費未滿 500 元是否允許門市先結清後當場申裝？」），修正並簽核後，文件才算定案！

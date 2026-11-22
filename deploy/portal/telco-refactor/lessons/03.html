@@ -1,0 +1,251 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位（閘門 ①）</h3>
+  <div class="one-liner">
+    第 3 課是整個 SDLC 重構最重要的起跑線：透過 <strong>OpenSpec（規格驅動開發）</strong>，讓只讀 Analyst Agent 分批閱讀第 2 課追出的 ~180 支程式，逆向還原《5G 門號新申裝架構規格書》與《需求分析文件》，並交由<strong>電信領域專家（SME）逐條核對簽核（閘門 ①）</strong>，未簽核絕不寫任何重構程式碼！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 為什麼分析人員一定要用 OpenSpec 而不是只把規格寫在聊天室？</strong><br>
+    在聊天視窗跟 AI 討論出來的需求，隔天換一個 Agent 或關掉視窗就全部蒸發了！<strong>OpenSpec（<code>Fission-AI/OpenSpec</code>）</strong> 強制把需求變成存放在 Git 裡的正式合約資料夾（<code>proposal.md</code> 提案緣由 ＋ <code>specs/</code> WHEN-THEN 行為驗收標準 ＋ <code>design.md</code> 技術設計 ＋ <code>tasks.md</code> 拆單清單）——<strong>人類專家看得懂、後續開發與測試 Agent 也能 100% 機器讀取對照</strong>！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">OpenSpec 1</span>
+      <div class="step-title">proposal.md 提案書</div>
+      <div class="step-desc">說明為什麼重構「5G 門號新申裝」、包含與不包含的範圍邊界（Non-Goals）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">OpenSpec 2</span>
+      <div class="step-title">specs/ 行為規格</div>
+      <div class="step-desc">用 <code>WHEN ... THEN ...</code> 條列每一條雙證件檢核、資費補貼與庫存鎖定規則。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">OpenSpec 3</span>
+      <div class="step-title">疑問清單（Open Questions）</div>
+      <div class="step-desc">把舊程式裡互相矛盾或過期的邏輯（如舊版免預繳常數）標出來問專家。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">SDLC 閘門 ①</span>
+      <div class="step-title">SME 專家正式簽核</div>
+      <div class="step-desc">領域專家確認哪些規則保留、哪些歷史包袱淘汰，簽核後成為唯一真相來源。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：分批消化 4.2 萬行舊碼，還原真實業務規格</h3>
+
+  <h4>1. 怎麼避免 180 支程式一次讀爆 Context Window？「分層切片摘要法」</h4>
+  <p>就算已經從 12,000 支縮小到 180 支程式（約 4.2 萬行），仍不建議在單一對話一次塞全部檔案。標準做法是依第 1 課拆出的 4 大業務環節分 4 批交給 <code>@telco-analyst</code> 閱讀，每批產出一份結構化子規格，最後合併進 OpenSpec：</p>
+  <div class="flow-grid">
+    <div class="flow-step"><span class="step-no">批次 A</span><div class="step-title">選號與雙證件檢核</div><div class="step-desc">讀取 35 支檔案 → 萃取出黑名單、年齡與門號數上限規則。</div></div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-step"><span class="step-no">批次 B</span><div class="step-title">5G 資費與手機綁約</div><div class="step-desc">讀取 55 支檔案 → 萃取出月租折扣、預繳抵扣與補貼表。</div></div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-step"><span class="step-no">批次 C</span><div class="step-title">門號與 SIM 鎖定</div><div class="step-desc">讀取 40 支檔案 → 萃取出鎖號 TTL 逾時與 eSIM 差異邏輯。</div></div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-step"><span class="step-no">批次 D</span><div class="step-title">開通與帳務建立</div><div class="step-desc">讀取 50 支檔案 → 萃取出 NCC 實名制與失敗沖銷規則。</div></div>
+  </div>
+
+  <h4 style="margin-top:18px">2. 逆向分析最常挖出的三類「電信隱藏地雷」</h4>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>隱藏地雷類型</th><th>5G 門號新申裝真實案例</th><th>分析人員與 SME 該怎麼處理？</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>魔術數字（Magic Numbers）</strong></td>
+          <td>舊 Java 寫著 <code>if (cnt &gt;= 5)</code> 或 <code>if (age &lt; 18)</code> 卻沒有任何註解。</td>
+          <td>請專家確認：單一身分證最多 5 個 5G 門號是現行法規還是舊限制？</td>
+        </tr>
+        <tr>
+          <td><strong>死碼與過期促銷（Dead Rules）</strong></td>
+          <td>程式裡留著「2020 年 5G 開台早鳥免預繳」的 <code>if</code> 分支。</td>
+          <td>標註進疑問清單，經領域專家簽核確認可移除，不要把垃圾搬進新系統！</td>
+        </tr>
+        <tr>
+          <td><strong>前後端規則打架</strong></td>
+          <td>舊 JSP <code>step1_apply.jsp</code> 寫滿 18 歲可線上申裝，後端 <code>Ord001Action.java</code> 卻還寫舊民法 20 歲門檻。</td>
+          <td>立刻回報專家拍板統一規則（依現行民法 18 歲），寫進 OpenSpec 規格。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>OpenSpec</code>）</h3>
+  <p class="muted">以下示範如何用 <strong>OpenSpec</strong> 把 5G 門號新申裝的逆向分析結果，轉成結構化、可簽核、且機器可讀的系統架構規格與需求分析文件。</p>
+
+  <div class="code-pair">
+    <pre><code># 在 GitHub Copilot Desktop 啟動 OpenSpec 規格提案：
+/opsx:propose 5g-new-activation
+
+# 產生的標準目錄結構：
+openspec/
+├── specs/                           # 正式簽核後的唯一真相來源
+└── changes/
+    └── 5g-new-activation/
+        ├── proposal.md              # 重構範圍與不做的清單 (Non-Goals)
+        ├── specs/
+        │   ├── eligibility.md       # 雙證件與黑名單檢核規格
+        │   ├── pricing.md           # 5G 資費與預繳計算規格
+        │   └── activation-flow.md   # 庫存鎖定與開通規格
+        ├── design.md                # 現況＋目標架構（第 5 課深化）
+        └── tasks.md                 # 後續重構任務清單</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜建立 OpenSpec 變更提案資料夾</h4>
+      <p>下達 <code>/opsx:propose 5g-new-activation</code>，讓所有分析文件都有固定家園與版本控管（Git PR 審查），徹底告別散落各處的 Word 檔與過期簡報。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 貼給 Copilot Desktop（@telco-analyst 模式，批次 A 閱讀）：
+
+請讀取 `docs/5g-dependency-map.md` 中「批次 A：選號與雙證件檢核」相關的 35 支檔案，
+將所有實際存在於程式碼裡的檢核邏輯，依照 OpenSpec WHEN-THEN 格式寫入
+`openspec/changes/5g-new-activation/specs/eligibility.md`。
+
+規則要求：
+1. 每條規則必須附上來源檔名與行號（證據可追溯，嚴禁憑空猜測）。
+2. 若發現前端 JSP 與後端 Java 規則不一致，或看到疑似過期的促銷常數，
+   請獨立集中列在文末的「⚠️ 待電信領域專家（SME）裁決清單」。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜指派只讀 Analyst Agent 分批逆向萃取規格</h4>
+      <p>要求 AI「每條規則必附來源檔名與行號」是杜絕幻覺的黃金法則！如果 AI 說某個條件需要查黑名單，領域專家跟工程師一點就能回頭對照舊程式。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 產出範例：openspec/changes/5g-new-activation/specs/eligibility.md
+
+### Requirement: 5G 門號新申裝資格與雙證件檢核
+系統於接受 5G 新申裝前，須依序檢核客戶年齡、欠費黑名單與既有門號總數。
+
+#### Scenario: 成年自然人且無欠費（正常通過）
+- WHEN 申請人年滿 18 歲（來源：CustEligibilityService.java:L142）
+- AND 聯徵與本公司欠費黑名單回傳狀態為 CLEAR（來源：BlacklistDao.java:L88）
+- AND 名下有效門號數 &lt; 5（來源：CustEligibilityService.java:L168）
+- THEN 檢核通過，允許進入「5G 資費與手機綁約選擇」步驟。
+
+#### Scenario: 欠費黑名單命中（攔截退件）
+- WHEN 黑名單回傳狀態為 ARREARS_OVERDUE
+- THEN 立即阻擋申裝，回傳錯誤碼 E-ELIG-002 與門市提示訊息（不可洩漏細節）。
+
+### ⚠️ 待電信領域專家（SME）裁決清單
+1. [矛盾] `step1_apply.jsp:L95` 寫滿 18 歲可線上辦，但 `Ord001Action.java:L210` 仍檢查 20 歲 → 請確認是否統一改為 18 歲？
+2. [疑死碼] `Ord001Action.java:L305` 含有 `PROMO_2020_EARLY_BIRD` 免預繳特例 → 是否可於重構時正式廢除？</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜產出人類與 AI 雙向可讀的 WHEN-THEN 規格書</h4>
+      <p>看看這份檔案的威力：<strong>領域專家不需要看一行 Java 程式碼</strong>，只要看清楚的 <code>WHEN / THEN</code> 場景與底部的 2 題裁決清單就能簽字確認；而且下一課的 Testing Agent 可以直接拿每一個 <code>Scenario</code> 寫出對應的 JUnit 測試！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 在 GitHub Pull Request 進行「SDLC 閘門 ①」領域專家簽核留言範本：
+
+## 領域專家（SME）裁決與簽核紀錄
+- 疑問 1（年齡門檻）：確認依現行民法統一為「年滿 18 歲」，未滿 18 歲改轉門市法定代理人流程（E-ELIG-004）。
+- 疑問 2（2020 早鳥免預繳）：確認已過期 6 年，核准於新系統移除此死碼分支。
+- 簽核狀態：✅ APPROVED（核准進入第 4 課特徵測試與第 5 課目標架構設計）</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜在 Git PR 留下可稽核的專家簽核紀錄</h4>
+      <p>把領域專家的裁決直接更新回 <code>openspec/changes/5g-new-activation/specs/</code> 並透過 PR 簽核留痕。從這一刻起，後續所有的 Vue 3 前端、Spring Boot 後端與測試程式都以這份簽核規格為最高指導原則。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="OpenSpec 規格逆向還原與簽核模擬器">
+    <strong>🔎 互動式 SDLC 閘門 ① 模擬器：看 OpenSpec 如何把舊程式變成簽核規格</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 啟動提案</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 分批逆向萃取</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 抓出矛盾問專家</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. SME 簽核鎖定</button>
+    </div>
+    <div class="trace-panel active">
+      分析人員執行 <code>/opsx:propose 5g-new-activation</code>，在 Repo 建立標準化的 <code>openspec/changes/5g-new-activation/</code> 提案目錄。
+    </div>
+    <div class="trace-panel">
+      <code>@telco-analyst</code> 分 4 批次（每批 35～55 支檔）讀取 5G 新申裝舊碼，把所有檢核與計價邏輯寫成附行號證據的 <code>WHEN-THEN</code> 規格。
+    </div>
+    <div class="trace-panel">
+      AI 主動揪出 JSP 寫 18 歲、Java 寫 20 歲的跨層矛盾，以及過期 6 年的 2020 早鳥免預繳死碼，整理成裁決表給電信領域專家。
+    </div>
+    <div class="trace-panel">
+      領域專家在 PR 逐條裁決並按 Approve！<strong>SDLC 閘門 ① 通過</strong>，團隊正式取得一份無歧義、可測試的《5G 門號新申裝需求與現況架構規格書》。
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ SDLC 閘門 ① 領域專家正式簽核檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>每條規則有證據</strong>：規格書裡的每條檢核與計算公式都附帶 Legacy 原始檔名與行號，無 AI 腦補。</li>
+      <li>[ ] <strong>例外情境完整</strong>：已涵蓋「未成年法定代理人」「外籍居留證」「門號已滿 5 門」「黑名單欠費」「企業統編戶」五大例外。</li>
+      <li>[ ] <strong>死碼與矛盾已裁決</strong>：所有疑問清單項目皆已由業務端明確拍板「保留」「修正」或「淘汰」。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用規格與需求分析 Skill</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>來源</th><th>與 OpenSpec 的互補定位</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Superpowers (<code>brainstorming</code>)</strong></td>
+            <td><code>obra/superpowers</code></td>
+            <td>在寫規格前用蘇格拉底式單題提問釐清模糊需求，強制沒簽核 <code>*-spec.md</code> 就不准寫碼（<code>&lt;HARD-GATE&gt;</code>）。</td>
+          </tr>
+          <tr>
+            <td><strong>GitHub Spec Kit</strong></td>
+            <td>GitHub 官方開源套件</td>
+            <td>同樣主打 Spec-Driven Development，內建憲法文件（Constitution）與多步驟計畫生成，與 Copilot 原生整合度高。</td>
+          </tr>
+          <tr>
+            <td><strong>Kiro / EARS 需求語法</strong></td>
+            <td>AWS / 需求工程標準</td>
+            <td>用 <code>WHEN / IF / WHILE / THE SYSTEM SHALL</code> 撰寫零歧義需求句型，非常適合套用在電信合規文件。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>SDD (Spec-Driven Dev)</strong>規格驅動開發：先寫並簽核機器可讀的行為規格，再動手寫測試與程式碼。</div>
+      <div class="term-card"><strong>OpenSpec</strong>以 <code>proposal / specs / design / tasks</code> 管理變更規格的開源 AI 協作框架。</div>
+      <div class="term-card"><strong>WHEN-THEN Scenario</strong>行為導向驗收句型，同時能給領域專家審核與測試工程師寫自動化測試。</div>
+      <div class="term-card"><strong>Non-Goals (排除範圍)</strong>在提案書明確寫出「這次不做什麼」，防止 AI 順手亂改其他模組。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 已經把 12,000 支程式縮成 180 支了，為什麼第 3 課還要再拆成 A/B/C/D 四批次交給 Analyst Agent 讀？</summary>
+      <div class="quiz-ans">因為 180 支程式仍有約 4.2 萬行，若一次全塞進同一個對話容易觸發 Context Rot 導致漏抓細節；依 4 大業務環節分批閱讀，精準度最高且便於對應不同領域專家分別審核。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 要求 Analyst Agent 在每條規格旁附上「來源檔名與行號」的目的是什麼？</summary>
+      <div class="quiz-ans">建立 100% 可追溯證據鏈，防止 LLM 憑常識腦補電信規則；當發現前後端矛盾（例如 18 歲 vs 20 歲）時，能立刻拿出確切行號請專家裁決。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 逆向分析時發現老系統裡有一段「2020 年早鳥免預繳」的程式碼，應該原封不動搬到 Spring Boot 嗎？</summary>
+      <div class="quiz-ans">不應該直接搬！應該列在「待領域專家裁決清單」中確認是否早已下架，經專家書面同意後在新系統乾淨移除，避免把歷史垃圾帶進新架構。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. OpenSpec 產出的 <code>specs/*.md</code> 為什麼同時對分析人員與開發 Agent 都有用？</summary>
+      <div class="quiz-ans">因為它使用結構化白話（<code>WHEN ... THEN ...</code>），沒有複雜語法，領域專家看得懂並能簽核，而後續的 Testing Agent 與 Coding Agent 也能直接依此產出 JUnit 測試與 Spring Boot 邏輯。</div>
+    </details>
+  </div>
+</section>

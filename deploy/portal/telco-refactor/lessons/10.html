@@ -1,0 +1,241 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位</h3>
+  <div class="one-liner">
+    當多台 Agent 同時寫出大量 Spring Boot 與 Vue 3 PR 時，人類審查員很容易看走眼！第 10 課讓唯讀的 <strong><code>@telco-qa</code> 審查專員</strong>搭配 <strong>GitHub Actions 自動化閘門</strong> 與 <strong>dependency-graph 影響半徑評估</strong>，自動幫電信團隊抓出「個資未遮罩、N+1 慢查詢、忘記樂觀鎖、TypeScript 偷用 <code>any</code>」四大高危地雷！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 「AI 寫的程式碼，不要只用肉眼審，要用另一位獨立的 AI QA＋確定性工具來審！」</strong><br>
+    就像銀行出納與稽核必須完全分離：Coding Agent 負責快速把功能做出來；但每次發起 Pull Request（PR）時，我們啟動獨立、只讀、完全沒看過前面開發心路的 <code>@telco-qa</code>，配合確定性的編譯／型別檢查與電信資安清單逐項把關，讓地雷在合併前就當場攔截！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">抓地雷 1｜資安個資</span>
+      <div class="step-title">身分證與雙證件遮罩</div>
+      <div class="step-desc">掃描 Java Log 與 Vue <code>console.log</code>，禁印明文 <code>idNumber</code> 或證件影像 URL。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">抓地雷 2｜效能瓶頸</span>
+      <div class="step-title">Spring Data JPA N+1</div>
+      <div class="step-desc">揪出查詢 5G 優惠方案列表時在迴圈裡打了 50 次資料庫的 N+1 慢查詢。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">抓地雷 3｜併發安全</span>
+      <div class="step-title">SIM_INV 樂觀鎖漏失</div>
+      <div class="step-desc">確認凡是更新門號與 SIM 卡狀態的方法都有 <code>@Version</code> 保護，無超賣缺口。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">抓地雷 4｜前端型別</span>
+      <div class="step-title">Vue 3 strict &amp; no-any</div>
+      <div class="step-desc">透過 <code>vue-tsc --noEmit</code> 強制檢查所有 API 回應皆吻合 OpenAPI 合約型別。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：看懂 QA Agent 的「影響半徑（Blast Radius）」報告</h3>
+
+  <h4>1. 什麼是影響半徑（Blast Radius）評估？</h4>
+  <p>改了一支共用的 <code>CustomerValidationUtil.java</code>，結果在 PR 看起來只有 3 行異動；但因為我們有第 2 課建立的相依圖譜，<strong>QA Agent ＋ <code>dependency-graph</code></strong> 會主動警示：「⚠️ 注意！這個工具同時被 5G 新申裝與固網移機共 14 支程式依賴，請補跑跨模組回歸測試！」</p>
+
+  <h4>2. 5G 門號新申裝 PR 上線前「確定性 vs AI 審查」雙層把關表</h4>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>把關層次</th><th>執行者</th><th>檢查什麼？</th><th>失敗時怎麼辦？</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Layer 1｜確定性 CI 工具</strong></td>
+          <td>GitHub Actions</td>
+          <td>Maven <code>mvn test</code>、JUnit 特徵測試、前端 <code>vue-tsc --noEmit</code> 與 <code>vitest</code>。</td>
+          <td>直接鎖住 PR 的 Merge 按鈕，紅燈絕不允許合併！</td>
+        </tr>
+        <tr>
+          <td><strong>Layer 2｜語意與資安 QA Agent</strong></td>
+          <td><code>@telco-qa</code> + Superpowers 審查</td>
+          <td>檢查 OpenSpec 業務遺漏、N+1 迴圈查詢、Log 洩漏身分證明文與影響半徑。</td>
+          <td>將高風險阻塞項留言在 PR 上，退回給 Coding Agent 修復後再審。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>Superpowers Review + CI PR Gate</code>）</h3>
+  <p class="muted">本課演練如何指揮 <code>@telco-qa</code> 在合併 PR 前抓出實際的電信資安與效能地雷，並寫出強制擋下紅燈 PR 的 GitHub Actions 設定。</p>
+
+  <div class="code-pair">
+    <pre><code># 貼給 Copilot Desktop（@telco-qa 模式，對照 PR 差異檔進行審查）：
+
+請依 Superpowers 兩階段審查規範與 `.github/agents/telco-qa.agent.md` 清單，
+審查本次「5G 門號新申裝 Wave 3」PR 變更，並用台灣繁體中文產出結構化審查報告：
+1. 【資安紅線】是否有 Log 印出明文 `idNumber`、客戶地址或雙證件 Token？
+2. 【資料庫效能】Spring Data JPA 是否有迴圈內查詢造成的 N+1 問題？`SIM_INV` 更新是否有樂觀鎖？
+3. 【前端強型別】Vue 3 `.vue` 與 `.ts` 是否有偷偷寫 `any` 或 `@ts-ignore` 繞過檢查？
+4. 【影響半徑】若觸碰共用檔案，列出所有受影響的上下游模組名稱。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜啟動獨立 QA 審查專員（與寫碼專員分離）</h4>
+      <p>這個審查對話必須開一個<strong>全新乾淨的視窗</strong>執行，不帶入寫碼時的對話歷史，讓 <code>@telco-qa</code> 完全以第三方稽核官視角找碴。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// QA Agent 實際抓出的 2 個真實 PR 漏洞範例（修復前 vs 修復後）：
+
+// ❌ 審查抓出漏洞 A：Log 印出明文身分證字號（違反電信個資法）
+log.info("開始預檢 5G 申裝客戶: idNumber={}", req.idNumber());
+
+// ✅ QA 退回修正後：強制套用 MaskingUtil
+log.info("開始預檢 5G 申裝客戶: idNumber={}", MaskingUtil.maskId(req.idNumber()));
+
+// ❌ 審查抓出漏洞 B：Vue 3 前端偷偷用 any 避開 TypeScript 檢查
+const submitResult = ref&lt;any&gt;(null)
+
+// ✅ QA 退回修正後：對齊 OpenAPI 強型別合約
+const submitResult = ref&lt;ActivationReceipt | null&gt;(null)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜看懂 QA Agent 抓到的典型地雷</h4>
+      <p>AI 寫程式為了求快，常會不自覺在測試階段把整個 <code>req.idNumber()</code> 印進 Log，或在 TypeScript 偷寫 <code>any</code>！有了 <code>@telco-qa</code> 把關，這些地雷在合併前就會立刻被揪出來退件重寫。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 壓縮 N+1 慢查詢：PlanCatalogRepository.java（使用 @EntityGraph 一次撈齊）
+public interface PlanCatalogRepository extends JpaRepository&lt;FiveGPlanEntity, String&gt; {
+
+    @EntityGraph(attributePaths = {"bundleDevices", "vipDiscounts"})
+    List&lt;FiveGPlanEntity&gt; findByActiveTrueAndNetworkType(String networkType);
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜修復 Spring Data JPA 的 N+1 資料庫風暴</h4>
+      <p>當門市畫面載入 20 個 5G 資費並列出搭配手機時，若沒加 <code>@EntityGraph</code>，Spring 會打 1 + 20 = 21 次資料庫！QA Agent 審查出 N+1 後加上它，瞬間壓縮成 1 次 JOIN 查詢，效能飆升 10 倍。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 檔案路徑：.github/workflows/telco-5g-pr-gate.yml（確定性 CI 品質閘門）
+name: 5G-Activation-PR-Gate
+on: [pull_request]
+jobs:
+  backend-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd backend &amp;&amp; mvn verify  # 含 JUnit 特徵測試與 ArchUnit 檢查
+  frontend-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd frontend &amp;&amp; npm ci &amp;&amp; npx vue-tsc --noEmit &amp;&amp; npm run test:unit</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜把品質關卡寫進 GitHub Actions（硬性阻擋）</h4>
+      <p>把後端 Maven 測試、前端 <code>vue-tsc --noEmit</code> 型別檢查與 Vitest 全自動化掛到 PR 必過檢查，任何人（包含 AI Agent）都不可能繞過紅燈合併進主線。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="QA Agent 與 CI 閘門把關模擬器">
+    <strong>🔎 互動式 QA PR 把關模擬器：點按 1～4 步看地雷如何被層層攔截</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 開發完成發 PR</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. CI 跑編譯與測試</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. @telco-qa 抓地雷</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 修復後綠燈放行</button>
+    </div>
+    <div class="trace-panel active">
+      Coding Agent 完成 5G 新申裝功能並開啟 Pull Request，準備合進重構主分支。
+    </div>
+    <div class="trace-panel">
+      GitHub Actions 先跑確定性檢查：後端 <code>mvn verify</code> 通過 30 條特徵測試，但前端 <code>vue-tsc --noEmit</code> 與 QA 檢查準備接手。
+    </div>
+    <div class="trace-panel">
+      <code>@telco-qa</code> 發現 <code>PrecheckService</code> 印出了未遮罩身分證號，且資費查詢有 N+1 查詢風險 → 自動將 PR 標為 <strong>Request Changes</strong> 阻擋合併！
+    </div>
+    <div class="trace-panel">
+      補上 <code>MaskingUtil.maskId()</code> 與 <code>@EntityGraph</code> 後重推，確定性 CI 全綠＋<code>@telco-qa</code> 核發 <strong>PASS</strong>，安全進入第 11 課影子流量實戰！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ 本課（第 10 課）資安合規與 QA 領域專家檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>電信個資法合規</strong>：確認所有 Log 檔案、錯誤追蹤面板與截圖畫面中，身分證字號、居留證號與雙證件影像連結皆已 100% 遮罩。</li>
+      <li>[ ] <strong>影響半徑受控</strong>：PR 修改未意外波及未重構的其他業務（如固網、漫遊），若有觸及共用元件已完成跨模組測試。</li>
+      <li>[ ] <strong>PR 品質門檻強制啟用</strong>：GitHub 分支保護規則已設為「CI 全綠＋審查通過才可 Merge」。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用資安掃描與自動化審查 Skill / 工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>專長領域</th><th>如何強化本課 PR 把關？</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>GitHub CodeQL</strong></td>
+            <td>深度語意資安掃描</td>
+            <td>自動偵測 SQL Injection、不安全反序列化與機密路徑暴露，直接標註在 GitHub PR 行號上。</td>
+          </tr>
+          <tr>
+            <td><strong>SonarQube MCP</strong></td>
+            <td>程式碼異味與技術債度量</td>
+            <td>讓 Copilot 直接讀取專案圈複雜度（Cyclomatic Complexity）與測試覆蓋率，量化改善成果。</td>
+          </tr>
+          <tr>
+            <td><strong>OWASP Dependency-Check</strong></td>
+            <td>第三方套件 CVE 漏洞掃描</td>
+            <td>檢查 Maven <code>pom.xml</code> 與 Vue <code>package.json</code> 是否誤用含有已知漏洞的開源套件。</td>
+          </tr>
+          <tr>
+            <td><strong>ArchUnit</strong></td>
+            <td>Java 套件邊界自動化斷言</td>
+            <td>寫成 JUnit 測試強制執行架構規範，只要有人違法讓 Domain 引用 Controller 立刻編譯期級失敗。</td>
+          </tr>
+          <tr>
+            <td><strong>OpenSpec（規格合規核對）</strong></td>
+            <td>QA 審查對照基線</td>
+            <td><code>@telco-qa</code> 在 Review PR 時逐條比對 OpenSpec <code>specs/</code>，確認未漏掉任何例外條件與錯誤碼。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Blast Radius (影響半徑)</strong>改動某一支程式時，可能連帶受波及的所有上下游模組範圍。</div>
+      <div class="term-card"><strong>N+1 Query 問題</strong>抓 1 筆主清單後在迴圈打了 N 次資料庫，是造成門市畫面卡頓的常見元兇。</div>
+      <div class="term-card"><strong>PII Masking (個資遮罩)</strong>對身分證字號等敏感個資強制隱碼（如 <code>A12****789</code>），嚴禁進 Log。</div>
+      <div class="term-card"><strong>CI Quality Gate</strong>自動化品質閘門：編譯、型別、測試未通過時在平台強制鎖死合併按鈕。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼建議用一個「全新乾淨對話」呼叫 <code>@telco-qa</code> 來審查剛寫完的程式？</summary>
+      <div class="quiz-ans">因為原來寫程式的對話充滿「自己為何這樣寫的辯護合理化假設」；開新視窗且只讀 OpenSpec 與 Diff 的獨立 QA Agent 才會客觀發現遺漏條件與個資盲點。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 前端 Vue 3 的 TypeScript 如果被 AI 偷寫成 <code>any</code> 會帶來什麼風險？</summary>
+      <div class="quiz-ans"><code>any</code> 會關閉整個 TypeScript 編譯期保護，讓前後端欄位名拼錯（例如把 <code>msisdn</code> 寫成 <code>misdn</code>）溜過測試直到線上才報錯。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 為什麼 CI 上既要跑確定性的 Maven / vue-tsc，又要再加 AI <code>@telco-qa</code>？</summary>
+      <div class="quiz-ans">確定性工具抓語法、型別與寫好的單元測試；AI QA 則擅長抓語意與規範風險（例如「這個 Log 印出了身分證字號」或「這裡違反了 OpenSpec 某條例外規格」），兩者互補缺一不可。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 審核通過所有單元測試與 QA Review 後，就能直接把全台灣 5G 新申裝流量 100% 切過去新系統嗎？</summary>
+      <div class="quiz-ans">還不夠！測試資料畢竟是模擬的，上線前必須先經過第 11 課的「真實線上影子流量（Shadow Traffic）雙跑比對」，證實真實訂單也零差異才放行！</div>
+    </details>
+  </div>
+</section>

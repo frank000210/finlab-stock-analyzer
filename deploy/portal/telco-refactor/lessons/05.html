@@ -1,0 +1,249 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位（閘門 ②）</h3>
+  <div class="one-liner">
+    有了專家簽核的現況規格（第 3 課）與特徵測試（第 4 課），第 5 課進入架構設計核心：運用 <strong>DDD 限界上下文（Bounded Context）</strong> 與 <strong>OpenSpec <code>design.md</code></strong>，把「5G 門號新申裝」拆解成 4 個職責清楚的 <strong>Spring Boot</strong> 領域模組與 <strong>Vue 3 + TypeScript</strong> 強型別 API 合約，交由專家與架構師把守 <strong>SDLC 閘門 ②</strong>！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 為什麼不能只是「把 6,400 行舊 Java 原封不動搬進 Spring Boot」？</strong><br>
+    那只是「把一坨舊義大利麵搬進新碗裡」（分散式大泥球）！真正的架構重構是把原本混在一起的四件事拆乾淨：<strong>① 流程編排歸編排、② 5G 資費計價歸計價、③ 門號庫存歸庫存、④ 外部開通歸開通</strong>。拆乾淨後，未來行銷部每週改 5G 促銷價，只需動「計價模組」，完全不會波及門號鎖定與開通！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">限界上下文 1</span>
+      <div class="step-title">Activation Orchestrator</div>
+      <div class="step-desc">新申裝主流程編排：管理訂單狀態機（草稿 → 預檢 → 鎖號 → 開通完成）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">限界上下文 2</span>
+      <div class="step-title">FiveG Pricing Engine</div>
+      <div class="step-desc">5G 資費與綁約計價：純無狀態計算引擎，處理月租、手機補貼與預繳規則。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">限界上下文 3</span>
+      <div class="step-title">Number Inventory</div>
+      <div class="step-desc">門號（MSISDN）與 SIM（ICCID）庫存鎖定，專職處理高併發防超賣。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">限界上下文 4</span>
+      <div class="step-title">Telecom Gateway (ACL)</div>
+      <div class="step-desc">防腐層外接網關：統一隔離黑名單、NCC 實名制、核心網開通與舊帳務介面。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：先定前後端合約（Contract-First），再分頭平行開發</h3>
+
+  <h4>1. 什麼是 Contract-First（合約優先）？為何是多 Agent 協作的關鍵？</h4>
+  <p>如果讓前端 Agent 自己猜欄位叫 <code>phoneNo</code>，後端 Spring Boot Agent 卻寫成 <code>msisdn</code>，兩邊整合時一定大撞車！在 SDLC 閘門 ②，我們要求 Architect Agent 先產出 <strong>OpenAPI 3.0 YAML 規格</strong>，再由同一份合約自動對應出 <strong>Java Record DTO</strong> 與 <strong>Vue 3 TypeScript Interface</strong>，確保前後端與領域專家對每一個欄位零歧義！</p>
+
+  <h4>2. 5G 門號新申裝模組拆分優先順序（風險由低到高）</h4>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>拆解波次</th><th>目標模組</th><th>變更頻率 / 風險</th><th>對應後續實作課次</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Wave 1（暖身第一刀）</strong></td>
+          <td>選號清單與雙證件資格預檢（唯讀為主）</td>
+          <td>高頻查詢 / 低風險（不改核心帳務）</td>
+          <td>第 7 課（絞殺榕模式初體驗）</td>
+        </tr>
+        <tr>
+          <td><strong>Wave 2（核心價值）</strong></td>
+          <td>5G 資費與手機綁約試算引擎</td>
+          <td>行銷每週改規則 / 高複雜度（已有 30 條特徵測試保護）</td>
+          <td>第 8 課（多 Agent 策略模式攻堅）</td>
+        </tr>
+        <tr>
+          <td><strong>Wave 3（高併發與外部介接）</strong></td>
+          <td>門號庫存鎖定 ＋ NCC／帳務開通防腐層</td>
+          <td>高一致性要求（需樂觀鎖＋Saga 補償）</td>
+          <td>第 9 課（Git Worktree 平行重構）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>OpenSpec design.md</code>）</h3>
+  <p class="muted">本課實作如何驅動 Architect Agent 產出 <code>openspec/changes/5g-new-activation/design.md</code>、OpenAPI 3.0 合約，以及精準對齊的 Java / TypeScript 型別定義。</p>
+
+  <div class="code-pair">
+    <pre><code># 貼進 GitHub Copilot Desktop（@telco-architect 模式）：
+
+請根據已簽核的 `openspec/changes/5g-new-activation/specs/*.md` 與 `docs/5g-dependency-map.md`，
+撰寫 `openspec/changes/5g-new-activation/design.md` 與 OpenAPI 3.0 合約（`contracts/5g-activation-api.yaml`）：
+
+1. 將 5G 門號新申裝切分為 4 個 DDD Bounded Context，嚴格禁止跨模組直接 JOIN 對方資料表。
+2. 設計 Spring Boot 3 分層套件結構（api / application / domain / infrastructure）。
+3. 設計 Vue 3 + TypeScript 前端目錄結構（views / composables / stores / types），並與 OpenAPI 欄位 100% 一致。
+4. 標明新舊系統共存期間的「防腐層（ACL）」介面與 Wave 1～3 拆分順序。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜下達架構設計規格指令</h4>
+      <p>特別加上「嚴禁跨模組直接 JOIN 對方資料表」這條紅線，防止 AI 為了圖方便又把舊系統的資料表耦合壞習慣帶進新的 Spring Boot 專案！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 產出範例：contracts/5g-activation-api.yaml (OpenAPI 3.0 片段)
+paths:
+  /api/v1/5g/activations/quote:
+    post:
+      summary: 計算 5G 新申裝月租、預繳與手機專案價
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [planCode, contractMonths, isVip]
+              properties:
+                planCode: { type: string, example: "5G_1399" }
+                contractMonths: { type: integer, enum: [24, 30, 36] }
+                isVip: { type: boolean }
+      responses:
+        "200":
+          description: 試算成功（含預繳與專案補貼明細）</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜鎖定前後端唯一的 OpenAPI 3.0 合約</h4>
+      <p>合約裡用 <code>enum: [24, 30, 36]</code> 鎖死合約期別，不只後端 Spring Boot 會自動驗證，前端 Vue 3 也能直接產生完全相同的 TypeScript 聯合型別，零溝通誤差！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 後端標準分層結構（Java 21 + Spring Boot 3）
+com.telco.order.fiveg
+├── api/
+│   ├── FiveGActivationController.java     // 只管 HTTP 與 @Valid
+│   └── dto/PricingQuoteRequest.java       // Java Record 不可變 DTO
+├── application/
+│   └── FiveGActivationUseCase.java        // 串接預檢→計價→鎖號流程
+├── domain/
+│   ├── model/FiveGOrder.java              // 核心領域模型與狀態機
+│   └── policy/FiveGPricingPolicy.java     // 純 Java 計價規則（無 Spring 依賴）
+└── infrastructure/
+    ├── legacy/LegacySimInvAclClient.java  // 防腐層：對接舊系統 SIM_INV
+    └── persistence/FiveGOrderRepo.java</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜Spring Boot 乾淨分層（Domain 零污染）</h4>
+      <p>注意看 <code>domain/policy/FiveGPricingPolicy.java</code>——把核心電信計價規則抽成純 Java 物件，不依賴資料庫也不依賴舊 Servlet！以後第 4 課的 30 條特徵測試能在 <strong>0.2 秒內</strong> 跑完！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 前端標準結構（Vue 3.0 + TypeScript + Pinia）
+frontend/src/modules/fiveg-activation/
+├── types/activation.contract.ts     // 100% 對齊 OpenAPI 3.0
+├── api/activationApi.ts             // 封裝 Axios/Fetch 呼叫 Spring Boot
+├── stores/useActivationStore.ts     // Pinia 管理 4 步驟表單與鎖號倒數
+├── composables/usePricingQuote.ts   // 響應式試算邏輯（含 debounce）
+└── views/FiveGActivationWizard.vue  // 步驟條精靈畫面（選號→資費→確認）</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜Vue 3 + TypeScript 模組化前端設計</h4>
+      <p>把原本塞在 3,000 行 JSP 裡的畫面與狀態拆乾淨：API 合約放 <code>types/</code>、跨步驟資料放 Pinia <code>stores/</code>、商業呼叫放 <code>composables/</code>，畫面檔乾淨易維護。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="SDLC 閘門 2 架構設計模擬器">
+    <strong>🔎 互動式 SDLC 閘門 ② 模擬器：從 DDD 拆分到專家架構拍板</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 切分 4 個上下文</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 鎖定 OpenAPI 合約</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 排定 Wave 1~3</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. SME 與架構師簽核</button>
+    </div>
+    <div class="trace-panel active">
+      Architect Agent 依據第 2 課 CRUD 矩陣與第 3 課 OpenSpec，將 5G 新申裝切分為「編排、計價、庫存、外部網關」4 個限界上下文。
+    </div>
+    <div class="trace-panel">
+      產出 <code>contracts/5g-activation-api.yaml</code>，鎖死前後端所有欄位名稱（如 <code>msisdn</code>、<code>iccid</code>、<code>contractMonths</code>）與錯誤碼格式。
+    </div>
+    <div class="trace-panel">
+      擬定風險遞增的 3 波拆解計畫：先做唯讀預檢（Wave 1）→ 再攻計價引擎（Wave 2）→ 最後做高併發鎖號與開通（Wave 3）。
+    </div>
+    <div class="trace-panel">
+      <strong>SDLC 閘門 ② 通過</strong>：架構師確認分層與防腐層隔離、領域專家確認拆分優先序不影響現行門市營運，正式核准進入第 6 課與實作期！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ SDLC 閘門 ② 架構師與領域專家審核檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>錯誤碼業務對齊</strong>：OpenAPI 定義的錯誤碼（<code>E-ELIG-002</code> 黑名單、<code>E-INV-001</code> 門號已被他人選走）是否皆有清楚的門市中文引導文案？</li>
+      <li>[ ] <strong>漸進上線零停機</strong>：Wave 1～3 每波上線都有獨立 Feature Flag，發生異常時 10 秒內可切回舊系統。</li>
+      <li>[ ] <strong>資料主權清楚</strong>：明確標示哪些資料由新 Spring Boot 服務寫入、哪些仍透過防腐層（ACL）讀寫 Legacy Oracle。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用架構設計與合約 Skill / 工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>適用範圍</th><th>核心優勢</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OpenAPI TypeScript Generator</strong></td>
+            <td>前端型別自動化</td>
+            <td>直接由 <code>5g-activation-api.yaml</code> 自動生成 Vue 3 TypeScript 介面，零手抄錯誤。</td>
+          </tr>
+          <tr>
+            <td><strong>C4 Model + Mermaid Skill</strong></td>
+            <td>企業架構圖表</td>
+            <td>標準化繪製 Context → Container → Component 三層架構圖，最受技術主管與領域專家歡迎。</td>
+          </tr>
+          <tr>
+            <td><strong>ADR (Architecture Decision Record)</strong></td>
+            <td>架構決策留痕</td>
+            <td>記錄「為什麼選單體模組化而非一次拆 20 個微服務」等關鍵取捨，避免半年後重蹈覆轍。</td>
+          </tr>
+          <tr>
+            <td><strong>Superpowers（<code>writing-plans</code>）</strong></td>
+            <td>微任務開發排程</td>
+            <td>把本課定案的 <code>design.md</code> 切分為每項 2～5 分鐘可測試的實作任務，預備交給第 7～9 課執行。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Bounded Context</strong>DDD 限界上下文：明確劃定業務詞彙與資料所有權的獨立邊界。</div>
+      <div class="term-card"><strong>Contract-First</strong>合約優先：先定好 OpenAPI 規格，前端 Vue 3 與後端 Spring Boot 再平行施工。</div>
+      <div class="term-card"><strong>ACL (防腐層)</strong>Anti-Corruption Layer：隔離新系統與舊系統髒資料格式的轉譯保護層。</div>
+      <div class="term-card"><strong>Domain Layer</strong>核心領域層：不綁死資料庫與框架的純商業規則層，最易測試與維護。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼在重構 5G 新申裝時，要特別把「5G 資費計價」跟「門號庫存鎖定」拆成兩個獨立限界上下文？</summary>
+      <div class="quiz-ans">因為兩者變更頻率與技術特性完全不同：資費計價隨行銷活動每週都在改但屬純運算；門號庫存規則穩定但面臨極高併發鎖定需求。拆開後才能各自演化互不干擾。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. Contract-First（先定 OpenAPI 3.0）對多 Agent 平行開發有什麼幫助？</summary>
+      <div class="quiz-ans">前端 Vue 3 Agent 與後端 Spring Boot Agent 只要對齊同一份 YAML 合約就能同時開工，不會出現欄位命名不一、型別錯誤或整合大撞車。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 防腐層（ACL）在電信重構過渡期扮演什麼角色？</summary>
+      <div class="quiz-ans">當舊系統的 <code>SIM_INV</code> 資料表還不能立刻搬走時，ACL 負責把舊表晦澀的欄位代號（如 <code>STS_CD='02'</code>）翻譯成新系統乾淨的語意（<code>NumberStatus.RESERVED</code>），不讓舊債污染新碼。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 為什麼 Wave 1 第一刀選擇「選號與資格預檢」，而不是一上來就先拆最複雜的「開通與帳務」？</summary>
+      <div class="quiz-ans">預檢模組偏向唯讀查詢、不直接動帳務金流，風險最低，最適合拿來驗證團隊的 Vue 3 + Spring Boot 部署管線、Feature Flag 與監控告警機制。</div>
+    </details>
+  </div>
+</section>

@@ -1,0 +1,268 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位</h3>
+  <div class="one-liner">
+    老舊電信系統最可怕的不是程式碼醜，而是「沒有測試保護網」——你改了一行資費公式卻不知道算錯了 100 元！第 4 課導入 <strong>Superpowers（TDD 紀律）</strong>，在動任何一行舊碼之前，先幫「5G 門號新申裝」寫下<strong>特徵測試（Characterization Tests）</strong>，把正確行為死死鎖住！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 什麼是「特徵測試（Characterization Tests）」？跟一般單元測試有什麼不同？</strong><br>
+    一般開發是先有規格再寫測試；但重構 15 年老系統時，特徵測試就像「幫舊系統拍下 30 張高解析度行為快照」——餵入同一組 5G 新申裝測試資料（例如：<code>5G_1399</code> 月租、30 個月約、搭 iPhone 16、VIP 客戶），把舊系統算出來的精確金額與錯誤碼錄成黃金標準（Golden Master）。之後換成 <strong>Spring Boot</strong> 與 <strong>Vue 3</strong> 後，只要這 30 個快照全數亮綠燈，我們就敢保證核心帳務邏輯 100% 沒跑偏！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">Superpowers 紀律 1</span>
+      <div class="step-title">先見紅燈（RED）</div>
+      <div class="step-desc">嚴格規定測試必須先失敗一次，證明它真的有在檢驗商業邏輯而不是空殼假測試。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">Superpowers 紀律 2</span>
+      <div class="step-title">最小實作見綠（GREEN）</div>
+      <div class="step-desc">讓現有程式（或後續新服務）通過所有黃金斷言，不夾帶多餘假設。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">後端保護網</span>
+      <div class="step-title">Java JUnit 5 參數化測試</div>
+      <div class="step-desc">用 <code>@CsvSource</code> 一次鎖死 30 種 5G 資費、預繳金額與黑名單組合。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">前端保護網</span>
+      <div class="step-title">Vue 3 + Vitest 行為驗證</div>
+      <div class="step-desc">針對表單檢核（身分證格式、未成年提示、月租試算顯示）建立自動化驗證。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：從 OpenSpec 規格自動生成電信黃金測試集</h3>
+
+  <h4>1. 分析人員如何參與測試設計？（不需自己寫 Java 測試碼！）</h4>
+  <p>在 SDLC 中，分析人員與領域專家最值錢的貢獻，是提供一張<strong>「業務邊界測試矩陣（Decision Table）」</strong>——把門市最常遇到、也最容易算錯的真實情境列出來，再交給 Testing Agent 自動翻成 JUnit 5 與 Vitest 測試碼：</p>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>案例編號</th><th>客戶與 5G 新申裝條件</th><th>預期檢核結果</th><th>預期預繳金額 / 月租試算</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>TC-01</strong></td>
+          <td>一般成年人（25 歲）、無欠費、5G_1399 型 / 30 個月 / 搭機</td>
+          <td>✅ 通過</td>
+          <td>預繳 NT$ 12,000、手機專案價 NT$ 13,300</td>
+        </tr>
+        <tr>
+          <td><strong>TC-02</strong></td>
+          <td>VIP 老客戶新辦第二門、5G_1399 型 / 30 個月 / 搭機</td>
+          <td>✅ 通過（免預繳資格）</td>
+          <td>預繳 NT$ 0、手機專案價 NT$ 11,300（VIP 折 2,000）</td>
+        </tr>
+        <tr>
+          <td><strong>TC-03</strong></td>
+          <td>名下已有 5 個有效門號（達上限）</td>
+          <td>❌ 阻擋（<code>E-ELIG-003</code>）</td>
+          <td>不進入計價，提示「已達個人門號申裝上限」</td>
+        </tr>
+        <tr>
+          <td><strong>TC-04</strong></td>
+          <td>未滿 18 歲（17 歲）於線上官網自行申請</td>
+          <td>⚠️ 轉門市複審（<code>E-ELIG-004</code>）</td>
+          <td>禁止線上直接開通，需附法定代理人雙證件</td>
+        </tr>
+        <tr>
+          <td><strong>TC-05</strong></td>
+          <td>申請人聯徵與公司欠費黑名單回傳 <code>ARREARS_OVERDUE</code></td>
+          <td>❌ 阻擋（<code>E-ELIG-002</code>）</td>
+          <td>立刻終止預檢並提示洽門市專員（不洩漏欠費金額明細）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h4>2. 為什麼導入 <code>obra/superpowers</code> 的 TDD 鐵律？</h4>
+  <p>如果只叫 AI「幫我補一些測試」，AI 很容易寫出「測試永遠會通過的廢話斷言（例如只檢查回傳不是 null）」。導入 <strong>Superpowers <code>test-driven-development</code> Skill</strong> 後，強制 AI 必須依「對照 OpenSpec 規格 → 寫精準數值斷言 → 先證實錯誤金額會讓測試爆紅燈 → 再驗收綠燈」的流程執行，徹底根除假測試！</p>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>Superpowers TDD</code>）</h3>
+  <p class="muted">本課聚焦使用 <strong>Superpowers TDD 紀律</strong>，由 Testing Agent 直接讀取第 3 課簽核好的 OpenSpec，幫我們生出 Java JUnit 5 與 Vue 3 Vitest 雙重安全保護網。</p>
+
+  <div class="code-pair">
+    <pre><code># 檔案路徑：.github/agents/telco-tester.agent.md
+---
+name: telco-tester
+description: "測試專員：依循 Superpowers TDD 紅綠紀律，根據 OpenSpec 規格建立 JUnit 5 與 Vitest 特徵測試。"
+tools: ["search", "read_file", "edit_file", "run_terminal"]
+---
+
+你必須嚴格遵守以下測試紀律：
+1. 只能新增或編輯 `src/test/**` 與 `frontend/tests/**`，禁止改動任何正式業務程式碼！
+2. 每個 OpenSpec `Scenario` 至少對應 1 條具體數值或錯誤碼斷言（嚴禁只寫 assertNotNull）。
+3. 寫完測試後必須先執行 `mvn test` 與 `npm run test:unit`，確認測試真實運作並附上執行結果報表。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜建立「只改測試、不碰正式碼」的 Testing Agent</h4>
+      <p>利用職責隔離讓 <code>@telco-tester</code> 專心築牆。它只能動測試資料夾，絕對不會在寫測試時偷偷順手改壞舊邏輯。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 貼進 GitHub Copilot Desktop（@telco-tester 模式）：
+
+請讀取已簽核的 `openspec/changes/5g-new-activation/specs/eligibility.md` 與 `pricing.md`，
+遵循 Superpowers TDD 紀律，為「5G 門號新申裝」建立兩套特徵測試保護網：
+1. 後端 Java：使用 JUnit 5 `@ParameterizedTest` + `@CsvSource` 建立 `FiveGActivationCharacterizationTest.java`，涵蓋 TC-01～TC-04 與 30 組邊界案例。
+2. 前端 Vue 3：使用 Vitest + Vue Test Utils 建立 `FiveGActivationForm.spec.ts`，驗證身分證格式與未成年阻擋提示。
+請先確認錯誤預期值會觸發紅燈，再以簽核規格數值跑出全綠燈報告。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜分析人員用自然語言驅動自動化測試生成</h4>
+      <p>你只要把第 3 課的 OpenSpec 規格與業務測試矩陣交給 <code>@telco-tester</code>，就能自動產出前後端完整回歸測試，完全不必自己從零手刻測試語法。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 後端黃金特徵測試：FiveGActivationCharacterizationTest.java (JUnit 5)
+class FiveGActivationCharacterizationTest {
+
+    @ParameterizedTest(name = "[{index}] plan={0}, months={1}, isVip={2} =&gt; prepay={3}")
+    @CsvSource({
+        "5G_1399, 30, false, 12000, 13300",
+        "5G_1399, 30, true,      0, 11300",
+        "5G_999,  24, false,  6000, 18900",
+        "5G_599,  24, false,  3000, 22900"
+    })
+    void shouldMatchLegacyFiveGPricingExactly(
+            String planCode, int months, boolean isVip,
+            int expectedPrepay, int expectedDevicePrice) {
+
+        PricingQuote quote = pricingEngine.calculate(planCode, months, isVip);
+
+        assertEquals(expectedPrepay, quote.prepaymentAmount());
+        assertEquals(expectedDevicePrice, quote.deviceSubsidyPrice());
+    }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜看懂 JUnit 5 參數化黃金快照</h4>
+      <p>最迷人的地方在於 <code>@CsvSource</code> 就像一張 Excel 表格！<strong>分析人員跟領域專家直接看這 4 行數字就能檢查測試對不對</strong>（例如 <code>5G_1399</code> VIP 預繳是否為 <code>0</code>、專案價是否為 <code>11300</code>），隨時可以加新案例進去。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 前端行為保護測試：FiveGActivationForm.spec.ts (Vue 3 + TypeScript + Vitest)
+import { mount } from '@vue/test-utils'
+import { describe, it, expect } from 'vitest'
+import FiveGActivationForm from '@/components/FiveGActivationForm.vue'
+
+describe('5G 門號新申裝表單資格檢核', () =&gt; {
+  it('未滿 18 歲於線上填寫時，應顯示轉門市法定代理人提示並停用送出鈕', async () =&gt; {
+    const wrapper = mount(FiveGActivationForm)
+    await wrapper.get('[data-test="birth-year"]').setValue('2010')
+    await wrapper.get('[data-test="btn-check"]').trigger('click')
+
+    expect(wrapper.get('[data-test="elig-alert"]').text())
+      .toContain('未滿 18 歲請至門市辦理法定代理人同意')
+    expect(wrapper.get('[data-test="btn-submit"]').attributes('disabled')).toBeDefined()
+  })
+})</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜前端 Vue 3 + Vitest 鎖死畫面互動規則</h4>
+      <p>透過 <code>data-test</code> 屬性驗證畫面行為：只要未滿 18 歲，前端一定會跳出正確提示且鎖死送出按鈕，確保重構後的 Vue 3 介面與業務規範分毫不差。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="Superpowers TDD 特徵測試模擬器">
+    <strong>🔎 互動式 Superpowers TDD 保護網模擬器（點按 1～4 步）</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 匯入專家矩陣</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 驗證會亮紅燈</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 鎖定 30 筆綠燈</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 成為重構安全網</button>
+    </div>
+    <div class="trace-panel active">
+      Testing Agent 讀取 OpenSpec <code>specs/pricing.md</code> 與領域專家提供的 30 筆真實門市 5G 新申裝試算組合，寫成 JUnit 5 <code>@CsvSource</code>。
+    </div>
+    <div class="trace-panel">
+      刻意把 VIP 預繳預期值暫改錯 1 元跑 <code>mvn test</code> → 測試精準報錯（RED），證明這套測試真的有執行檢核、不是敷衍的假測試。
+    </div>
+    <div class="trace-panel">
+      還原正確規格值重跑 → Legacy 既有邏輯 30 / 30 全部綠燈通過（GREEN）！行為快照正式封存。
+    </div>
+    <div class="trace-panel">
+      接下來第 7～9 課每改寫一個 Spring Boot 或 Vue 3 模組，只要一跑這套測試套件，有任何 1 元落差都會在 3 秒內立刻抓出來！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ 本課（第 4 課）SDLC 領域專家審核檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>測試案例夠痛</strong>：<code>@CsvSource</code> 裡是否已納入「高齡／未成年、VIP 免預繳、企業統編、欠費臨界值、門市自取 vs 宅配」等真實邊界？</li>
+      <li>[ ] <strong>外部系統已隔離</strong>：測試執行時是否已用假物件（Mock）取代真實 NCC 實名制與扣庫存 API，避免測試污染正式環境？</li>
+      <li>[ ] <strong>全數通過基線</strong>：確認在改寫任何新程式碼前，既有特徵測試已 100% 綠燈通過並提交 Git 基線。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用測試與驗證 Skill / 工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>適用範圍</th><th>在 5G 新申裝重構中的角色</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ApprovalTests (Java)</strong></td>
+            <td>大型複雜物件快照</td>
+            <td>當舊程式一次吐出 80 個欄位的訂單 JSON 時，直接整份拍成核准快照比對，不用手寫 80 行 <code>assertEquals</code>。</td>
+          </tr>
+          <tr>
+            <td><strong>WireMock</strong></td>
+            <td>外部電信介面模擬</td>
+            <td>在本機模擬聯徵黑名單、NCC 實名制回傳（含逾時 504 與格式異常），讓 JUnit 離線秒跑。</td>
+          </tr>
+          <tr>
+            <td><strong>Playwright E2E</strong></td>
+            <td>前後端全流程驗收</td>
+            <td>模擬門市人員實際在 Vue 3 畫面點選號、填雙證件、送出申裝，驗證端到端不中斷。</td>
+          </tr>
+          <tr>
+            <td><strong>OpenSpec（Scenario 驗收基準）</strong></td>
+            <td><code>openspec/specs/*.md</code></td>
+            <td>作為 Testing Agent 撰寫 <code>@CsvSource</code> 與 Vitest 斷言的唯一商業邏輯來源，不讓 AI 自行發明測試條件。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Characterization Test</strong>特徵測試：在改動老舊程式前先「記錄並鎖死既有行為」的保護測試。</div>
+      <div class="term-card"><strong>Golden Master</strong>黃金標準集：經領域專家核對無誤的一組真實輸入與預期輸出資料。</div>
+      <div class="term-card"><strong>Red-Green-Refactor</strong>Superpowers 嚴守的 TDD 循環：先見紅燈證實有效 → 實作過關 → 再重構清理。</div>
+      <div class="term-card"><strong>Parameterized Test</strong>參數化測試（如 JUnit <code>@CsvSource</code>），讓測試案例像表格一樣直觀好審。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼重構前要先寫「特徵測試」，不能等 Spring Boot 寫完再補測試？</summary>
+      <div class="quiz-ans">寫完才補測試只會驗證「你寫出來的東西（可能已經算錯）」，無法證明新系統與舊系統商業結果一致；唯有先用特徵測試鎖住舊行為，重構時才敢大刀闊斧。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. Superpowers TDD 為什麼堅持測試一定要先「看到紅燈（RED）」？</summary>
+      <div class="quiz-ans">防止 AI 寫出永遠會通過的空殼假測試（例如漏寫斷言或斷言永遠為真）。先確認錯的邏輯會失敗，才能相信綠燈代表真的正確。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 分析人員不懂 Java 語法，怎麼審查 Testing Agent 寫的 JUnit 5 測試？</summary>
+      <div class="quiz-ans">請 Agent 使用 <code>@CsvSource</code> 參數化表格！分析人員只需像看 Excel 一樣核對每一列輸入條件（資費、月數、VIP）與預期金額是否符合業務規章即可。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 跑 5G 新申裝自動化測試時，可以直接呼叫真實的 NCC 實名制或扣正式門號庫存嗎？</summary>
+      <div class="quiz-ans">絕對不行！外部電信介面與正式資料庫必須透過 Mock / WireMock 隔離，否則每跑一次測試就會把真實門號鎖光或送出假實名開通單。</div>
+    </details>
+  </div>
+</section>

@@ -1,0 +1,257 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位（閘門 ③）</h3>
+  <div class="one-liner">
+    熱身完 Wave 1 預檢後，第 8 課直球對決 200 萬行系統裡最硬的骨頭——長達 8,000 行巢狀 <code>if-else</code> 的「<strong>5G 資費方案與手機綁約計價引擎</strong>」！我們動用 <strong>Superpowers（Subagent-Driven Development ＋ 兩階段審查）</strong>，將計價規則重構為 <strong>Spring Boot 策略模式</strong> ＋ <strong>Vue 3 即時試算面板</strong>，用第 4 課 30 條特徵測試驗證 100% 吻合後，通過 <strong>SDLC 閘門 ③</strong>！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 為什麼單一對話很難重構 8,000 行巢狀 <code>if-else</code> 計價程式？</strong><br>
+    舊系統的 <code>FiveGPricingCalc.java</code> 把「月租折扣、手機補貼、VIP 免預繳、早鳥加碼、員工眷屬優惠」全部疊成 12 層 <code>if-else</code>！如果叫一個 Copilot 一次全部重寫，它寫到第 4 條規則時就忘了第 1 條的邊界條件。<br>
+    透過 <strong>Superpowers Subagent-Driven Development（SDD 子代理接力）</strong>：把大引擎拆成 4 個小而獨立的計算規則任務，每寫完 1 條規則就跑第 4 課的 JUnit 5 特徵測試＋經歷兩階段審查（先查規格符合度、再查程式碼品質），確保複雜數學 1 元都不差！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">Superpowers 第 1 步</span>
+      <div class="step-title">拆成獨立 Rule Strategy</div>
+      <div class="step-desc">將 8,000 行巨型計算器拆成基準價、VIP 預繳、手機補貼等獨立策略類別。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">Superpowers 第 2 步</span>
+      <div class="step-title">子代理隔離實作＋TDD</div>
+      <div class="step-desc">每個策略交給乾淨上下文實作，做完立刻跑第 4 課黃金特徵測試驗證。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">Superpowers 第 3 步</span>
+      <div class="step-title">兩階段審查（Spec + Quality）</div>
+      <div class="step-desc">Stage 1 對照 OpenSpec 查算式對不對；Stage 2 查可讀性與無重複邏輯。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">SDLC 閘門 ③</span>
+      <div class="step-title">SME 極端資費實測</div>
+      <div class="step-desc">領域專家親測高複雜度組合（VIP 折抵＋多期預繳＋綁機專案），簽核放行！</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：策略模式（Strategy Pattern）解放電信計價規則</h3>
+
+  <h4>1. 把「牽一髮動全身的 <code>if-else</code>」變成「可插拔計價積木」</h4>
+  <p>電信公司每逢母親節、雙 11 或 iPhone 新機上市都會推出新 5G 折扣。以前每次加一個檔期都要硬塞進 8,000 行大函式；重構為 <strong>Spring Boot 策略模式（<code>PricingRuleStrategy</code>）</strong> 後，每個促銷與減免都是獨立小類別，互不干涉：</p>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>計價規則積木</th><th>負責計算什麼？</th><th>對分析人員與行銷端的價值</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>BasePlanFeeRule</strong></td>
+          <td>基礎 5G 月租費與合約總月數（24 / 30 / 36）基準表查表。</td>
+          <td>月租結構清清楚楚，不再散落在 JSP 與 Java 各自計算。</td>
+        </tr>
+        <tr>
+          <td><strong>DeviceSubsidyRule</strong></td>
+          <td>依資費級距（如 <code>5G_1399</code>）與合約月數計算手機專案折價。</td>
+          <td>新手機上市時只需調整此規則或查費率表，不動其他邏輯。</td>
+        </tr>
+        <tr>
+          <td><strong>VipPrepayWaiverRule</strong></td>
+          <td>判斷老客戶／VIP 年資資格，計算是否免預繳或預繳折抵額度。</td>
+          <td>針對 VIP 客戶與企業戶可單獨測試，不再跟一般預繳規則打架。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心 Skill：<code>Superpowers Subagent + 2-Stage Review</code>）</h3>
+  <p class="muted">本課實作如何用 Spring Boot 策略模式搭配 Vue 3 即時試算，並透過 Superpowers 兩階段審查確保試算結果與第 4 課 30 條特徵測試 100% 一致。</p>
+
+  <div class="code-pair">
+    <pre><code>// 後端策略介面與純 Domain 計價引擎（Java 21 + Spring Boot 3）
+public interface PricingRuleStrategy {
+    int order(); // 規則執行先後順序（如先算專案折價，再判斷 VIP 免預繳）
+    void apply(PricingContext ctx);
+}
+
+@Component
+public class VipPrepayWaiverRule implements PricingRuleStrategy {
+    @Override public int order() { return 20; }
+
+    @Override
+    public void apply(PricingContext ctx) {
+        if (ctx.isVip()) {
+            ctx.setPrepaymentAmount(0);
+            ctx.addDiscountDetail("VIP 老客戶尊榮免預繳＋專案價折抵 NT$2,000", 2000);
+        }
+    }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜把巢狀 <code>if-else</code> 拆成有序策略積木</h4>
+      <p>每個 <code>PricingRuleStrategy</code> 只有 15～30 行，還能清楚記錄 <code>addDiscountDetail(...)</code> 試算明細讓 Vue 3 畫面直接秀給門市人員與消費者看，透明度滿分！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 計價引擎編排（FiveGPricingPolicy.java）— 跑在純記憶體 0.2 秒驗收 30 條測試
+@Service
+public class FiveGPricingPolicy {
+    private final List&lt;PricingRuleStrategy&gt; rules;
+
+    public FiveGPricingPolicy(List&lt;PricingRuleStrategy&gt; rules) {
+        this.rules = rules.stream()
+            .sorted(Comparator.comparingInt(PricingRuleStrategy::order))
+            .toList();
+    }
+
+    public PricingQuote calculate(PricingRequest req) {
+        PricingContext ctx = PricingContext.from(req);
+        rules.forEach(rule -&gt; rule.apply(ctx));
+        return ctx.toImmutableQuote();
+    }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜Spring 自動注入排序策略（符合開閉原則）</h4>
+      <p>利用 Spring Boot 自動依 <code>order()</code> 排序注入所有規則。未來要新增「2026 校園方案」，只需新增 1 支策略類別即可生效，舊的 VIP 與專案價程式碼一行都不用動！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 前端即時試算面板：frontend/src/modules/fiveg-activation/composables/usePricingQuote.ts
+import { ref, watch } from 'vue'
+import type { FiveGPlanOption, PricingQuoteResponse } from '../types/activation.contract'
+
+export function usePricingQuote(plan: () =&gt; FiveGPlanOption, isVip: () =&gt; boolean) {
+  const quote = ref&lt;PricingQuoteResponse | null&gt;(null)
+  const quoting = ref(false)
+
+  watch([plan, isVip], async ([p, vip]) =&gt; {
+    quoting.value = true
+    try {
+      const res = await fetch('/api/v1/5g/activations/quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planCode: p.planCode, contractMonths: p.contractMonths, isVip: vip })
+      })
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      quote.value = await res.json()
+    } finally {
+      quoting.value = false
+    }
+  }, { immediate: true, deep: true })
+
+  return { quote, quoting }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜Vue 3 + TS 即時試算（禁止前端偷算假金額）</h4>
+      <p>以前舊 JSP 會在前端用 JS 自己偷偷重複算一次金額，常跟後端對不起來！現在 Vue 3 只負責監聽選項變動並呼叫後端單一權威計價 API，即時秀出拆解後的費用明細。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># Superpowers 兩階段審查指令（貼給 Copilot @telco-qa）：
+
+請對本次 `FiveGPricingPolicy` 與 `usePricingQuote.ts` 重構進行 Superpowers 兩階段審查：
+- 【階段一｜規格吻合度（Spec Compliance）】逐條核對 `openspec/changes/5g-new-activation/specs/pricing.md`，確認規則執行順序、VIP 免預繳與手機專案價無任何遺漏或腦補。
+- 【階段二｜工程品質與測試】執行 `mvn test -Dtest=FiveGActivationCharacterizationTest` 確認第 4 課 30 條特徵測試 100% 綠燈通過，且前端完全由後端回傳權威金額，不可在 Vue 檔寫死折扣常數。</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜執行 Superpowers 兩階段審查並驗證黃金測試集</h4>
+      <p>只有先通過「規格 100% 吻合」與「30 條特徵測試全綠」，這個核心計價引擎才具備進入領域專家（SME）實測的資格。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="Superpowers 計價重構與閘門 3 模擬器">
+    <strong>🔎 互動式 SDLC 閘門 ③ 模擬器：看 8,000 行計價巨獸怎麼被安全拆解</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 獨立策略拆單</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 兩階段自動審查</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 黃金測試比對</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. SME 極端案例簽核</button>
+    </div>
+    <div class="trace-panel active">
+      依照第 3 課簽核的 OpenSpec <code>specs/pricing.md</code> 與 <code>FiveGPricingCalc.java</code> 拆解出 4 條獨立 Spring Boot 策略類別，每個子任務 Context 清爽乾淨，不超過 50 行。
+    </div>
+    <div class="trace-panel">
+      <code>@telco-qa</code> 完成 Stage 1 規格核對與 Stage 2 品質審查，抓出並修正一個「VIP 折抵與一般方案折扣順序顛倒」的小問題。
+    </div>
+    <div class="trace-panel">
+      跑完第 4 課 <code>FiveGActivationCharacterizationTest</code>，30 / 30 黃金案例預繳與專案價分毫不差！
+    </div>
+    <div class="trace-panel">
+      <strong>SDLC 閘門 ③ 通過</strong>：電信領域專家親手在試點環境實測「VIP＋5G_1399＋30個月」極端案例，帳務試算明細與舊版 100% 一致並簽核！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ SDLC 閘門 ③ 核心計價引擎領域專家檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>規則順序無誤</strong>：確認「基礎手機補貼 → 額外 VIP 折抵 → 免預繳判定」的計算先後順序（<code>order()</code>）在各種促銷疊加下金額完全正確。</li>
+      <li>[ ] <strong>前後端金額單一權威</strong>：確認 Vue 3 畫面上的試算金額全由 Spring Boot 後端回傳，前端無自行重複計算的假邏輯。</li>
+      <li>[ ] <strong>四捨五入與稅額規則</strong>：確認若有跨期攤提或尾數進位，與現行帳務出帳邏輯完全對齊。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用核心邏輯重構 Skill / 工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>用途定位</th><th>適用場景</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OpenSpec <code>tasks.md</code></strong></td>
+            <td>追蹤各策略完成度</td>
+            <td>把第 8 課的 4 個策略拆分任務打勾管理，確保無任何一條規則漏寫。</td>
+          </tr>
+          <tr>
+            <td><strong>Drools Rule Engine</strong></td>
+            <td>Java 企業規則引擎</td>
+            <td>若電信資費高達數千條且須由行銷人員自行在後台調整表格，可在策略介面內接上 Drools。</td>
+          </tr>
+          <tr>
+            <td><strong>ArchUnit Domain 規則</strong></td>
+            <td>自動化架構守護</td>
+            <td>在 JUnit 裡強制驗證 <code>domain.policy.*</code> 不得依賴外部 <code>infrastructure.*</code> 或 Legacy 套件。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Strategy Pattern (策略模式)</strong>將巨型條件分支拆成可獨立抽換、各自測試的策略小類別。</div>
+      <div class="term-card"><strong>Two-Stage Review</strong>Superpowers 兩階段審查：先查是否 100% 符合規格，再查程式碼品質與結構。</div>
+      <div class="term-card"><strong>Single Source of Truth</strong>金額與業務計算統一由後端權威算完回傳，前端只負責顯示與防呆。</div>
+      <div class="term-card"><strong>Open-Closed Principle</strong>對擴展開放（新資費只需加一支規則檔）、對修改關閉（不改舊規則）。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼不要讓 Vue 3 前端也寫一份 5G 資費與 VIP 折扣的計算公式「加速體驗」？</summary>
+      <div class="quiz-ans">只要前後端各算一次，促銷檔期一改就會出現「畫面顯示 11,300 元、送出訂單卻扣 13,300 元」的重大客訴！應統一由 Spring Boot 權威計價回傳，Vue 3 只做響應式顯示。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. Strategy Pattern 在電信計價引擎中最重要的 <code>order()</code> 欄位代表什麼？</summary>
+      <div class="quiz-ans">代表折扣與免預繳規則的執行先後順序！順序錯了會導致「先打折再折現」跟「先折現再打折」算出完全不同的金額，因此必須與領域專家核對。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. Superpowers 兩階段審查為什麼要把「規格符合度審查」排在「程式碼品質審查」前面？</summary>
+      <div class="quiz-ans">如果邏輯本身就跟 OpenSpec 規格不符（算錯錢），程式碼寫得再漂亮也沒有用；必須先保證「做對的事」，再要求「把事情做好」。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 重構後，行銷部下個月要新增「中秋節 5G 加碼折 1,000」活動時風險為何能大幅降低？</summary>
+      <div class="quiz-ans">只需新增一個實作 <code>PricingRuleStrategy</code> 的小類別並補上對應 JUnit 測試即可，完全不會觸碰到原本 VIP 免預繳與基礎資費的程式碼。</div>
+    </details>
+  </div>
+</section>

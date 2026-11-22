@@ -1,0 +1,271 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與 SDLC 階段定位</h3>
+  <div class="one-liner">
+    萬事俱備，第 7 課正式在線上不停機的情況下動第一刀！我們採用電信業最安全的<strong>絞殺榕模式（Strangler Fig Pattern）</strong>，先挑風險最低、以唯讀查詢為主的「<strong>Wave 1：5G 選號清單與雙證件資格預檢</strong>」模組，建立 <strong>Vue 3 + TS 前端</strong>、<strong>Spring Boot 後端</strong>與<strong>防腐層（ACL）</strong>，並掛上 10 秒內可切回舊系統的 Feature Flag！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 什麼是「絞殺榕模式（Strangler Fig）」？為什麼不能把舊系統關機大改半年再上線？</strong><br>
+    電信 5G 門市每天都在收件，絕對不可能關機停擺半年！絞殺榕就像熱帶雨林的榕樹一樣，依附在老樹旁邊一點一點長出新枝葉：我們先在網關（Gateway）設一個開關，把「5G 新申裝第一步：選號與資格預檢」導流給嶄新的 <strong>Vue 3 + Spring Boot</strong>；其他還未重構的步驟仍然無縫導回舊系統。只要出任何狀況，關掉開關 10 秒內就切回舊版！
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">元件 1</span>
+      <div class="step-title">Router / Feature Flag</div>
+      <div class="step-desc">依 <code>5g.precheck.new-enabled</code> 決定請求走新 Spring Boot 或舊 JSP/Servlet。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">元件 2</span>
+      <div class="step-title">Vue 3 + TS 選號畫面</div>
+      <div class="step-desc">強型別 Composable <code>useNumberPrecheck.ts</code>，提供即時選號搜尋與雙證件檢核。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">元件 3</span>
+      <div class="step-title">Spring Boot Precheck</div>
+      <div class="step-desc">實作第 3 課簽核通過的年齡（18 歲）與黑名單、5 門上限檢核邏輯。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">元件 4</span>
+      <div class="step-title">防腐層（ACL）</div>
+      <div class="step-desc">將舊系統 <code>SIM_INV</code> 的晦澀代碼（如 <code>STS_CD='01'</code>）轉成乾淨 Enum。</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、深度觀念教學：防腐層（ACL）怎麼隔離 15 年老舊資料？</h3>
+
+  <h4>1. 如果不寫防腐層（ACL），會發生什麼事？</h4>
+  <p>在舊系統 Oracle 資料表 <code>SIM_INV</code> 與 <code>CUST_MASTER</code> 裡，欄位經常充滿只有老工程師看得懂的神秘代號：例如 <code>STS_CD = '01'</code> 代表門號可選、<code>STS_CD = '02'</code> 代表暫鎖、<code>FLG_9 = 'Y'</code> 代表欠費黑名單！如果直接讓新的 Spring Boot Service 與 Vue 3 前端去判斷 <code>if ("Y".equals(row.getFlg9()))</code>，不出三個月新系統就會被舊債腐蝕！</p>
+
+  <h4>2. Strangler Fig 第一刀的三層護欄設計</h4>
+  <div class="table-wrap">
+    <table class="course-table">
+      <thead>
+        <tr><th>保護機制</th><th>實作位置</th><th>保護什麼風險？</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>防腐層（ACL Translator）</strong></td>
+          <td><code>infrastructure/legacy/LegacySimInvAclClient.java</code></td>
+          <td>把 Legacy <code>STS_CD='01'</code> 翻譯成 <code>MsisdnStatus.AVAILABLE</code>，新領域層保持 100% 乾淨。</td>
+        </tr>
+        <tr>
+          <td><strong>特徵開關（Feature Flag）</strong></td>
+          <td>Spring Cloud Gateway / <code>application.yml</code></td>
+          <td>可依門市代號白名單（如先開 3 家直營門市試跑），異常時 10 秒內一鍵切回舊系統。</td>
+        </tr>
+        <tr>
+          <td><strong>唯讀優先（Read-Mostly Cut）</strong></td>
+          <td><code>PrecheckController</code></td>
+          <td>第一刀只做查號與資格試算預檢，不寫入帳務與核心網，把首次上線風險壓到趨近於零。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、GitHub Copilot Desktop 實作練習（核心架構：<code>Strangler Fig + ACL</code>）</h3>
+  <p class="muted">本課跟隨 OpenSpec <code>/opsx:apply</code> 推進 Wave 1，實際產出 Spring Boot 預檢微服務、防腐層轉譯器與 Vue 3.0 + TypeScript 選號頁面元件。</p>
+
+  <div class="code-pair">
+    <pre><code>// 後端核心：PrecheckService.java (Java 21 / Spring Boot 3)
+@Service
+public class PrecheckService {
+    private final LegacyCustomerAclClient customerAcl;
+
+    public PrecheckResult verifyEligibility(FiveGActivationRequest req) {
+        var profile = customerAcl.fetchProfile(req.idNumber());
+
+        if (profile.age() &lt; 18) {
+            return PrecheckResult.blocked("E-ELIG-004", "未滿 18 歲請至門市辦理法定代理人同意");
+        }
+        if (profile.arrearsBlacklisted()) {
+            return PrecheckResult.blocked("E-ELIG-002", "目前有帳務待確認事項，請洽門市專員");
+        }
+        if (profile.activeMsisdnCount() &gt;= 5) {
+            return PrecheckResult.blocked("E-ELIG-003", "已達個人名下 5 個門號申裝上限");
+        }
+        return PrecheckResult.passed();
+    }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜實作乾淨的 Spring Boot 資格預檢邏輯</h4>
+      <p>對比第 3 課 OpenSpec 與第 4 課測試！這裡完全沒有醜陋的 SQL 或 <code>FLG_9</code> 魔法字串，所有條件都用清晰的電信領域語意表達，且完美遵守 SME 拍板的「18 歲門檻」。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 防腐層：LegacyCustomerAclClient.java（把舊系統髒資料翻譯成乾淨 Model）
+@Component
+public class LegacyCustomerAclClient {
+    private final LegacyCustJdbcDao legacyDao;
+
+    public CleanCustomerProfile fetchProfile(String nationalId) {
+        LegacyCustRow raw = legacyDao.findByIdNo(nationalId);
+        // 翻譯舊系統神秘代碼：FLG_9='Y' =&gt; boolean, BIRTH_DT =&gt; age
+        boolean blacklisted = "Y".equalsIgnoreCase(raw.getFlg9());
+        int age = Period.between(raw.getBirthDate(), LocalDate.now()).getYears();
+        return new CleanCustomerProfile(age, blacklisted, raw.getActiveLineCnt());
+    }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜用防腐層（ACL）隔絕 Legacy 舊欄位命名</h4>
+      <p>舊資料庫欄位叫 <code>getFlg9()</code>？沒關係，把它關在 <code>infrastructure/legacy/</code> 資料夾的防腐層裡面轉譯掉，絕不讓 <code>Flg9</code> 流進新系統的核心邏輯與 Vue 3 前端！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>// 前端選號與預檢：frontend/src/modules/fiveg-activation/composables/useNumberPrecheck.ts
+import { ref } from 'vue'
+import type { PrecheckResponse, AvailableMsisdn } from '../types/activation.contract'
+
+export function useNumberPrecheck() {
+  const loading = ref(false)
+  const candidates = ref&lt;AvailableMsisdn[]&gt;([])
+  const errorMsg = ref&lt;string | null&gt;(null)
+
+  async function runPrecheck(idNumber: string, selectedMsisdn: string) {
+    loading.value = true
+    errorMsg.value = null
+    try {
+      const res = await fetch('/api/v1/5g/activations/precheck', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idNumber, selectedMsisdn })
+      })
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      const data: PrecheckResponse = await res.json()
+      if (!data.passed) errorMsg.value = data.message
+      return data
+    } finally {
+      loading.value = false
+    }
+  }
+  return { loading, candidates, errorMsg, runPrecheck }
+}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜Vue 3 + TypeScript Composable 抽離前端互動</h4>
+      <p>利用 Vue 3 Composition API 把「查可用 5G 門號 ＋ 送出雙證件資格預檢」封裝成嚴格型別（零 <code>any</code>）的 <code>useNumberPrecheck</code>（實務亦可將 <code>fetch</code> 委派給 <code>api/activationApi.ts</code>），並加上 <code>res.ok</code> 錯誤防護。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 絞殺榕路由與 Feature Flag（application-prod.yml / Gateway）
+telco:
+  strangler:
+    fiveg-precheck-mode: "pilot-stores"  # legacy | pilot-stores | all-new
+    pilot-store-codes:
+      - "TPE-XINYI-01"
+      - "TXG-WEST-02"
+      - "KHH-SOUTH-01"
+
+# Copilot Coding 指令：
+# 「請依 specs/eligibility.md 的 OpenSpec 實作 PrecheckService 與 useNumberPrecheck，
+#   並跑過第 4 課既有 FiveGActivationForm.spec.ts，不可破壞現有測試。」</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜掛上門市試營運白名單開關（零風險切換）</h4>
+      <p>先讓台北信義、台中、高雄 3 家試營運門市切換至新的 Vue 3 ＋ Spring Boot 預檢服務；萬一發現任何問題，把設定改回 <code>legacy</code> 即可瞬間回退！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="絞殺榕 Strangler Fig 請求路由模擬器">
+    <strong>🔎 互動式絞殺榕路由模擬器：看同一套訂單平台如何讓新舊系統安全共存</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 請求進入網關</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 新版門市走新服務</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. ACL 讀舊庫不改表</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 下一步無縫接回舊單</button>
+    </div>
+    <div class="trace-panel active">
+      信義直營門市人員在畫面點選「5G 門號新申裝 → 資格預檢」，請求先進入反向代理／Spring Cloud Gateway。
+    </div>
+    <div class="trace-panel">
+      Gateway 檢查 Feature Flag 命中試點門市 <code>TPE-XINYI-01</code>，導向新部署的 <strong>Vue 3 + Spring Boot <code>PrecheckService</code></strong>！其他 300 間門市依然安全走舊系統。
+    </div>
+    <div class="trace-panel">
+      新服務透過 <code>LegacyCustomerAclClient</code> 唯讀查詢舊 Oracle 客戶表，把 <code>FLG_9</code> 轉譯成乾淨布林值完成年齡與黑名單檢核。
+    </div>
+    <div class="trace-panel">
+      預檢通過後，由於計價與扣庫存還在重構中（Wave 2/3），訂單無縫接續現有流程完成申裝，客戶與門市零感無痛！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>🧑‍⚖️ 四、領域專家（SME）審核檢核表、延伸 Skill 與隨堂自檢</h3>
+
+  <div class="sme-box">
+    <h4>🧑‍⚖️ 本課（第 7 課）Wave 1 試點上線領域專家檢核表</h4>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px">
+      <li>[ ] <strong>選號與預檢提示一致</strong>：黑名單 <code>E-ELIG-002</code>、5 門上限 <code>E-ELIG-003</code>、未成年 <code>E-ELIG-004</code> 的中文錯誤文案完全符合電信法務規範（無洩漏個資欠費金額）。</li>
+      <li>[ ] <strong>試點門市驗證通過</strong>：3 家試營運門市實測選號＋預檢速度優於舊版 JSP，且順利銜接後續開單。</li>
+      <li>[ ] <strong>快速回滾演練完成</strong>：維運人員已實測將 <code>fiveg-precheck-mode</code> 切回 <code>legacy</code> 能在 10 秒內生效。</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🧰 補充資料｜延伸可用實作與路由切換工具</strong>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Skill / 工具名稱</th><th>用途定位</th><th>何時派上用場？</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>OpenSpec <code>/opsx:apply</code></strong></td>
+            <td>按 <code>tasks.md</code> 逐項實作</td>
+            <td>搭配 <code>design.md</code> 讓 Copilot 自動依序勾選 Wave 1 前後端任務清單，每勾一項就跑一次測試。</td>
+          </tr>
+          <tr>
+            <td><strong>Spring Cloud Gateway / Nginx</strong></td>
+            <td>邊緣流量導流</td>
+            <td>負責把 URL <code>/5g/precheck</code> 漸進切給新微服務，其餘路徑照舊轉送給 Legacy 伺服器。</td>
+          </tr>
+          <tr>
+            <td><strong>Unleash / Togglz（Feature Flag）</strong></td>
+            <td>企業級特性開關</td>
+            <td>需要動態在後台網頁即時切換某幾家門市或 5% 客群走新版而不需重啟 Spring Boot 時使用。</td>
+          </tr>
+          <tr>
+            <td><strong>Superpowers（<code>executing-plans</code>）</strong></td>
+            <td>分波計畫執行紀律</td>
+            <td>按 Wave 1 → 2 → 3 分批開發並強制每個里程碑跑過測試才准切換開關。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 本課必背術語卡</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Strangler Fig Pattern</strong>絞殺榕模式：先抽離低風險邊緣模組並透過網關導流，逐漸替換整個老舊單體。</div>
+      <div class="term-card"><strong>Feature Flag</strong>特性開關：用設定動態控制哪批門市／流量進入新版服務，出事隨時秒切回舊版。</div>
+      <div class="term-card"><strong>Composable (Vue 3)</strong>如 <code>useNumberPrecheck</code>，把響應式狀態與 API 呼叫抽成乾淨可重用的 TypeScript 函式。</div>
+      <div class="term-card"><strong>Zero-Downtime Migration</strong>零停機遷移：在電信線上交易不中斷的情況下完成新舊系統交替。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 絞殺榕模式（Strangler Fig）為什麼比「系統停機重寫（Big Bang Rewrite）」適合電信訂單系統？</summary>
+      <div class="quiz-ans">200 萬行系統不可能全公司停業等一年重寫；絞殺榕允許一塊一塊把新功能接上線（Wave 1 先做預檢），每一步都能驗證成果且隨時可退回舊版。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 為什麼要把 <code>raw.getFlg9()</code> 這樣的舊系統欄位判斷關在 <code>LegacyCustomerAclClient</code> 裡？</summary>
+      <div class="quiz-ans">透過防腐層（ACL）將晦澀的舊資料代碼翻譯成清楚的領域概念（<code>arrearsBlacklisted</code>），能防止技術債蔓延到全新的 Spring Boot Service 與 Vue 3 介面。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. Feature Flag 設成「僅 3 家直營門市試營運（pilot-stores）」有什麼實戰價值？</summary>
+      <div class="quiz-ans">把早期潛在的體驗或整合異常影響半徑控制在可控的 3 家熟悉團隊門市，收集實戰數據確認無誤再放量給全台灣門市。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 確認 Wave 1 新預檢流程沒問題時，可以直接把 Legacy 的 JSP/Servlet 全部刪掉嗎？</summary>
+      <div class="quiz-ans">還不行！因為第 7 課僅有試點門市上線，且後續還要經過完整測試、影子流量驗證與灰度 100% 切換後，直到第 12 課才能安全下線舊程式碼。</div>
+    </details>
+  </div>
+</section>

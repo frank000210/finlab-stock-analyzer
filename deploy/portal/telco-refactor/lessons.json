@@ -52,7 +52,7 @@
       "stage": 2,
       "shortTitle": "SDLC 閘門②：Vue 3 + Spring Boot 目標架構",
       "title": "DDD 限界上下文切分：設計「5G 新申裝」前後端現代化藍圖",
-      "caseFocus": "拆出 4 個限界上下文：新申裝編排、資費計價、門號庫存、帳務開通",
+      "caseFocus": "拆出 4 個限界上下文：新申裝編排、資費計價、門號庫存、外部網關 (Telecom Gateway ACL)",
       "sdlcArtifact": "《目標微服務架構書》＆ OpenAPI 3.0 / TypeScript 型別合約",
       "summary": "由 Architect Agent 規劃 Vue 3 + TypeScript 前端與 Java / Spring Boot 後端分層架構，定義嚴格的 DTO 與錯誤碼合約。",
       "smeGate": "閘門 ②：領域專家與架構師共同拍板新舊介面合約與拆分優先順序。"
@@ -75,7 +75,7 @@
       "caseFocus": "抽出 5G 門號選號清單與證件／欠費預檢 API（低風險唯讀為主）",
       "sdlcArtifact": "Vue 3 選號與預檢頁面 ＋ Spring Boot Precheck 服務 ＋ 防腐層 (ACL)",
       "summary": "實作 Strangler Fig Pattern（絞殺榕模式），建立新舊系統防腐層與 Feature Flag，讓新申裝第一關先跑在現代化架構上。",
-      "smeGate": "確認選號鎖定逾時（TTL）與黑名單攔截訊息與舊系統完全一致。"
+      "smeGate": "確認 E-ELIG-002~004 預檢攔截訊息與舊系統一致，且 Feature Flag 可在 10 秒內秒級回滾舊版。"
     },
     {
       "id": 8,
@@ -85,7 +85,7 @@
       "caseFocus": "將 8,000 行巢狀 if-else 資費計算拆解為 Spring Boot 策略模式＋Vue 3 即時試算",
       "sdlcArtifact": "Spring Boot Pricing Engine ＋ Vue 3 強型別試算面板 ＋ 黃金比對報告",
       "summary": "演練 Planner → Coding → Testing 多 Agent 流水線，把最複雜的 5G 資費與手機補貼規則安全重寫並通過 100% 特徵測試。",
-      "smeGate": "閘門 ③：領域專家實測極端資費組合（VIP 折抵＋攜碼／新辦差異＋預繳金額）。"
+      "smeGate": "閘門 ③：領域專家實測極端資費組合（VIP 折抵＋基礎手機補貼＋免預繳＋企業戶邊界）。"
     },
     {
       "id": 9,
