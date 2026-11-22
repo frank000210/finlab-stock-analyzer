@@ -213,6 +213,39 @@ table.course-table tr:last-child td { border-bottom: none; }
   .code-pair { grid-template-columns: 1fr; }
 }
 
+/* 2×2 角色卡（非時間流水線） */
+.role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+@media (max-width: 680px) { .role-grid { grid-template-columns: 1fr; } }
+
+/* 程式碼右上角複製按鈕 */
+.code-wrap { position: relative; min-width: 0; }
+.copy-btn {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  font: inherit; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; cursor: pointer;
+  border: 1px solid rgba(148,163,184,.4); background: rgba(15,23,42,.85); color: #e2e8f0;
+}
+.copy-btn:hover { border-color: #38bdf8; color: #fff; }
+.copy-btn.copied { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+/* 互動式執行軌跡模擬器 */
+.trace-sim {
+  margin-top: 14px; border: 1px solid var(--box-line); border-radius: 12px; padding: 14px 16px; background: var(--paper);
+}
+.trace-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.trace-tab {
+  font: inherit; font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--box-line); background: var(--box); color: var(--ink);
+}
+.trace-tab.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+.trace-panel {
+  display: none; border-radius: 8px; padding: 12px 14px; background: var(--box); font-size: 14.5px; line-height: 1.7;
+}
+.trace-panel.active { display: block; }
+.trace-panel pre {
+  margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: #0f172a; color: #e2e8f0;
+  font: 12.5px/1.55 ui-monospace, Consolas, monospace; overflow-x: auto;
+}
+
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; padding: 10px; }
   .layout.collapsed { grid-template-columns: 1fr; }

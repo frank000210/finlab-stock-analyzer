@@ -171,6 +171,45 @@
           renderLesson(lesson.id);
         });
 
+        // 為所有獨立或對照程式碼區塊加上「複製」按鈕
+        contentEl.querySelectorAll('pre').forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+          var wrap = document.createElement('div');
+          wrap.className = 'code-wrap';
+          pre.parentNode.insertBefore(wrap, pre);
+          wrap.appendChild(pre);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'copy-btn';
+          btn.textContent = '複製';
+          btn.addEventListener('click', function () {
+            var codeText = pre.innerText || pre.textContent || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(codeText).then(function () {
+                btn.textContent = '✓ 已複製';
+                btn.classList.add('copied');
+                setTimeout(function () { btn.textContent = '複製'; btn.classList.remove('copied'); }, 1500);
+              });
+            }
+          });
+          wrap.appendChild(btn);
+        });
+
+        // 互動式執行軌跡模擬器分頁切換
+        contentEl.querySelectorAll('.trace-sim').forEach(function (sim) {
+          var tabs = sim.querySelectorAll('.trace-tab');
+          var panels = sim.querySelectorAll('.trace-panel');
+          tabs.forEach(function (tab, idx) {
+            tab.addEventListener('click', function () {
+              tabs.forEach(function (t) { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+              panels.forEach(function (p) { p.classList.remove('active'); });
+              tab.classList.add('active');
+              tab.setAttribute('aria-selected', 'true');
+              if (panels[idx]) panels[idx].classList.add('active');
+            });
+          });
+        });
+
         renderSidebar(lesson.id);
         document.title = '第 ' + padId + ' 課：' + lesson.shortTitle + ' — AI Agent 18 堂課筆記';
         window.scrollTo({ top: 0, behavior: 'smooth' });

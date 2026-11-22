@@ -5,33 +5,29 @@
   </div>
 
   <div class="analogy-card" style="margin-top:14px">
-    <strong>🎯 給 Vibe Coder 的學習重點（為什麼要懂這一課？）：</strong><br>
-    你平常在指揮 AI 寫程式或建系統時，常會遇到兩個決定成敗的判斷：<br>
-    ① <strong>「這個需求到底該用單純 API 呼叫，還是做一個 Agent？」</strong>——固定流程用一般程式又快又省；步驟會隨情況改變、需要多次查資料或重試的任務，才交給 Agent。<br>
-    ② <strong>「出錯時問題卡在哪一塊？」</strong>——學會拆成 <em>環境（Environment）／感測器（Sensors）／致動器（Actuators）／記憶（Memory）</em> 四塊，你就能精準告訴 AI：「不是模型笨，是工具回傳的資料缺欄位（Sensors 問題）」。
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：學會判斷「什麼任務該寫成 Agent、什麼任務用一般腳本就好」，出錯時能拆成四大角色快速定位問題。<br>
+    ② <strong>精準指揮 AI 工具</strong>：平常交給 Claude Code / Antigravity 寫程式時，知道哪些接線可由 AI 代勞，哪些權限與說明欄位必須由人類親自拍板。
   </div>
 
-  <div class="flow-grid" style="margin-top:14px">
+  <div class="role-grid">
     <div class="flow-step">
-      <span class="step-no">核心 1</span>
+      <span class="step-no">角色 1</span>
       <div class="step-title">Environment 環境</div>
       <div class="step-desc">Agent 活動的舞台（例如：訂房網站、股市資料庫、你的 Git 專案）。</div>
     </div>
-    <div class="flow-arrow" aria-hidden="true">→</div>
     <div class="flow-step">
-      <span class="step-no">核心 2</span>
+      <span class="step-no">角色 2</span>
       <div class="step-title">Sensors 感測器</div>
       <div class="step-desc">讀取現況的眼睛（查空房、讀檔案、看 API 回傳或錯誤訊息）。</div>
     </div>
-    <div class="flow-arrow" aria-hidden="true">→</div>
     <div class="flow-step">
-      <span class="step-no">核心 3</span>
+      <span class="step-no">角色 3</span>
       <div class="step-title">Actuators 致動器</div>
       <div class="step-desc">改變世界的雙手（下訂機票、寫入 MongoDB、發送通知）。</div>
     </div>
-    <div class="flow-arrow" aria-hidden="true">→</div>
     <div class="flow-step">
-      <span class="step-no">核心 4</span>
+      <span class="step-no">角色 4</span>
       <div class="step-title">Memory 記憶</div>
       <div class="step-desc">短期記住這輪對話；長期記住使用者偏好（例如愛坐靠窗位）。</div>
     </div>
@@ -62,12 +58,13 @@
   <div class="orig-box">
     <figure class="fig">
       <a href="https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D" target="_blank" rel="noopener">
-        <img src="/ai-agents/images/01/lesson-1-thumbnail.png" alt="AI Agents 簡介教學影片縮圖">
+        <img src="/ai-agents/images/01/lesson-1-thumbnail.webp" width="1280" height="720" alt="AI Agents 簡介教學影片縮圖">
       </a>
       <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/3zgm60bXmQk?si=QA4CW2-cmul5kk3D" target="_blank" rel="noopener">Introduction to AI Agents</a>）</figcaption>
     </figure>
 
-    <p>歡迎來到 <strong>AI Agents for Beginners（AI 代理入門）</strong> 課程！這套課程將帶給你從零開始打造 AI Agent 所需的基礎知識與真實可運行的程式碼。在動手寫程式之前，讓我們先徹底搞懂：AI Agent 究竟「是什麼」，以及「什麼時候」才值得使用它。</p>
+    <p>歡迎來到 <strong>AI Agents for Beginners（AI 代理入門）</strong> 課程！這套課程將帶給你從零開始打造 AI Agent 所需的基礎知識與真實可運行的程式碼。有任何疑問也歡迎到 <a href="https://discord.gg/kzRShWzttr" target="_blank" rel="noopener">Azure AI Discord 社群</a> 與全球學習者及開發者交流。</p>
+    <p>在動手寫程式之前，讓我們先徹底搞懂：AI Agent 究竟「是什麼」，以及「什麼時候」才值得使用它。</p>
 
     <h4>課程簡介與學習目標</h4>
     <p>本課涵蓋三大主題：<strong>什麼是 AI Agent 與它的各種類型</strong>、<strong>AI Agent 最適合處理哪類任務</strong>，以及<strong>設計 Agentic 解決方案的核心組件</strong>。學完本課後，你應該能夠：</p>
@@ -96,7 +93,7 @@
     </ul>
 
     <figure class="fig">
-      <img src="/ai-agents/images/01/what-are-ai-agents.png" alt="What Are AI Agents 架構圖">
+      <img src="/ai-agents/images/01/what-are-ai-agents.png" width="1920" height="1080" loading="lazy" alt="What Are AI Agents 架構圖">
       <figcaption>圖解：LLM 作為大腦核心，透過 Sensors 讀取環境、透過 Actuators 呼叫工具改變環境，並結合短期／長期記憶。</figcaption>
     </figure>
 
@@ -150,7 +147,7 @@
     <h4>什麼時候該用 AI Agent？</h4>
     <p>「能用」不代表「一定要用」。AI Agent 最能發光發熱的三種場景是：</p>
     <figure class="fig">
-      <img src="/ai-agents/images/01/when-to-use-ai-agents.png" alt="When to use AI Agents 圖解">
+      <img src="/ai-agents/images/01/when-to-use-ai-agents.png" width="1920" height="1080" loading="lazy" alt="When to use AI Agents 圖解">
       <figcaption>官方圖解：開放式問題、多步驟流程、需隨時間持續學習改進的任務最適用 AI Agent。</figcaption>
     </figure>
     <ul>
@@ -165,19 +162,60 @@
       <li><strong>Agentic 設計模式（Agentic Patterns）</strong>：我們透過 Prompt 與 LLM 溝通，但 Agent 必須跨越多個步驟自動行動，沒辦法每一步都人工手寫提示詞。因此需要 <strong>Agentic Patterns</strong>——這是一套可重複使用的提示與編排策略，讓多步驟推理更穩定、可擴展。整門課就是圍繞最實用的設計模式展開。</li>
       <li><strong>Agentic 開發框架（Agentic Frameworks）</strong>：提供現成的範本、工具接線與基礎設施，幫開發者輕鬆做到：(1) 串接工具與能力、(2) 觀察 Agent 正在做什麼並在出錯時除錯、(3) 讓多個 Agent 協同合作。本課程採用 <strong>Microsoft Agent Framework (MAF)</strong> 來打造可上線等級的 Agent。</li>
     </ul>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>前置環境準備（Lesson 00）</strong>：<a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/00-course-setup/README.md" target="_blank" rel="noopener">00-course-setup/README.md</a>（Python 3.12+、Microsoft Foundry 專案與 Azure CLI 登入設定）。</li>
+      <li><strong>雙語程式碼原檔</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/01-intro-to-ai-agents/code_samples/01-python-agent-framework.ipynb" target="_blank" rel="noopener">Python Notebook</a> ／ 🔷 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/01-intro-to-ai-agents/code_samples/01-dotnet-agent-framework.md" target="_blank" rel="noopener">.NET（C#）範例說明</a>。</li>
+      <li><strong>Smoke-Testing 部署健康檢查（第 16 課預告）</strong>：學完第 16 課雲端部署後，可直接套用官方現成的 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/tests/lesson-01-smoke-tests.json" target="_blank" rel="noopener">tests/lesson-01-smoke-tests.json</a> 為本課的 <code>TravelAgent</code> 建立快速煙霧測試。</li>
+      <li><strong>官方社群</strong>：<a href="https://discord.gg/kzRShWzttr" target="_blank" rel="noopener">Azure AI Discord</a> ／ <a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a>。</li>
+    </ul>
   </div>
 </section>
 
 <section class="sec" id="sec-code">
-  <h3>💻 三、程式碼實戰拆解（Python 原碼 × Vibe Coder 白話翻譯）</h3>
-  <p class="muted">以下節錄自官方教材 <code>01-python-agent-framework.ipynb</code>，左邊是真實可執行的 Python 程式碼，右邊幫你逐段翻成白話，讓你一次看懂底層怎麼接線。</p>
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>01-python-agent-framework.ipynb</code>。從「環境安裝 → 連線 → 定義工具 → 執行與軌跡模擬 → 串流輸出」，右上角皆可一鍵複製測試。</p>
 
   <div class="code-pair">
-    <pre><code>from agent_framework.foundry import FoundryChatClient
+    <pre><code># 1. 安裝官方套件
+pip install agent-framework azure-ai-projects azure-identity python-dotenv
+
+# 2. 登入 Azure CLI（終端機執行一次即可）
+az login
+
+# 3. 在專案根目錄建立 .env 檔：
+AZURE_AI_PROJECT_ENDPOINT="https://你的專案.services.ai.azure.com/api/projects/..."
+AZURE_AI_MODEL_DEPLOYMENT_NAME="gpt-5-mini"</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置準備（Setup）</h4>
+      <p>跑任何 Agent 程式前，先把框架套件裝好、登入憑證，並在 <code>.env</code> 設定專案端點與已部署的模型名稱。</p>
+      <ul>
+        <li>若你沒有 Azure Foundry，也可把這種結構交給 AI 改接 OpenAI / Gemini / Ollama 本機端點（第 17 課會教）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+import os
+import dotenv
+from agent_framework.foundry import FoundryChatClient
 from azure.identity import AzureCliCredential
+from agent_framework import tool
+
+dotenv.load_dotenv(dotenv.find_dotenv())
 
 endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
 model = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+if not endpoint or not model:
+    raise ValueError(
+        "Missing required environment variables. "
+        "Please set AZURE_AI_PROJECT_ENDPOINT and AZURE_AI_MODEL_DEPLOYMENT_NAME."
+    )
 
 provider = FoundryChatClient(
     project_endpoint=endpoint,
@@ -185,19 +223,17 @@ provider = FoundryChatClient(
     credential=AzureCliCredential()
 )</code></pre>
     <div class="code-explain">
-      <h4>步驟 1｜接上大腦電源（建立 Model Client）</h4>
-      <p>這段就像幫手機插上 SIM 卡與電源線，告訴程式「要去哪個專案端點、叫哪一顆模型（例如 gpt-5-mini）來當大腦」。</p>
+      <h4>步驟 1｜讀取環境變數並接上大腦電源</h4>
+      <p>這段就像幫手機插上 SIM 卡與電源線，載入 <code>.env</code> 設定並檢查沒漏填後，建立 <code>FoundryChatClient</code>。</p>
       <ul>
-        <li><strong><code>os.getenv(...)</code></strong>：從系統環境變數（<code>.env</code>）讀取網址與模型名稱，絕不把機密寫死在程式碼裡。</li>
-        <li><strong><code>AzureCliCredential()</code></strong>：直接沿用你終端機 <code>az login</code> 登入過的憑證驗證身分，不用到處貼 API Key。</li>
+        <li><strong>防呆檢查（<code>if not endpoint</code>）</strong>：缺環境變數立刻報錯提示，避免後面跑一半出現看不懂的連線錯誤。</li>
+        <li><strong><code>AzureCliCredential()</code></strong>：沿用終端機 <code>az login</code> 憑證驗證身分，不需把 API Key 寫死在程式裡。</li>
       </ul>
     </div>
   </div>
 
   <div class="code-pair">
-    <pre><code>from agent_framework import tool
-
-@tool(approval_mode="never_require")
+    <pre><code>@tool(approval_mode="never_require")
 def get_destinations() -&gt; list[str]:
     """Get a list of popular vacation destinations."""
     return [
@@ -207,10 +243,10 @@ def get_destinations() -&gt; list[str]:
     ]</code></pre>
     <div class="code-explain">
       <h4>步驟 2｜幫 Agent 裝上工具（@tool 裝飾器）</h4>
-      <p>原本只是普通的 Python 函式，加上 <code>@tool</code> 之後，框架就會自動把函式名稱與說明打包成「工具說明書（Tool Schema）」交給 LLM。</p>
+      <p>加上 <code>@tool</code> 之後，框架就會把函式名稱與說明打包成「工具說明書（Tool Schema）」交給 LLM。</p>
       <ul>
-        <li><strong><code>"""Get a list of..."""</code>（Docstring）</strong>：這行英文註解超級重要！LLM 就是靠讀這句話來決定「什麼時候該呼叫這個工具」。</li>
-        <li><strong><code>approval_mode="never_require"</code></strong>：因為這只是「唯讀查清單」的安全工具，不用每次都跳出來問人類核准；若是刪資料或匯款工具，就必須改成需要人工核准！</li>
+        <li><strong><code>"""Get a list of..."""</code>（Docstring）</strong>：LLM 就是靠讀這句話決定「什麼時候該呼叫這個工具」。</li>
+        <li><strong><code>approval_mode="never_require"</code></strong>：因為這只是「唯讀查清單」的安全工具，不用每次跳出來問人類；若是刪資料或匯款工具，必須改為需人工確認！</li>
       </ul>
     </div>
   </div>
@@ -233,15 +269,41 @@ response = await agent.run(
 print(response)</code></pre>
     <div class="code-explain">
       <h4>步驟 3｜組裝 Agent 並執行任務</h4>
-      <p>把「人設指令（instructions）」和「工具清單（tools）」交給大腦，一隻旅遊代理就誕生了！</p>
-      <ul>
-        <li><strong>運作幕後</strong>：當你問「想找溫暖海灘度假地」，模型發現自己需要知道有哪些可選景點，於是先主動呼叫 <code>get_destinations()</code> 拿到 10 個城市，再從中挑出峇里島（Bali）、巴塞隆納、雪梨等海灘城市推薦給你。</li>
-        <li><strong><code>await agent.run(...)</code></strong>：呼叫模型和工具都需要網路等待，所以使用非同步（<code>await</code>）執行。</li>
-      </ul>
+      <p>把「人設指令（instructions）」和「工具清單（tools）」交給大腦，<code>TravelAgent</code> 就誕生了！執行時會在終端機印出如下建議：</p>
+      <pre style="margin-top:8px;font-size:12px"><code># 模擬終端機輸出：
+Based on our available destinations, I recommend:
+1. Bali — warm tropical beaches &amp; resorts
+2. Barcelona — sunny Mediterranean coastline
+3. Sydney — iconic beaches like Bondi Beach</code></pre>
     </div>
   </div>
 
-  <div class="code-pair">
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看 <code>await agent.run(...)</code> 幕後發生什麼事</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 使用者發問</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. LLM 請求呼叫工具</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. Python 執行並回傳</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. LLM 整理最終推薦</button>
+    </div>
+    <div class="trace-panel active">
+      使用者輸入：「I'm looking for a warm beach destination. What do you recommend?」<br>
+      框架將 <strong>System Instructions</strong> ＋ <strong>User Message</strong> ＋ <strong>Tools Schema（<code>get_destinations</code>）</strong> 一起送給 LLM。
+    </div>
+    <div class="trace-panel">
+      LLM 看完提示後，發現自己必須先查公司有哪些景點庫存，因此<strong>不直接瞎猜回答</strong>，而是回傳一個結構化的 Tool Call 指令：
+      <pre><code>{"tool_call": "get_destinations", "arguments": {}}</code></pre>
+    </div>
+    <div class="trace-panel">
+      你的 Python 程式收到這個指令後，真正去執行 <code>get_destinations()</code> 函式，並把拿到的 10 個城市清單塞回給 LLM：
+      <pre><code>["Barcelona", "Paris", "Berlin", "Tokyo", "Sydney", "New York City", "Cairo", "Cape Town", "Rio de Janeiro", "Bali"]</code></pre>
+    </div>
+    <div class="trace-panel">
+      LLM 讀取真實清單，挑出符合「warm beach（溫暖海灘）」條件的 <strong>Bali、Barcelona、Sydney、Rio de Janeiro</strong>，整理成友善回覆輸出給使用者！
+    </div>
+  </div>
+
+  <div class="code-pair" style="margin-top:16px">
     <pre><code>async for chunk in agent.run(
     "Tell me about Tokyo as a travel destination",
     stream=True
@@ -249,19 +311,19 @@ print(response)</code></pre>
     print(chunk, end="", flush=True)</code></pre>
     <div class="code-explain">
       <h4>步驟 4｜開啟串流輸出（Streaming）</h4>
-      <p>加上 <code>stream=True</code> 後，畫面不用枯等整段文字全部算完才一次跳出來，而是像 ChatGPT 一樣「算到哪個字就立刻吐出哪個字」，使用者體感延遲大幅降低！</p>
+      <p>加上 <code>stream=True</code> 後，畫面不用枯等整段文字全部算完才一次跳出來，而是像 ChatGPT 一樣「算到哪個字就立刻吐出哪個字」，體感速度大幅提升。</p>
     </div>
   </div>
 </section>
 
 <section class="sec" id="sec-extra">
-  <h3>📚 四、補充資料、實戰對照與隨堂自檢</h3>
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
 
   <div class="analogy-card">
     <strong>🏗️ 補充資料 A｜把課本概念對照到我們的 Frank 入口團隊！</strong><br>
     你其實已經在使用本課介紹的最高階架構——<strong>階層分派型（Hierarchical）＋ 多代理系統（MAS）</strong>：<br>
     • <strong>工頭（Foreman）</strong>：相當於高階調度代理，把你的需求拆成前端、知識庫、風控等子任務。<br>
-    • <strong>各站專員（如門面管家、個股分析師）</strong>：各自擁有專屬工具（例如讀檔案、跑 Playwright 測試、查 MongoDB）與明確權限邊界。<br>
+    • <strong>各站專員（如門面管家、個股分析師）</strong>：各自擁有專屬工具（讀檔案、跑 Playwright 測試、查 MongoDB）與明確權限邊界。<br>
     • <strong>實習生-TONG（數位分身）</strong>：負責監督驗收結果與彙整每週報告，形成「執行 → 觀察 → 回饋改進」的閉環（Learning Agent 精神）。
   </div>
 
@@ -275,6 +337,41 @@ print(response)</code></pre>
       <div class="term-card"><strong>MAS (Multi-Agent System)</strong>多代理協作系統：多個專長不同的 Agent 分工合作或把關。</div>
       <div class="term-card"><strong>Smoke Test</strong>煙霧測試：部署上線後用一組快速必檢題確認 Agent 活著且工具沒斷。</div>
     </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>決定要不要做成 Agent</strong></td>
+            <td>幫你列出可行的實作方案與套件選型。</td>
+            <td>拍板「規則固定用腳本，開放多步驟才用 Agent」，避免過度設計。</td>
+          </tr>
+          <tr>
+            <td><strong>環境與樣板程式</strong></td>
+            <td>建立 <code>.env</code> 範本、寫 <code>FoundryChatClient</code> 連線、非同步串流迴圈。</td>
+            <td>確認絕不把真實 API Key 寫死或提交到 Git。</td>
+          </tr>
+          <tr>
+            <td><strong>設計工具（@tool）</strong></td>
+            <td>產生 Python 函式與型別標註、寫單元測試。</td>
+            <td>審查 <code>docstring</code> 是否夠精準，以及高風險動作是否關閉 <code>never_require</code>（改為需人工核准）。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Python 建立一個輕量的「每日新聞簡報 Agent」：
+1. 環境變數從 .env 讀取，不可寫死金鑰，缺少變數時明確 raise ValueError。
+2. 定義 2 個 @tool 工具：
+   - fetch_headlines(topic: str)：唯讀查詢新聞標題，approval_mode="never_require"，docstring 寫清楚參數格式。
+   - send_report(message: str)：對外發送訊息（高風險動作），必須標記為需要人工確認才執行。
+3. 執行時開啟串流輸出（stream=True），並附上一個 Smoke Test 腳本驗證工具能被正確呼叫。</code></pre>
   </div>
 
   <div style="margin-top:16px">
