@@ -1,0 +1,401 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    沒有記憶的 AI 每次對話都像「金魚腦」重新來過；幫 Agent 接上「工作／短期記憶（Session）」與「長期記憶（外掛資料庫／知識圖譜）」，它才能記住你的偏好、從失敗經驗學習並越用越聰明。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：搞懂工作記憶（Working）、短期記憶（Short-Term / <code>AgentSession</code>）與長期記憶（Long-Term / 資料庫與圖譜）的壽命差異，以及怎麼用 <code>@tool</code> 函式讓 Agent 跨對話存取持久記憶。<br>
+    ② <strong>精準指揮 AI 工具</strong>：交給 Claude Code / Antigravity 實作記憶功能時，能明確區分「對話內暫存」與「跨 Session 寫入 DB」，並要求實作「先篩選再寫入」的延遲與成本優化。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">記憶類型 1</span>
+      <div class="step-title">Working Memory 工作記憶</div>
+      <div class="step-desc">像執行任務時的草稿紙，抓取當前最關鍵的需求與決策，用來算出下一步動作。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">記憶類型 2</span>
+      <div class="step-title">Short-Term 短期記憶</div>
+      <div class="step-desc">單次對話的生命週期（MAF 的 <code>agent.create_session()</code>），關掉或重啟就會清空。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">記憶類型 3</span>
+      <div class="step-title">Long-Term 長期記憶</div>
+      <div class="step-desc">跨對話永久保存使用者偏好與歷史事實，需透過資料庫、向量索引或 Mem0／Cognee 存放。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">記憶類型 4</span>
+      <div class="step-title">Episodic &amp; Entity 情節與實體</div>
+      <div class="step-desc">記住過去操作成功／失敗的步驟序列（情節），以及人、地、餐廳等關鍵名詞（實體）。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 什麼時候「最適合」幫 Agent 加長期記憶？</h4>
+      <ul>
+        <li><strong>個人化服務助理</strong>：旅遊規劃、電商推薦、健康追蹤，需要記住過敏原、預算或座位偏好。</li>
+        <li><strong>跨天／跨週的長線任務</strong>：客服工單、程式開發副駕駛，隔了兩週回來問仍要接續上次脈絡。</li>
+        <li><strong>需要越用越準確（Self-Improving）</strong>：透過獨立的 Knowledge Agent 觀察對話、提煉經驗並避開過去失敗路線。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 常見記憶設計地雷（不要硬上）</h4>
+      <ul>
+        <li><strong>把所有廢話全塞進長期記憶</strong>：沒篩選就全部存進向量庫，會導致檢索雜訊暴增、回答變慢又變笨。</li>
+        <li><strong>混淆 Session 與 DB</strong>：以為用了 <code>create_session()</code> 就能跨天記住客戶資料，結果伺服器重啟記憶全歸零。</li>
+        <li><strong>忽略冷儲存與遺忘機制</strong>：沒設定過期時間或冷儲存（Cold Storage），資料庫無限膨脹導致查詢延遲與費用飆升。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/QrYbHesIxpw?si=qNYW6PL3fb3lTPMk" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/13/lesson-13-thumbnail.webp" width="1280" height="720" alt="Memory for AI Agents 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/QrYbHesIxpw?si=qNYW6PL3fb3lTPMk" target="_blank" rel="noopener">Memory for AI Agents</a>）</figcaption>
+    </figure>
+
+    <p>討論打造 AI Agent 的獨特優勢時，最常被提到的有兩件事：第一是呼叫工具完成任務的能力，第二是「隨時間自我改進（Improve over time）」的能力。而<strong>記憶（Memory）</strong>正是打造能自我改進、提供更好使用者體驗的 Agent 的基石。</p>
+
+    <h4>課程簡介與學習目標</h4>
+    <p>本課涵蓋三大主題：<strong>認識 AI Agent 記憶的種類</strong>、<strong>實作與儲存短期／長期記憶</strong>（聚焦 Mem0、Cognee 與 Azure AI Search），以及<strong>打造自我改進的 AI Agent</strong>。學完本課後，你將能夠：</p>
+    <ul>
+      <li>區分各種 AI Agent 記憶類型，包含工作記憶、短期記憶、長期記憶，以及角色記憶（Persona）與情節記憶（Episodic）。</li>
+      <li>使用 Microsoft Agent Framework（MAF），搭配 Mem0、Cognee 與 Azure AI Search 來實作並管理短期與長期記憶。</li>
+      <li>理解自我改進 AI Agent 的運作原理，以及完善記憶管理系統如何支援持續學習與調適。</li>
+    </ul>
+
+    <h4>什麼是 AI Agent 的記憶？為什麼重要？</h4>
+    <p>核心來說，<strong>AI Agent 的記憶是指讓系統能夠保留（Retain）並喚回（Recall）資訊的機制</strong>——可能是對話細節、使用者偏好、過去動作或學到的規律。沒有記憶的 AI 應用是無狀態（Stateless）的，每次互動都從零開始，會讓使用者不斷重複說明需求。</p>
+    <p>記憶讓 Agent 具備四種關鍵特質，最終目標是變得更<strong>可靠且有能力</strong>：</p>
+    <ul>
+      <li><strong>反思性（Reflective）</strong>：從過去的行動與結果中學習。</li>
+      <li><strong>互動性（Interactive）</strong>：在持續進行的對話中維持上下文脈絡。</li>
+      <li><strong>主動與反應兼具（Proactive and Reactive）</strong>：依據歷史資料預判需求或妥善回應。</li>
+      <li><strong>自主性（Autonomous）</strong>：依賴已儲存的知識更獨立地完成任務。</li>
+    </ul>
+
+    <h4>AI Agent 的七種記憶型態</h4>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>記憶類型</th><th>核心運作方式</th><th>旅遊訂房 Agent 實際範例</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Working Memory<br>工作記憶</strong></td>
+            <td>單次任務思考過程中的「草稿紙」，從長對話中萃取出需求、提案、決策與動作等即時關鍵資訊。</td>
+            <td>抓住使用者當下這句核心需求：「我想訂一趟去巴黎的旅行」，留在眼前上下文引導下一步。</td>
+          </tr>
+          <tr>
+            <td><strong>Short-Term Memory<br>短期記憶</strong></td>
+            <td>單一對話（Session）期間保留的上下文。在 MAF Python SDK 中對應 <code>agent.create_session()</code> 回傳的 <code>AgentSession</code>；一旦結束或重啟便不會保留。</td>
+            <td>使用者先問「飛巴黎機票多少錢？」，接著問「那邊的住宿呢？」，Agent 知道「那邊」指的是巴黎。</td>
+          </tr>
+          <tr>
+            <td><strong>Long-Term Memory<br>長期記憶</strong></td>
+            <td>跨越多個對話與 Session 持久保存的資訊，通常透過資料庫、向量索引或其他持久儲存體存放，實現高度個人化。</td>
+            <td>記住「Ben 喜歡滑雪與戶外活動、愛喝看得到山景的咖啡，但因舊傷要避開進階雪道」。</td>
+          </tr>
+          <tr>
+            <td><strong>Persona Memory<br>角色／人設記憶</strong></td>
+            <td>讓 Agent 維持一致的個性與專業角色設定，記住自己的身分與職責。</td>
+            <td>若設定為「專業滑雪規劃師」，Agent 的語氣與知識建議都會貼合該專家身分。</td>
+          </tr>
+          <tr>
+            <td><strong>Workflow / Episodic Memory<br>情節記憶</strong></td>
+            <td>記錄複雜任務中執行過的步驟序列，包含成功與失敗的經驗。</td>
+            <td>上次訂某班機因客滿失敗，情節記憶記下這次失敗，下次改推薦替代航班或主動提醒原因。</td>
+          </tr>
+          <tr>
+            <td><strong>Entity Memory<br>實體記憶</strong></td>
+            <td>從對話中萃取人、地、物、餐廳等具體實體與事件，建立結構化認知。</td>
+            <td>從過去旅遊聊天的脈絡中記下「巴黎」「艾菲爾鐵塔」「Le Chat Noir 餐廳」，未來可直接提議再次訂位。</td>
+          </tr>
+          <tr>
+            <td><strong>Structured RAG<br>結構化檢索增強生成</strong></td>
+            <td>不同於傳統只靠語意相似度的 RAG，Structured RAG 會從對話、郵件、圖片解析出密集的結構化欄位，大幅提升精準度與召回率。</td>
+            <td>從訂票信件解析出目的地、日期、時間、航空公司並結構化儲存，能精準回答「我週二飛巴黎訂哪一班？」。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>實作與儲存記憶：專用工具與 RAG 後端</h4>
+    <p>管理記憶包含生成、儲存、檢索、整合、更新甚至「遺忘（刪除）」的完整流程。實務上常見三種工具路線：</p>
+    <ul>
+      <li><strong>Mem0（雙階段記憶管線）</strong>：將無狀態 Agent 轉為有狀態的持久記憶層。透過<strong>「萃取（Extraction）→ 更新（Update）」</strong>雙階段管線：先用 LLM 摘要對話並萃取新記憶，再由 LLM 判斷要新增、修改或刪除舊記憶，存入結合向量、圖譜與 Key-Value 的混合資料庫。</li>
+      <li><strong>Cognee（知識圖譜語意記憶）</strong>：開源語意記憶框架，將非結構化文本轉成由向量嵌入支撐的<strong>知識圖譜（Knowledge Graph）</strong>。支援「混合檢索（Hybrid Retrieval）」，同時結合向量相似度、圖譜關聯與 LLM 推理，維護會隨時間成長的活記憶（Living Memory）。</li>
+      <li><strong>Azure AI Search + Structured RAG</strong>：利用企業級搜尋服務作為長期記憶後端，從海量對話紀錄、信件或圖片中萃取結構化事實，讓 Agent 的回答有憑有據、精準度遠勝單純切塊（Chunking）的向量搜尋。</li>
+    </ul>
+
+    <h4>讓 AI Agent 自我改進（Knowledge Agent 模式）</h4>
+    <p>讓 Agent 越用越聰明的常見設計模式，是引入一個旁觀的 <strong>「知識代理（Knowledge Agent）」</strong>，觀察主 Agent 與使用者的對話並執行四步驟：</p>
+    <ol>
+      <li><strong>辨識有價值的資訊</strong>：判斷對話中是否有值得存成通用知識或使用者偏好的內容。</li>
+      <li><strong>萃取與摘要</strong>：把關鍵經驗或偏好提煉成精簡敘述。</li>
+      <li><strong>存入知識庫</strong>：寫入向量庫或圖譜等長期儲存體。</li>
+      <li><strong>強化未來查詢</strong>：當使用者下次發問時，先檢索相關記憶並附加到 Prompt 中提供上下文。</li>
+    </ol>
+    <p><strong>記憶效能優化兩大招：</strong>① <strong>延遲管理</strong>：先用便宜快速的輕量模型判斷「這段對話值不值得存／查」，有必要時才呼叫昂貴的萃取流程；② <strong>知識庫維護</strong>：把久未使用的舊記憶搬移到低成本的「冷儲存（Cold Storage）」以控制費用。</p>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>雙實作 Notebook</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/13-agent-memory/13-agent-memory.ipynb" target="_blank" rel="noopener">13-agent-memory.ipynb（MAF Session + 長期記憶工具）</a> ／ 🧠 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/13-agent-memory/13-agent-memory-cognee.ipynb" target="_blank" rel="noopener">13-agent-memory-cognee.ipynb（Cognee 知識圖譜記憶）</a>。</li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>13-agent-memory.ipynb</code>，示範如何用 Microsoft Agent Framework 建立「工作記憶（Session）」並透過 <code>@tool</code> 串接「跨 Session 長期記憶」。</p>
+
+  <div class="code-pair">
+    <pre><code># 安裝官方套件與登入憑證
+pip install agent-framework azure-ai-projects azure-identity python-dotenv
+
+# 終端機登入 Azure CLI
+az login
+
+# .env 環境變數設定：
+AZURE_AI_PROJECT_ENDPOINT="https://你的專案.services.ai.azure.com/api/projects/..."
+AZURE_AI_MODEL_DEPLOYMENT_NAME="gpt-5-mini"</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置準備</h4>
+      <p>若要跑進階版的 Cognee 知識圖譜範例，還需額外安裝 <code>"cognee[redis]==0.4.0"</code> 並啟動本機 Redis 容器（<code>docker run -d -p 6379:6379 redis</code>）。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+import os
+import dotenv
+from typing import Annotated
+
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv()
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+if not endpoint or not deployment_name:
+    raise ValueError(
+        "Missing required environment variables: "
+        "AZURE_AI_PROJECT_ENDPOINT, AZURE_AI_MODEL_DEPLOYMENT_NAME."
+    )
+
+client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜載入環境設定與初始化 Foundry 大腦</h4>
+      <p>檢查必要環境變數後建立 <code>FoundryChatClient</code>，使用 <code>DefaultAzureCredential()</code> 自動沿用本機 Azure CLI 登入狀態，避免把金鑰寫死在程式碼中。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>agent = client.as_agent(
+    name="TravelMemoryAgent",
+    instructions=(
+        "You are a travel agent who remembers user preferences across conversations. "
+        "Track destinations mentioned, budget constraints, and travel dates."
+    ),
+)
+
+# 建立工作記憶 Session
+session = agent.create_session()
+
+# 第一輪：告訴它預算
+res1 = await agent.run("I love beach destinations and my budget is $3000", session=session)
+print("Agent:", res1)
+
+# 第二輪（同一個 session）：它記得住！
+res2 = await agent.run("What did I say my budget was?", session=session)
+print("Agent:", res2)
+
+# 第三輪（開一個全新的 session）：失憶了！
+new_session = agent.create_session()
+res3 = await agent.run("What is my budget?", session=new_session)
+print("Agent:", res3)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜驗證工作記憶（AgentSession）的壽命</h4>
+      <p>把同一個 <code>session</code> 傳入多次 <code>agent.run()</code>，Agent 就能接續上下文回答「你的預算是 $3000」；但只要換成 <code>new_session</code>，因為沒有外掛資料庫，它立刻忘得一乾二淨。</p>
+      <pre style="margin-top:8px;font-size:12px"><code># 模擬終端機輸出：
+Agent (session): You mentioned your budget is $3,000 for a beach destination.
+Agent (new_session): I don't have any record of your budget yet!</code></pre>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code># 模擬持久化的偏好資料庫（正式環境可換成 Redis / SQL / Azure AI Search）
+preference_store: dict[str, list[str]] = {}
+
+@tool(approval_mode="never_require")
+def save_preference(
+    user_id: Annotated[str, "User identifier"],
+    preference: Annotated[str, "A travel preference to remember"],
+) -&gt; str:
+    """Save a user travel preference to long-term memory."""
+    preference_store.setdefault(user_id, []).append(preference)
+    return f"Stored: {preference}"
+
+@tool(approval_mode="never_require")
+def get_preferences(
+    user_id: Annotated[str, "User identifier"],
+) -&gt; str:
+    """Retrieve all saved travel preferences for a user."""
+    prefs = preference_store.get(user_id, [])
+    if not prefs:
+        return f"No saved preferences for {user_id}."
+    return "Saved preferences:\n- " + "\n- ".join(prefs)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜用 @tool 打造跨 Session 的長期記憶橋樑</h4>
+      <p>把外部資料庫包成 <code>save_preference</code> 與 <code>get_preferences</code> 兩個工具交給 Agent，就能讓資料脫離單一 Session 的壽命限制，永久保存下來。</p>
+      <ul>
+        <li>若換成 Cognee 知識圖譜版本，這裡的工具就會變成呼叫 <code>await cognee.search(query_text=query, query_type=SearchType.GRAPH_COMPLETION)</code>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>travel_agent = client.as_agent(
+    tools=[save_preference, get_preferences],
+    name="TravelBookingAssistant",
+    instructions=(
+        "You are a personalized travel booking assistant with long-term memory.\n"
+        "1. When a user starts a conversation, call get_preferences() first.\n"
+        "2. Store any new preferences using save_preference().\n"
+        "Always use user_id='sarah_johnson_123' for memory operations."
+    ),
+)
+
+# 情境一：Sarah 第一次來，分享無障礙與預算需求
+session_1 = travel_agent.create_session()
+await travel_agent.run(
+    "Hi! I'm Sarah. My husband has mobility issues so we need accessible rooms. "
+    "Our budget is $700-800/night, and I have a severe nut allergy.",
+    session=session_1,
+)
+
+# 情境二：幾週後 Sarah 開啟全新 session_2 回來詢問
+session_2 = travel_agent.create_session()
+response = await travel_agent.run(
+    "Hi, my husband and I are planning another trip. Any hotel recommendations?",
+    session=session_2,
+)
+print("Agent:", response)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 4｜跨對話喚回記憶實測</h4>
+      <p>雖然 <code>session_2</code> 是全新的空白對話，但因為系統指令要求 Agent「開場先呼叫 <code>get_preferences()</code>」，它馬上查出 Sarah 老公行動不便、預算與嚴重堅果過敏，給出精準推薦！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看「跨週期長期記憶」如何運作</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 首次對話寫入</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 新 Session 清空工作記憶</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 主動召回長期記憶</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 個人化精準回覆</button>
+    </div>
+    <div class="trace-panel active">
+      Sarah 在 <code>session_1</code> 提到「需要無障礙房、預算 $700–800、堅果過敏」。Agent 依指令呼叫 <code>save_preference("sarah_johnson_123", ...)</code> 將這三條事實寫入外部 <code>preference_store</code>。
+    </div>
+    <div class="trace-panel">
+      幾週後 Sarah 再次造訪，程式建立全新的 <code>session_2 = travel_agent.create_session()</code>。此時對話歷史是空的，工作記憶為零。
+    </div>
+    <div class="trace-panel">
+      Sarah 只問「推薦飯店？」，Agent 依照 System Instructions 第一條規則，先發出 Tool Call：
+      <pre><code>{"tool_call": "get_preferences", "arguments": {"user_id": "sarah_johnson_123"} }</code></pre>
+    </div>
+    <div class="trace-panel">
+      工具回傳先前存下的 3 條偏好，Agent 立刻結合這些長期記憶推薦符合無障礙與餐飲安全的高級飯店，完全不用 Sarah 重新自我介紹！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜對照到我們的 Frank 知識庫與交易團隊！</strong><br>
+    我們的 <code>kb-web</code> 知識庫系統正是標準的<strong>長期記憶架構</strong>：所有開發筆記（<code>dev_note</code>）與晨興聖言透過向量／全文檢索持久存放，而我們與工頭每次開新對話視窗都是新的「工作記憶 Session」；透過 MCP 工具（<code>kb_ask</code>、<code>kb_write</code>）讓跨對話的經驗得以延續，就像本課的 <code>@tool</code> 橋接一樣！
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>AgentSession</strong>MAF 框架內的對話容器，負責維持單次對話的短期／工作記憶。</div>
+      <div class="term-card"><strong>Working Memory</strong>當下任務的草稿紙，保留核心需求與步驟狀態以決定下一步。</div>
+      <div class="term-card"><strong>Long-Term Memory</strong>跨對話持久儲存的記憶，需靠外部 DB、向量庫或圖譜實現。</div>
+      <div class="term-card"><strong>Episodic Memory</strong>情節記憶：記錄過去操作成功或失敗的步驟軌跡，避免重蹈覆轍。</div>
+      <div class="term-card"><strong>Mem0 / Cognee</strong>專門管理 Agent 記憶的開源框架（前者擅長雙階段萃取更新，後者擅長知識圖譜）。</div>
+      <div class="term-card"><strong>Structured RAG</strong>從對話或郵件解析出結構化欄位再檢索，精準度高於純切塊向量搜尋。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>記憶儲存層實作</strong></td>
+            <td>撰寫 <code>save_preference</code> / <code>get_preferences</code> 工具函式、接上 SQLite / Redis / Cognee。</td>
+            <td>決定哪些欄位屬於敏感個資（PII），不可寫入或需加密／設定 TTL 過期刪除。</td>
+          </tr>
+          <tr>
+            <td><strong>記憶寫入過濾策略</strong></td>
+            <td>實作輕量模型先判斷是否值得儲存的預過濾（Pre-filter）管線。</td>
+            <td>定義「什麼才算有價值的記憶」（例如只存明確偏好與失敗教訓，不存寒暄）。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我為現有的 MAF Agent 加上「跨 Session 長期記憶」模組：
+1. 使用 SQLite 建立 user_memories 資料表（欄位：user_id, category, content, updated_at）。
+2. 包裝成兩個 @tool：save_user_memory(user_id, category, content) 與 fetch_user_memories(user_id)。
+3. 在 Agent 的 instructions 規定：每次新 Session 第一輪必先呼叫 fetch_user_memories，且僅在出現明確偏好或踩雷經驗時才寫入，避免存入無意義閒聊。
+4. 寫一個 pytest 測試，驗證「開啟第二個全新的 AgentSession 後，仍能正確回答第一個 Session 存下的偏好」。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 在 Microsoft Agent Framework 中，只用 <code>agent.create_session()</code> 能實現跨天的個人化記憶嗎？</summary>
+      <div class="quiz-ans">不能。<code>AgentSession</code> 只提供單次對話期間的短期／工作記憶，程式重啟或開啟新 Session 就會清空；跨天持久記憶必須透過 <code>@tool</code> 連接外部資料庫、向量庫或 Mem0／Cognee。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 為什麼 Cognee 知識圖譜在某些場景比單純的「向量相似度搜尋」更強？</summary>
+      <div class="quiz-ans">因為向量搜尋只找「字面或語意相近」的片段，而 Cognee 的雙儲存架構把向量跟「知識圖譜關聯」結合起來，能理解實體之間的因果與隸屬關係（例如某開發者偏好 FastAPI ＋ 某條日誌規範適用於事件檢討）。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 什麼是「Knowledge Agent（知識代理）」模式？它如何讓主 Agent 越用越聰明？</summary>
+      <div class="quiz-ans">在主 Agent 旁配置一個專職觀察的 Knowledge Agent，專門辨識對話中值得保留的偏好或教訓、摘要後存入知識庫，並在未來新對話開始時主動檢索並附加到 Prompt 中。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 為了避免長期記憶讓系統變慢又燒錢，課文建議哪兩個優化方向？</summary>
+      <div class="quiz-ans">① 延遲管理：先用便宜快速的輕量模型判斷是否需要存取記憶，必要時才啟動複雜萃取；② 知識庫維護：把久未使用的資訊移至低成本的「冷儲存（Cold Storage）」。</div>
+    </details>
+  </div>
+</section>

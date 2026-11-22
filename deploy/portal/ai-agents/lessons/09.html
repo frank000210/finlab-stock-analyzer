@@ -1,0 +1,402 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    一般 Agent 只管埋頭回答；具備<strong>後設認知（Metacognition，「思考自己的思考」）</strong>的 Agent 則會一邊做事一邊自我監控——發現主工具回傳 404 就立刻切換備援、讀完使用者負評就修正自己的推薦策略，甚至找另一位審查員幫自己的回答打分數。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：看懂如何用「主工具＋備援工具（Primary + Backup Fallback）」與自省指令打造不輕易死當的 Agent，並建立獨立的 <code>ResponseEvaluator</code> 品質審查代理。<br>
+    ② <strong>精準指揮 AI 工具</strong>：能向 Claude Code / Antigravity 明確區分「RAG 工具查詢」與「預先載入上下文（Pre-emptive Context Load）」，並要求加入重排評分（Re-ranking）與錯誤自我恢復機制。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">能力 1</span>
+      <div class="step-title">Self-Reflection 自我反思</div>
+      <div class="step-desc">主動評估自己剛才的推理步驟哪裡不完整或過度依賴舊偏好，並誠實向使用者說明。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">能力 2</span>
+      <div class="step-title">Error Recovery 錯誤恢復</div>
+      <div class="step-desc">主資料源拋出 404 或失敗時不直接擺爛，能自動診斷並切換至備援工具（Fallback）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">能力 3</span>
+      <div class="step-title">Corrective RAG 修正型檢索</div>
+      <div class="step-desc">結合回饋重寫查詢、用 LLM 重新排序與評分（Re-ranking），逐步淘汰低品質結果。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">能力 4</span>
+      <div class="step-title">Self-Evaluation 自我評分</div>
+      <div class="step-desc">透過第二輪審查或獨立的 <code>ResponseEvaluator</code>，針對完整性、準確度與實用性給分與建議。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 什麼時候「最適合」導入後設認知模式？</h4>
+      <ul>
+        <li><strong>外部 API 或資料源可能不穩</strong>：主系統查不到或逾時時，希望 Agent 自己切備援並透明回報。</li>
+        <li><strong>推薦系統需要越用越準</strong>：例如使用者嫌某景點太擠，Agent 不只換掉景點，還要修正自己的排序策略。</li>
+        <li><strong>高要求客服／研究報告</strong>：需要第二道 <code>ResponseEvaluator</code> 檢查回答有沒有漏題或胡說。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 什麼時候「不要」過度設計後設認知？</h4>
+      <ul>
+        <li><strong>簡單單步查詢</strong>：問完就結束的小任務硬加多輪自我評分，只會讓延遲與 API 費用直接翻倍。</li>
+        <li><strong>沒給真實錯誤訊號</strong>：如果工具失敗時只靜默回傳空字串，Agent 根本不知道出錯，也無從觸發備援。</li>
+        <li><strong>缺少終止條件的自我修正迴圈</strong>：沒設最大重試次數，Agent 可能會為了追求滿分而無限重跑。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/His9R6gw6Ec?si=3_RMb8VprNvdLRhX" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/09/lesson-9-thumbnail.webp" width="1280" height="720" alt="Metacognition in AI Agents 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/His9R6gw6Ec?si=3_RMb8VprNvdLRhX" target="_blank" rel="noopener">Metacognition in AI Agents</a>）</figcaption>
+    </figure>
+
+    <p>歡迎來到「AI Agents 中的後設認知（Metacognition）」單元！本課專為想了解「AI 代理如何思考自己的思考過程」的初學者設計。學完本課後，你將能夠：</p>
+    <ul>
+      <li>理解推理迴圈（Reasoning Loops）在 Agent 定義中的實務意義。</li>
+      <li>運用規劃與評估技巧，打造具備自我修正能力的 Agent。</li>
+      <li>建立能操作工具與程式來完成任務並動態調適的 Agent。</li>
+    </ul>
+
+    <h4>什麼是後設認知（Metacognition）？</h4>
+    <p>後設認知（Metacognition，俗稱「思考自己的思考 / Thinking about thinking」）是指能夠自我覺察、監控並調節自身認知與決策過程的高階能力。在真正的後設認知中，AI 會明確對自己的推理進行推理，例如：</p>
+    <ul>
+      <li>「我剛才優先挑了較便宜的航班，但可能漏掉直飛選項，讓我重新檢查一次。」</li>
+      <li>發現自己過度依賴使用者上一次的偏好而犯錯，於是<strong>直接修改決策策略本身</strong>，而不只是改這次的推薦清單。</li>
+      <li>歸納錯誤模式：「只要使用者提到『太擁擠』，我不該只刪掉幾個景點，更應該檢討我一律依熱門度排序的挑法是有缺陷的。」</li>
+    </ul>
+    <p>在 Agentic AI 系統中，後設認知能直接改善四大挑戰：<strong>透明度（Transparency）</strong>、<strong>推理品質（Reasoning）</strong>、<strong>環境適應力（Adaptation）</strong>與<strong>環境感知準確度（Perception）</strong>。</p>
+
+    <figure class="fig">
+      <img src="/ai-agents/images/09/importance-of-metacognition.png" width="1920" height="1080" loading="lazy" alt="Importance of Metacognition 圖解">
+      <figcaption>官方圖解：後設認知賦予 AI Agent 四大核心價值——自我反思、適應力、錯誤修正與資源管理。</figcaption>
+    </figure>
+
+    <h4>AI Agent 的三大基本組成與規劃（Planning）九步驟</h4>
+    <p>一個能運作的「專業能力單元（Expertise Unit）」通常由三個基本零件組成：<strong>Persona（人設與互動風格）</strong>、<strong>Tools（可執行的功能工具）</strong>與<strong>Skills（領域知識與專長）</strong>。在此基礎上，一個具備規劃能力的旅遊代理會依循四個核心要素（當前任務、拆解步驟、所需資源、過去經驗）走完完整閉環：</p>
+    <ol>
+      <li><strong>蒐集使用者偏好</strong>（日期、預算、興趣與特殊需求）。</li>
+      <li><strong>檢索資訊</strong>（查詢航班、住宿、景點與餐廳）。</li>
+      <li><strong>產生個人化行程建議</strong>。</li>
+      <li><strong>向使用者展示草稿</strong>。</li>
+      <li><strong>蒐集回饋</strong>（喜歡羅浮宮、不喜歡艾菲爾鐵塔太擠）。</li>
+      <li><strong>依據回饋動態調整</strong>（將「避開人潮」寫入後續篩選條件）。</li>
+      <li><strong>最終確認</strong>。</li>
+      <li><strong>執行訂購並寄送確認通知</strong>。</li>
+      <li><strong>行前與旅途中的持續支援</strong>。</li>
+    </ol>
+
+    <h4>修正型 RAG 系統（Corrective RAG）與預先載入上下文</h4>
+    <p>在把知識交給 Agent 之前，首先要分清楚兩種常見做法：<strong>RAG 工具（動態檢索）</strong>與 <strong>Pre-emptive Context Load（預先載入上下文）</strong>。</p>
+    <figure class="fig">
+      <img src="/ai-agents/images/09/rag-vs-context.png" width="1920" height="1080" loading="lazy" alt="RAG Tool vs Pre-emptive Context Load 圖解">
+      <figcaption>官方圖解：動態呼叫 RAG 工具（按需查詢外部資料）vs. 預先載入上下文（啟動前先把核心背景塞進記憶）。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>技術策略</th><th>核心做法</th><th>適用情境與優勢</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pre-emptive Context Load<br>預先載入上下文</strong></td>
+            <td>在處理查詢前，先把熱門城市幣別、語言、地標等背景知識預載進 Agent 狀態。</td>
+            <td>資料量小且常用時，不必每次都打外部資料庫，回應速度極快。</td>
+          </tr>
+          <tr>
+            <td><strong>Corrective RAG<br>修正型檢索生成</strong></td>
+            <td>結合 <strong>Prompting 技巧</strong>（依負評改寫搜尋條件）、<strong>Tool 篩選</strong> 與 <strong>Evaluation 評估</strong>，動態修正檢索結果。</td>
+            <td>當初版檢索不精準或使用者給出負評時，自動淘汰錯誤資訊並重新抓取。</td>
+          </tr>
+          <tr>
+            <td><strong>Bootstrapping with a Goal<br>以目標引導迭代</strong></td>
+            <td>先設定明確目標（例如「預算 $2000 內最大化觀光滿意度」），先產出初版計畫再逐輪替換優化。</td>
+            <td>確保每一次迭代都朝著同一目標收斂，不會越改越偏。</td>
+          </tr>
+          <tr>
+            <td><strong>LLM Re-ranking &amp; Scoring<br>LLM 重排與評分</strong></td>
+            <td>先抓回候選清單，再請 LLM 依據使用者偏好為每個項目打分數並重新排序。</td>
+            <td>把最貼合需求的高品質選項排到最前面，大幅提升推薦精準度。</td>
+          </tr>
+          <tr>
+            <td><strong>RAG：Prompt 技巧 vs. Tool（含 SQL）</strong></td>
+            <td>作為 Prompt 技巧時用來引導查詢；作為 Tool 時則可接上向量庫或 <strong>SQL 資料庫查詢</strong>（動態組出 <code>SELECT * FROM flights...</code>）。</td>
+            <td>讓 Agent 能直接對接企業結構化資料庫與非結構化文件。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>反思迴圈範例：飯店推薦代理（HotelRecommendationAgent）</h4>
+    <p>課文最後透過一個簡潔的 Python 類別示範「決策反思迴圈」：起初代理採用 <code>'cheapest'</code>（最便宜優先）策略挑了 Budget Inn（$80、品質 6 分），但蒐集使用者回饋發現評價為 <code>"bad"</code> 後，<code>reflect_on_choice()</code> 立刻察覺「只看低價導致品質太差」，主動將策略切換為 <code>'highest_quality'</code>，下次就會推薦高分飯店，這正是後設認知在決策層發揮作用的縮影。</p>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>官方實戰 Notebook</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/09-metacognition/code_samples/09-python-agent-framework.ipynb" target="_blank" rel="noopener">09-python-agent-framework.ipynb</a>（主備援工具 Fallback ＋ 自我評估代理 <code>ResponseEvaluator</code>）。</li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>09-python-agent-framework.ipynb</code>。展示如何用「主工具＋備援工具」實作錯誤自我恢復，並用第二個 <code>ResponseEvaluator</code> 代理進行品質自我評分。</p>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+# 安裝套件：
+# pip install agent-framework azure-ai-projects azure-identity python-dotenv -q
+
+import os
+import asyncio
+import dotenv
+from typing import Annotated
+
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv()
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+missing = [k for k, v in [
+    ("AZURE_AI_PROJECT_ENDPOINT", endpoint),
+    ("AZURE_AI_MODEL_DEPLOYMENT_NAME", deployment_name),
+] if not v]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}. "
+        "Please set them as environment variables (e.g., in your .env file or shell environment)."
+    )
+
+client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置與連線初始化（Setup）</h4>
+      <p>載入 <code>@tool</code>、<code>Annotated</code> 型別提示與 <code>FoundryChatClient</code>，並對必要環境變數做防呆檢查。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>@tool(approval_mode="never_require")
+def get_flight_times(
+    destination: Annotated[str, "The destination city"]
+) -&gt; str:
+    """Get available flight times for a destination (primary source)."""
+    flights = {
+        "Paris": "Departures: 08:00, 12:30, 17:45 — from $350",
+        "Tokyo": "Departures: 11:00, 23:30 — from $890",
+        "Barcelona": "Departures: 07:15, 14:00, 19:30 — from $280",
+    }
+    if destination in flights:
+        return flights[destination]
+    raise Exception(f"404: No flights found for {destination} in primary system")
+
+
+@tool(approval_mode="never_require")
+def get_flight_times_backup(
+    destination: Annotated[str, "The destination city"]
+) -&gt; str:
+    """Get available flight times from backup system (used when primary fails)."""
+    backup_flights = {
+        "Berlin": "Departures: 09:00, 16:00 — from $220",
+        "Sydney": "Departures: 22:00 — from $1200",
+        "New York City": "Departures: 06:00, 10:30, 15:00, 20:00 — from $450",
+    }
+    return backup_flights.get(
+        destination,
+        f"No flights found for {destination} in any system. Please try again later.",
+    )</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜設計「主工具 ＋ 備援工具」</h4>
+      <p>故意讓兩個工具掌握不同的城市清單，藉此模擬真實世界主系統查無資料或當機的狀況：</p>
+      <ul>
+        <li><strong>主系統（<code>get_flight_times</code>）</strong>：只有 Paris、Tokyo、Barcelona；查 Berlin 會直接拋出 <code>404 Exception</code>！</li>
+        <li><strong>備援系統（<code>get_flight_times_backup</code>）</strong>：收錄 Berlin、Sydney、New York City，Docstring 明確寫著 <em>used when primary fails</em>，讓 LLM 看得懂何時該用它。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>agent = client.as_agent(
+    tools=[get_flight_times, get_flight_times_backup],
+    name="FlightBookingAgent",
+    instructions="""You are a flight booking agent with self-reflection capabilities.
+
+When looking up flights:
+1. Try the primary flight system first (get_flight_times)
+2. If the primary system fails (404 error), acknowledge the error and try the backup system (get_flight_times_backup)
+3. Always explain to the user what happened — be transparent about fallbacks
+4. If both systems fail, apologize and suggest alternatives
+
+After each response, briefly evaluate whether your answer was complete and helpful.""",
+)
+
+print("=== Test 1: Destination in primary system ===")
+response = await agent.run("What flights are available to Paris?")
+print(response)
+
+print("\n=== Test 2: Destination only in backup system ===")
+response = await agent.run("What flights are available to Berlin?")
+print(response)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜打造具備自我反思與錯誤恢復的 Agent</h4>
+      <p>透過 <code>instructions</code> 清楚教導 Agent「先試主系統 → 遇到 404 就誠實承認並改用備援 → 回答後做簡短自我評估」。</p>
+      <pre style="margin-top:8px;font-size:12px"><code># 模擬 Test 2 終端機輸出：
+The primary flight system returned a 404 error for Berlin,
+so I checked our backup system instead.
+Available flights to Berlin: 09:00, 16:00 — from $220.
+[Self-evaluation: Complete and transparent about fallback.]</code></pre>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式後設認知 Fallback 模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看查詢 <code>Berlin</code> 時 Agent 如何自我恢復</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 嘗試主系統</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 收到 404 錯誤</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 自動切換備援</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 透明回報與自評</button>
+    </div>
+    <div class="trace-panel active">
+      使用者問：「What flights are available to Berlin?」<br>
+      Agent 遵守第 1 條規則，先呼叫 <code>get_flight_times(destination="Berlin")</code>。
+    </div>
+    <div class="trace-panel">
+      Python 執行主工具後拋出錯誤訊息並傳回給 LLM：<br>
+      <pre><code>Exception: 404: No flights found for Berlin in primary system</code></pre>
+    </div>
+    <div class="trace-panel">
+      Agent 沒有直接跟使用者說「查不到」，而是自我診斷 404 代表主系統無資料，依第 2 條規則改呼叫備援工具 <code>get_flight_times_backup(destination="Berlin")</code>，成功取得 <code>09:00, 16:00 — from $220</code>。
+    </div>
+    <div class="trace-panel">
+      Agent 整合結果，向使用者透明說明「主系統回傳 404，已改用備援系統查得航班」，並在最後附上一段簡短的完整性自我評估！
+    </div>
+  </div>
+
+  <div class="code-pair" style="margin-top:16px">
+    <pre><code>evaluation_agent = client.as_agent(
+    tools=[get_flight_times, get_flight_times_backup],
+    name="ResponseEvaluator",
+    instructions="""You are a quality evaluator for travel agent responses.
+Given a travel question and the agent's response, evaluate:
+1. Completeness: Did it answer all parts of the question? (1-5)
+2. Accuracy: Is the information correct? (1-5)
+3. Helpfulness: Would a traveler find this useful? (1-5)
+Provide a brief evaluation with scores and one suggestion for improvement.""",
+)
+
+eval_prompt = f"""Question: What flights are available to Paris?
+Agent Response: {response}
+
+Please evaluate the above response."""
+
+evaluation = await evaluation_agent.run(eval_prompt)
+print("=== Self-Evaluation ===")
+print(evaluation)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜獨立的自我評估代理（ResponseEvaluator）</h4>
+      <p>除了讓同一個 Agent 自我反思，實務上更常搭配一個獨立的 <strong>Evaluator Agent</strong>，針對完整性（Completeness）、準確度（Accuracy）與實用性（Helpfulness）給出 1–5 分與具體改進建議，形成品管雙保險。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把課本概念對照到我們的 Frank 入口團隊！</strong><br>
+    在我們的 <strong>FinLab 股市分析系統</strong>與入口團隊中，後設認知無所不在：<br>
+    • <strong>主備援 Fallback</strong>：抓台股即時報價或財報 API 失敗時，自動切換備援資料源並透明標註「資料來源為備援快取」，絕不靜默給出過期或空數據。<br>
+    • <strong>Pre-emptive Context Load vs. RAG</strong>：交易紀律檢查規範屬於「預先載入上下文」（每次必看）；歷史盤後新聞與個股研報則屬於「RAG 工具」（按需檢索）。<br>
+    • <strong>ResponseEvaluator</strong>：就像我們每次產出網頁後一定要跑 Playwright 煙霧檢查與對比度驗證——由獨立檢查員確認成品確實達標！
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Metacognition</strong>後設認知：Agent 監控、評估並動態調整自身推理策略的能力。</div>
+      <div class="term-card"><strong>Fallback Strategy</strong>備援策略：主工具失敗（如 404）時自動切換替代資料源。</div>
+      <div class="term-card"><strong>Corrective RAG</strong>修正型檢索：依回饋重寫查詢、過濾雜訊並重新驗證結果。</div>
+      <div class="term-card"><strong>Pre-emptive Context Load</strong>預先載入上下文：處理請求前先將常用背景知識載入記憶。</div>
+      <div class="term-card"><strong>LLM Re-ranking</strong>模型重排：先召回候選清單，再由 LLM 依偏好打分重新排序。</div>
+      <div class="term-card"><strong>ResponseEvaluator</strong>品質評估代理：專門為回答的完整性、準確度與實用性評分的審查員。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>實作主備援工具</strong></td>
+            <td>撰寫 Primary / Backup 兩個 <code>@tool</code> 與錯誤處理樣板。</td>
+            <td>確認主工具失敗時有拋出明確錯誤訊息，且對使用者透明揭露已切換備援。</td>
+          </tr>
+          <tr>
+            <td><strong>設計 RAG 與預載策略</strong></td>
+            <td>實作 SQL / 向量檢索函式與 LLM Re-ranking Prompt。</td>
+            <td>拍板哪些資料該「預載進系統提示」省延遲，哪些該「動態 RAG 查詢」省 Token。</td>
+          </tr>
+          <tr>
+            <td><strong>建立自我評估迴圈</strong></td>
+            <td>寫出 <code>ResponseEvaluator</code> 評分 Prompt 與串接程式。</td>
+            <td>設定最大重試次數與及格門檻，避免 Agent 為了刷高分陷入無限重跑。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Python 與 Microsoft Agent Framework 建立一個「具主備援容錯與自我評分的台股新聞查詢 Agent」：
+1. 定義兩個 @tool（皆設 approval_mode="never_require"）：
+   - fetch_stock_news_primary(symbol: str)：模擬主要新聞 API，遇到冷門股時故意 raise Exception("404: source unavailable")。
+   - fetch_stock_news_backup(symbol: str)：模擬備援新聞源，回傳替代新聞摘要。
+2. 主 Agent 的 instructions 要求：先試主工具、遇 404 自動改用備援，並在回覆中透明說明是否觸發備援。
+3. 另外建立一個 ResponseEvaluator Agent，對主 Agent 的回覆進行 Completeness / Accuracy / Helpfulness（1-5 分）評分並給出一項改進建議。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 「Pre-emptive Context Load（預先載入上下文）」和「RAG Tool」最大的差別是什麼？</summary>
+      <div class="quiz-ans">預先載入是在任務開始前就把常用、體積小的背景知識先塞進模型上下文，查詢時零外部延遲；RAG Tool 則是在對話過程中按需求動態去外部資料庫／搜尋引擎檢索最新或龐大的資料。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 在本課 Python 範例中，<code>FlightBookingAgent</code> 怎麼知道查不到 Berlin 時要去呼叫 <code>get_flight_times_backup</code>？</summary>
+      <div class="quiz-ans">靠兩件事配合：① 主工具拋出清楚的 <code>404 Exception</code> 讓模型知道失敗了；② 備援工具的 docstring 寫明 <em>used when primary fails</em>，且 Agent 的 <code>instructions</code> 明確規定遇到 404 要改呼叫備援並向使用者透明說明。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 為什麼需要額外設計一個 <code>ResponseEvaluator</code> 代理，而不是只讓原本的 Agent 自己誇自己？</summary>
+      <div class="quiz-ans">獨立的 Evaluator Agent 只負責用客觀標準（完整性、準確度、實用性 1–5 分）挑毛病，甚至能存取原始工具核對事實，比原 Agent 自評更容易抓出漏答或幻覺。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. Corrective RAG 的三個核心環節是什麼？</summary>
+      <div class="quiz-ans">① <strong>Prompting Technique</strong>（依回饋改寫查詢條件）；② <strong>Tool</strong>（用演算法或模型過濾與重排檢索結果）；③ <strong>Evaluation</strong>（持續評估回答準確度並修正偏好或策略）。</div>
+    </details>
+  </div>
+</section>

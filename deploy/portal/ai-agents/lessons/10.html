@@ -1,0 +1,393 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    把 AI Agent 推上正式環境（Production）後，最怕「黑箱失控、品質退化、帳單爆炸」；第 10 課教你用<strong>可觀測性（Traces &amp; Spans）</strong>打開黑箱、用<strong>離線＋線上雙軌評估</strong>守住品質，再用<strong>小模型路由與快取</strong>壓低成本。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：學會如何用 OpenTelemetry（<code>get_tracer</code> / <code>get_meter</code>）與計時包裝替 Agent 埋點，並用第二個 <code>ResponseEvaluator</code> 代理當成自動化品質閘門（Quality Gate）。<br>
+    ② <strong>精準指揮 AI 工具</strong>：請 Claude Code / Antigravity 實作正式站功能時，能要求附上 Trace/Span 埋點、離線測試集（Offline Eval）、以及「SLM 路由＋快取＋Token 預算」三道成本護欄。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">支柱 1</span>
+      <div class="step-title">Traces &amp; Spans 可觀測性</div>
+      <div class="step-desc">一筆完整任務叫 Trace，裡面的每次 LLM 呼叫或工具執行叫 Span；把黑箱變透明玻璃盒。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">支柱 2</span>
+      <div class="step-title">7 大核心監控指標</div>
+      <div class="step-desc">延遲、成本、失敗率、顯性／隱性使用者回饋、準確率與自動化 Evals（RAGAS / LLM Guard）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">支柱 3</span>
+      <div class="step-title">Offline ＋ Online 雙軌評估</div>
+      <div class="step-desc">上線前跑已知標準答案測試集（Offline），上線後收集真實流量與漂移（Online）再反哺測試集。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">支柱 4</span>
+      <div class="step-title">Cost Management 成本控管</div>
+      <div class="step-desc">用 SLM 處理簡單分類、Router 分流難度、快取常見問答並限制 <code>max_tokens</code>。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 正式環境（Production）必做的三件事</h4>
+      <ul>
+        <li><strong>先跑離線評估再上線</strong>：建立包含 Smoke Test 與邊界案例的黃金測試集，納入 CI/CD 防呆。</li>
+        <li><strong>對關鍵步驟埋設 OpenTelemetry</strong>：至少追蹤總耗時、Token 用量、工具失敗次數與 <code>session_id</code>。</li>
+        <li><strong>分級模型路由（Tiered Routing）</strong>：簡單意圖辨識交給便宜快速的 SLM，複雜推理才升級大模型。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 上線後最常見的 4 個地雷</h4>
+      <ul>
+        <li><strong>沒有設終止條件</strong>：Agent 陷入無限工具呼叫迴圈，一夜之間把 API 額度燒光。</li>
+        <li><strong>只看顯性按讚數</strong>：使用者其實「立刻換句話重問」或狂按重試（隱性負評），團隊卻沒發現。</li>
+        <li><strong>測試集萬年不更新</strong>：Offline 測試 100 分，但線上使用者問法早已改變（Model Drift）。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/10/lesson-10-thumbnail.webp" width="1280" height="720" alt="AI Agents in Production 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/l4TP6IyJxmQ?si=reGOyeqjxFevyDq9" target="_blank" rel="noopener">AI Agents in Production: Observability &amp; Evaluation</a>）</figcaption>
+    </figure>
+
+    <p>當 AI Agent 從實驗原型跨入真實世界應用時，能否看清它的行為、監控效能並系統化評估輸出，就成了成敗關鍵。本課目標是教你把「黑箱（Black Box）」代理改造成透明、好管理且值得信賴的系統。</p>
+
+    <h4>學習目標</h4>
+    <ul>
+      <li>掌握 Agent 可觀測性（Observability）與評估（Evaluation）的核心概念。</li>
+      <li>學會改善 Agent 效能、成本與有效性的實戰技巧。</li>
+      <li>了解該評估哪些項目，以及如何系統化執行評估。</li>
+      <li>掌握正式環境部署 AI Agent 的成本控管策略。</li>
+      <li>學會如何為 Microsoft Agent Framework（MAF）打造的代理加上監控埋點。</li>
+    </ul>
+
+    <h4>什麼是 Traces 與 Spans？</h4>
+    <p>像 <a href="https://langfuse.com/" target="_blank" rel="noopener">Langfuse</a> 或 <strong>Microsoft Foundry</strong> 這類可觀測性平台，通常會用 <strong>Trace</strong> 與 <strong>Span</strong> 來記錄每一次代理執行：</p>
+    <ul>
+      <li><strong>Trace（追蹤）</strong>：代表一項「從頭到尾完整」的代理任務（例如處理使用者的整次提問）。</li>
+      <li><strong>Span（跨度／區段）</strong>：代表 Trace 裡面的每一個單獨步驟（例如呼叫一次語言模型、或查詢一次資料庫）。</li>
+    </ul>
+    <p>沒有可觀測性，Agent 就像內部狀態不透明的黑箱；有了可觀測性，Agent 就變成透明的「玻璃盒（Glass Box）」，讓你一眼看清它為何這樣思考。</p>
+
+    <h4>為什麼正式環境少不了可觀測性？</h4>
+    <ul>
+      <li><strong>除錯與根因分析（Debugging &amp; Root-Cause Analysis）</strong>：當 Agent 產出意外結果時，Trace 能精準定位是哪一次 LLM 呼叫、哪個工具或哪段條件分支出錯。</li>
+      <li><strong>延遲與成本管理（Latency &amp; Cost Management）</strong>：LLM 按 Token 與呼叫次數計費；透過精準統計每步耗時與花費，才能找出慢又貴的瓶頸並優化 Prompt 或改用更輕量的模型。</li>
+      <li><strong>信任、安全與合規（Trust, Safety &amp; Compliance）</strong>：保留完整的稽核軌跡，用來偵測 Prompt Injection（提示注入）、有害內容或個資（PII）外洩。</li>
+      <li><strong>持續改進閉環（Continuous Improvement Loops）</strong>：把線上真實失敗案例抓回來補強測試與微調，讓系統越跑越穩。</li>
+    </ul>
+
+    <h4>正式環境必追的 7 大核心指標</h4>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>指標名稱</th><th>追蹤重點與實務意義</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>1. Latency（延遲）</strong></td><td>總耗時與各步驟耗時；若全部模型呼叫花了 20 秒，可考慮改用更快的模型或平行呼叫。</td></tr>
+          <tr><td><strong>2. Costs（成本）</strong></td><td>單次任務花多少錢；監控異常尖峰（例如程式 Bug 導致無限呼叫迴圈）。</td></tr>
+          <tr><td><strong>3. Request Errors（請求錯誤）</strong></td><td>API 或工具失敗次數；可藉此設計備援切換（Provider A 掛掉就切 Provider B）或重試機制。</td></tr>
+          <tr><td><strong>4. User Feedback（顯性回饋）</strong></td><td>直接的 👍／👎、1–5 星評分或文字評論，持續負評就是系統異常警訊。</td></tr>
+          <tr><td><strong>5. Implicit Feedback（隱性回饋）</strong></td><td>使用者沒按讚卻「馬上換句話重問」、「重複送出查詢」或「狂按重試」，代表第一次回答沒幫上忙。</td></tr>
+          <tr><td><strong>6. Accuracy（準確率）</strong></td><td>事先定義何謂成功，透過自動檢查、評分或標記任務為 <code>succeeded</code>／<code>failed</code> 來追蹤。</td></tr>
+          <tr><td><strong>7. Automated Evals（自動評估）</strong></td><td>用 LLM 當裁判打分，或整合開源工具如 <strong>RAGAS</strong>（測 RAG 品質）與 <strong>LLM Guard</strong>（抓有害內容與提示注入）。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>為你的 Agent 埋點（Instrument your Agent）</h4>
+    <p><strong>OpenTelemetry（OTel）</strong>已成為 LLM 可觀測性的業界標準。Microsoft Agent Framework 原生整合 OpenTelemetry，只需幾行即可自動發出 Trace：</p>
+    <pre><code>from agent_framework.observability import get_tracer, get_meter
+
+tracer = get_tracer()
+meter = get_meter()
+
+with tracer.start_as_current_span("agent_run"):
+    # Agent execution is traced automatically
+    pass</code></pre>
+    <p>若需要補充業務層的自訂屬性（例如 <code>user_id</code>、<code>session_id</code>、<code>model_version</code>），也可手動建立 Span（例如透過 Langfuse Python SDK 的 <code>langfuse.start_span(name="my-span")</code>）。</p>
+
+    <h4>雙軌評估：離線評估（Offline）vs. 線上評估（Online）</h4>
+    <p>AI Agent 具備非確定性（Non-deterministic）且模型行為可能隨時間漂移，因此必須結合兩種互補的評估機制：</p>
+    <ul>
+      <li><strong>離線評估（Offline Evaluation）</strong>：在受控環境用已知標準答案（Ground Truth）的測試集（例如 GSM8K 數學題庫）跑自動化測試，常接在 CI/CD 流程中抓退化（Regression）。建議混合「小型 Smoke Test（快速檢查）」與「大型評估集（全面指標）」。</li>
+      <li><strong>線上評估（Online Evaluation）</strong>：直接監控真實線上流量的成功率、使用者滿意度、Shadow Test 或 A/B Test，專門捕捉實驗室測試集沒預料到的真實邊界案例與模型漂移（Model Drift）。</li>
+      <li><strong>黃金閉環</strong>：<em>離線評估 → 部署上線 → 線上監控 → 收集新失敗案例 → 補進離線測試集 → 調校優化 → 重複循環</em>。</li>
+    </ul>
+
+    <h4>上線常見問題與解法對照表</h4>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>常見問題</th><th>建議解法</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Agent 執行結果飄忽不定</strong></td>
+            <td>• 精煉 Prompt 並寫清楚目標。<br>• 評估是否該將大任務拆成子任務交給多代理分工。</td>
+          </tr>
+          <tr>
+            <td><strong>Agent 陷入無限迴圈</strong></td>
+            <td>• 設定明確的終止條件（Termination terms），讓 Agent 知道何時該停。<br>• 需要深度推理規劃的複雜任務，改用專精推理的較大模型。</td>
+          </tr>
+          <tr>
+            <td><strong>工具呼叫（Tool calls）表現不佳</strong></td>
+            <td>• 先把工具抽離 Agent 系統單獨測試並驗證輸出。<br>• 優化工具參數定義、Docstring 與命名。</td>
+          </tr>
+          <tr>
+            <td><strong>多代理系統表現不一致</strong></td>
+            <td>• 確保每個代理的 Prompt 職責明確且彼此區隔。<br>• 建立階層式架構，由「路由／總控代理（Router）」決定該派誰上場。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>正式環境三大成本控管策略</h4>
+    <ul>
+      <li><strong>使用小型語言模型（SLMs）</strong>：像意圖分類、欄位擷取這類簡單任務用 SLM 就很準，成本大幅降低，大模型留給複雜推理。</li>
+      <li><strong>模型路由器（Router Model）</strong>：先由輕量分類器評估請求難度，簡單問題走小模型、高難度才升級大模型。</li>
+      <li><strong>快取回覆（Caching Responses）</strong>：辨識高頻重複問題與工具結果直接回傳快取，省去整套 Agent 推理成本。</li>
+    </ul>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>官方實戰 Notebook</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/10-ai-agents-production/code_samples/10-python-agent-framework.ipynb" target="_blank" rel="noopener">10-python-agent-framework.ipynb（計時可觀測 ＋ Evaluator 評分）</a> ／ 🧾 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/10-ai-agents-production/code_samples/10-expense_claim-demo.ipynb" target="_blank" rel="noopener">10-expense_claim-demo.ipynb（報帳單多模態＋Langfuse 進階觀測範例）</a>。</li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>10-python-agent-framework.ipynb</code>。展示如何替旅遊代理加上延遲監控，並串接第二位 <code>ResponseEvaluator</code> 代理作為自動化品質閘門。</p>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+# 安裝套件：
+# pip install agent-framework azure-ai-projects azure-identity python-dotenv -U -q
+
+import os
+import asyncio
+import time
+import dotenv
+from typing import Annotated
+
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv()
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+missing = [k for k, v in [
+    ("AZURE_AI_PROJECT_ENDPOINT", endpoint),
+    ("AZURE_AI_MODEL_DEPLOYMENT_NAME", deployment_name),
+] if not v]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}. "
+        "Please set them as environment variables (e.g., in your .env file or shell environment)."
+    )
+
+client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置與連線初始化（Setup）</h4>
+      <p>除了載入 MAF 與 Azure 憑證，這次也引入內建的 <code>time</code> 模組，用來示範最基礎的延遲（Latency）量測。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>@tool(approval_mode="never_require")
+def get_flight_info(destination: Annotated[str, "The destination city"]) -&gt; str:
+    """Get flight information for a destination."""
+    flights = {
+        "Paris": "BA 304, 08:30-11:45, $350",
+        "Tokyo": "JL 044, 11:00-07:00+1, $890",
+        "Barcelona": "VY 7821, 07:15-10:30, $280",
+    }
+    return flights.get(destination, f"No flights found to {destination}")
+
+
+@tool(approval_mode="never_require")
+def get_activity_suggestions(destination: Annotated[str, "The destination city"]) -&gt; str:
+    """Get activity suggestions for a destination."""
+    activities = {
+        "Paris": "Louvre Museum, Eiffel Tower, Seine River Cruise, Montmartre walking tour",
+        "Tokyo": "Senso-ji Temple, Tsukiji Market tour, Shibuya Crossing, teamLab Borderless",
+        "Barcelona": "Sagrada Familia, Park Güell, La Boqueria Market, Gothic Quarter walk",
+    }
+    return activities.get(destination, f"No activities found for {destination}")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜定義兩個唯讀查詢工具</h4>
+      <p>分別提供航班班次（<code>get_flight_info</code>）與景點活動建議（<code>get_activity_suggestions</code>）。在正式系統裡，這兩個工具的執行時間與回傳結果都會各自記錄成一個 Span，方便抓出哪個外部 API 拖慢整體速度。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>agent = client.as_agent(
+    tools=[get_flight_info, get_activity_suggestions],
+    name="TravelAgent",
+    instructions=(
+        "You are a helpful travel agent. Use the available tools to help users "
+        "plan their trips. Provide comprehensive, actionable travel advice."
+    ),
+)
+
+# 簡易可觀測性：記錄執行延遲（正式環境可接 OpenTelemetry）
+start_time = time.time()
+response = await agent.run(
+    "I want to plan a day trip in Paris. What flights and activities do you recommend?",
+)
+elapsed = time.time() - start_time
+print(f"Response ({elapsed:.2f}s):\n{response}")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜執行主代理並量測延遲（Latency）</h4>
+      <p>用 <code>time.time()</code> 包住 <code>agent.run(...)</code>，印出這次完整任務花費幾秒（<code>elapsed</code>）。若發現某一題突然暴增到 15 秒，就能順藤摸瓜檢查是不是工具重試或模型過慢。</p>
+      <pre style="margin-top:8px;font-size:12px"><code># 模擬終端機輸出：
+Response (2.34s):
+For a Paris day trip, take BA 304 (08:30-11:45, $350).
+Recommended activities: Louvre Museum, Eiffel Tower,
+Seine River Cruise, and a Montmartre walking tour.</code></pre>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式正式環境觀測與評估模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看一次正式環境請求如何「追蹤 ＋ 評分 ＋ 控管成本」</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. Trace 啟動</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 工具 Span 執行</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. Evaluator 品質閘門</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 成本與線上回饋</button>
+    </div>
+    <div class="trace-panel active">
+      使用者請求進入系統，<code>start_time</code> 開始計時（或由 OpenTelemetry 建立根節點 <code>Trace</code>，附帶 <code>user_id</code> 與 <code>model_version</code> 標籤）。
+    </div>
+    <div class="trace-panel">
+      <code>TravelAgent</code> 依序觸發兩個子 <code>Span</code>：<code>get_flight_info("Paris")</code>（耗時 0.01s）與 <code>get_activity_suggestions("Paris")</code>（耗時 0.01s），加上兩次 LLM 推理共計 <strong>2.34 秒</strong>。
+    </div>
+    <div class="trace-panel">
+      將 <code>response</code> 送給 <code>ResponseEvaluator</code> 審查：檢查是否同時涵蓋「航班」與「活動」、資訊是否一致且可執行，打出 1–5 分；若低於門檻可攔截或告警。
+    </div>
+    <div class="trace-panel">
+      將該筆回覆存入快取（Caching），下次遇到相似的「巴黎一日遊」問題直接命中快取；同時記錄使用者是否有「馬上重問」的隱性負評，定期回補離線測試集！
+    </div>
+  </div>
+
+  <div class="code-pair" style="margin-top:16px">
+    <pre><code>evaluator = client.as_agent(
+    name="ResponseEvaluator",
+    instructions="""You evaluate travel agent responses on these criteria:
+1. Completeness (1-5): Did it cover flights AND activities?
+2. Accuracy (1-5): Is the information consistent?
+3. Helpfulness (1-5): Would a traveler find this actionable?
+4. Overall Score (1-5)
+Provide scores and a brief explanation for each.""",
+)
+
+evaluation = await evaluator.run(f"Evaluate this travel agent response:\n\n{response}")
+print(f"Evaluation:\n{evaluation}")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜建立自動化品質閘門（Evaluator Agent）</h4>
+      <p>把主代理的輸出餵給第二個專職裁判 <code>ResponseEvaluator</code>，針對完整性、準確度、實用性與總分打出 1–5 分。這段邏輯可以直接接進 CI/CD 的 <strong>Offline Eval</strong>，在每次改 Prompt 或換模型時自動抓出退化！</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把課本概念對照到我們的 Frank 入口團隊！</strong><br>
+    我們在維護入口網站與 FinLab 系統時，早已把第 10 課的 Production 紀律落實成標準流程：<br>
+    • <strong>Offline Eval ＝ 上線前自動化煙霧測試</strong>：每次改完 HTML/JS，一定要跑 <code>node --check</code>、Caddy 模板語法檢查與 Playwright 全自動驗收（確認無 Console Error、圖片載入、主題切換正常），這就是離線品質閘門。<br>
+    • <strong>Online Eval ＝ 正式站健康監控</strong>：部署後透過 <code>ship.sh</code> 檢查服務狀態與真實使用回饋，抓到邊界問題就補進下一次的測試清單。<br>
+    • <strong>成本與快取</strong>：每日台股盤後固定計算寫入快取／靜態檔，不必每次有人開網頁就重新呼叫一次 LLM。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Trace / Span</strong>Trace 是完整任務軌跡；Span 是裡面的單一呼叫步驟（LLM 或工具）。</div>
+      <div class="term-card"><strong>OpenTelemetry (OTel)</strong>業界標準的可觀測性埋點框架，MAF 原生支援導出至 Langfuse / Foundry。</div>
+      <div class="term-card"><strong>Offline Evaluation</strong>上線前用已知標準答案測試集跑回歸測試（可接 CI/CD）。</div>
+      <div class="term-card"><strong>Online Evaluation</strong>上線後監控真實流量的滿意度、隱性重問與模型漂移（Model Drift）。</div>
+      <div class="term-card"><strong>Implicit Feedback</strong>隱性回饋：使用者沒按倒讚，但立刻改寫重問或狂按重試。</div>
+      <div class="term-card"><strong>Router Model</strong>模型路由器：簡單問題分流給便宜快速的 SLM，複雜推理才用大模型。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>可觀測性埋點</strong></td>
+            <td>加上 OpenTelemetry <code>get_tracer()</code>、計時器與 <code>session_id</code> 標籤。</td>
+            <td>確認敏感個資（PII）與 API Key 沒有被一起寫進明文 Log 或 Trace。</td>
+          </tr>
+          <tr>
+            <td><strong>離線評估與 CI 閘門</strong></td>
+            <td>撰寫測試集讀取腳本與 <code>ResponseEvaluator</code> 評分程式。</td>
+            <td>親自定義「什麼叫成功（Ground Truth）」與及格分數門檻。</td>
+          </tr>
+          <tr>
+            <td><strong>成本控管機制</strong></td>
+            <td>實作 <code>max_tokens</code> 上限、快取層與 SLM 分流邏輯。</td>
+            <td>拍板哪些高風險或高價值任務不能降級成小模型，守住核心體驗。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我替現有的 Python Agent 加上「正式環境可觀測性與離線評估腳本」：
+1. 使用 time.perf_counter()（並預留 OpenTelemetry get_tracer() 介面）記錄每次 agent.run() 的總耗時與錯誤狀態。
+2. 建立一個獨立的 ResponseEvaluator Agent，從 Completeness / Accuracy / Helpfulness（1-5 分）與 Overall Score 審查輸出。
+3. 寫一個 offline_eval.py，讀取 5 題測試案例 JSON（含 question 與 expected_keywords），逐題執行主 Agent 並交給 Evaluator 評分，最後印出平均耗時與通過率。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 在可觀測性平台（如 Langfuse）中，「Trace」和「Span」有什麼差別？</summary>
+      <div class="quiz-ans"><strong>Trace</strong> 代表一筆「從頭到尾完整」的 Agent 任務（例如回答使用者這整題）；<strong>Span</strong> 則是這筆 Trace 裡面拆解出來的每一個單獨步驟（例如呼叫一次 LLM、或呼叫一次 <code>get_flight_info</code>）。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 為什麼有了「離線評估（Offline Eval）」還需要「線上評估（Online Eval）」？</summary>
+      <div class="quiz-ans">離線評估用固定測試集可重複驗證並防範退化，但無法預料真實使用者上線後的各種怪問題與時間推移下的「模型漂移（Model Drift）」。線上評估能抓回真實失敗案例，再補進離線測試集形成閉環。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 使用者沒按 👍 也沒按 👎，怎麼知道他其實對 Agent 的回答不滿意？</summary>
+      <div class="quiz-ans">觀察<strong>隱性回饋（Implicit User Feedback）</strong>：例如使用者在收到回答後「立刻換句話重問同一件事」、「重複送出相同查詢」或「頻繁點擊重試按鈕」。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 面對上線後 API 帳單暴增，課本推薦哪三種核心省錢策略？</summary>
+      <div class="quiz-ans">① <strong>使用小型語言模型（SLMs）</strong>處理簡單分類或擷取；② <strong>模型路由器（Router Model）</strong>依難度分流請求；③ <strong>快取回覆（Caching）</strong>直接攔截高頻重複問題（外加精簡 Prompt 與設定 <code>max_tokens</code>）。</div>
+    </details>
+  </div>
+</section>

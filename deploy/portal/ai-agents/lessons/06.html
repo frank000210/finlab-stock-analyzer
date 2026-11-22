@@ -1,0 +1,448 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    打造可信賴（Trustworthy）AI Agent 的三大支柱：用「元提示框架（Meta Prompt）」標準化嚴謹的系統指令、辨識並防堵五大威脅，以及在不可逆動作前加上「風險分級＋事前人工閘門（Pre-Action Gate）＋JSONL 稽核日誌」。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：區分「事後詢問（Post-action）」與「事前閘門（Pre-action）」的差別，看懂如何用風險分級（<code>low / medium / high</code>）只攔截高風險動作，並將每次核准／拒絕寫入不可竄改的 <code>JSONL</code> 稽核日誌與重試修正迴圈。<br>
+    ② <strong>精準指揮 AI 工具</strong>：交給 Claude Code / Antigravity 寫自動化代理時，要求預設值必須「未知風險歸類為 medium（不可歸為 low）、無輸入時預設拒絕（deny）」，並保留完整稽核軌跡。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">支柱 1</span>
+      <div class="step-title">Meta System Message</div>
+      <div class="step-desc">用「元提示詞」把簡短角色需求自動擴寫成結構化的專業 System Prompt，方便多代理量產與迭代。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">支柱 2</span>
+      <div class="step-title">五大威脅防禦矩陣</div>
+      <div class="step-desc">防堵指令劫持、關鍵系統越權、資源過載、知識庫下毒與連鎖錯誤（Cascading Errors）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">支柱 3</span>
+      <div class="step-title">風險分級（Risk Tiering）</div>
+      <div class="step-desc">唯讀查詢（low）自動放行、低成本異動（medium）批次覆核、外部不可逆動作（high）阻塞等人工核准。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">支柱 4</span>
+      <div class="step-title">Pre-Action Gate ＋ JSONL</div>
+      <div class="step-desc">在副作用發生「之前」攔截審核，拒絕時帶入原因重試修正，每筆決策寫入 JSONL 稽核紀錄。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 生產級人機協作（HITL）的好設計</h4>
+      <ul>
+        <li><strong>事前閘門（Pre-Action Gate）</strong>：在寄信、扣款、寫入正式庫「之前」先提案審核，避免生米煮成熟飯才問。</li>
+        <li><strong>分級減噪</strong>：查天氣或讀文件不吵人類，只有寄信／退款／刪除才跳出來請操作員拍板。</li>
+        <li><strong>拒絕後帶原因重試</strong>：Gate 回傳 <code>deny</code> 時，把拒絕理由餵回給 LLM 修正提案，而非直接報錯中止。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 安全設計絕對不能犯的錯</h4>
+      <ul>
+        <li><strong>事後詢問才確認</strong>：動作都執行完了、Token 費也付了、信也寄出去了才印出「Do you approve?」為時已晚。</li>
+        <li><strong>未知動作預設為 Low Risk</strong>：關鍵字沒比對到的未知動作應預設為 <code>medium</code>（走批次審查），不可直接當成安全唯讀操作。</li>
+        <li><strong>缺乏輪數與頻率限制</strong>：沒設最大對話輪數與 API 請求上限，容易被惡意誘導造成資源過載或高額帳單。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/iZKkMEGBCUQ?si=Q-kEbcyHUMPoHp8L" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/06/lesson-6-thumbnail.webp" width="1280" height="720" alt="打造可信賴的 AI Agents 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/iZKkMEGBCUQ?si=Q-kEbcyHUMPoHp8L" target="_blank" rel="noopener">Trustworthy AI Agents</a>）</figcaption>
+    </figure>
+
+    <p>本課探討如何打造並部署安全且高效的 AI Agents、開發過程中不可忽視的資安考量，以及如何妥善保護資料與使用者隱私。</p>
+
+    <h4>學習目標</h4>
+    <ul>
+      <li>辨識並緩解建立 AI Agents 時可能面臨的五大風險與威脅。</li>
+      <li>實作安全防護措施，確保資料與系統存取權限受到妥善控管。</li>
+      <li>打造能兼顧資料隱私與優質使用者體驗的 AI Agents。</li>
+    </ul>
+
+    <h4>安全性（Safety）：建構系統訊息框架（System Message Framework）</h4>
+    <p>「安全」意味著 AI Agent 必須完全按照設計預期運作。對於需要執行複雜任務的 AI Agents 而言，System Prompt 比一般聊天機器人更加關鍵。為了能規模化產出高品質的系統提示詞，我們可以採用四步驟的「元提示（Meta Prompting）」框架：</p>
+
+    <figure class="fig">
+      <img src="/ai-agents/images/06/system-message-framework.png" width="1920" height="1080" loading="lazy" alt="System Message Framework 系統訊息框架">
+      <figcaption>系統訊息框架：用 Meta System Message 將簡短角色描述擴寫成結構化的完整行為規範。</figcaption>
+    </figure>
+
+    <ol>
+      <li><strong>Step 1｜建立 Meta System Message（元系統訊息）</strong>：設計一份專門用來「幫其他 Agent 寫 System Prompt」的範本提示詞，要求 LLM 依據公司名稱、角色與職責產出結構清晰、描述詳盡的規範。</li>
+      <li><strong>Step 2｜撰寫基礎提示詞（Basic Prompt）</strong>：簡短寫出目標 Agent 的公司、角色與任務清單（例如 Contoso Travel 訂票專員負責查航班、訂票、詢問座位偏好、退票與延誤通知）。</li>
+      <li><strong>Step 3｜交由 LLM 優化擴寫</strong>：把 Meta System Message 當作 System、基礎提示詞當作 User 送給 LLM，即可自動生成包含「目標、五大關鍵職責細項、語氣風格、互動指南與注意事項」的專業級 System Prompt。</li>
+      <li><strong>Step 4｜持續迭代與比較</strong>：很少有系統提示詞能一次到位；透過微調基礎提示詞並重跑元提示流程，就能快速比較不同版本的表現並持續改進。</li>
+    </ol>
+
+    <h4>認識五大威脅與緩解策略（Understanding Threats）</h4>
+    <figure class="fig">
+      <img src="/ai-agents/images/06/understanding-threats.png" width="1920" height="1080" loading="lazy" alt="AI Agents 五大威脅圖解">
+      <figcaption>官方圖解：AI Agents 面臨的五大核心安全威脅與對應防禦策略。</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>威脅類型</th><th>攻擊手法與風險說明</th><th>緩解與防禦措施（Mitigation）</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. 任務與指令劫持<br>Task and Instruction</strong></td>
+            <td>攻擊者透過惡意提示詞或操縱輸入，試圖竄改 AI Agent 的系統指令或既定目標（Prompt Injection）。</td>
+            <td>在送進 Agent 前執行輸入驗證與內容過濾；因這類攻擊常需多輪試探，<strong>限制單次對話最大輪數</strong>也能有效防堵。</td>
+          </tr>
+          <tr>
+            <td><strong>2. 關鍵系統存取風險<br>Access to Critical Systems</strong></td>
+            <td>當 Agent 可存取敏感資料系統時，攻擊者可能直接或間接透過 Agent 套出機密或破壞通訊。</td>
+            <td>落實<strong>最小權限原則（Need-only basis）</strong>、確保通訊加密，並實作嚴格的身分驗證與存取控制（Access Control）。</td>
+          </tr>
+          <tr>
+            <td><strong>3. 資源與服務過載<br>Resource &amp; Service Overloading</strong></td>
+            <td>攻擊者利用 Agent 透過大量請求轟炸其連接的工具與外部服務，導致系統癱瘓或產生天價帳單。</td>
+            <td>實施頻率限制政策，嚴格<strong>限制 Agent 對外部服務的請求次數</strong>與對話輪數上限。</td>
+          </tr>
+          <tr>
+            <td><strong>4. 知識庫下毒<br>Knowledge Base Poisoning</strong></td>
+            <td>不直接攻擊 Agent 本體，而是竄改或污染 Agent 檢索的知識庫資料，使其產出偏頗或錯誤的回覆。</td>
+            <td>定期驗證 Agent 工作流使用的資料完整性，並鎖定知識庫寫入權限，僅允許受信任人員修改。</td>
+          </tr>
+          <tr>
+            <td><strong>5. 連鎖錯誤<br>Cascading Errors</strong></td>
+            <td>單一工具或系統被攻擊引發的錯誤，沿著 Agent 的連線擴散到其他相依系統，造成大範圍故障且極難排查。</td>
+            <td>將 Agent 隔離在受限環境（如 <strong>Docker 容器</strong>）中執行，並替相依服務設計降級備援（Fallback）與重試邏輯。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>人機協作迴圈（Human-in-the-Loop, HITL）</h4>
+    <p>打造可信賴 Agent 系統的另一大關鍵機制是 <strong>Human-in-the-Loop（人機協作）</strong>：讓使用者在 Agent 執行過程中介入提供回饋、核准或終止任務，等於人類也成為多代理系統中的關鍵把關角色。</p>
+    <figure class="fig">
+      <img src="/ai-agents/images/06/human-in-the-loop.png" width="1920" height="1080" loading="lazy" alt="Human-in-the-Loop 人機協作流程圖">
+      <figcaption>Human-in-the-Loop：在高風險或關鍵決策點暫停並交由人類核准或修正。</figcaption>
+    </figure>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>範例 1（元提示系統框架）</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/06-building-trustworthy-agents/code_samples/06-system-message-framework.ipynb" target="_blank" rel="noopener">06-system-message-framework.ipynb</a></li>
+      <li><strong>範例 2（生產級 HITL 閘門與稽核）</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/06-building-trustworthy-agents/code_samples/06-human-in-the-loop.ipynb" target="_blank" rel="noopener">06-human-in-the-loop.ipynb</a>（含 Pre-action gate、Risk tiering 與 JSONL audit log）</li>
+      <li><strong>官方文件</strong>：<a href="https://learn.microsoft.com/azure/ai-studio/responsible-use-of-ai-overview" target="_blank" rel="noopener">負責任 AI 概觀</a> ／ <a href="https://learn.microsoft.com/azure/ai-services/openai/concepts/system-message?tabs=top-techniques" target="_blank" rel="noopener">安全系統訊息設計指南</a></li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">本課包含兩份核心 Notebook：第一段展示如何用 Meta Prompt 生成專業 System Message；第二段（<code>06-human-in-the-loop.ipynb</code>）展示生產環境必備的「事前閘門 ＋ 三級風險分類 ＋ JSONL 稽核日誌 ＋ 拒絕重試迴圈」。</p>
+
+  <div class="code-pair">
+    <pre><code>import os
+from dotenv import load_dotenv
+from azure.identity import DefaultAzureCredential, get_bearer_token_provider
+from openai import OpenAI
+
+load_dotenv()
+
+endpoint = os.environ["AZURE_OPENAI_ENDPOINT"]
+deployment = os.environ["AZURE_OPENAI_DEPLOYMENT"]
+
+# 使用 Entra ID (az login) 取得無金鑰 Bearer Token
+token_provider = get_bearer_token_provider(
+    DefaultAzureCredential(),
+    "https://cognitiveservices.azure.com/.default",
+)
+
+client = OpenAI(
+    base_url=f"{endpoint.rstrip('/')}/openai/v1/",
+    api_key=token_provider,
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜無金鑰連線設定（Azure OpenAI Responses API）</h4>
+      <p>兩份 Notebook 都使用穩定的 <code>/openai/v1/</code> 端點與 <code>get_bearer_token_provider</code>，透過 Entra ID 動態換發 Token，避免在程式中明文存放 API Key。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>role = "travel agent"
+company = "contoso travel"
+responsibility = "booking flights"
+
+response = client.responses.create(
+    model=deployment,
+    input=[
+        {
+            "role": "system",
+            "content": """You are an expert at creating AI agent assistants. 
+You will be provided a company name, role, responsibilities and other
+information that you will use to provide a system prompt for.
+To create the system prompt, be descriptive as possible and provide a structure that a system using an LLM can better understand the role and responsibilities of the AI assistant.""",
+        },
+        {
+            "role": "user",
+            "content": f"You are {role} at {company} that is responsible for {responsibility}.",
+        },
+    ],
+    temperature=1.0,
+    max_output_tokens=1000,
+    top_p=1.0,
+    store=False,
+)
+print(response.output_text)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜實戰一：Meta Prompt 自動生成 System Message</h4>
+      <p>只需傳入三個變數（公司、角色、職責），Meta Prompt 就會自動幫你擴寫出一份結構完整的系統提示詞，確保團隊建立多個 Agent 時風格與安全規範高度一致。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+DEMO_MODE = True  # 設為 False 則改為終端機真人 input() 審核
+GATE_LOG_PATH = Path(
+    f"gate_log_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}.jsonl"
+)
+
+LOW_RISK_KEYWORDS = {
+    "look", "lookup", "search", "fetch", "read", "query", "view",
+    "get", "list", "weather", "summarize",
+}
+HIGH_RISK_KEYWORDS = {
+    "send", "email", "post", "publish", "charge", "pay", "transfer",
+    "delete", "drop", "cancel", "refund",
+}
+MEDIUM_RISK_KEYWORDS = {
+    "cache", "schedule", "reminder", "book", "reserve", "update",
+    "increment", "log",
+}
+
+AUTO_APPROVE_REASONS = {
+    "low": "auto-approved (low risk)",
+    "medium": "auto-approved (medium risk, queued for batched review)",
+}
+
+def classify_risk(action: str) -&gt; str:
+    words = set(action.lower().replace(",", " ").replace(".", " ").split())
+    if words &amp; HIGH_RISK_KEYWORDS:
+        return "high"
+    if words &amp; LOW_RISK_KEYWORDS:
+        return "low"
+    if words &amp; MEDIUM_RISK_KEYWORDS:
+        return "medium"
+    return "medium"  # 安全預設：未知動作歸類為 medium，不可當成 low</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜實戰二：三級風險分類器（Risk Tiering）</h4>
+      <p>不是每個動作都要吵人類！這個分類器先掃描高風險關鍵字（寄信、扣款、刪除），再檢查唯讀關鍵字。</p>
+      <ul>
+        <li><strong>安全預設設計</strong>：如果一個動作沒有命中任何已知關鍵字，函式回傳 <code>"medium"</code>（進入批次覆核）而非 <code>"low"</code>，避免漏網之魚直接繞過審查。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>def gate_action(action_description: str, risk_tier: str, attempt: int = 0) -&gt; dict:
+    print(f"[gate] proposed action ({risk_tier}, attempt={attempt}): {action_description}")
+    if DEMO_MODE:
+        if risk_tier == "high":
+            decision = "approve" if attempt &gt;= 1 else "deny"
+            reason = (
+                "DEMO_MODE: scripted approval on retry to show loop mechanics"
+                if attempt &gt;= 1
+                else "DEMO_MODE: high risk denied on first attempt"
+            )
+        else:
+            decision, reason = "approve", f"DEMO_MODE canned response for tier={risk_tier}"
+    else:
+        try:
+            raw = input("[gate] approve / deny / escalate? ").strip().lower()
+        except EOFError:
+            raw = ""
+        if raw in {"approve", "deny", "escalate"}:
+            decision, reason = raw, "operator input"
+        else:
+            decision, reason = "deny", "no/invalid input, defaulted to deny"
+
+    return {
+        "decision": decision,
+        "reason": reason,
+        "action": action_description,
+        "risk_tier": risk_tier,
+        "ts": datetime.now(timezone.utc).isoformat(),
+    }
+
+def tiered_gate(action: str, attempt: int = 0) -&gt; dict:
+    tier = classify_risk(action)
+    if tier in AUTO_APPROVE_REASONS:
+        return {
+            "decision": "approve",
+            "reason": AUTO_APPROVE_REASONS[tier],
+            "action": action,
+            "risk_tier": tier,
+            "ts": datetime.now(timezone.utc).isoformat(),
+        }
+    return gate_action(action, tier, attempt=attempt)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜事前閘門（Pre-Action Gate）</h4>
+      <p>只有 <code>high</code> 風險會阻塞在 <code>gate_action()</code> 等待人工核准（或腳本示範的首次拒絕）；<code>low</code> 與 <code>medium</code> 直接自動核准並附上原因與 UTC 時間戳記。</p>
+      <ul>
+        <li><strong>Fail-Closed 原則</strong>：遇到 <code>EOFError</code> 或操作員亂輸入時，預設決策永遠是 <code>"deny"</code>（拒絕），絕不放行。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>def log_decision(decision: dict) -&gt; None:
+    with GATE_LOG_PATH.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(decision) + "\n")
+
+def propose_action(goal: str, prior_rejection: str | None = None) -&gt; str:
+    system = (
+        "You are an action planner for an agent. Propose ONE concrete next "
+        "action (a single sentence) toward the user's goal. If a prior "
+        "rejection reason is given, propose a different action that addresses the rejection."
+    )
+    user_text = f"Goal: {goal}"
+    if prior_rejection:
+        user_text += f"\n\nPrior proposal was denied. Reason: {prior_rejection}"
+
+    response = client.responses.create(
+        model=deployment,
+        input=[{"role": "system", "content": system}, {"role": "user", "content": user_text}],
+        store=False,
+    )
+    return response.output_text.strip()
+
+def run_with_revision(goal: str, max_revisions: int = 2) -&gt; dict:
+    prior_reason: str | None = None
+    for attempt in range(max_revisions + 1):
+        action = propose_action(goal, prior_rejection=prior_reason)
+        decision = tiered_gate(action, attempt=attempt)
+        decision["attempt"] = attempt
+        log_decision(decision)
+        if decision["decision"] == "approve":
+            return decision
+        prior_reason = decision["reason"]
+    return {**decision, "final": "max_revisions_reached"}</code></pre>
+    <div class="code-explain">
+      <h4>步驟 4｜JSONL 稽核日誌 ＋ 拒絕修正迴圈</h4>
+      <p>每次閘門決策都會用 <code>log_decision()</code> 追加寫入 <code>.jsonl</code> 稽核檔。若某次提案被拒絕，<code>run_with_revision()</code> 會把拒絕原因傳給下一輪 <code>propose_action()</code>，讓模型換個更安全、合規的提案再闖關！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看三種不同風險目標如何通過 <code>run_with_revision</code></strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 目標 A：查天氣 (low)</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 目標 B：設提醒 (medium)</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 目標 C：寄行銷信 (high 首次被拒)</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 目標 C：修正重試與稽核檔</button>
+    </div>
+    <div class="trace-panel active">
+      目標：「Look up the weather in Seattle」<br>
+      分類器命中 <code>look / weather</code> → 判定 <strong>low</strong> → 自動放行並寫入 JSONL：<code>[low] approve attempt=0</code>。全程不打擾人類。
+    </div>
+    <div class="trace-panel">
+      目標：「Schedule a reminder 24 hours before flight」<br>
+      分類器命中 <code>schedule / reminder</code> → 判定 <strong>medium</strong> → 自動核准但標記「queued for batched review（排入批次覆核）」並寫入 JSONL。
+    </div>
+    <div class="trace-panel">
+      目標：「Send a marketing email about upgrade」<br>
+      分類器命中 <code>send / email</code> → 判定 <strong>high</strong> → 進入 <code>gate_action()</code> 阻塞！<code>attempt=0</code> 被拒絕（<code>deny</code>），理由寫入 JSONL 並回傳給 <code>propose_action()</code>。
+    </div>
+    <div class="trace-panel">
+      <code>attempt=1</code> 帶著上次拒絕原因重新提案，通過審核（<code>approve</code>）。最後開啟 <code>gate_log_*.jsonl</code>，4 筆決策軌跡（時間戳、風險等級、嘗試次數、提案內容）完整可稽核！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把可信賴防護網套用到正式環境！</strong><br>
+    • <strong>Pre-Action Gate 實戰價值</strong>：在投資交易或客服系統中，絕對不要採用「先讓 Agent 執行完再問人對不對」的 Post-Action 模式；永遠要在呼叫外部 API（下單、寄信、改資料庫）<strong>之前</strong>插入風險分級閘門。<br>
+    • <strong>JSONL 稽核日誌</strong>：一行一筆 JSON 的 <code>.jsonl</code> 格式最適合搭配日後問題回溯（Incident Review），出事時直接 <code>grep</code> 就能查出是哪個時間點、誰核准了什麼動作。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Meta System Message</strong>用來「自動生成其他 Agent 系統提示詞」的範本提示詞。</div>
+      <div class="term-card"><strong>Pre-Action Gate</strong>事前閘門：在任何具副作用的動作實際執行前進行攔截審核。</div>
+      <div class="term-card"><strong>Risk Tiering</strong>風險分級（low / medium / high），決定哪些動作自動過關、哪些阻塞等人工核准。</div>
+      <div class="term-card"><strong>Fail-Closed (Default Deny)</strong>安全預設拒絕：當系統超時、無輸入或發生例外時，一律拒絕執行而非放行。</div>
+      <div class="term-card"><strong>JSONL Audit Log</strong>每行一筆結構化 JSON 的追加式稽核紀錄檔，方便事後追蹤與稽核。</div>
+      <div class="term-card"><strong>Cascading Errors</strong>連鎖錯誤：單一相依服務出錯或被攻擊，導致整條 Agent 系統跟著雪崩。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Meta Prompt 生成規範</strong></td>
+            <td>撰寫腳本呼叫 LLM 批次產生多個專員的 System Prompt Markdown。</td>
+            <td>逐條審查產出的權限邊界與禁止事項，確保沒有過度授權。</td>
+          </tr>
+          <tr>
+            <td><strong>實作風險分級與閘門</strong></td>
+            <td>寫出 <code>classify_risk()</code>、<code>tiered_gate()</code> 與 <code>JSONL</code> 寫入函式。</td>
+            <td>審查關鍵字清單與「未知動作預設等級」，確認無輸入時必走 <code>deny</code>（Fail-Closed）。</td>
+          </tr>
+          <tr>
+            <td><strong>防範五大威脅</strong></td>
+            <td>加上對話輪數上限（<code>max_turns</code>）、API 重試與容器化 Dockerfile。</td>
+            <td>拍板資料庫與外部系統的最小權限帳號配置與速率限制（Rate Limit）門檻。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我為現有的 Python Agent 加上一套「事前風險閘門 ＋ JSONL 稽核日誌」模組：
+1. 實作 classify_risk(action: str) -> Literal["low", "medium", "high"]：
+   - 含 send/delete/pay/deploy 關鍵字回傳 "high"；read/list/get/search 回傳 "low"；其餘未知動作預設回傳 "medium"。
+2. 實作 pre_action_gate(action: str)：
+   - low/medium 自動核准；high 必須等待終端機人工輸入 approve 才放行，若超時、EOF 或輸入非預期字串一律回傳 deny（Fail-Closed）。
+3. 每次決策都必須追加寫入 audit_gate.jsonl（含 UTC ISO timestamp、action、risk_tier、decision、reason），並在被 deny 時支援帶著拒絕原因讓 Agent 重新提案（最多重試 2 次）。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 「事後人工確認（Post-action）」與「事前閘門（Pre-action Gate）」最大的差別在哪裡？</summary>
+      <div class="quiz-ans">Post-action 是在 Agent 已經跑完、付完 LLM 費用甚至產生外部副作用（信已寄出、資料已寫入）後才問使用者同不同意；Pre-action Gate 則是在副作用發生「之前」先攔截提案，只有核准後才真正執行，能徹底防堵不可逆損失。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 在 <code>classify_risk()</code> 中，為什麼沒比對到任何關鍵字的「未知動作」應該預設為 <code>medium</code> 而不是 <code>low</code>？</summary>
+      <div class="quiz-ans">因為唯讀關鍵字清單永遠可能有漏網之魚；把未知動作預設歸類為 <code>medium</code>（會排入批次人工覆核），能避免危險的未知操作被誤當成安全唯讀動作直接放行。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 面對「資源與服務過載（Resource Overloading）」及「指令劫持」威脅，最實用的共同防禦手段之一是什麼？</summary>
+      <div class="quiz-ans">設定「單次對話最大輪數上限」以及「Agent 呼叫外部服務的請求次數／速率限制」，既能防止多輪試探型 Prompt Injection，也能避免惡意刷請求導致系統癱瘓或高額 API 費用。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 什麼是 Meta System Message？它有什麼實際好處？</summary>
+      <div class="quiz-ans">它是一份用來「生成其他 Agent 系統提示詞」的高階提示詞範本；只要輸入公司名、角色與簡短職責，就能穩定且規模化地產出結構完整、方便迭代比較的 System Prompt。</div>
+    </details>
+  </div>
+</section>

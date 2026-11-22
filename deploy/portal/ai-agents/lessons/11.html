@@ -1,0 +1,423 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    如果每個工具、每個網站、每個 Agent 都講自己的方言，整合就會變成一場災難。第 11 課介紹 AI 代理世界的三大開放標準協定：<strong>MCP（接工具與資料）</strong>、<strong>A2A（代理對代理跨組織協作）</strong>與 <strong>NLWeb（讓任何網站直接用自然語言對話並變成 MCP 端點）</strong>。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：看懂 MCP 的 Host / Client / Server 與 Tools / Resources / Prompts 三原語、A2A 的 Agent Card / Executor / Artifact / Event Queue，以及如何用 MAF 模擬 MCP 工具探索與 A2A 工作流。<br>
+    ② <strong>精準指揮 AI 工具</strong>：請 Claude Code / Antigravity 串接外部服務時，能明確指定「這是 Agent 接工具，請用 <strong>MCP</strong>」或「這是跨系統 Agent 互叫，請走 <strong>A2A</strong>」，不再把所有功能都寫死成客製 API。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">協定 1</span>
+      <div class="step-title">MCP（Model Context Protocol）</div>
+      <div class="step-desc">AI 界的 USB-C 萬用轉接頭：讓 Agent 在執行期動態探索並呼叫外部 Tools、Resources 與 Prompts。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">協定 2</span>
+      <div class="step-title">A2A（Agent-to-Agent）</div>
+      <div class="step-desc">跨框架／跨公司代理的對講機：透過 Agent Card 找專員、Artifact 交成果、Event Queue 保長連線。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">協定 3</span>
+      <div class="step-title">NLWeb（Natural Language Web）</div>
+      <div class="step-desc">把網站內容轉成向量＋自然語言介面（回傳 Schema.org JSON），同時自帶 MCP Server 供外部 Agent 呼叫。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">核心價值</span>
+      <div class="step-title">解耦與互通（Interoperability）</div>
+      <div class="step-desc">一次整合、隨處切換模型與工具供應商，並內建標準化身分驗證與權限控管。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 什麼時候該導入標準 Agent 協定？</h4>
+      <ul>
+        <li><strong>工具與資料源會持續增加</strong>：用 MCP 讓工具端獨立更新，Agent 不必每次改程式重部署。</li>
+        <li><strong>跨團隊或跨公司協作</strong>：旅遊代理要呼叫外部航空、飯店、租車公司的獨立 Agent（各用各的 LLM），用 A2A 最合適。</li>
+        <li><strong>想讓自家網站被 AI 生態系讀取</strong>：用 NLWeb 接上既有 Schema.org / RSS 資料，立刻對人類與 AI Agent 開放 <code>ask</code> 查詢。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 什麼時候「不要」硬套複雜協定？</h4>
+      <ul>
+        <li><strong>單機只有 1–2 個內部小函式</strong>：直接用 <code>@tool</code> 函式最簡單，不必額外架設獨立 MCP Server 或 A2A HTTP 服務。</li>
+        <li><strong>A2A 長任務沒接 Event Queue</strong>：跨網域處理動輒幾十秒，沒用 Event Queue 與 SSE 串流很容易連線逾時斷掉。</li>
+        <li><strong>忘記驗證權限邊界</strong>：動態探索工具很方便，但企業內部 MCP Server 仍需搭配標準認證與最小權限。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/X-Dh9R3Opn8" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/11/lesson-11-thumbnail.webp" width="1280" height="720" alt="Agentic Protocols 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/X-Dh9R3Opn8" target="_blank" rel="noopener">Using Agentic Protocols: MCP, A2A and NLWeb</a>）</figcaption>
+    </figure>
+
+    <p>隨著 AI Agent 越來越普及，市場對「標準化、安全性與開放創新」的協定需求也水漲船高。本課帶你認識三大核心代理協定：<strong>MCP</strong>（存取外部工具與資料）、<strong>A2A</strong>（不同 AI Agent 之間的溝通協作）與 <strong>NLWeb</strong>（為任何網站賦予自然語言介面）。</p>
+
+    <h4>一、模型上下文協定（Model Context Protocol, MCP）</h4>
+    <p><strong>MCP</strong> 是一套開放標準，讓應用程式能用一致的方式把上下文與工具提供給 LLM——就像不同資料源與工具之間的「萬用轉接頭（Universal Adaptor）」。</p>
+    <ul>
+      <li><strong>三大核心架構角色（Client-Server）</strong>：<strong>Hosts</strong>（發起連線的 LLM 應用，如 VS Code）、<strong>Clients</strong>（Host 內維持一對一連線的元件）、<strong>Servers</strong>（對外暴露能力的輕量程式）。</li>
+      <li><strong>Server 提供的三大原語（Primitives）</strong>：
+        <ul>
+          <li><strong>Tools（工具）</strong>：Agent 可呼叫的具體動作（如查天氣、下單購買），Server 會宣告工具名稱、描述與輸入輸出 Schema。</li>
+          <li><strong>Resources（資源）</strong>：按需讀取的唯讀資料（文字、JSON、圖片或 PDF）。</li>
+          <li><strong>Prompts（提示範本）</strong>：預先定義好的工作流提示詞範本。</li>
+        </ul>
+      </li>
+      <li><strong>MCP 的三大優勢</strong>：<strong>動態工具探索</strong>（不必像傳統 API 每次改版就重寫接線）、<strong>跨 LLM 互通</strong>（隨時切換底層模型）、<strong>標準化安全驗證</strong>（不必為每支 API 各自管理雜亂金鑰）。</li>
+    </ul>
+    <figure class="fig">
+      <img src="/ai-agents/images/11/mcp-diagram.png" width="2400" height="1350" loading="lazy" alt="MCP 架構圖">
+      <figcaption>官方圖解：MCP 運作流程——Client 連線 Server → 探索可用 Tools（如查航班、訂機票）→ LLM 帶參數呼叫 → Server 轉打內部 API 並回傳結果。</figcaption>
+    </figure>
+
+    <h4>二、代理對代理協定（Agent-to-Agent Protocol, A2A）</h4>
+    <p>MCP 專注在「LLM 接工具」，<strong>A2A</strong> 則更進一步讓「不同組織、不同技術棧、不同環境的 AI Agent 彼此溝通協作」完成共同任務。A2A 有四大核心組件：</p>
+    <ul>
+      <li><strong>Agent Card（代理名片）</strong>：對外公開該 Agent 的名稱、擅長任務、具體技能清單、Endpoint URL、版本與支援能力（如串流、推播通知）。</li>
+      <li><strong>Agent Executor（代理執行器）</strong>：負責把使用者對話脈絡傳遞給遠端 Agent，讓遠端 Agent 用自己的 LLM 與內部工具（甚至它自己的 MCP Server）完成任務。</li>
+      <li><strong>Artifact（成果產物）</strong>：遠端 Agent 完工後產出的標準包裹，包含執行結果、完成項目說明與文字脈絡。</li>
+      <li><strong>Event Queue（事件佇列）</strong>：在正式環境處理耗時較長的任務時，負責傳遞進度更新與訊息，防止連線在完工前中斷。</li>
+    </ul>
+    <p><strong>A2A 的優勢</strong>：跨供應商與跨平台協作、每個 A2A 代理可自由挑選最適合自己的微調模型（Model Selection Flexibility），並內建標準身分驗證。</p>
+    <figure class="fig">
+      <img src="/ai-agents/images/11/A2A-Diagram.png" width="2400" height="1350" loading="lazy" alt="A2A 架構圖">
+      <figcaption>官方圖解：A2A 協作流程——總管 Travel Agent 透過 A2A 分派子任務給不同公司的 Airline、Hotel 與 Car Rental Agent，最後彙整回覆旅客。</figcaption>
+    </figure>
+
+    <h4>三、自然語言網路（Natural Language Web, NLWeb）</h4>
+    <p>如果說 HTML 讓網頁得以分享文件，<strong>NLWeb</strong> 就是「AI Web」的基礎——讓任何網站都能直接用自然語言互動，並原生支援 MCP 生態系。其五大組件包含：</p>
+    <ul>
+      <li><strong>NLWeb Application（核心服務程式）</strong>：處理自然語言提問的引擎。</li>
+      <li><strong>NLWeb Protocol</strong>：定義網站自然語言互動規則，通常搭配 Schema.org 以 JSON 格式回傳。</li>
+      <li><strong>MCP Server 端點</strong>：每個 NLWeb 實例同時就是一個 MCP Server，提供 <code>ask</code> 等工具讓外部 AI Agent 直接查詢網站資料。</li>
+      <li><strong>Embedding Models 與 Vector Database</strong>：把網站商品目錄或 RSS 轉成向量存入 Qdrant、Snowflake、Milvus、Azure AI Search 或 Elasticsearch，快速檢索真實存在的品項（避免模型瞎編）。</li>
+    </ul>
+    <figure class="fig">
+      <img src="/ai-agents/images/11/nlweb-diagram.png" width="2400" height="1350" loading="lazy" alt="NLWeb 架構圖">
+      <figcaption>官方圖解：NLWeb 將網站目錄向量化後，同時支援人類聊天查詢與外部 AI Agent 透過 MCP 的 <code>ask()</code> 方法直接檢索。</figcaption>
+    </figure>
+
+    <h4>三大協定一句話比較表</h4>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>協定名稱</th><th>連接對象</th><th>核心角色／組件</th><th>一句話白話定位</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>MCP</strong></td><td>Agent ↔ 工具與資料源</td><td>Host / Client / Server；Tools / Resources / Prompts</td><td>讓 Agent 動態插拔各種外部工具的萬用插座</td></tr>
+          <tr><td><strong>A2A</strong></td><td>Agent ↔ 另一個 Agent</td><td>Agent Card / Executor / Artifact / Event Queue</td><td>讓跨組織、跨框架的獨立 Agent 互相發包協作</td></tr>
+          <tr><td><strong>NLWeb</strong></td><td>網站 ↔ 人類與外部 Agent</td><td>NLWeb App + Vector DB + 內建 MCP Server</td><td>讓網站直接聽懂人話並開放給 AI 生態系查詢</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>雙實戰 Notebook</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/11-agentic-protocols/code_samples/11-mcp-agent-framework.ipynb" target="_blank" rel="noopener">11-mcp-agent-framework.ipynb（MCP 動態工具探索模式）</a> ／ 🤝 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/11-agentic-protocols/code_samples/11-a2a-agent-framework.ipynb" target="_blank" rel="noopener">11-a2a-agent-framework.ipynb（A2A 多代理協作工作流）</a>。</li>
+      <li><strong>進階實作參考</strong>：<a href="https://github.com/microsoft/ai-agents-for-beginners/tree/main/11-agentic-protocols/code_samples/mcp-agents" target="_blank" rel="noopener">mcp-agents（含可續傳 Resumable Client 與 Event Store）</a> ／ <a href="https://github.com/nlweb-ai/NLWeb" target="_blank" rel="noopener">NLWeb GitHub Repo</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方雙教材 <code>11-mcp-agent-framework.ipynb</code> 與 <code>11-a2a-agent-framework.ipynb</code>，帶你一次看懂 MCP 工具設計與 A2A 跨代理協作工作流。</p>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+# 安裝套件：
+# pip install agent-framework azure-ai-projects azure-identity python-dotenv -q
+
+import os
+import dotenv
+from typing import Annotated
+from agent_framework import tool, AgentResponseUpdate, WorkflowBuilder
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv()
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+missing = [k for k, v in [
+    ("AZURE_AI_PROJECT_ENDPOINT", endpoint),
+    ("AZURE_AI_MODEL_DEPLOYMENT_NAME", deployment_name),
+] if not v]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}. "
+        "Please set them as environment variables (e.g., in your .env file or shell environment)."
+    )
+
+client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置與連線初始化（Setup）</h4>
+      <p>同時載入工具定義所需的 <code>@tool</code> 與多代理工作流所需的 <code>WorkflowBuilder</code>，並檢查 Azure Foundry 環境變數。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>@tool(approval_mode="never_require")
+def search_accommodations(
+    location: Annotated[str, "The city to search for accommodations"],
+    check_in: Annotated[str, "Check-in date (YYYY-MM-DD)"],
+    check_out: Annotated[str, "Check-out date (YYYY-MM-DD)"],
+    guests: Annotated[int, "Number of guests"] = 2
+) -&gt; str:
+    """Search for accommodations (simulating an MCP-connected Airbnb tool).
+    In production, this would be discovered via MCP from an accommodation service."""
+    listings = {
+        "Tokyo": [
+            {"name": "Shinjuku Modern Apartment", "price": 120, "rating": 4.8},
+            {"name": "Traditional Ryokan in Asakusa", "price": 200, "rating": 4.9},
+            {"name": "Shibuya Studio", "price": 85, "rating": 4.5},
+        ],
+        "Paris": [
+            {"name": "Le Marais Charming Flat", "price": 150, "rating": 4.7},
+            {"name": "Montmartre Artist Loft", "price": 110, "rating": 4.6},
+        ],
+    }
+    results = listings.get(location, [])
+    if not results:
+        return f"No accommodations found in {location}"
+    output = f"Accommodations in {location} ({check_in} to {check_out}, {guests} guests):\n"
+    for listing in results:
+        output += f"  - {listing['name']}: ${listing['price']}/night (★{listing['rating']})\n"
+    return output
+
+
+@tool(approval_mode="never_require")
+def get_local_experiences(
+    location: Annotated[str, "The city to find experiences in"],
+    interest: Annotated[str, "Type of experience (food, culture, adventure, etc.)"] = "all"
+) -&gt; str:
+    """Get local experiences and activities (simulating an MCP-connected tourism tool)."""
+    experiences = {
+        "Tokyo": {
+            "food": ["Tsukiji Market Tour ($45)", "Ramen Making Class ($60)", "Sake Tasting ($35)"],
+            "culture": ["Tea Ceremony ($50)", "Samurai Museum ($15)", "Sumo Tournament ($80)"],
+        },
+        "Paris": {
+            "food": ["Wine &amp; Cheese Tasting ($55)", "Cooking Class ($90)"],
+            "culture": ["Louvre Guided Tour ($35)", "Montmartre Art Walk ($25)"],
+        },
+    }
+    city_exp = experiences.get(location, {})
+    if not city_exp:
+        return f"No experiences found in {location}"
+    if interest != "all" and interest in city_exp:
+        return f"{interest.title()} experiences in {location}:\n" + "\n".join(f"  - {e}" for e in city_exp[interest])
+    output = f"All experiences in {location}:\n"
+    for cat, items in city_exp.items():
+        output += f"\n  {cat.title()}:\n" + "\n".join(f"    - {item}" for item in items) + "\n"
+    return output</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜MCP 模式：定義外部服務能力（模擬 MCP Server）</h4>
+      <p>在單機 Notebook 中，我們先用兩個 <code>@tool</code> 函式模擬外部 Airbnb 與旅遊體驗 MCP Server 暴露出來的工具 Schema。正式環境裡只需換成 MAF 內建的 <code>hosted_mcp_tool()</code>，Agent 就能在執行期自動向遠端 MCP Server 探索這些工具，完全不必硬編碼！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>mcp_agent = client.as_agent(
+    tools=[search_accommodations, get_local_experiences],
+    name="AccommodationAgent",
+    instructions="""You are an accommodation and travel experiences specialist powered by MCP-connected services.
+Help travelers find the perfect place to stay and things to do. When searching:
+1. Use the search_accommodations tool to find listings
+2. Use the get_local_experiences tool to suggest activities
+3. Compare options and make personalized recommendations""",
+)
+
+response = await mcp_agent.run(
+    "I'm visiting Tokyo for 5 nights in April with my partner. We love traditional Japanese culture and food. "
+    "Find us a place to stay and suggest some experiences.",
+)
+print(response)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜執行 MCP 風格代理（動態呼叫住宿與體驗工具）</h4>
+      <p>收到「4 月去東京 5 晚、喜歡日本傳統文化與美食」的需求後，<code>AccommodationAgent</code> 會自動呼叫 <code>search_accommodations</code> 挑出淺草傳統旅館（Traditional Ryokan），再呼叫 <code>get_local_experiences</code> 抓出茶道與築地市場導覽。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式三大協定協作模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看 MCP、A2A 與 NLWeb 在一次真實旅遊請求中如何各司其職</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 總管發起 A2A 委派</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 專員透過 MCP 查資料</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 透過 NLWeb 問飯店網站</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 回傳 Artifact 彙整</button>
+    </div>
+    <div class="trace-panel active">
+      使用者對 <code>TravelManagerAgent</code> 提出：「幫我規劃東京 7 天美食、寺廟與科技之旅。」<br>
+      總管讀取各專員的 <strong>Agent Card</strong>，透過 <strong>A2A 協定</strong>將子任務分別交給 <code>CurrencyExchangeAgent</code> 與 <code>ActivityPlannerAgent</code>。
+    </div>
+    <div class="trace-panel">
+      <code>ActivityPlannerAgent</code> 透過 <strong>MCP Client</strong> 連線住宿與體驗的 <strong>MCP Server</strong>，動態探索並呼叫 <code>search_accommodations</code> 與 <code>get_local_experiences</code> 取得最新房源與活動。
+    </div>
+    <div class="trace-panel">
+      需要確認飯店是否有「素食早餐或機場接駁」時，外部 Agent 直接呼叫飯店官網內建的 <strong>NLWeb MCP 端點</strong> <code>ask("Does the ryokan offer vegan breakfast?")</code>，從官網向量庫取得真實 Schema.org JSON 回覆。
+    </div>
+    <div class="trace-panel">
+      各專員完成任務後透過 <strong>Event Queue</strong> 回報進度並封裝成 <strong>Artifact</strong> 傳回給 <code>TravelManagerAgent</code>，最後整合成一份完整的東京旅遊簡報交給使用者！
+    </div>
+  </div>
+
+  <div class="code-pair" style="margin-top:16px">
+    <pre><code>currency_agent = client.as_agent(
+    name="CurrencyExchangeAgent",
+    instructions="""You are a currency exchange specialist. You help travelers understand:
+- Current exchange rates between currencies
+- Best times to exchange money
+- Tips for getting the best rates""",
+)
+
+activity_agent = client.as_agent(
+    name="ActivityPlannerAgent",
+    instructions="""You are a local activities specialist. You recommend:
+- Must-see attractions and hidden gems
+- Local experiences and cultural activities
+- Restaurant and dining recommendations""",
+)
+
+travel_manager = client.as_agent(
+    name="TravelManagerAgent",
+    instructions="""You are a travel manager who coordinates between specialist agents.
+When planning a trip:
+1. Gather currency information from the currency specialist
+2. Get activity recommendations from the activity planner
+3. Synthesize everything into a cohesive travel brief""",
+)
+
+workflow = (
+    WorkflowBuilder(start_executor=currency_agent)
+    .add_edge(currency_agent, activity_agent)
+    .add_edge(activity_agent, travel_manager)
+    .build()
+)
+
+last_author = None
+events = workflow.run(
+    "Plan a week-long trip to Tokyo. I love food, temples, and technology.",
+    stream=True,
+)
+async for event in events:
+    if event.type == "output" and isinstance(event.data, AgentResponseUpdate):
+        update = event.data
+        author = update.author_name
+        if author != last_author:
+            if last_author is not None:
+                print()
+            print(f"\n{'='*50}")
+            print(f"🤖 {author}:")
+            print(f"{'='*50}")
+            last_author = author
+        print(update.text, end="", flush=True)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜A2A 模式：多專員協作工作流（Currency → Activity → Manager）</h4>
+      <p>在程式內用 <code>WorkflowBuilder</code> 模擬 A2A 的訊息傳遞與任務接力：匯率專家先提供日圓換匯建議 → 活動規劃師接棒推薦美食、寺廟與秋葉原科技景點 → 旅遊總管彙整成最終旅遊簡報。在真實跨組織部署時，每位專員都會掛上獨立 HTTP 端點與 Agent Card，透過 A2A JSON-RPC 溝通。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把課本概念對照到我們的 Frank 入口團隊！</strong><br>
+    其實你每天在工具列裡使用的機制，就是第 11 課標準協定的真實寫照：<br>
+    • <strong>MCP 實戰</strong>：我們掛在系統裡的 <code>kb-web</code> 知識庫工具（<code>kb_ask</code>、<code>kb_write</code>、<code>kb_list_domains</code>）就是標準的 MCP Server！任何 Agent 只要連上它就能動態學會怎麼查知識庫與寫入筆記。<br>
+    • <strong>A2A 精神</strong>：工頭（Foreman）透過 <code>send_message</code> 派工給「門面管家（portal-agent）」或「個股分析師」，各自在獨立環境完成任務後把檔案路徑與驗收結果（Artifact）回傳給工頭，完全就是 Agent-to-Agent 協作！<br>
+    • <strong>NLWeb 潛力</strong>：若未來想讓外部 AI 助手直接用自然語言查詢我們的《晨興聖言》或台股研報網站，就能套用 NLWeb 架構。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>MCP (Model Context Protocol)</strong>開放標準：讓 Agent 在執行期動態探索並呼叫外部工具與資源。</div>
+      <div class="term-card"><strong>A2A (Agent-to-Agent)</strong>開放標準：讓跨框架、跨服務的獨立 Agent 彼此發現、傳訊與協作。</div>
+      <div class="term-card"><strong>Agent Card</strong>A2A 代理的名片：宣告技能清單、Endpoint URL 與是否支援串流。</div>
+      <div class="term-card"><strong>Artifact &amp; Event Queue</strong>A2A 遠端代理回傳的成品包裹，以及避免長任務斷線的事件佇列。</div>
+      <div class="term-card"><strong>NLWeb</strong>將網站內容向量化並同時暴露 MCP Server（<code>ask</code> 方法）的自然語言網站標準。</div>
+      <div class="term-card"><strong>Dynamic Tool Discovery</strong>動態工具探索：不寫死在程式碼裡，連線後才向 Server 詢問有哪些工具可用。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>MCP Server 工具封裝</strong></td>
+            <td>把現有 Python 函式或 REST API 包成符合 MCP Schema 的工具與資源。</td>
+            <td>審查工具的唯讀／寫入權限，確保高風險寫入工具需要認證或人工確認。</td>
+          </tr>
+          <tr>
+            <td><strong>A2A 跨代理協作</strong></td>
+            <td>撰寫 Agent Card JSON、WorkflowBuilder 串接與 Event Queue 狀態處理。</td>
+            <td>決定哪些任務需要拆成獨立遠端 A2A 服務，哪些留在同一個進程就好。</td>
+          </tr>
+          <tr>
+            <td><strong>NLWeb 網站向量化</strong></td>
+            <td>設定 Schema.org / RSS 匯入腳本與 Vector DB 連線。</td>
+            <td>確認只把公開或授權資料放進向量庫，避免內部機密被外部 Agent <code>ask()</code> 查走。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我設計一個「結合 MCP 工具與 A2A 協作的個人理財研究工作流」：
+1. 參考 MCP 概念定義兩個 @tool（模擬連接外部 MCP Server）：
+   - fetch_market_snapshot(symbol: str)：查詢台股即時價格與本益比。
+   - fetch_news_digest(symbol: str)：查詢近期重大新聞摘要。
+2. 參考 A2A 協作建立三個專員 Agent：
+   - DataCollectorAgent（負責呼叫上述工具收集數據）
+   - RiskAnalystAgent（負責評估波動與風險）
+   - PortfolioManagerAgent（負責彙整產出最終投資簡報）
+3. 用 WorkflowBuilder 依序串接並以 stream=True 印出各 author_name 的接力輸出。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 「MCP」和「A2A」最核心的分工差異是什麼？</summary>
+      <div class="quiz-ans"><strong>MCP</strong> 解決「單一 Agent 如何標準化連接外部工具、資料庫與提示範本」；<strong>A2A</strong> 解決「不同組織、不同框架打造的獨立 Agent 之間如何彼此發現並委派任務協作」。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. MCP Server 對外提供哪三種核心原語（Primitives）？</summary>
+      <div class="quiz-ans">① <strong>Tools</strong>（可執行的動作／函式）；② <strong>Resources</strong>（按需讀取的唯讀檔案或資料）；③ <strong>Prompts</strong>（預先定義好的提示詞工作流範本）。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 在 A2A 架構中，為什麼正式環境特別需要「Event Queue（事件佇列）」？</summary>
+      <div class="quiz-ans">因為委派給遠端 Agent 的任務可能耗時較長，Event Queue 用來持續傳遞進度更新與訊息，避免代理之間的連線在任務完成前就逾時中斷。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 為什麼說網站導入 NLWeb 後，不只服務人類，也能立刻加入 AI Agent 生態系？</summary>
+      <div class="quiz-ans">因為每個 NLWeb 實例同時也是一個 <strong>MCP Server</strong>，對外暴露 <code>ask</code> 等標準方法並以結構化 JSON（Schema.org）回傳向量庫中的真實資料，讓外部 AI Agent 能直接查詢。</div>
+    </details>
+  </div>
+</section>

@@ -1,0 +1,384 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    傳統 RAG 是「先撈一次資料再硬著頭皮回答」；<strong>Agentic RAG</strong> 則是讓 LLM 自己主導「要不要查、查哪個資料庫、查錯了就改寫關鍵字重查」，透過迭代式 Maker-Checker 迴圈直到確認證據充足才作答。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：學會把知識庫包裝成 <code>@tool</code>（而非寫死在固定的 retrieve-then-read 管線），並透過 <code>instructions</code> 驅動模型執行「初查（Maker）→ 覆核補查（Checker）」的多輪檢索迴圈。<br>
+    ② <strong>精準指揮 AI 工具</strong>：交給 AI 工具建立知識庫問答系統時，知道要強制要求「查無資料必須坦承、不可腦補」，並預留搜尋軌跡（Tracing）以便除錯。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">機制 1</span>
+      <div class="step-title">自主決定檢索時機</div>
+      <div class="step-desc">把向量庫、SQL、Bing 搜尋都包裝成 Tool，由 Agent 判斷何時呼叫、選哪個資料源。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">機制 2</span>
+      <div class="step-title">Maker-Checker 迴圈</div>
+      <div class="step-desc">初查拿到片段後，若發現資訊不足或彼此矛盾，模型會主動拆解關鍵字再次覆核。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">機制 3</span>
+      <div class="step-title">自我修正與重寫查詢</div>
+      <div class="step-desc">遇到 NL2SQL 語法錯誤或撈回無關文件時，自動改寫 Query 或切換檢索工具重試。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">機制 4</span>
+      <div class="step-title">狀態記憶與治理邊界</div>
+      <div class="step-desc">記住前幾輪查過什麼避免無限鬼打牆，並受限於開發者開放的工具權限與安全護欄。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 什麼時候該升級成 Agentic RAG？</h4>
+      <ul>
+        <li><strong>正確性優先的場景（Correctness-First）</strong>：法規合規審查、財報交叉比對，需要多次查證多個來源才能下結論。</li>
+        <li><strong>複雜資料庫查詢（如 NL2SQL）</strong>：一次查詢常因欄位或條件寫錯失敗，需要 Agent 根據錯誤訊息自動修正 SQL。</li>
+        <li><strong>跨來源綜合分析</strong>：需同時整合「外部網路趨勢 ＋ 內部向量文件 ＋ 歷史 SQL 銷售數據」。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 常見誤區與不要硬上的情境</h4>
+      <ul>
+        <li><strong>簡單 FAQ 問答殺雞用牛刀</strong>：單純查一份公司請假規定 PDF，傳統單次 RAG 延遲最低、成本最省。</li>
+        <li><strong>忘記在指令加上「沒查到就說不知道」</strong>：若無明確約束，知識庫查不到時模型會切換回「靠自己訓練記憶瞎編」。</li>
+        <li><strong>缺少可觀測性（Tracing）</strong>：多輪自我修正若沒有紀錄查詢軌跡，出錯時根本不知道模型在哪一輪改歪了關鍵字。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/WcjAARvdL7I?si=BCgwjwFb2yCkEhR9" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/05/lesson-5-thumbnail.webp" width="1280" height="720" alt="Agentic RAG 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/WcjAARvdL7I?si=BCgwjwFb2yCkEhR9" target="_blank" rel="noopener">Agentic RAG</a>）</figcaption>
+    </figure>
+
+    <p>本課全面介紹 <strong>Agentic Retrieval-Augmented Generation（Agentic RAG，代理式檢索增強生成）</strong>——一種新興的 AI 典範，讓大型語言模型（LLM）在從外部資料源提取資訊的同時，能自主規劃下一步行動。與靜態的「先檢索、再閱讀（retrieve-then-read）」管線不同，Agentic RAG 會在多次 LLM 呼叫之間穿插工具呼叫與結構化輸出；系統會不斷評估結果、精煉查詢條件、視需要呼叫更多工具，直到得出令人滿意的答案為止。</p>
+
+    <h4>什麼是 Agentic RAG？</h4>
+    <p>這種迭代式的「<strong>Maker-Checker（產製者－檢查者）</strong>」風格能大幅提升正確性、妥善處理格式錯誤的結構化資料庫查詢（例如 NL2SQL），並確保產出品質均衡且有憑有據。</p>
+    <p>系統真正「主導自己的推理過程（Owning the Reasoning Process）」——失敗時會重寫查詢、切換不同的檢索方法，並整合向量搜尋（Azure AI Search）、SQL 資料庫或自訂 API 等多種工具，才最終定稿回答，而不需依賴過度複雜的外部編排框架，只需靠「LLM 呼叫 → 使用工具 → LLM 呼叫 → …」的簡潔迴圈就能完成。</p>
+
+    <figure class="fig">
+      <img src="/ai-agents/images/05/agentic-rag-core-loop.webp" width="1280" height="720" loading="lazy" alt="Agentic RAG 核心迭代迴圈">
+      <figcaption>官方圖解：Agentic RAG 核心迴圈——模型在「評估結果 → 修正查詢 → 呼叫工具」間迭代，直到證據充足。</figcaption>
+    </figure>
+
+    <h4>主導推理過程（Owning the Reasoning Process）</h4>
+    <p>讓系統稱得上「Agentic」的關鍵特質，在於它能自行決定解題路徑，而非照著人類預先寫死的思維鏈腳本走。例如被要求制定一份產品上市策略時，Agentic 模型會自主決定：</p>
+    <ol>
+      <li>透過 Bing Web Grounding 擷取最新市場趨勢報告。</li>
+      <li>透過 Azure AI Search 找出相關競爭對手資料。</li>
+      <li>透過 Azure SQL Database 關聯內部歷史銷售數據。</li>
+      <li>經由 Azure OpenAI Service 綜合所有發現，撰寫一致的策略。</li>
+      <li>檢視策略是否有缺口或矛盾，若有必要便主動發起下一輪檢索補齊。</li>
+    </ol>
+
+    <h4>迭代迴圈、工具整合與記憶</h4>
+    <figure class="fig">
+      <img src="/ai-agents/images/05/tool-integration.png" width="1920" height="1080" loading="lazy" alt="Agentic RAG 工具整合架構">
+      <figcaption>工具整合架構：LLM 依需求動態選用向量搜尋、SQL 查詢或外部 API，並透過狀態記憶避免重複無效檢索。</figcaption>
+    </figure>
+    <ul>
+      <li><strong>初始呼叫（Initial Call）</strong>：將使用者的目標（Prompt）交給 LLM。</li>
+      <li><strong>工具喚起（Tool Invocation）</strong>：模型發現缺乏資訊或指令模糊時，挑選合適工具（如 Azure AI Search 混合搜尋或結構化 SQL）補齊上下文。</li>
+      <li><strong>評估與精煉（Assessment &amp; Refinement）</strong>：檢視回傳資料是否足夠；不足則改寫查詢或換用其他工具。</li>
+      <li><strong>重複直到滿意（Repeat Until Satisfied）</strong>：迴圈持續進行，直到模型確認擁有足夠證據能提出合理回覆。</li>
+      <li><strong>記憶與狀態（Memory &amp; State）</strong>：跨步驟保留狀態與歷史嘗試結果，避免在同一條死胡同裡重複打轉。</li>
+    </ul>
+
+    <h4>處理失敗模式與自我修正（Self-Correction）</h4>
+    <p>當檢索撞牆（例如撈回不相關文件或查詢語法出錯）時，Agentic RAG 具備三種自我修正機制：</p>
+    <ul>
+      <li><strong>迭代與重新查詢（Iterate and Re-Query）</strong>：不直接吐出低價值答案，而是改寫資料庫查詢、嘗試新搜尋策略或切換資料集。</li>
+      <li><strong>使用診斷工具（Use Diagnostic Tools）</strong>：呼叫除錯輔助函式驗證推理步驟或資料正確性，並結合 Azure AI Tracing 提供完整可觀測性。</li>
+      <li><strong>回退人類監督（Fallback on Human Oversight）</strong>：面對高風險或反覆失敗的情境時，主動標記不確定性並請求人類引導，再將人類的修正回饋納入後續步驟。</li>
+    </ul>
+    <figure class="fig">
+      <img src="/ai-agents/images/05/self-correction.png" width="1920" height="1080" loading="lazy" alt="Agentic RAG 自我修正機制">
+      <figcaption>自我修正機制：失敗時重寫查詢、使用診斷工具，必要時交由人類覆核修正。</figcaption>
+    </figure>
+
+    <h4>自主性的邊界（Boundaries of Agency）</h4>
+    <p>Agentic RAG 並非通用人工智慧（AGI），它的自主性嚴格受限於人類開發者設定的範圍：</p>
+    <ol>
+      <li><strong>領域限定自主性（Domain-Specific Autonomy）</strong>：專注在已知領域內透過改寫查詢、挑選工具達成目標。</li>
+      <li><strong>依賴基礎設施（Infrastructure-Dependent）</strong>：能力上限取決於開發者串接了哪些工具與資料源，無法無中生有。</li>
+      <li><strong>遵守安全護欄（Respect for Guardrails）</strong>：永遠受到倫理規範、合規條例與企業政策的約束。</li>
+    </ol>
+
+    <h4>三大高價值實務場景</h4>
+    <ul>
+      <li><strong>正確性優先環境（Correctness-First）</strong>：合規檢查、法規分析或法律研究，透過反覆查證多個來源確保答案經得起檢驗。</li>
+      <li><strong>複雜資料庫互動（Complex Database Interactions）</strong>：面對容易查詢失敗的結構化資料（如 Azure SQL 或 Microsoft Fabric OneLake），自主調整查詢語句直到貼合使用者意圖。</li>
+      <li><strong>長週期工作流程（Extended Workflows）</strong>：在較長的工作階段中，隨新資訊浮現動態調整檢索策略。</li>
+    </ul>
+
+    <h4>治理、透明度與可追蹤性（Tracing）</h4>
+    <p>自主推理越強大，越需要清晰的稽核軌跡——記錄「模型發起過哪些查詢、查閱過哪些來源、經過哪些推理步驟」，並結合 Azure AI Content Safety、偏誤控制（Bias Control）與人類監督（Human Oversight）。下圖為 Literal AI 呈現的實際 Agent 執行軌跡追蹤範例：</p>
+    <figure class="fig">
+      <img src="/ai-agents/images/05/AgentRunExample.png" width="2165" height="1134" loading="lazy" alt="Agent 執行軌跡追蹤範例">
+      <figcaption>實務追蹤介面範例（Literal AI）：完整記錄每一步查詢、工具呼叫耗時與回傳結果，是多步驟 RAG 除錯的必備工具。</figcaption>
+    </figure>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>官方 Python 範例</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/05-agentic-rag/code_samples/05-python-agent-framework.ipynb" target="_blank" rel="noopener">05-python-agent-framework.ipynb</a>（記憶體知識庫版；正式環境可參考 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/00-course-setup/AzureSearch.md" target="_blank" rel="noopener">AzureSearch.md</a> 改接 Azure AI Search）</li>
+      <li><strong>官方 .NET 範例</strong>：🔷 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/05-agentic-rag/code_samples/05-dotnet-agent-framework.md" target="_blank" rel="noopener">.NET（C#）Agent Framework 說明</a></li>
+      <li><strong>核心論文延伸閱讀</strong>：<a href="https://arxiv.org/abs/2303.17651" target="_blank" rel="noopener">Self-Refine</a> ／ <a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">Reflexion</a> ／ <a href="https://arxiv.org/abs/2305.11738" target="_blank" rel="noopener">CRITIC</a> ／ <a href="https://arxiv.org/abs/2501.09136" target="_blank" rel="noopener">Agentic RAG Survey</a></li>
+      <li><strong>Smoke-Testing 健康檢查（第 16 課預告）</strong>：可套用 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/tests/lesson-05-smoke-tests.json" target="_blank" rel="noopener">tests/lesson-05-smoke-tests.json</a> 驗證 <code>TravelRAGAgent</code> 是否確實依據知識庫回答。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>05-python-agent-framework.ipynb</code>。本課用記憶體字典模擬旅遊知識庫（免額外開 Azure AI Search 即可本機體驗），示範基礎 RAG Agent 與進階的「Maker-Checker 迭代檢索」Agent。</p>
+
+  <div class="code-pair">
+    <pre><code># 1. 安裝官方套件
+pip install agent-framework azure-ai-projects azure-identity python-dotenv -q
+
+# 2. .env 設定：
+AZURE_AI_PROJECT_ENDPOINT="https://你的專案.services.ai.azure.com/api/projects/..."
+AZURE_AI_MODEL_DEPLOYMENT_NAME="gpt-5-mini"</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置準備（Setup）</h4>
+      <p>確認已完成 <code>az login</code> 與 <code>.env</code> 設定；本課不需建置外部向量資料庫，執行即可體驗完整 Agentic RAG 迴圈。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+import os
+import asyncio
+import dotenv
+from typing import Annotated
+
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv()
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+missing = [k for k, v in {
+    "AZURE_AI_PROJECT_ENDPOINT": endpoint,
+    "AZURE_AI_MODEL_DEPLOYMENT_NAME": deployment_name
+}.items() if not v]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}. "
+        "Please set them as environment variables (e.g., in your .env file or shell environment)."
+    )
+
+client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜環境檢查與 Client 初始化</h4>
+      <p>載入環境變數、檢查必填欄位並初始化 <code>FoundryChatClient</code>。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>TRAVEL_KNOWLEDGE_BASE = {
+    "Barcelona": "Barcelona is Spain's cosmopolitan capital of Catalonia. Best visited Mar-May or Sep-Nov. Known for Gaudí architecture, La Rambla, beaches. Average daily cost: $150-200.",
+    "Tokyo": "Tokyo is Japan's capital, mixing ultramodern with traditional. Best visited Mar-Apr (cherry blossoms) or Oct-Nov. Known for Shibuya, temples, sushi. Average daily cost: $200-250.",
+    "Paris": "Paris is France's capital and a global center for art, fashion, and culture. Best visited Apr-Jun or Sep-Oct. Known for Eiffel Tower, Louvre, cuisine. Average daily cost: $180-250.",
+    "Cape Town": "Cape Town sits on South Africa's southwest tip. Best visited Nov-Mar. Known for Table Mountain, wine regions, wildlife. Average daily cost: $100-150.",
+}
+
+@tool(approval_mode="never_require")
+def search_travel_knowledge(
+    query: Annotated[str, "The search query about a travel destination"]
+) -&gt; str:
+    """Search the travel knowledge base for destination information."""
+    results = []
+    for destination, info in TRAVEL_KNOWLEDGE_BASE.items():
+        if query.lower() in destination.lower() or any(
+            word in info.lower() for word in query.lower().split()
+        ):
+            results.append(f"**{destination}**: {info}")
+    return (
+        "\n\n".join(results)
+        if results
+        else "No matching destinations found in the knowledge base."
+    )</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜將知識庫包裝成 @tool 檢索工具</h4>
+      <p>這就是 Agentic RAG 與傳統 RAG 的關鍵分水嶺：<strong>把檢索動作變成工具</strong>。</p>
+      <ul>
+        <li>支援關鍵字比對城市名稱與內文單字，讓 LLM 可以用 <code>"architecture"</code>、<code>"April"</code> 或特定城市名 <code>"Barcelona"</code> 反覆搜尋。</li>
+        <li>正式上線時，只要把這個函式內部換成 Azure AI Search 或向量資料庫查詢即可，Agent 主程式完全不用改！</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>agent = client.as_agent(
+    tools=[search_travel_knowledge],
+    name="TravelRAGAgent",
+    instructions="""You are a knowledgeable travel advisor. Before answering questions about destinations:
+1. ALWAYS search the travel knowledge base first
+2. Base your answers on retrieved information
+3. If information is not in the knowledge base, say so clearly
+4. Provide specific details like costs, best seasons, and highlights.""",
+)
+
+response = await agent.run(
+    "I'm interested in visiting somewhere with great architecture. What destinations would you recommend?",
+)
+print(response)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜建立基礎 Agentic RAG（強制接地檢索）</h4>
+      <p>在 <code>instructions</code> 下達「回答前務必先查知識庫」與「知識庫沒有就明確說沒有」兩道鐵則，防止模型靠訓練記憶自由發揮造成幻覺。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>checker_agent = client.as_agent(
+    tools=[search_travel_knowledge],
+    name="TravelRAGCheckerAgent",
+    instructions="""You are a meticulous travel advisor who double-checks recommendations.
+When answering travel questions:
+1. Search for relevant destinations first
+2. For each destination found, search again with the destination name to get full details
+3. Compare the options using verified information
+4. Present a final recommendation with specific costs, best travel times, and highlights
+5. If any detail seems incomplete, search once more to confirm before responding.""",
+)
+
+response = await checker_agent.run(
+    "I have a $175/day budget and want to travel in April. Which destinations fit my budget and timing?",
+)
+print(response)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 4｜進階版：Maker-Checker 迭代覆核模式</h4>
+      <p>使用者開出兩個條件：「每日預算 $175」＋「4 月出發」。<code>checker_agent</code> 不會只搜一次就作答，而是依指令對找到的候選城市再個別精確搜尋、交叉比對季節與預算後才給出最終建議！</p>
+      <pre style="margin-top:8px;font-size:12px"><code># 模擬終端機輸出：
+Based on our verified knowledge base:
+• Barcelona fits best! Best visited Mar-May (includes April), daily cost $150-200 (fits your $175/day target), known for Gaudí architecture and beaches.
+• Note: Tokyo &amp; Paris are also great in April, but average $200-250/day (slightly above budget).</code></pre>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看 <code>TravelRAGCheckerAgent</code> 如何進行 Maker-Checker 多輪搜尋</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. Maker 初查條件</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 檢視初查缺口</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. Checker 逐一覆核</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 交叉比對定稿</button>
+    </div>
+    <div class="trace-panel active">
+      使用者問：「預算 $175/天、想 4 月去旅遊，推薦哪裡？」<br>
+      Agent 啟動 Maker 步驟，先呼叫 <code>search_travel_knowledge("April")</code> 或 <code>"Apr"</code> 找出 4 月適合去的城市。
+    </div>
+    <div class="trace-panel">
+      知識庫回傳了包含 <code>Apr</code> 的片段（Tokyo、Paris），但模型發現這兩個預算都是 $200-250/天，而且可能漏掉寫成 <code>Mar-May</code> 的城市，於是發起補查：
+      <pre><code>search_travel_knowledge("Mar-May") → 找到 Barcelona ($150-200/day)</code></pre>
+    </div>
+    <div class="trace-panel">
+      接著進入 Checker 覆核步驟，對候選城市分別用城市名精準再查一次，確認「Gaudí architecture, beaches, $150-200」與其他城市完整細節無誤。
+    </div>
+    <div class="trace-panel">
+      所有證據齊備後，Agent 精準推薦 <strong>Barcelona</strong>（預算與 4 月花季／春遊皆符合），並貼心附註 Tokyo 與 Paris 雖適合 4 月但略超預算。
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把 Agentic RAG 套用到投研與知識庫系統！</strong><br>
+    • <strong>知識庫即工具</strong>：把你的 <code>kb-web</code>、財報向量庫與 SQLite 籌碼資料庫全部封裝成不同的 <code>@tool</code>，讓分析 Agent 自己決定要先查法說會逐字稿還是先撈月營收。<br>
+    • <strong>Maker-Checker 雙重驗證</strong>：在生成「個股研究報告」時，要求 Agent 查完多頭論點後，必須再主動搜尋一次「風險／負面新聞」進行自我覆核，避免單一關鍵字搜尋造成的偏誤（Bias Control）。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Agentic RAG</strong>由 LLM 自主決定何時檢索、選哪個資料源並迭代修正的檢索架構。</div>
+      <div class="term-card"><strong>Maker-Checker Pattern</strong>先檢索草擬（Maker）、再反覆搜尋覆核驗證（Checker）的雙重把關模式。</div>
+      <div class="term-card"><strong>Query Rewriting</strong>查詢重寫：當第一次搜尋找不到或 SQL 報錯時，自動換關鍵字重查。</div>
+      <div class="term-card"><strong>Grounding</strong>接地：強制模型答案必須基於真實檢索到的資料，不可憑空捏造。</div>
+      <div class="term-card"><strong>Observability / Tracing</strong>可觀測性與軌跡追蹤，記錄每輪搜尋的 Query 與耗時以便除錯。</div>
+      <div class="term-card"><strong>NL2SQL</strong>自然語言轉 SQL 查詢，Agentic RAG 特別適合用來自動修正寫錯的 SQL。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>知識庫工具封裝</strong></td>
+            <td>把向量庫或字典查詢包成 <code>@tool</code>，加上分頁與關鍵字清洗。</td>
+            <td>決定資料切塊（Chunking）粒度與查無結果時的回傳訊息格式。</td>
+          </tr>
+          <tr>
+            <td><strong>Maker-Checker 指令</strong></td>
+            <td>撰寫多輪覆核的 System Instructions 與迴圈測試腳本。</td>
+            <td>設定最大重試／迭代次數上限與逾時防護，避免模型一直覺得不夠好而無限搜尋燒光 Token。</td>
+          </tr>
+          <tr>
+            <td><strong>稽核與可信度把關</strong></td>
+            <td>加上結構化 Logging 或串接 Tracing 記錄每次工具呼叫參數。</td>
+            <td>抽樣審查「沒有資料時是否真的坦承不知道」，以及是否有偏誤（只查單一來源）。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Microsoft Agent Framework (Python) 實作一個「Maker-Checker Agentic RAG」公司規章問答代理：
+1. 建立一個 @tool search_policy(query: Annotated[str, "搜尋關鍵字"])，從本地 JSON/字典知識庫查詢，找不到時回傳 "No matching policy found."。
+2. 在 instructions 明確規定：
+   - 回答任何問題前必須先呼叫 search_policy。
+   - 若問題涉及比較兩項規定，必須分別用關鍵字再搜尋覆核（Maker-Checker）。
+   - 知識庫沒有記載的內容必須明確回答「目前規章中查無此項目」，嚴禁自行猜測。
+3. 印出每次工具呼叫的 log（query 與結果筆數），方便我追蹤推理過程。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. Agentic RAG 和傳統「先檢索、再閱讀（Retrieve-then-Read）」RAG 最大的差別是什麼？</summary>
+      <div class="quiz-ans">傳統 RAG 是一次性的固定管線（撈一次資料就硬答）；Agentic RAG 則把知識庫變成工具，讓 LLM 自己決定何時檢索、選哪個來源，並在發現資訊不足或查詢失敗時自主改寫查詢、進行多輪迭代。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 什麼是 Maker-Checker 迭代模式？它能解決什麼問題？</summary>
+      <div class="quiz-ans">Maker 先做初查與草擬，Checker 針對每個候選項目或細節再發起二次精確搜尋與交叉比對；能大幅降低漏查、片段誤解與跨項目比較出錯的機率。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 為什麼在教學範例中，我們只用記憶體字典 <code>TRAVEL_KNOWLEDGE_BASE</code> 就能練習 Agentic RAG？正式上線時該怎麼換？</summary>
+      <div class="quiz-ans">因為 Agentic RAG 的核心在於「把檢索封裝成 <code>@tool</code> 並由 LLM 迭代呼叫」。練習時用字典最輕量；上線時只需把 <code>search_travel_knowledge</code> 函式內部替換成 Azure AI Search 或向量資料庫查詢即可，Agent 主程式無須大改。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 雖然 Agentic RAG 很有自主性，為什麼我們仍必須加上 Tracing（軌跡追蹤）與「知識庫沒寫就直說」的護欄？</summary>
+      <div class="quiz-ans">沒有 Tracing 時，多輪自主搜尋一旦答錯很難追查是哪一輪改錯了關鍵字；而沒有接地護欄時，模型查不到資料可能會回頭使用預訓練記憶瞎編（幻覺）。</div>
+    </details>
+  </div>
+</section>

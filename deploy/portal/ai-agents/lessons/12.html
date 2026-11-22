@@ -1,0 +1,375 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    Prompt Engineering 只是寫好一組靜態規則；<strong>Context Engineering（上下文工程）</strong>則是在有限的 Context Window（上下文視窗）裡動態「寫入、挑選、壓縮與隔離」資訊，讓 Agent 在長對話與多步驟任務中既不失憶、不中毒，也不會因為塞太多垃圾而變笨。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：看懂 <code>agent.create_session()</code> 如何維持多輪對話記憶、如何用 <code>summarize_preferences</code> 壓縮對話歷史，以及如何用外部 Scratchpad 讓關鍵事實逃過歷史裁切。<br>
+    ② <strong>精準指揮 AI 工具</strong>：遇到 Agent 失憶、亂叫工具或前後矛盾時，能立刻診斷出是「Poisoning（下毒）」「Distraction（分心）」「Confusion（工具過多混亂）」還是「Clash（前後衝突）」，並要求 AI 工具對症下藥。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">失敗模式 1</span>
+      <div class="step-title">Context Poisoning 下毒</div>
+      <div class="step-desc">模型幻覺或錯誤資訊被寫進上下文並反覆引用；解法：入庫前驗證（Validation）與隔離（Quarantine）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">失敗模式 2</span>
+      <div class="step-title">Context Distraction 分心</div>
+      <div class="step-desc">歷史聊天太長讓模型過度盯著舊瑣事；解法：定期摘要壓縮（Summarization），重設注意力焦點。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">失敗模式 3</span>
+      <div class="step-title">Context Confusion 混亂</div>
+      <div class="step-desc">一次塞超過 30 個工具讓模型挑錯或亂呼叫；解法：對工具描述做 RAG，每次只載入最相關的工具子集。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">失敗模式 4</span>
+      <div class="step-title">Context Clash 衝突</div>
+      <div class="step-desc">使用者先說經濟艙、後改商務艙，兩句都留在歷史裡打架；解法：修剪舊指令（Pruning）或進草稿本對帳。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 什麼時候最需要實作 Context Engineering？</h4>
+      <ul>
+        <li><strong>多輪長對話（Multi-turn Sessions）</strong>：旅遊規劃、長篇專案協作，對話超過 10 輪後 Token 成本與噪音會急遽攀升。</li>
+        <li><strong>工具數量超過 20–30 個</strong>：用 RAG 動態篩選每次要呈現給模型的工具清單，避免小模型錯亂。</li>
+        <li><strong>需跑程式或讀大文件</strong>：把巨量原始輸出關進 Sandbox（沙盒），只把精簡結論回傳給主 Agent。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 實作上下文工程時「不要」踩的雷</h4>
+      <ul>
+        <li><strong>直接砍最舊訊息卻沒先摘要</strong>：單純 Truncation 會把第 1 輪交代的預算與禁忌直接砍光。</li>
+        <li><strong>把未驗證的猜測存進長期記憶</strong>：一旦幻覺進入記憶庫，後面每一輪都會繼續錯下去（Poisoning）。</li>
+        <li><strong>把原始個資與整包 Prompt 印進監控 Log</strong>：做 Context 檢查時應記錄 ID、筆數、Token 數與 Hash，保護隱私。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/F5zqRV7gEag" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/12/lesson-12-thumbnail.webp" width="1280" height="720" alt="Context Engineering for AI Agents 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/F5zqRV7gEag" target="_blank" rel="noopener">Context Engineering for AI Agents</a>）</figcaption>
+    </figure>
+
+    <p>要打造真正可靠的 AI Agent，光靠寫好單一 Prompt 遠遠不夠。我們必須學會管理資訊如何在有限的視窗內流動。學完本課後，你將能夠：</p>
+    <ul>
+      <li>定義何謂 <strong>Context Engineering（上下文工程）</strong>，並區分它與 Prompt Engineering 的差異。</li>
+      <li>辨識 LLM 應用中五大類型的 Context 組成。</li>
+      <li>運用「寫入、挑選、壓縮與隔離」上下文的實戰策略提升代理表現。</li>
+      <li>診斷四大常見上下文失敗模式（下毒、分心、混亂、衝突）並實施緩解對策。</li>
+    </ul>
+
+    <h4>Prompt Engineering vs. Context Engineering，以及五大上下文類型</h4>
+    <p><strong>Prompt Engineering</strong> 聚焦於寫出一組「靜態指令」來規範 Agent 的行為；<strong>Context Engineering</strong> 則是「動態管理所有資訊流」（包含系統提示、知識、工具與歷史對話），確保 Agent 在每一個步驟都剛好拿到對的資訊，且過程可重複、可信賴。</p>
+    <figure class="fig">
+      <img src="/ai-agents/images/12/context-types.png" width="2400" height="1350" loading="lazy" alt="Types of Context 圖解">
+      <figcaption>官方圖解：AI Agent 必須管理的五大上下文類型——Instructions、Knowledge、Tools、Conversation History 與 User Preferences。</figcaption>
+    </figure>
+    <ul>
+      <li><strong>Instructions（指令）</strong>：系統提示詞、Few-shot 範例與工具描述。</li>
+      <li><strong>Knowledge（知識）</strong>：事實、資料庫查詢結果或透過 RAG 取得的長期記憶。</li>
+      <li><strong>Tools（工具）</strong>：外部函式、API 與 MCP Server 的定義，以及呼叫後的回傳結果。</li>
+      <li><strong>Conversation History（對話歷史）</strong>：與使用者的持續對話，會隨輪數線性膨脹。</li>
+      <li><strong>User Preferences（使用者偏好）</strong>：長期累積的喜好與禁忌（如直飛、預算上限）。</li>
+    </ul>
+
+    <h4>有效 Context Engineering 的規劃三步驟與六大管理策略</h4>
+    <figure class="fig">
+      <img src="/ai-agents/images/12/best-practices.png" width="2400" height="1350" loading="lazy" alt="Context Engineering Best Practices 圖解">
+      <figcaption>官方圖解：上下文工程最佳實踐——從明確定義結果、盤點上下文來源到建立資訊管線與管理策略。</figcaption>
+    </figure>
+    <p><strong>規劃三步驟</strong>：① <strong>定義清晰結果</strong>（任務結束時世界應呈現什麼狀態？）→ ② <strong>盤點上下文地圖</strong>（完成任務需要哪些資訊、它們在哪裡？）→ ③ <strong>建立上下文管線</strong>（透過 RAG、MCP Server 或工具把資訊送進來）。</p>
+    <p><strong>六大實務管理策略</strong>：</p>
+    <ol>
+      <li><strong>Agent Scratchpad（代理草稿本）</strong>：在單次會話中把筆記存在 Context Window 之外的檔案或執行期物件，需要時再讀取。</li>
+      <li><strong>Memories（跨會話記憶）</strong>：跨越多個會話保存摘要、偏好與使用者回饋。</li>
+      <li><strong>Compressing Context（壓縮上下文）</strong>：視窗快滿時用「摘要（Summarization）」或「修剪（Trimming）」縮減舊訊息。</li>
+      <li><strong>Multi-Agent Systems（多代理隔離）</strong>：每個 Agent 擁有獨立 Context Window，彼此只傳遞必要摘要。</li>
+      <li><strong>Sandbox Environments（沙盒環境）</strong>：跑程式碼或處理巨型文件時在沙盒內執行，只把精簡結果回傳給主視窗。</li>
+      <li><strong>Runtime State Objects（執行期狀態物件）</strong>：用結構化容器分步驟保存子任務結果，讓上下文保持乾淨聚焦。</li>
+    </ol>
+
+    <h4>檢查上下文（Inspecting Context）：上線後怎麼除錯？</h4>
+    <p>每次調整策略後，都該自問：<em>「Agent 這次到底載入了太多、載錯了，還是漏載了需要的上下文？」</em>在正式環境中，不要直接把整段敏感 Prompt 或個資印進 Log，而是記錄輕量的檢查中繼資料：<strong>Selection</strong>（候選幾筆、選中幾筆、過濾規則）、<strong>Compression</strong>（壓縮前後 Token 數與 Summary ID）、<strong>Isolation</strong>（哪個子任務在沙盒或獨立代理跑）、<strong>RAG/Memory</strong>（文件 ID 與分數）以及<strong>隱私遮罩（Hashes &amp; Policy Labels）</strong>。</p>
+
+    <h4>四大常見上下文失敗模式（Common Context Failures）對照表</h4>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>失敗模式</th><th>發生原因與旅遊訂票範例</th><th>實務解法</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Context Poisoning<br>上下文下毒</strong></td>
+            <td>幻覺或錯誤資訊混入上下文並被反覆引用（例如 Agent 幻想出一班不存在的小機場直飛國際線，後面一直試圖訂這張票）。</td>
+            <td>在寫入長期記憶前用即時 API <strong>驗證（Validation）</strong>；若發現中毒立刻<strong>隔離（Quarantine）</strong>並重開乾淨對話串。</td>
+          </tr>
+          <tr>
+            <td><strong>2. Context Distraction<br>上下文分心</strong></td>
+            <td>歷史太長導致模型過度沉溺舊細節（例如聊了半小時兩年前的背包客裝備，最後問「下個月便宜機票」卻還在問裝備）。</td>
+            <td>定期執行 <strong>Context Summarization</strong>，把近期關鍵需求濃縮成摘要，捨棄無關的舊閒聊。</td>
+          </tr>
+          <tr>
+            <td><strong>3. Context Confusion<br>上下文混亂</strong></td>
+            <td>同時塞太多工具（超過 30 個）讓模型選錯（例如問「巴黎市區怎麼逛」，卻誤叫「訂國內線機票」）。</td>
+            <td>實作 <strong>Tool Loadout Management</strong>：將工具描述存入向量庫，用 RAG 動態挑出最相關的少數工具（建議 &lt; 30 個）。</td>
+          </tr>
+          <tr>
+            <td><strong>4. Context Clash<br>上下文衝突</strong></td>
+            <td>前後矛盾的指令同時留在視窗內（例如第 1 輪說「搭經濟艙」、第 5 輪改口「這次改商務艙」）。</td>
+            <td>實施 <strong>Context Pruning（修剪過時指令）</strong>，或透過 <strong>Scratchpad</strong> 覆寫並對帳最新偏好。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>官方實戰 Notebook</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/12-context-engineering/code_samples/12-chat_summarization.ipynb" target="_blank" rel="noopener">12-chat_summarization.ipynb（多輪會話記憶 ＋ 摘要工具壓縮）</a> ／ 📝 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/12-context-engineering/code_samples/vacation_agent_scratchpad.md" target="_blank" rel="noopener">vacation_agent_scratchpad.md（草稿本持久化範例）</a>。</li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>12-chat_summarization.ipynb</code>。展示如何用 <code>agent.create_session()</code> 處理多輪偏好變更，並加上 <code>summarize_preferences</code> 工具把長對話濃縮成精簡記憶。</p>
+
+  <div class="code-pair">
+    <pre><code># 安裝套件：
+# pip install agent-framework azure-ai-projects azure-identity python-dotenv --quiet
+
+import os
+import asyncio
+import dotenv
+from datetime import datetime
+from pathlib import Path
+
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv()
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+missing = [k for k, v in [
+    ("AZURE_AI_PROJECT_ENDPOINT", endpoint),
+    ("AZURE_AI_MODEL_DEPLOYMENT_NAME", deployment_name),
+] if not v]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}. "
+        "Please set them as environment variables (e.g., in your .env file or shell environment)."
+    )
+
+client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置與連線初始化（Setup）</h4>
+      <p>載入 MAF、非同步執行支援與環境變數防呆檢查，建立 <code>FoundryChatClient</code> 連線。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>agent = client.as_agent(
+    name="ContextAwareAgent",
+    instructions="""You are a helpful travel planning assistant with excellent memory management.
+When conversations get long:
+1. Summarize previous context into key points
+2. Track user preferences mentioned earlier
+3. Reference previous decisions without repeating full details
+Always maintain continuity while being concise.""",
+)
+
+session = agent.create_session()
+
+# 第 1–2 輪：累積初始偏好（日本、壽司/寺廟/攝影、$3000、4 月獨旅 10 天）
+response = await agent.run("I'm planning a trip to Japan. I love sushi, temples, and photography.", session=session)
+print(f"Turn 1: {response}\n")
+
+response = await agent.run("My budget is $3000 and I'll be traveling solo for 10 days in April.", session=session)
+print(f"Turn 2: {response}\n")
+
+# 第 4–5 輪：補充住宿偏好，並「推翻」原本的出發月份（4 月改 10 月賞楓）
+response = await agent.run("What about accommodation? I prefer traditional Japanese inns.", session=session)
+print(f"Turn 4: {response}\n")
+
+response = await agent.run("Actually, I've changed my mind about the dates. I'll go in October instead for the autumn colors.", session=session)
+print(f"Turn 5: {response}\n")
+
+# 第 6 輪：驗證是否正確覆寫衝突日期並保留全部重點
+response = await agent.run("Summarize my complete travel plan so far — destination, budget, duration, interests, accommodation, and timing.", session=session)
+print(f"Turn 6: {response}\n")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜用 Session 進行 6 輪連續對話與偏好變更測試</h4>
+      <p>透過 <code>agent.create_session()</code> 讓 <code>agent.run(..., session=session)</code> 自動保留多輪對話脈絡。</p>
+      <ul>
+        <li><strong>故意製造 Context Clash</strong>：第 2 輪說「4 月去」，第 5 輪改口「改為 10 月賞楓」。第 6 輪請它總結時，可驗證 Agent 是否正確用新日期覆寫舊日期。</li>
+        <li><strong>痛點浮現</strong>：雖然短對話很順，但每多一輪就要把前面全部對話重送一次給 LLM，Token 費用會線性暴漲！</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式上下文壓縮與草稿本模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看長對話如何用 <code>summarize_preferences</code> 瘦身且不失憶</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 對話膨脹危機</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 觸發摘要工具</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 安全裁切舊歷史</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 精準接續推薦</button>
+    </div>
+    <div class="trace-panel active">
+      使用者一次輸入大量資訊（希臘、海鮮/歷史/跳島、預算 $4000、兩週、6 月與伴侶同行）。如果後面再聊 20 輪，整段歷史會塞爆 Context Window 並引發 <strong>Context Distraction</strong>。
+    </div>
+    <div class="trace-panel">
+      <code>SummarizingTravelAgent</code> 依照規則主動呼叫 <code>summarize_preferences(...)</code>，把冗長聊天壓縮成結構化筆記：
+      <pre><code>[SUMMARY] User preferences recorded: Greece, 2 weeks in June, couple, $4000 budget, loves seafood/history/island hopping.</code></pre>
+    </div>
+    <div class="trace-panel">
+      關鍵事實已經寫進摘要（或外部 Scratchpad 檔案），系統現在可以安全修剪（Trim）早期逐字對話紀錄，讓每次呼叫的 Prompt Token 數瞬間大幅下降！
+    </div>
+    <div class="trace-panel">
+      使用者接著問：「Based on what you've recorded, suggest the top 3 islands.」Agent 直接讀取精簡摘要，精準推薦聖托里尼、克里特島與米克諾斯，完全不需重讀冗長歷史！
+    </div>
+  </div>
+
+  <div class="code-pair" style="margin-top:16px">
+    <pre><code>@tool(approval_mode="never_require")
+def summarize_preferences(conversation_notes: str) -&gt; str:
+    """Summarize accumulated user preferences into a compact format."""
+    return f"[SUMMARY] User preferences recorded: {conversation_notes}"
+
+
+summarizing_agent = client.as_agent(
+    name="SummarizingTravelAgent",
+    instructions="""You are a helpful travel planning assistant that actively manages conversation context.
+
+CONTEXT MANAGEMENT RULES:
+1. After gathering several user preferences, call summarize_preferences() to record a compact summary
+2. When the user asks you to recall details, reference your recorded summaries
+3. Keep responses concise — avoid restating the entire history
+
+PLANNING PROCESS:
+1. Gather user preferences (destination, budget, dates, interests)
+2. Summarize preferences using the tool
+3. Create recommendations based on the summary
+4. Update the summary when preferences change""",
+    tools=[summarize_preferences],
+)
+
+summary_session = summarizing_agent.create_session()
+
+response = await summarizing_agent.run(
+    "I want to visit Greece. I love seafood, history, and island hopping. "
+    "Budget is $4000 for two weeks. Traveling with my partner in June. "
+    "Please record these preferences using your summarization tool.",
+    session=summary_session,
+)
+print(f"Agent: {response}\n")
+
+response = await summarizing_agent.run(
+    "Now, based on what you've recorded, suggest the top 3 islands we should visit.",
+    session=summary_session,
+)
+print(f"Agent: {response}\n")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜實作 Context Summarization 模式（摘要工具）</h4>
+      <p>透過 <code>summarize_preferences</code> 工具與明確的 <strong>CONTEXT MANAGEMENT RULES</strong>，教導 Agent 主動把分散的偏好濃縮成精簡筆記；當使用者之後改變心意（例如改日期或預算），只要再次呼叫工具更新摘要，就能同時解決 Token 膨脹與 Context Clash 兩大難題。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把課本概念對照到我們的 Frank 入口團隊！</strong><br>
+    你在日常開發與操作多代理團隊時，其實天天都在實作 Context Engineering：<br>
+    • <strong>Agent Scratchpad / Memories</strong>：我們的知識庫（<code>kb-web</code>）與專案規範檔（<code>foreman-rules.md</code>）就是跨會話的外部記憶，讓每次新開的 Subagent 不必重讀整段歷史就能立刻對齊規矩。<br>
+    • <strong>Multi-Agent 上下文隔離</strong>：工頭派發任務給門面管家時，只傳「需要的檔案路徑與規範」，不把無關的聊天廢話全塞進來，正是避免 <strong>Context Distraction</strong> 的標準做法！<br>
+    • <strong>Context Confusion 防呆</strong>：只開放給每個專員它真正需要的那幾個工具，不把幾十個無關工具全掛在同一個 Agent 上。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Context Engineering</strong>動態管理指令、知識、工具與歷史，讓模型每步都拿到剛好且正確的資訊。</div>
+      <div class="term-card"><strong>Agent Scratchpad</strong>寫在 Context Window 之外的暫存筆記區，避免歷史裁切時遺失關鍵事實。</div>
+      <div class="term-card"><strong>Context Poisoning</strong>幻覺或錯誤資料進入上下文並被反覆引用，需靠驗證與隔離阻斷。</div>
+      <div class="term-card"><strong>Context Distraction</strong>對話過長導致模型被舊歷史分心，需定期執行 Summarization 瘦身。</div>
+      <div class="term-card"><strong>Context Confusion</strong>工具過多（&gt;30 個）讓模型選錯工具，需用 RAG 動態篩選 Tool Loadout。</div>
+      <div class="term-card"><strong>Context Clash</strong>前後矛盾的指令同時存在，需透過 Pruning（修剪）覆寫舊偏好。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>摘要與草稿本工具</strong></td>
+            <td>實作 <code>summarize_preferences</code> 與檔案型 Scratchpad 讀寫函式。</td>
+            <td>決定哪些欄位「絕對不能在摘要時被漏掉」（例如停損價格、禁忌條件）。</td>
+          </tr>
+          <tr>
+            <td><strong>工具動態篩選（Tool RAG）</strong></td>
+            <td>把大量工具描述放進向量索引，依提問挑出前 K 個工具。</td>
+            <td>把關高風險工具是否維持預設隔離，不會因為語意相似被誤載入。</td>
+          </tr>
+          <tr>
+            <td><strong>Context 檢查與隱私</strong></td>
+            <td>寫出記錄 Token 數、命中文件 ID 與壓縮前後比例的監控程式。</td>
+            <td>確認監控記錄使用 Hash / ID，沒有把真實個資或 Prompt 原文外洩。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我把現有的 Python Agent 升級為「支援草稿本持久化與歷史壓縮的長對話 Agent」：
+1. 建立一個檔案型 Scratchpad 工具（save_scratchpad / read_scratchpad，將重點存成 JSON/Markdown 檔），確保歷史裁切後重要偏好不遺失。
+2. 設計一個 summarize_and_prune 工具：當對話超過 6 輪時，將舊對話濃縮為摘要並覆寫衝突的舊偏好（解決 Context Clash 與 Distraction）。
+3. 每次呼叫模型前，在終端機印出輕量的 Context 檢查紀錄（例如：歷史訊息筆數、摘要字數），不要印出敏感原文。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 「Prompt Engineering」和「Context Engineering」最核心的差別是什麼？</summary>
+      <div class="quiz-ans">Prompt Engineering 著重於寫好「一組靜態指令」；Context Engineering 則是「動態管理整個資訊生命週期」（包含指令、RAG 知識、工具定義、對話歷史與使用者偏好），在有限的視窗內隨時提供當下最精準的上下文。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 當你發現 Agent 掛了 45 個工具後開始頻繁叫錯工具，這屬於哪一種失敗模式？該怎麼解？</summary>
+      <div class="quiz-ans">屬於 <strong>Context Confusion（上下文混亂）</strong>。解法是實施 Tool Loadout Management：把工具描述存入向量庫，每次只用 RAG 挑出與當下問題最相關的少數工具（研究建議少於 30 個）交給模型。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 如果 Agent 把錯誤的幻覺資訊存進記憶，導致後面每一輪都在做白工，叫什麼？怎麼防？</summary>
+      <div class="quiz-ans">叫 <strong>Context Poisoning（上下文下毒）</strong>。防範方式是在寫入記憶前先用真實 API 或規則驗證（Validation）；若已中毒，必須隔離該筆資料（Quarantine）並開啟全新的乾淨對話串。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 為什麼單純用「Truncation（直接砍掉最舊訊息）」來省 Token 常常會出事？</summary>
+      <div class="quiz-ans">因為使用者通常在第 1–2 輪就會交代最重要的預算、日期或禁忌條件，直接砍舊訊息會讓 Agent 瞬間失憶。較好的做法是先透過 <code>summarize_preferences</code> 或外部 <strong>Scratchpad</strong> 把關鍵事實存下來，再安全修剪舊對話。</div>
+    </details>
+  </div>
+</section>

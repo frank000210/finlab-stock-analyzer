@@ -1,0 +1,382 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    Planning（規劃）設計模式把「決定要做什麼（Planner）」與「實際動手執行（Concierge / 專職工具）」徹底拆開：先用結構化 Pydantic 計畫書將大目標拆成有優先序與相依性的子任務，再依序派工執行，並在環境變化時動態重規劃。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：看懂 <code>TravelPlanner</code> 如何透過 <code>response_format=TravelPlan</code> 產出含 <code>task_id</code>、<code>priority</code>、<code>dependencies</code> 的計畫書，再交給 <code>Concierge</code> 依相依順序呼叫對應工具完成任務。<br>
+    ② <strong>精準指揮 AI 工具</strong>：請 AI 開發複雜多步驟系統時，先要求它定義出「Task Decomposition Schema（含任務編號、負責專員、前置相依）」，不要讓單一 Agent 一口氣瞎忙到底。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">階段 1</span>
+      <div class="step-title">Goal Clarification 明確目標</div>
+      <div class="step-desc">把模糊需求收斂成具體目標（如「為一對夫妻規劃 7 天巴黎藝術美食之旅，預算 $5000」）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">階段 2</span>
+      <div class="step-title">Task Decomposition 任務拆解</div>
+      <div class="step-desc">拆成訂機票、訂飯店、訂活動等子任務，標註 <code>assigned_agent</code>、優先級與前置相依（<code>dependencies</code>）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">階段 3</span>
+      <div class="step-title">Structured Plan 結構化計畫書</div>
+      <div class="step-desc">用 Pydantic 模型強制輸出機器可讀的 JSON 計畫，下游調度層直接解析派工。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">階段 4</span>
+      <div class="step-title">Execute &amp; Re-Plan 執行與重規劃</div>
+      <div class="step-desc">依相依順序執行子任務；若遇資料異常或使用者改時間，帶著舊計畫局部重規劃（Iterative Planning）。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 任務拆解 ＋ 規劃模式的四大好處</h4>
+      <ul>
+        <li><strong>單一職責清晰（Clarity）</strong>：每個子任務只對應一位專員或一支工具，互不干擾。</li>
+        <li><strong>平行處理加速（Parallelism）</strong>：沒有前置相依的獨立子任務可同時派發執行。</li>
+        <li><strong>故障隔離（Reliability）</strong>：訂活動失敗不會拖垮已經訂好的機票，可單獨重試該子任務。</li>
+        <li><strong>預算控管（Budget Tracking）</strong>：可預先估算整體與分項預算，避免最後才發現超支。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 規劃設計最常踩的三個雷</h4>
+      <ul>
+        <li><strong>忘記檢查相依性（Dependencies）</strong>：機票起降日期還沒定案就先訂飯店與機場接送，日期對不上整組重訂。</li>
+        <li><strong>計畫書用純文字輸出</strong>：Planner 寫了一篇散文，下游程式無法自動迴圈派工；務必綁定 Pydantic <code>TravelPlan</code>。</li>
+        <li><strong>一次定生死不支援重規劃</strong>：遇到航班客滿或使用者臨時改期時，應把 <code>Previous plan</code> 傳回給 Planner 做局部調整，而非整份作廢重寫。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/kPfJ2BrBCMY?si=9pYpPXp0sSbK91Dr" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/07/lesson-7-thumbnail.webp" width="1280" height="720" alt="Planning Design Pattern 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/kPfJ2BrBCMY?si=9pYpPXp0sSbK91Dr" target="_blank" rel="noopener">Planning Design Pattern</a>）</figcaption>
+    </figure>
+
+    <p>本課探討 <strong>Planning Design（規劃設計模式）</strong>，包含三大核心主題：</p>
+    <ul>
+      <li>定義清晰的整體目標，並將複雜任務拆解為可管理的子任務。</li>
+      <li>善用結構化輸出（Structured Output），讓回應更可靠且易於程式解析。</li>
+      <li>採用事件驅動與迭代規劃思維，妥善應對動態任務與非預期輸入。</li>
+    </ul>
+
+    <h4>學習目標</h4>
+    <ul>
+      <li>為 AI Agent 訂定明確的整體目標，確保它清楚最終要達成的結果。</li>
+      <li>將複雜任務拆解為可管理的子任務，並依邏輯與相依順序組織起來。</li>
+      <li>替 Agent 配備合適工具，決定何時與如何使用它們，並處理執行期間的突發狀況。</li>
+      <li>評估子任務結果、衡量表現並透過迭代持續優化最終產出。</li>
+    </ul>
+
+    <h4>定義整體目標與任務拆解（Task Decomposition）</h4>
+    <figure class="fig">
+      <img src="/ai-agents/images/07/defining-goals-tasks.png" width="1920" height="1080" loading="lazy" alt="定義目標與拆解子任務圖解">
+      <figcaption>官方圖解：將「規劃 3 天旅遊行程」等高階目標拆解為機票、飯店、租車與個人化建議等子任務。</figcaption>
+    </figure>
+    <p>真實世界的任務通常太過複雜，無法靠單一步驟完成。AI Agent 需要一個簡潔明確的目標來引導規劃——例如「產出一份 3 天旅遊行程」。目標越具體（例如需包含航班選項、飯店推薦與活動建議），Agent 與人類協作者就越能聚焦在正確的產出上。</p>
+    <p>透過<strong>任務拆解（Task Decomposition）</strong>，龐雜的目標可被切分為小型、目標導向的子任務（如訂機票、訂飯店、租車、個人化行程）。每個子任務可交給專屬的代理處理，最後由協調者彙整成一份流暢的行程表；這種模組化設計也方便日後隨時新增「美食推薦」或「在地活動」專員來擴充功能。</p>
+
+    <h4>結構化輸出與多代理編排（Multi-Agent Orchestration）</h4>
+    <p>LLM 能產出結構化 JSON，讓下游服務與代理輕鬆接手處理。在多代理架構中，<strong>規劃代理（Planner / Semantic Router）</strong>的典型運作流程如下：</p>
+    <ol>
+      <li><strong>接收需求</strong>：取得使用者的高階請求（例如「為一家四口規劃從新加坡飛往墨爾本的旅遊計畫」）。</li>
+      <li><strong>對照代理清單（Agent Registry）</strong>：Planner 檢視系統內有哪些專職代理與工具可用（如 <code>FlightBooking</code>、<code>HotelBooking</code>、<code>CarRental</code>、<code>ActivitiesBooking</code>、<code>DestinationInfo</code>）。</li>
+      <li><strong>產出結構化子任務並路由派工</strong>：輸出包含 <code>main_task</code> 與 <code>subtasks</code> 陣列的 JSON，依任務數量決定直接派給單一專員，或由群組對話管理員（Group Chat Manager）協調多代理協作。</li>
+      <li><strong>彙整成果</strong>：最後將各專員的執行結果整合成清晰摘要回覆給使用者。</li>
+    </ol>
+
+    <h4>迭代式規劃（Iterative Planning）與 Magentic-One</h4>
+    <p>許多任務沒辦法「一次規劃就跑完」，往往需要來回調整或<strong>局部重規劃（Re-planning）</strong>：例如訂機票時發現航班時刻異動，或使用者臨時回饋「想改搭早一點的班機」，這時就必須把「先前計畫（Previous plan）」與新條件一併傳回給 Planner，讓它根據最新狀態動態調整後續子任務。</p>
+    <p>若想深入研究更進階的通用型多代理規劃系統，可參考 Microsoft Research 發表的 <strong>Magentic-One</strong>——其編排器（Orchestrator）不僅會制定任務計畫並委派給專職代理，還內建進度追蹤機制，在發現卡關時自動觸發重新規劃。</p>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>官方 Python 範例</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/07-planning-design/code_samples/07-python-agent-framework.ipynb" target="_blank" rel="noopener">07-python-agent-framework.ipynb</a>（含 Pydantic <code>TravelPlan</code> 拆解 ＋ <code>Concierge</code> 依相依順序執行）</li>
+      <li><strong>官方 .NET 範例</strong>：🔷 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/07-planning-design/code_samples/07-dotnet-agent-framework.md" target="_blank" rel="noopener">.NET（C#）Agent Framework 說明</a></li>
+      <li><strong>延伸閱讀</strong>：<a href="https://www.microsoft.com/research/articles/magentic-one-a-generalist-multi-agent-system-for-solving-complex-tasks" target="_blank" rel="noopener">Magentic-One: A Generalist Multi-Agent System（Microsoft Research）</a></li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>07-python-agent-framework.ipynb</code>。本課示範如何將「規劃（<code>TravelPlanner</code>）」與「執行（<code>Concierge</code>）」分離，透過 Pydantic 模型確保任務拆解與相依順序精準無誤。</p>
+
+  <div class="code-pair">
+    <pre><code># 1. 安裝官方套件
+pip install agent-framework azure-ai-projects azure-identity python-dotenv -q
+
+# 2. .env 設定：
+AZURE_AI_PROJECT_ENDPOINT="https://你的專案.services.ai.azure.com/api/projects/..."
+AZURE_AI_MODEL_DEPLOYMENT_NAME="gpt-5-mini"</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置準備（Setup）</h4>
+      <p>確認套件已安裝且完成 <code>az login</code> 與 <code>.env</code> 設定。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+import os, asyncio
+import dotenv
+from typing import Annotated
+from pydantic import BaseModel
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv()
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+missing = [k for k, v in {
+    "AZURE_AI_PROJECT_ENDPOINT": endpoint,
+    "AZURE_AI_MODEL_DEPLOYMENT_NAME": deployment_name
+}.items() if not v]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}. "
+        "Please set them as environment variables (e.g., in your .env file or shell environment)."
+    )
+
+client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜環境變數檢查與 Client 初始化</h4>
+      <p>載入環境變數並建立 <code>FoundryChatClient</code>。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>class TravelSubTask(BaseModel):
+    task_id: int
+    description: str
+    assigned_agent: str  # "flight_agent", "hotel_agent", "activity_agent"
+    priority: str        # "high", "medium", "low"
+    dependencies: list[int] = []
+
+class TravelPlan(BaseModel):
+    destination: str
+    trip_duration_days: int
+    subtasks: list[TravelSubTask]
+    total_estimated_budget_usd: int
+    notes: str</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜定義任務拆解的 Pydantic 資料結構</h4>
+      <p>這份 Schema 就是整個 Planning 模式的靈魂：</p>
+      <ul>
+        <li><strong><code>task_id</code> 與 <code>dependencies</code></strong>：讓 Planner 明確標記「第 2 題（訂飯店）必須等第 1 題（訂機票）確定日期後才能做」。</li>
+        <li><strong><code>assigned_agent</code> 與 <code>priority</code></strong>：標明派給哪位專員以及輕重緩急。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>planning_agent = client.as_agent(
+    name="TravelPlanner",
+    instructions="""You are a travel planning agent. When given a travel request:
+1. Break it into specific subtasks (flights, hotels, activities, logistics)
+2. Assign each subtask to the appropriate specialist agent
+3. Set priorities and identify dependencies between tasks
+4. Estimate the total budget""",
+)
+
+result = await planning_agent.run(
+    "Plan a 7-day trip to Paris for a couple interested in art, cuisine, and history. Budget around $5000.",
+    options={"response_format": TravelPlan}
+)
+
+if result:
+    plan = result.value
+    print(f"Destination: {plan.destination}")
+    print(f"Duration: {plan.trip_duration_days} days")
+    print(f"Budget: ${plan.total_estimated_budget_usd}")
+    print("\nSubtasks:")
+    for task in plan.subtasks:
+        print(f"  [{task.priority}] {task.task_id}. {task.description} → {task.assigned_agent}")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜讓 TravelPlanner 產出結構化計畫書</h4>
+      <p>透過 <code>options={"response_format": TravelPlan}</code>，前台規劃師不會回傳一長串聊天文字，而是交出一份包含完整子任務清單與預算估算的 <code>TravelPlan</code> 物件。</p>
+      <pre style="margin-top:8px;font-size:12px"><code># 模擬終端機輸出：
+Destination: Paris | Duration: 7 days | Budget: $5000
+Subtasks:
+  [high] 1. Book round-trip flights to Paris → flight_agent
+  [high] 2. Reserve boutique hotel near Louvre → hotel_agent
+  [medium] 3. Book Louvre &amp; Musée d'Orsay guided tour → activity_agent</code></pre>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>@tool
+def book_flight(
+    destination: Annotated[str, "The destination city"],
+    departure_date: Annotated[str, "Departure date (YYYY-MM-DD)"],
+    return_date: Annotated[str, "Return date (YYYY-MM-DD)"],
+) -&gt; str:
+    """Search and book flights for the trip."""
+    return f"Flight booked to {destination}: {departure_date} → {return_date}, confirmation #FLT-{hash(destination) % 10000:04d}"
+
+@tool
+def reserve_hotel(
+    city: Annotated[str, "The city for the hotel"],
+    check_in: Annotated[str, "Check-in date (YYYY-MM-DD)"],
+    check_out: Annotated[str, "Check-out date (YYYY-MM-DD)"],
+    guests: Annotated[int, "Number of guests"],
+) -&gt; str:
+    """Reserve a hotel room in the destination city."""
+    return f"Hotel reserved in {city}: {check_in} to {check_out} for {guests} guests, confirmation #HTL-{hash(city) % 10000:04d}"
+
+@tool
+def book_activity(
+    activity_name: Annotated[str, "Name of the activity or tour"],
+    date: Annotated[str, "Date of the activity (YYYY-MM-DD)"],
+    participants: Annotated[int, "Number of participants"],
+) -&gt; str:
+    """Book a tour, museum visit, or other activity."""
+    return f"Activity booked: {activity_name} on {date} for {participants} people, confirmation #ACT-{hash(activity_name) % 10000:04d}"
+
+concierge_agent = client.as_agent(
+    name="Concierge",
+    instructions="""You are a travel concierge executing a structured travel plan.
+Use the available tools to fulfil each subtask. Work through the subtasks in order,
+respecting dependencies. Summarise the results when finished.""",
+    tools=[book_flight, reserve_hotel, book_activity],
+)
+
+if result.value:
+    subtask_lines = "\n".join(
+        f"- [{t.priority}] {t.task_id}. {t.description} (agent: {t.assigned_agent}, deps: {t.dependencies})"
+        for t in plan.subtasks
+    )
+    execution_prompt = (
+        f"Execute the following travel plan for {plan.destination} "
+        f"({plan.trip_duration_days} days, ${plan.total_estimated_budget_usd} budget):\n"
+        f"{subtask_lines}"
+    )
+    exec_response = await concierge_agent.run(execution_prompt)
+    print(exec_response)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 4｜Concierge 代理依相依順序執行計畫</h4>
+      <p>把 <code>plan.subtasks</code> 轉成條列式執行指令交給配備三支實作工具的 <code>concierge_agent</code>，它就會嚴格按照 <code>deps</code>（相依性）順序一一呼叫工具完成預訂並回報確認編號！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看「規劃（Planner）→ 執行（Concierge）」兩階段接力</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. Planner 拆解目標</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 標註相依與派工</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. Concierge 依序呼叫工具</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 彙整確認碼與結案</button>
+    </div>
+    <div class="trace-panel active">
+      <code>TravelPlanner</code> 收到：「一對夫妻 7 天巴黎藝術美食歷史之旅，預算 $5000」。<br>
+      它不急著訂票，而是專心把需求拆成機票、住宿、博物館導覽等子任務。
+    </div>
+    <div class="trace-panel">
+      產出 <code>TravelPlan</code> 物件：Task 1（訂機票, <code>deps: []</code>）優先執行；Task 2（訂飯店, <code>deps: [1]</code>）與 Task 3（訂羅浮宮導覽, <code>deps: [1, 2]</code>）依序排在後面。
+    </div>
+    <div class="trace-panel">
+      <code>Concierge</code> 收到計畫書後，先呼叫 <code>book_flight("Paris", ...)</code> 拿到 <code>#FLT-xxxx</code>，確認出發／回程日期後，才呼叫 <code>reserve_hotel</code> 與 <code>book_activity</code>。
+    </div>
+    <div class="trace-panel">
+      所有子任務完成！<code>Concierge</code> 將機票、飯店與導覽的確認編號彙整成一份完整的行程確認單交給旅客。
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把 Planning 模式套用到我們的自動化工作流！</strong><br>
+    • <strong>工頭（Foreman）就是 Planner</strong>：當你丟給工頭一個大需求（例如「把整門 18 課教材網站上線」），工頭會先拆成「圖片壓縮 → 撰寫課文單元 → Playwright 驗收 → 彙整回報」等帶相依性的子任務，而不是自己一口氣硬寫所有檔案。<br>
+    • <strong>故障隔離與局部重規劃</strong>：若其中第 3 步驗收失敗，只需把失敗原因與原計畫交給對應專員重跑（Re-plan），不用從第 1 步全部重來。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Task Decomposition</strong>任務拆解：將複雜大目標切成單一職責的小型子任務。</div>
+      <div class="term-card"><strong>Dependencies (DAG)</strong>相依性順序：定義哪些子任務必須先完成、哪些可平行執行。</div>
+      <div class="term-card"><strong>Agent Registry</strong>代理註冊表：告訴 Planner 目前系統有哪些專職代理與工具可派工。</div>
+      <div class="term-card"><strong>Iterative Re-planning</strong>迭代重規劃：執行遇阻或需求變更時，帶著舊計畫局部微調。</div>
+      <div class="term-card"><strong>Separation of Planning &amp; Execution</strong>規劃與執行分離：Planner 只管排計畫、Executor 只管呼叫工具做事。</div>
+      <div class="term-card"><strong>Magentic-One</strong>Microsoft Research 提出的多代理通用編排架構，內建進度追蹤與重規劃。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>定義計畫書 Schema</strong></td>
+            <td>產出 <code>SubTask</code>、<code>Plan</code> Pydantic 模型與列印／轉換輔助函式。</td>
+            <td>決定子任務需要哪些欄位（如預算上限、風險等級、相依 ID）才夠下游追蹤。</td>
+          </tr>
+          <tr>
+            <td><strong>撰寫規劃與執行代理</strong></td>
+            <td>建立 <code>Planner</code> 與 <code>Concierge</code> 雙代理以及各類 <code>@tool</code> 實作。</td>
+            <td>審查關鍵相依順序是否合理（例如不可在確認數據前就發送最終報告），並為寫入工具加上核准閘門。</td>
+          </tr>
+          <tr>
+            <td><strong>實作重規劃邏輯</strong></td>
+            <td>撰寫把失敗訊息與 <code>Previous plan</code> 傳回 Planner 的重試迴圈。</td>
+            <td>設定最大重規劃次數上限（避免卡死無限循環），以及何時該改由人類接手處理。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Microsoft Agent Framework (Python) 實作一個「規劃與執行分離」的每週投資覆盤自動化系統：
+1. 定義 Pydantic 模型：
+   - ReviewSubTask(task_id: int, description: str, assigned_tool: str, priority: str, dependencies: list[int])
+   - WeeklyReviewPlan(week_label: str, subtasks: list[ReviewSubTask])
+2. 建立 PlannerAgent：使用 options={"response_format": WeeklyReviewPlan} 將「產出本週台股投資覆盤報告」拆解成「撈取成交紀錄 → 計算勝率與最大回撤 → 產生改善建議」三個帶相依性的子任務。
+3. 建立 ExecutorAgent：配備 3 個對應 @tool，嚴格依照 dependencies 順序執行並彙整出最終繁體中文週報。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼要把「規劃（Planner）」和「執行（Concierge / Executor）」拆成兩個不同的 Agent？</summary>
+      <div class="quiz-ans">讓 Planner 專心做全局拆解與排優先序（產出結構化 <code>TravelPlan</code>），Executor 專心依序呼叫工具執行；這樣不僅各自指令更單純、容易測試，還能做到故障隔離與預算預估。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 在 <code>TravelSubTask</code> Pydantic 模型中，<code>dependencies: list[int]</code> 欄位的作用是什麼？</summary>
+      <div class="quiz-ans">用來標註任務之間的前置相依關係（例如「訂飯店」必須等「訂機票」完成確認日期後才能做），讓執行層知道哪些任務必須排隊、哪些沒有相依性的任務可以平行處理。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 當執行過程中發生預期外狀況（例如使用者臨時改期或某個 API 回傳客滿），系統該怎麼辦？</summary>
+      <div class="quiz-ans">採用「迭代式規劃（Iterative Planning）」：把原本的計畫（Previous plan）連同新的限制或錯誤訊息一起傳回給 Planner，觸發局部重規劃，而不是把整份計畫作廢重來。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 課文最後提到的 Magentic-One 與一般單次規劃最大的不同是什麼？</summary>
+      <div class="quiz-ans">Magentic-One 的編排器（Orchestrator）除了會制定計畫並委派任務給專職代理外，還內建了進度追蹤（Tracking）機制，能在任務卡關或偏離目標時自動觸發重新規劃。</div>
+    </details>
+  </div>
+</section>

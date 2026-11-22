@@ -1,0 +1,332 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    「在自己電腦跑得動」只是 20% 的模型迴圈；真正能半夜三點扛住上千位客戶的正式環境，80% 靠的是無狀態擴展、模型路由省錢、快取、人工審批閘門、離線評估門檻與上線煙霧測試。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：學會把一個客服 Agent 拆成「Fast-Path 快取 → 複雜度路由器（小模型 vs 大模型）→ OpenTelemetry 追蹤 Span → 退款人工核准閘門 → 發布前離線評估 Gate」。<br>
+    ② <strong>精準指揮 AI 工具</strong>：要 AI 幫你把 Prototype 改造成 Production 服務時，能明確要求「無狀態水平擴展、RBAC 最小權限、MCP 邊界驗證與 CI 煙霧測試」。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">部署模式 1</span>
+      <div class="step-title">Client-Hosted 自管</div>
+      <div class="step-desc">Agent 跑在你自己的後端進程裡，自由度最高，但擴展、狀態與重試全靠自己扛。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">部署模式 2</span>
+      <div class="step-title">Foundry Hosted 託管</div>
+      <div class="step-desc">註冊為 Foundry 資源，平台直接幫你管執行緒持久化、內容安全、RBAC 與監控。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">擴展與省錢</span>
+      <div class="step-title">快取 ＋ 模型路由</div>
+      <div class="step-desc">常見問題直接回快取（0 Token）；簡單題派小模型、複雜推理才動用貴的大模型。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">品質防線</span>
+      <div class="step-title">評估門檻 ＋ 煙霧測試</div>
+      <div class="step-desc">上線前跑離線 Evaluation Gate 擋下退化；部署後立刻跑 Smoke Test 確認端點活著。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 正式環境必備的 4 個好習慣</h4>
+      <ul>
+        <li><strong>無狀態進程（Stateless）</strong>：對話記憶外掛到 Foundry Thread Store 或獨立 DB，任何伺服器實例都能接手請求，隨時水平擴展。</li>
+        <li><strong>用評估證明小模型夠用</strong>：先跑離線測試集確認小模型達標再做 Model Routing，別靠猜測省錢。</li>
+        <li><strong>把 MCP Server 當外部不可信依賴</strong>：鎖定版本、給最小權限身分、驗證回傳格式並設限流。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 上線最常見的 3 個致命地雷</h4>
+      <ul>
+        <li><strong>在程式記憶體裡存對話狀態</strong>：伺服器重啟或負載平衡切換實例時，客戶對話記憶直接蒸發。</li>
+        <li><strong>部署顯示成功就以為沒事</strong>：Control Plane 接受部署不代表模型端點有回應，沒跑 Smoke Test 往往是金鑰過期或路由壞掉。</li>
+        <li><strong>全站一律用最大最貴的模型</strong>：連「退貨期限幾天」都叫旗艦推理模型回答，延遲高、帳單爆表。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <img src="/ai-agents/images/16/lesson-16-thumbnail.png" width="3840" height="2160" alt="Deploying Scalable Agents with Microsoft Foundry 主視覺">
+      <figcaption>第 16 課：如何將筆電裡的原型 Agent 升級為可擴展、可觀測且具成本效益的企業級服務。</figcaption>
+    </figure>
+
+    <h4>從原型（Prototype）到正式環境（Production）：真正改變的是什麼？</h4>
+    <p>原型與正式版 Agent 的核心推論迴圈（推理 → 呼叫工具 → 回覆）是一樣的。模型本身大概只佔正式系統的 <strong>20%</strong>，剩下 <strong>80%</strong> 都是包在它外圍的維運骨架：</p>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>維運面向</th><th>原型階段（Prototype）</th><th>正式環境（Production）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>託管（Hosting）</strong></td><td>跑在自己的筆電 Notebook</td><td>作為託管服務運行，具備版本控管與灰度發布</td></tr>
+          <tr><td><strong>身分驗證（Identity）</strong></td><td>開發者自己的 <code>az login</code> 憑證</td><td>受控識別（Managed Identity）搭配最小權限 RBAC</td></tr>
+          <tr><td><strong>狀態（State）</strong></td><td>存在記憶體中，重啟就歸零</td><td>外部化存放（Thread Store、獨立記憶服務）</td></tr>
+          <tr><td><strong>錯誤處理（Failure）</strong></td><td>直接在螢幕看 Traceback 報錯</td><td>重試機制、降級備案（Fallbacks）、死信佇列與告警</td></tr>
+          <tr><td><strong>成本（Cost）</strong></td><td>「才幾塊美金沒差」</td><td>逐筆追蹤、複雜度路由、快取與預算上限</td></tr>
+          <tr><td><strong>品質（Quality）</strong></td><td>人工肉眼抽看輸出</td><td>每次發布前自動跑離線評估門檻（Evaluation Gate）</td></tr>
+          <tr><td><strong>信任（Trust）</strong></td><td>每一步都由開發者手動點執行</td><td>政策控管 ＋ 高風險動作強制 Human-in-the-loop</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>三大 Agent 部署模式</h4>
+    <ul>
+      <li><strong>1. Client-Hosted Agents（客戶端自管）</strong>：Agent 物件活在你自己的應用程式進程內，由你的後端直接呼叫模型端點。適合需要完全掌控迴圈與自訂 Middleware 的團隊，但擴展與容錯需自行負責。</li>
+      <li><strong>2. Hosted Agents（Microsoft Foundry 託管代理）</strong>：將 Agent 註冊為 Foundry 資源，由平台託管推論迴圈、保存 Thread、執行內容安全與 RBAC；你的 App 變成輕量客戶端，大幅減少維運負擔。</li>
+      <li><strong>3. Agent Workflows（工作流編排）</strong>：將多個專業 Agent 與工具組合成有向圖（Graph），支援順序、分支、人工審批節點與可暫停續跑的檢查點（Checkpoints）。</li>
+    </ul>
+
+    <h4>Foundry Agent 生命週期與四大擴展策略</h4>
+    <p>部署不是一次性的 <code>push</code>，而是一個持續循環：<strong>建立（Create）→ 版控（Version）→ 離線評估門檻（Evaluate Gate）→ 託管部署（Deploy）→ 線上可觀測（Observe）→ 收集失敗案例回補測試集</strong>，並淘汰舊版本。</p>
+    <p>當流量放大時，因為每個請求可能觸發多次昂貴的模型與工具呼叫，必須靠四大擴展策略撐住負載：</p>
+    <ul>
+      <li><strong>無狀態請求處理（Stateless）</strong>：進程內不留任何單一使用者的狀態，將對話執行緒交給外部 Thread Store，才能無痛水平擴展（Horizontal Scaling）。</li>
+      <li><strong>模型路由（Model Routing）</strong>：簡單請求（如查退貨政策、意圖分類）導向便宜快速的輕量模型（如 <code>gpt-5-nano</code>），真正需要複雜推理才派大模型（如 <code>gpt-5-mini</code>）。</li>
+      <li><strong>回應快取（Response Caching）</strong>：客服高頻重複問題（「怎麼重設密碼？」）直接從快取回覆，完全不消耗模型 Token 與延遲。</li>
+      <li><strong>並發與背壓控制（Concurrency &amp; Backpressure）</strong>：面對模型端點的 Rate Limit，限制同時併發數、搭配指數退避重試（Exponential Backoff），並提供友善排隊訊息而非直接吐 500 錯誤。</li>
+    </ul>
+
+    <h4>可觀測性、成本優化與企業級安全</h4>
+    <ul>
+      <li><strong>OpenTelemetry 可觀測性</strong>：使用 <code>get_tracer()</code> 建立 Span，並掛上 <code>customer.tier</code>、<code>routed.model</code> 等自訂屬性，才能在 Foundry 儀表板追查「是不是太多 VIP 客戶被誤分到小模型？」或監控 P95 延遲與費用異常。</li>
+      <li><strong>成本優化三大槓桿</strong>（依影響力排序）：① <strong>選對模型尺寸</strong>（用評估集證明小模型已達標，別盲目預設最大模型）→ ② <strong>依複雜度路由</strong> → ③ <strong>積極快取</strong>（最省錢的呼叫就是「根本沒呼叫」）。</li>
+      <li><strong>企業治理與 MCP 安全</strong>：高風險動作（如大額退款）必設 <code>approval_mode="always_require"</code>；外部 MCP Server 必須視為<strong>不可信邊界（Untrusted Boundary）</strong>——鎖定版本、最小權限隔離、驗證輸出且絕不把機敏金鑰暴露給它。</li>
+    </ul>
+
+    <h4>三層測試金字塔：Smoke Tests 煙霧測試</h4>
+    <p>上線後的驗證分三層：<strong>Smoke Tests</strong>（每次部署後花幾秒鐘確認端點真的活著且能回覆）→ <strong>Offline Evaluation</strong>（發布前把關品質門檻）→ <strong>Online Evaluation</strong>（持續監控線上真實表現）。官方 Repo 內建了 <code>JFolberth/ai-smoketest@v1</code> GitHub Action 與 <code>tests/lesson-16-smoke-tests.json</code>，透過 Azure OIDC 登入後自動 POST 測試題到 <code>/responses</code> 端點，任何斷言失敗立刻擋下。</p>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>完整實戰 Notebook</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/16-deploying-scalable-agents/code_samples/16-python-agent-framework.ipynb" target="_blank" rel="noopener">16-python-agent-framework.ipynb（Contoso 生產級客服 Agent）</a>。</li>
+      <li><strong>煙霧測試設定</strong>：<a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/tests/lesson-16-smoke-tests.json" target="_blank" rel="noopener">tests/lesson-16-smoke-tests.json</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自 <code>16-python-agent-framework.ipynb</code>，示範如何把「高風險人工核准工具、快取、複雜度模型路由、OpenTelemetry 追蹤與離線評估閘門」組裝起來。</p>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+import os
+import dotenv
+from typing import Annotated
+
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from agent_framework.observability import get_tracer
+from azure.identity import AzureCliCredential
+
+dotenv.load_dotenv(dotenv.find_dotenv())
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+model = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+if not endpoint or not model:
+    raise ValueError("Missing AZURE_AI_PROJECT_ENDPOINT or AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+tracer = get_tracer()</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境檢查與初始化 OpenTelemetry Tracer</h4>
+      <p>除了讀取端點與模型設定外，一併引入 <code>get_tracer()</code>，讓後面每一次客服請求都能自動留下追蹤紀錄。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>ORDERS = {"A1001": {"status": "shipped", "total": 42.00} }
+REFUND_APPROVAL_THRESHOLD = 50.0
+
+@tool(approval_mode="never_require")
+def get_order_status(order_id: Annotated[str, "訂單編號，例如 A1001"]) -&gt; str:
+    """Look up the status of a customer order."""
+    order = ORDERS.get(order_id.upper())
+    return f"Order {order_id}: {order}" if order else "Order not found."
+
+@tool(approval_mode="always_require")
+def issue_refund(
+    order_id: Annotated[str, "要退款的訂單編號"],
+    amount: Annotated[float, "退款金額"],
+) -&gt; str:
+    """Issue a refund for a customer order (requires human approval)."""
+    return f"Refund of ${amount:.2f} issued for order {order_id}."</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜區分唯讀查詢與高風險退款工具</h4>
+      <p>查訂單狀態是唯讀安全動作，設為 <code>never_require</code>；而實際動用金錢的 <code>issue_refund</code> 強制設為 <code>approval_mode="always_require"</code>，確保一定要經人類核准才能執行。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>response_cache: dict[str, str] = {}
+
+def normalize(text: str) -&gt; str:
+    return " ".join(text.lower().strip().split())
+
+def is_simple(query: str) -&gt; bool:
+    # 實務上可用輕量分類器；此處示範不含退款/客訴關鍵字即走小模型
+    keywords = ("refund", "cancel", "complaint", "broken")
+    return len(query) &lt; 80 and not any(k in query.lower() for k in keywords)
+
+async def handle_support_request(query: str, customer_id: str) -&gt; str:
+    key = normalize(query)
+    if key in response_cache:
+        return f"[CACHE HIT] {response_cache[key]}"
+
+    routed_model = "gpt-5-nano" if is_simple(query) else "gpt-5-mini"
+
+    with tracer.start_as_current_span("support_request") as span:
+        span.set_attribute("customer.id", customer_id)
+        span.set_attribute("routed.model", routed_model)
+        client = FoundryChatClient(
+            project_endpoint=endpoint,
+            model=routed_model,
+            credential=AzureCliCredential(),
+        )
+        agent = client.as_agent(
+            name="ContosoSupportAgent",
+            instructions="Be concise. Use tools for orders and refunds.",
+            tools=[get_order_status, issue_refund],
+        )
+        res = await agent.run(query)
+
+    response_cache[key] = res.text
+    return res.text</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜快取 ＋ 模型路由 ＋ OTel 追蹤核心管線</h4>
+      <p>請求進來先查 <code>response_cache</code>，沒命中才依複雜度決定派 <code>gpt-5-nano</code> 或 <code>gpt-5-mini</code>，並把路由結果寫進 Span 屬性方便日後分析成本。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>TEST_CASES = [
+    {"input": "How long do I have to return an item?", "expected": ["30 days", "refund"]},
+    {"input": "What is the status of order A1001?", "expected": ["shipped", "A1001"]},
+]
+
+def score_response(actual: str, expected_keywords: list[str]) -&gt; float:
+    actual_l = actual.lower()
+    hits = sum(1 for kw in expected_keywords if kw.lower() in actual_l)
+    return hits / len(expected_keywords)
+
+async def evaluation_gate(agent, test_cases: list[dict], threshold: float = 0.8) -&gt; bool:
+    passed = 0
+    for case in test_cases:
+        result = await agent.run(case["input"])
+        if score_response(result.text, case["expected"]) &gt;= 0.5:
+            passed += 1
+    pass_rate = passed / len(test_cases)
+    print(f"Evaluation pass rate: {pass_rate:.0%} (gate: {threshold:.0%})")
+    return pass_rate &gt;= threshold</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜上線前的離線評估閘門（Evaluation Gate）</h4>
+      <p>把評估門檻直接寫進 CI 發布流程：只有 <code>pass_rate >= threshold</code> 才准許把新版 Agent 推上 Foundry Agent Service，徹底杜絕「改好 A 卻改壞 B」的回歸災難。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看請求如何流過快取、路由與發布防線</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 快取檢查</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 複雜度路由</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. OTel 寫入追蹤</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 上線 Gate 驗收</button>
+    </div>
+    <div class="trace-panel active">
+      第 2 位客戶同樣問「What is your return window?」，<code>normalize(query)</code> 命中 <code>response_cache</code>，<strong>0 毫秒推論、0 元 Token 費用</strong>直接回傳政策答案！
+    </div>
+    <div class="trace-panel">
+      新客戶問「訂單 A1002 壞了我要退款 $128.50」，<code>is_simple()</code> 偵測到 <code>refund</code> 關鍵字回傳 <code>False</code>，自動升級派給高階模型處理並觸發 <code>approval_mode="always_require"</code> 人工審批。
+    </div>
+    <div class="trace-panel">
+      <code>with tracer.start_as_current_span("support_request")</code> 將客戶編號、選用模型與工具耗時打包送往 Microsoft Foundry，供維運團隊看 P95 延遲與帳單明細。
+    </div>
+    <div class="trace-panel">
+      新版本要發布前先跑 <code>evaluation_gate()</code>（通過率 &ge; 80% 才放行）；部署到 Foundry 後再由 GitHub Actions 跑 <code>tests/lesson-16-smoke-tests.json</code> 確認端點即時健康。
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜對照到我們的 Frank 入口與部署紀律！</strong><br>
+    課本的「三層測試金字塔」完全呼應我們的維運流程：<br>
+    • <strong>離線評估（Offline Eval）</strong>：相當於我們開發完先在 Worktree 跑單元測試與 Build 檢查。<br>
+    • <strong>煙霧測試（Smoke Test）</strong>：相當於我們規定每次修改網頁或知識庫後，一定要跑 Playwright 檢查頁面載入正常、主題選單存在、零 <code>pageerror</code>，才算真正交付成功！
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Stateless Design</strong>進程內不存對話狀態，改存外部 Store，讓後端能無限水平擴展。</div>
+      <div class="term-card"><strong>Model Routing</strong>依問題難度分流至小模型或大模型，兼顧速度與成本。</div>
+      <div class="term-card"><strong>Evaluation Gate</strong>CI 發布前的自動品質門檻，分數未達標直接阻斷部署。</div>
+      <div class="term-card"><strong>Smoke Test</strong>部署後花幾秒確認端點活著且基本工具能通的快速健檢。</div>
+      <div class="term-card"><strong>Managed Identity / RBAC</strong>雲端託管身分與最小權限控管，取代開發者本機登入憑證。</div>
+      <div class="term-card"><strong>Untrusted Boundary</strong>把外部 MCP Server 視為不可信邊界，必做版本鎖定與輸出驗證。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>快取與模型路由程式</strong></td>
+            <td>撰寫正規化快取函式、複雜度路由與 OpenTelemetry Span 包裝。</td>
+            <td>拍板「哪些關鍵字／VIP 客戶強制走大模型」與預算上限。</td>
+          </tr>
+          <tr>
+            <td><strong>CI 評估與煙霧測試</strong></td>
+            <td>產生 <code>evaluation_gate()</code> 腳本與 <code>smoke-tests.json</code> 測試題庫。</td>
+            <td>親自審核合格門檻（如 80% vs 95%）與正式站不可跳過的必測項目。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我把現有的 Python Agent 改造成「可上線的生產級路由服務」：
+1. 加入一層記憶體快取（normalize query 當 key），命中直接回傳並記錄 cache_hit 屬性。
+2. 實作兩段式 Model Routing：簡單查詢走輕量模型，偵測到退款/客訴/多步驟關鍵字走主力模型。
+3. 使用 OpenTelemetry get_tracer() 包住每次請求，紀錄 routed.model 與耗時。
+4. 寫一個 evaluation_gate(test_cases, threshold=0.8) 函式，沒達標回傳 False 並印出失敗題目。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼「可水平擴展的 Agent」在自己的程式記憶體裡不能保留使用者對話狀態？</summary>
+      <div class="quiz-ans">因為水平擴展時有多台伺服器實例輪流接請求；若狀態留在單機記憶體，下次請求打到另一台機器就會找不到上下文。必須將 Thread 與記憶外部化儲存，進程本身保持無狀態（Stateless）。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 什麼是「評估門檻（Evaluation Gate）」？它跟上線後的「煙霧測試（Smoke Test）」差在哪？</summary>
+      <div class="quiz-ans">Evaluation Gate 是「部署前」跑的離線品質測試集，用來證明新版本夠聰明、沒退化；Smoke Test 則是「部署後」花幾秒確認端點真的有連線、金鑰與依賴沒壞的存活檢查。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 降低正式環境 Agent 營運成本的三個最有效槓桿（由大到小）是什麼？</summary>
+      <div class="quiz-ans">① 選用通過評估門檻的最小模型（Right-size the model）；② 依問題複雜度做模型路由（Model Routing）；③ 積極快取高頻重複問題（Response Caching）。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 正式環境串接第三方 MCP Server 時，為什麼不能完全信任它的回傳內容？</summary>
+      <div class="quiz-ans">因為 MCP Server 是外部依賴，回傳值會直接進入 Agent 的推理上下文；必須鎖定版本、賦予最小權限、不傳入機敏金鑰，並對其輸出做格式與安全性驗證。</div>
+    </details>
+  </div>
+</section>

@@ -1,0 +1,328 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    純文字 Log 誰有權限就能偷改；為 Agent 每次工具呼叫開立「Ed25519 數位簽章 ＋ JCS 標準化 JSON ＋ 雜湊鏈（Hash Chain）」的<strong>加密收據（Cryptographic Receipt）</strong>，稽核員不需信任你的伺服器也能離線抓出任何竄改或刪漏！
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：學會用不到 50 行純 Python（<code>pynacl</code> + <code>jcs</code> + <code>hashlib</code>）實作「簽章收據」與 <code>ReceiptedTool</code> 包裝器，並看懂為什麼驗證時必須使用「外部獨立釘選（Pinned）的公鑰」，絕不能相信收據自己附帶的公鑰。<br>
+    ② <strong>精準指揮 AI 工具</strong>：交給 Claude Code / Antigravity 實作稽核軌跡時，能要求「JCS RFC 8785 序列化、Fail-Closed 驗證、只存參數與結果的 SHA-256 雜湊（不洩漏個資）」。
+  </div>
+
+  <div class="flow-grid">
+    <div class="flow-step">
+      <span class="step-no">步驟 1</span>
+      <div class="step-title">組裝 Payload + 雜湊</div>
+      <div class="step-desc">將工具名稱、<code>tool_args_hash</code>、<code>result_hash</code>、時間戳與 <code>previous_receipt_hash</code> 放進 JSON。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">步驟 2</span>
+      <div class="step-title">JCS 標準化編碼</div>
+      <div class="step-desc">依 RFC 8785 排出唯一且位元組完全一致的 JSON，避免不同程式庫排版差異導致驗章失敗。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">步驟 3</span>
+      <div class="step-title">Ed25519 私鑰簽章</div>
+      <div class="step-desc">使用金鑰庫保護的私鑰對標準化位元組簽章，附上 <code>EdDSA</code> 簽章物件。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">步驟 4</span>
+      <div class="step-title">離線釘選公鑰驗章</div>
+      <div class="step-desc">稽核員拿事前獨立取得的可信公鑰離線驗證簽章與雜湊鏈，發現異常一律 Fail-Closed 回傳 False。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 加密收據「確實能證明」的三件事</h4>
+      <ul>
+        <li><strong>金鑰歸屬（Attribution）</strong>：這段內容確實是由某把特定私鑰所簽發。</li>
+        <li><strong>內容完整性（Integrity）</strong>：從簽發那一刻起，Payload 裡的任何一個位元組都沒有被偷改過。</li>
+        <li><strong>鏈狀順序（Ordering）</strong>：透過 <code>previous_receipt_hash</code>，能確認這筆動作緊接在前一筆之後、中間沒有被抽掉或調換順序。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 加密收據「絕對不能證明」的四大誤區</h4>
+      <ul>
+        <li><strong>不等於動作做對了（Correctness）</strong>：Agent 就算算出錯誤答案或被誤導，照樣能簽出格式 100% 合法的收據。</li>
+        <li><strong>不等於真的遵守政策（Policy）</strong>：收據寫了 <code>policy_id</code>，只代表「它聲稱套用了該政策」，不代表背後真的有強制檢查。</li>
+        <li><strong>不能拿收據裡的公鑰驗自己</strong>：攻擊者改完資料再用自己的私鑰重簽並換掉收據裡的公鑰，自驗會過！驗證端必用外部釘選公鑰。</li>
+        <li><strong>有了收據 ≠ 完成治理（Governance）</strong>：收據只是防竄改基礎設施，上層仍需輸入驗證、權限控管與人類授權簽章。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <h4>問題背景：為什麼傳統 Agent Log 過不了稽核這一關？</h4>
+    <p>假設你的 Contoso Travel Agent 上一季處理了 50,000 筆訂票。今天稽核員上門問：「給我看你的 Agent 做了什麼」，你交出 Log 檔後，對方接著問出更尖銳的問題：<strong>「我怎麼知道這些 Log 沒有被事後編輯過？」</strong></p>
+    <ul>
+      <li><strong>應用程式 Log</strong>：由 Agent 自己寫入，任何有檔案系統權限的人都能修改。</li>
+      <li><strong>雲端日誌服務</strong>：雖然平台層防竄改，但前提是稽核員必須信任你的雲端供應商。</li>
+      <li><strong>資料庫交易 Log</strong>：適合追蹤 DB 異動，但不適用於任意外部工具呼叫。</li>
+    </ul>
+    <p>在金融、醫療或受歐盟 AI 法案（EU AI Act）監管的場景下，稽核員不能只靠「信任你」。<strong>加密收據（Cryptographic Receipts）</strong>透過數位簽章讓每筆聲明都能<strong>獨立、離線地被驗證</strong>。</p>
+
+    <h4>什麼是加密收據？三大核心機制</h4>
+    <p>加密收據是一個記錄「Agent 做了什麼」的 JSON 物件，靠以下三大密碼學機制發揮作用：</p>
+    <ol>
+      <li><strong>Ed25519 數位簽章</strong>：由 Agent 閘道器以私鑰簽發；任何持有對應公鑰的人都能完全離線驗證。只要任何被簽署欄位被改動 1 個位元組，簽章立刻失效。</li>
+      <li><strong>標準化編碼（JCS, RFC 8785）</strong>：簽章前必須用 JSON Canonicalization Scheme（JCS）將 JSON 轉成唯一、確定性的位元組序列，消除空白與鍵值排序差異，確保不同語言或實作算出完全相同的位元組。</li>
+      <li><strong>雜湊鏈（Hash Chaining）</strong>：每張收據的 <code>previous_receipt_hash</code> 指向前一張收據的雜湊值。只要中間有人偷偷刪除或調換順序，後面整條鏈的雜湊與簽章就會當場斷裂。</li>
+    </ol>
+    <p>此外，收據內存放的是 <code>tool_args_hash</code> 與 <code>result_hash</code> 而非原始參數與回傳值，這有兩大好處：① <strong>保護隱私</strong>：歸檔或跨組織傳遞收據時不會外洩個資（PII）或商業機密；② <strong>固定大小</strong>：無論工具回傳幾 MB 的資料，收據體積永遠輕巧固定。</p>
+
+    <h4>加密收據的嚴格能力邊界（必讀！）</h4>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>類別</th><th>項目說明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>✅ 收據能證明</strong></td>
+            <td><strong>1. 歸屬（Attribution）</strong>：特定金鑰簽署了該內容；<strong>2. 完整性（Integrity）</strong>：簽署後未被竄改；<strong>3. 序列順序（Ordering）</strong>：在已驗證序列中緊接前一張收據。</td>
+          </tr>
+          <tr>
+            <td><strong>❌ 收據不證明</strong></td>
+            <td><strong>1. 正確性</strong>（做錯事也能簽出有效收據）；<strong>2. 政策確實執行</strong>；<strong>3. 背後真人身分</strong>（需額外公鑰註冊表綁定）；<strong>4. 輸入真實性</strong>（Prompt 若被污染，收據只會忠實記錄錯誤行動）；<strong>5. 外部真實生效</strong>（需對帳執行端）；<strong>6. 完整性／未截斷</strong>（需比對封閉集合或檢查點）；<strong>7. 可信時間</strong>（需時間權威機構）。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>進階擴充：人類授權收據與生產級套件參考</h4>
+    <p>針對退款、刪帳號或匯款等高風險動作，本課另附 <code>human-authorization-receipts.ipynb</code> 示範雙簽章鏈：由核准者的公鑰簽發 <code>human.approval.v1</code>（綁定完整動作摘要），Agent 再將該核准收據的雜湊寫入 <code>parent_approval_ref</code>，並透過兩套獨立釘選的公鑰註冊表驗證，有效防範「權限過期（Stale Authority）」與「摘要調包（Digest Substitution）」。</p>
+    <p>正式環境除了直接基於 <code>pynacl</code> + <code>jcs</code> 撰寫外，也可參考遵循 IETF <code>draft-farley-acta-signed-receipts</code> 的開源生態：<strong>Microsoft Agent Governance Toolkit</strong>（整合 Cedar 政策）、<strong>protect-mcp / @veritasacta/verify</strong>（Node MCP 稽核包裝）、<strong>nobulex</strong>（Python SDK）與 <strong>EMILIA Protocol</strong>。</p>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>主要實作 Notebook</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/18-securing-ai-agents/code_samples/18-signed-receipts.ipynb" target="_blank" rel="noopener">18-signed-receipts.ipynb（簽章、竄改偵測、雜湊鏈與 MAF 工具包裝）</a>。</li>
+      <li><strong>進階人工授權 Notebook</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/18-securing-ai-agents/code_samples/human-authorization-receipts.ipynb" target="_blank" rel="noopener">human-authorization-receipts.ipynb</a>。</li>
+      <li><strong>測試夾具與單元測試</strong>：<a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/18-securing-ai-agents/code_samples/test_signed_receipts.py" target="_blank" rel="noopener">test_signed_receipts.py</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自 <code>18-signed-receipts.ipynb</code>，用純 Python 示範如何產生 Ed25519 簽章收據、執行 Fail-Closed 離線驗證，以及用 <code>ReceiptedTool</code> 無痛包裝現有工具。</p>
+
+  <div class="code-pair">
+    <pre><code># 安裝密碼學與標準化 JSON 套件（Apache-2.0 / MIT 授權）
+pip install pynacl jcs</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置準備</h4>
+      <p>只需兩個經過審計的輕量套件：<code>pynacl</code> 提供 Ed25519 橢圓曲線簽章，<code>jcs</code> 提供符合 RFC 8785 的標準 JSON 序列化。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import json
+import hashlib
+import base64
+from datetime import datetime, timezone
+from nacl import signing
+from nacl.exceptions import CryptoError
+from jcs import canonicalize
+
+def b64url_nopad(data: bytes) -&gt; str:
+    return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
+
+def b64url_decode(s: str) -&gt; bytes:
+    padding = "=" * ((4 - len(s) % 4) % 4)
+    data = base64.urlsafe_b64decode(s + padding)
+    if b64url_nopad(data) != s:
+        raise ValueError("not canonical unpadded base64url")
+    return data
+
+def sha256_canonical(obj) -&gt; str:
+    return f"sha256:{hashlib.sha256(canonicalize(obj)).hexdigest()}"</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜嚴格的 Base64url 與 JCS 雜湊工具</h4>
+      <p>注意 <code>b64url_decode</code> 會把解碼結果重新編碼比對，確保完全符合無補位（Unpadded）格式，杜絕編碼歧義（Malleability）漏洞。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>signing_key = signing.SigningKey.generate()
+verify_key = signing_key.verify_key
+TRUSTED_PUBLIC_KEY = b64url_nopad(bytes(verify_key))  # 驗證端需獨立釘選
+
+def make_receipt(tool_name: str, tool_args: dict, tool_result, seq: int, prev_hash: str | None) -&gt; dict:
+    payload = {
+        "type": "agent.tool_call.v1",
+        "agent_id": "contoso-travel-bot",
+        "tool_name": tool_name,
+        "tool_args_hash": sha256_canonical(tool_args),
+        "result_hash": sha256_canonical(tool_result),
+        "policy_id": "contoso-travel-policy-v3",
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sequence": seq,
+        "previous_receipt_hash": prev_hash,
+    }
+    canonical_bytes = canonicalize(payload)
+    sig_bytes = signing_key.sign(canonical_bytes).signature
+    return {
+        **payload,
+        "signature": {
+            "alg": "EdDSA",
+            "sig": b64url_nopad(sig_bytes),
+            "public_key": TRUSTED_PUBLIC_KEY,
+        },
+    }</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜簽發 Ed25519 加密收據</h4>
+      <p>正式環境的 <code>signing_key</code> 應存放在 HSM 或 Azure Key Vault；這裡先將 Payload 經 <code>canonicalize()</code> 轉成標準位元組再簽章，並把 <code>signature</code> 放在簽署範圍之外。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>def verify_receipt(receipt: dict, trusted_public_key: str) -&gt; bool:
+    """使用外部釘選的公鑰離線驗證收據；任何異常一律 Fail-Closed 回傳 False。"""
+    if not isinstance(receipt, dict) or not isinstance(trusted_public_key, str):
+        return False
+    sig_obj = receipt.get("signature")
+    if not isinstance(sig_obj, dict) or sig_obj.get("alg") != "EdDSA":
+        return False
+    sig_b64 = sig_obj.get("sig")
+    if not isinstance(sig_b64, str):
+        return False
+
+    try:
+        payload = {k: v for k, v in receipt.items() if k != "signature"}
+        canonical_bytes = canonicalize(payload)
+        vk = signing.VerifyKey(b64url_decode(trusted_public_key))
+        vk.verify(canonical_bytes, b64url_decode(sig_b64))
+        return True
+    except (CryptoError, TypeError, ValueError, KeyError, OverflowError):
+        return False
+    except Exception:
+        return False</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜離線驗證（絕不讀取收據內的公鑰）</h4>
+      <p><code>verify_receipt</code> 強制要求傳入外部的 <code>trusted_public_key</code>，故意忽略 <code>receipt["signature"]["public_key"]</code>，這樣才能抓出「攻擊者改資料後用自己金鑰重簽」的偽造收據！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>class ReceiptedTool:
+    """無痛包裝任何 Agent 工具函式，每次呼叫自動串接雜湊鏈並簽發收據。"""
+    def __init__(self, name: str, fn):
+        self.name = name
+        self.fn = fn
+        self.receipts: list[dict] = []
+
+    def __call__(self, *args, **kwargs):
+        result = self.fn(*args, **kwargs)
+        prev_hash = sha256_canonical(self.receipts[-1]) if self.receipts else None
+        receipt = make_receipt(
+            tool_name=self.name,
+            tool_args={"args": list(args), "kwargs": kwargs},
+            tool_result=result,
+            seq=len(self.receipts),
+            prev_hash=prev_hash,
+        )
+        self.receipts.append(receipt)
+        return result</code></pre>
+    <div class="code-explain">
+      <h4>步驟 4｜用 ReceiptedTool 無侵入式整合 MAF Agent</h4>
+      <p>不需要改寫原本的工具函式或 Agent 框架！只要把工具丟進 <code>ReceiptedTool</code> 包裝起來再傳給 <code>tools=[...]</code>，每次呼叫就會自動長出一條防竄改收據鏈。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看攻擊者竄改收據時怎麼被當場抓包</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 正常產出 3 筆收據鏈</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 情境 A：偷改參數</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 情境 B：用假鑰重簽</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 情境 C：抽掉中間收據</button>
+    </div>
+    <div class="trace-panel active">
+      <code>ReceiptedTool</code> 依序執行 3 次查詢，產出 <code>seq=0</code>、<code>seq=1</code>（帶 R0 雜湊）、<code>seq=2</code>（帶 R1 雜湊）。稽核員用釘選公鑰離線驗證全數 <strong>VALID</strong>。
+    </div>
+    <div class="trace-panel">
+      攻擊者將 Receipt 1 的 <code>policy_id</code> 改成較寬鬆的政策。重跑 <code>verify_receipt()</code> 時，<code>canonicalize(payload)</code> 產出的位元組與簽章時不同，<strong>當場回傳 False</strong>！
+    </div>
+    <div class="trace-panel">
+      狡猾的攻擊者改完資料後，用自己產生的私鑰重新簽章並換掉 <code>receipt["signature"]["public_key"]</code>。但驗證端堅持使用事前釘選的 <code>TRUSTED_PUBLIC_KEY</code>，<strong>依然回傳 False 抓包</strong>！
+    </div>
+    <div class="trace-panel">
+      攻擊者想神不知鬼不覺刪掉 Receipt 1，但 Receipt 2 的 <code>previous_receipt_hash</code> 仍指著 Receipt 1 的雜湊，導致鏈條在 <code>seq=2</code> 處斷裂；若強行改寫 Receipt 2 的雜湊欄位，又會弄壞 Receipt 2 的簽章！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜對照到我們的 Frank 交易紀律與系統稽核！</strong><br>
+    在做台股策略回測與交易日誌（或 Agent 派工紀錄）時，如果未來需要對接外部稽核或防止事後「自己改紀錄安慰自己」，就可以把本課的 <code>ReceiptedTool</code> 概念套用在下單／資料寫入邊界：每筆操作都留下不可否認的 Hash Chain 收據，而「人為核准進場」則對應 <code>human.approval.v1</code> 雙簽章設計！
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Cryptographic Receipt</strong>帶有數位簽章的結構化 JSON 紀錄，讓行為可離線防竄改驗證。</div>
+      <div class="term-card"><strong>JCS (RFC 8785)</strong>JSON 標準化方案：確保相同內容在任何平台都產生一模一樣的位元組。</div>
+      <div class="term-card"><strong>Ed25519 / EdDSA</strong>現代高速、安全且簽章體積精巧的橢圓曲線數位簽章演算法。</div>
+      <div class="term-card"><strong>Hash Chaining</strong>每筆收據嵌入前一筆的 SHA-256 雜湊，防止刪除或重排順序。</div>
+      <div class="term-card"><strong>Pinned Public Key</strong>由驗證端獨立取得並鎖定的可信公鑰，絕不信任收據內附的公鑰。</div>
+      <div class="term-card"><strong>Fail-Closed</strong>驗證遇任何格式錯誤或例外時，一律預設拒絕（回傳 <code>False</code>）。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>簽章與鏈式驗證程式</strong></td>
+            <td>撰寫 <code>pynacl</code> + <code>jcs</code> 簽發函式、<code>ReceiptedTool</code> 與 pytest 竄改測試。</td>
+            <td>審查 <code>verify_receipt</code> 是否強制吃外部傳入的 <code>trusted_public_key</code>（不可讀收據內部公鑰）且採 Fail-Closed。</td>
+          </tr>
+          <tr>
+            <td><strong>私鑰與隱私治理</strong></td>
+            <td>把工具參數與結果轉成 <code>sha256_canonical</code> 避免明文入收據。</td>
+            <td>決定私鑰存放位置（如 Azure Key Vault / HSM）與公鑰分發機制（JWK Set），絕不把私鑰放進程式碼。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Python (pynacl + jcs) 實作一個「防竄改工具稽核包裝器 ReceiptedTool」：
+1. 每次工具執行完自動產生收據，包含 tool_name、tool_args_hash、result_hash (JCS + SHA-256)、sequence 與 previous_receipt_hash。
+2. 使用 Ed25519 私鑰對 JCS 標準化後的 payload 簽章。
+3. 實作 verify_receipt(receipt, trusted_public_key) 與 verify_chain(receipts, trusted_public_key)，必須 Fail-Closed 且嚴禁讀取收據內的 public_key。
+4. 附上 pytest 測試：包含正常驗證、竄改欄位失敗、假公鑰重簽失敗、抽掉中間收據失敗 4 個案例。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼簽發收據前一定要先做 JCS（RFC 8785）標準化，不能直接 <code>json.dumps()</code> 就簽？</summary>
+      <div class="quiz-ans">因為不同語言或設定的 <code>json.dumps()</code> 在空白縮排、鍵值順序或浮點數格式上可能不同，會導致邏輯完全相同的資料算出不同位元組而驗章失敗；JCS 保證產出唯一確定的位元組序列。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 收據裡明明已經附帶了 <code>signature.public_key</code>，為什麼驗證端絕對不能直接用它來驗章？</summary>
+      <div class="quiz-ans">因為任何攻擊者都能竄改收據內容後，用自己生成的私鑰重新簽章並把自己的公鑰塞進收據裡；若驗證端直接拿收據裡的公鑰來驗，這張假收據就會「自我驗證通過」。必須使用外部獨立釘選的發行者公鑰。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 為什麼收據紀錄 <code>tool_args_hash</code> 與 <code>result_hash</code>，而不是把原始參數和結果直接寫進去？</summary>
+      <div class="quiz-ans">兩大原因：① 保護隱私（避免在跨組織傳遞或歸檔收據時外洩 PII 個資或商業機密）；② 維持收據體積輕巧固定，不受工具回傳資料大小影響。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 「每筆工具呼叫都有合法簽章收據」是否就代表系統已經安全且符合法規治理？</summary>
+      <div class="quiz-ans">不是！收據只證明「誰在某時簽了這段未被竄改的序列表述」，並不證明動作做對了、政策真的被強制執行、或輸入沒被 Prompt Injection 污染。收據是稽核基礎設施，上層仍須搭配輸入驗證、政策引擎與人類授權。</div>
+    </details>
+  </div>
+</section>

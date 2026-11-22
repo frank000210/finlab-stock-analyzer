@@ -1,0 +1,399 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    AI Agent 框架把「模型連線、工具呼叫、對話記憶與安全憑證」封裝成標準積木，讓你不用每次從零手寫迴圈，就能快速組出可協作、可上線的代理系統。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：拆解 Microsoft Agent Framework（MAF）的四層積木——<code>Client → Agent → Tools / Session</code>，並釐清「開發 SDK（MAF）」與「雲端託管平台（Foundry Agent Service）」的分工。<br>
+    ② <strong>精準指揮 AI 工具</strong>：交給 Claude Code / Antigravity 寫多輪對話 Agent 時，知道哪些接線與 <code>Annotated</code> 參數描述要寫清楚，以及何時該用 <code>Session</code> 保留上下文。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">積木 1</span>
+      <div class="step-title">Client 連線端</div>
+      <div class="step-desc">如 <code>FoundryChatClient</code>，負責驗證憑證（Azure CLI）、送出請求並解析模型回傳。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">積木 2</span>
+      <div class="step-title">Agent 代理本體</div>
+      <div class="step-desc">把 Client 包裝上「人設指令（instructions）」與「可用工具清單」，成為特定領域專員。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">積木 3</span>
+      <div class="step-title">Tools 工具函式</div>
+      <div class="step-desc">用 <code>@tool</code> 與 <code>Annotated</code> 標註參數說明，讓 LLM 看懂何時該呼叫哪支 Python 函式。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">積木 4</span>
+      <div class="step-title">Session 對話工作階段</div>
+      <div class="step-desc">透過 <code>agent.create_session()</code> 自動保存多輪對話紀錄，讓 Agent 記得上一句問了什麼。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 什麼時候該選用 Agent 框架？</h4>
+      <ul>
+        <li><strong>需要快速原型驗證與迭代</strong>：直接沿用現成工具註冊、對話 Session 與非同步串流機制，專注在業務邏輯。</li>
+        <li><strong>多代理分工協作（Multi-Agent）</strong>：需要把「查資料代理」與「分析代理」串起來依序或協同處理複雜任務。</li>
+        <li><strong>企業級安全與無金鑰驗證</strong>：透過 <code>AzureCliCredential</code> / <code>DefaultAzureCredential</code> 整合既有雲端權限。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 常見誤區與不要硬上的情境</h4>
+      <ul>
+        <li><strong>把框架與託管服務混為一談</strong>：MAF 是寫程式用的 SDK；Foundry Agent Service 是雲端執行與部署平台，兩者互補而非互斥。</li>
+        <li><strong>忘記傳入 <code>session</code></strong>：每輪呼叫 <code>agent.run()</code> 若沒帶同一個 <code>session</code>，Agent 就會失憶、接續對話失敗。</li>
+        <li><strong>工具參數沒寫 <code>Annotated</code> 說明</strong>：模型只靠參數名稱猜用途很容易傳錯值，務必補上清楚的語意描述。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/ODwF-EZo_O8?si=1xoy_B9RNQfrYdF7" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/02/lesson-2-thumbnail.webp" width="1280" height="720" alt="探索 AI Agent 框架教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/ODwF-EZo_O8?si=1xoy_B9RNQfrYdF7" target="_blank" rel="noopener">Explore AI Agent Frameworks</a>）</figcaption>
+    </figure>
+
+    <p><strong>AI Agent 框架（AI Agent Frameworks）</strong>是一套專門用來簡化 AI Agent 建立、部署與管理的軟體平台。它們為開發者提供預先建置好的元件、抽象層與工具，大幅降低開發複雜 AI 系統的門檻。</p>
+    <p>透過替 AI Agent 開發中的常見難題提供標準化解法，這些框架讓開發者能把心力集中在應用程式真正獨特的核心邏輯上，同時提升系統的可擴展性、易用性與開發效率。</p>
+
+    <h4>課程簡介與學習目標</h4>
+    <p>本課將帶你探討以下五個核心問題：</p>
+    <ul>
+      <li>什麼是 AI Agent 框架？它能幫助開發者達成什麼目標？</li>
+      <li>團隊如何運用框架快速製作原型、迭代並持續強化 Agent 的能力？</li>
+      <li>Microsoft 提供的兩大方案——<a href="https://aka.ms/ai-agents-beginners/ai-agent-service" target="_blank" rel="noopener">Microsoft Foundry Agent Service</a> 與 <a href="https://learn.microsoft.com/azure/ai-services/openai/how-to/responses" target="_blank" rel="noopener">Microsoft Agent Framework</a>——有什麼差別？</li>
+      <li>我可以直接整合既有的 Azure 生態系工具，還是必須採用獨立方案？</li>
+      <li>什麼是 Microsoft Foundry Agent Service？它能如何幫上我的忙？</li>
+    </ul>
+    <p><strong>學習目標</strong>：理解 AI Agent 框架在開發中的角色、學會善用框架打造智慧代理、掌握框架提供的核心能力，並能分辨 Microsoft Agent Framework 與 Microsoft Foundry Agent Service 的差異。</p>
+
+    <h4>什麼是 AI Agent 框架？為什麼不能只用傳統 AI 框架？</h4>
+    <p>傳統 AI 框架已經能幫應用程式加入許多智慧功能，例如：</p>
+    <ul>
+      <li><strong>個人化體驗（Personalization）</strong>：分析使用者行為與偏好提供推薦（如 Netflix 依觀看紀錄推薦電影）。</li>
+      <li><strong>自動化與效率（Automation &amp; Efficiency）</strong>：用 AI 客服機器人處理常見詢問，縮短回應時間並釋放人力。</li>
+      <li><strong>提升使用者體驗（Enhanced UX）</strong>：提供語音辨識、自然語言處理與智慧輸入預測（如 Siri 與 Google Assistant）。</li>
+    </ul>
+    <p>既然傳統框架已經很好用，為什麼還需要 <strong>AI Agent 框架</strong>？因為 Agent 框架更進一步，專門用來打造能與使用者、其他 Agent 及環境互動、展現自主行為並適應環境變化的系統。關鍵能力包括：</p>
+    <ul>
+      <li><strong>Agent 協作與協調（Agent Collaboration &amp; Coordination）</strong>：讓多個 AI Agent 彼此溝通、分工合作解決複雜任務。</li>
+      <li><strong>任務自動化與管理（Task Automation &amp; Management）</strong>：提供多步驟工作流程自動化、任務委派與動態調度機制。</li>
+      <li><strong>情境理解與適應（Contextual Understanding &amp; Adaptation）</strong>：讓 Agent 看懂上下文、根據即時資訊動態調整決策。</li>
+    </ul>
+
+    <h4>如何快速打造原型、迭代並強化 Agent 能力？</h4>
+    <p>在快速演進的 AI 領域，多數 Agent 框架都具備三大共通優勢，能協助團隊加速實驗與優化：</p>
+    <ol>
+      <li><strong>使用模組化元件（Use Modular Components）</strong>：SDK 提供現成的 AI 與記憶連接器、自然語言或程式碼外掛（Function Calling）與提示詞範本，團隊不需從零打造解析器或狀態管理，就能快速組裝出可運作的原型。</li>
+      <li><strong>善用協作工具（Leverage Collaborative Tools）</strong>：為不同 Agent 設定專職角色（例如「資料擷取 Agent」搭配「資料分析 Agent」），將前一個 Agent 的輸出直接交給下一個 Agent 分析，提升整體系統效率。</li>
+      <li><strong>即時學習與調整（Learn in Real-Time）</strong>：建立回饋迴圈，讓 Agent 根據使用者回饋、環境數據與任務結果更新知識庫並微調決策策略。</li>
+    </ol>
+
+    <h4>Microsoft Agent Framework（MAF）核心概念</h4>
+    <p><strong>Microsoft Agent Framework（MAF）</strong>是一套精簡且適合正式環境（Production-ready）的 SDK，透過 <code>FoundryChatClient</code> 串接 Azure OpenAI 模型，內建工具呼叫、對話管理與 Azure 身分驗證：</p>
+    <ul>
+      <li><strong>Agents（代理）</strong>：透過 <code>FoundryChatClient</code> 建立，配置名稱、指令（instructions）與工具，負責處理使用者訊息、自動呼叫工具並維持對話狀態。</li>
+      <li><strong>Tools（工具）</strong>：支援直接將 Python 函式註冊為工具，由 Agent 依情境自動喚起執行。</li>
+      <li><strong>Multi-Agent Coordination（多代理協調）</strong>：可建立如 <code>planner</code>（規劃者）與 <code>executor</code>（執行者）等多個專職 Agent，串接彼此的任務輸出。</li>
+      <li><strong>Azure Identity 整合</strong>：使用 <code>AzureCliCredential</code> 或 <code>DefaultAzureCredential</code> 進行無金鑰（Keyless）安全驗證，不需在程式內明文管理 API Key。</li>
+    </ul>
+
+    <h4>Microsoft Foundry Agent Service 核心概念與平台介面</h4>
+    <p><strong>Microsoft Foundry Agent Service</strong> 是於 Microsoft Ignite 2024 推出的託管開發與部署服務，支援更彈性的模型選擇（包含直接呼叫 Llama 3、Mistral、Cohere 等開源模型），並提供企業級安全機制與資料儲存方案。目前支援 Python 與 C#，並與 Microsoft Agent Framework 無縫整合。</p>
+    <p>在 Foundry Agent Service 中，核心概念包含：</p>
+    <ul>
+      <li><strong>Agent</strong>：作為具備智慧的「微服務」，結合生成式 AI 模型與工具（如 <code>code_interpreter</code>、Azure AI Search、Bing Search）來完成 RAG 問答或自動化工作流程。</li>
+      <li><strong>Thread 與 Messages</strong>：<code>Thread</code> 代表使用者與 Agent 之間的一段對話脈絡，用來追蹤進度與保存上下文；<code>Messages</code> 則可包含文字、圖片或檔案（例如請 Agent 用程式產生營業利潤長條圖後回傳圖片檔）。</li>
+      <li><strong>整合 MAF</strong>：你可以先用 MAF 的 <code>FoundryChatClient</code> 快速開發代理邏輯，再透過 Foundry Agent Service 部署到企業級生產環境。</li>
+    </ul>
+
+    <figure class="fig">
+      <img src="/ai-agents/images/02/azure-ai-foundry.png" width="1232" height="837" loading="lazy" alt="Microsoft Foundry 入口網站介面">
+      <figcaption>Microsoft Foundry 入口網站總覽：可在雲端統一管理專案、模型部署與 Agent 服務。</figcaption>
+    </figure>
+    <figure class="fig">
+      <img src="/ai-agents/images/02/model-deployment.png" width="1233" height="841" loading="lazy" alt="Microsoft Foundry 模型部署畫面">
+      <figcaption>在 Foundry 中選擇並部署模型（例如 gpt-5-mini），取得程式連線所需的 Deployment Name。</figcaption>
+    </figure>
+    <figure class="fig">
+      <img src="/ai-agents/images/02/agent-setup.png" width="1224" height="843" loading="lazy" alt="Foundry Agent 建立與工具設定畫面">
+      <figcaption>在 Foundry Portal 直接設定 Agent 的系統指令與內建工具（如 Code Interpreter、Search）。</figcaption>
+    </figure>
+    <figure class="fig">
+      <img src="/ai-agents/images/02/agent-playground.png" width="1594" height="708" loading="lazy" alt="Foundry Agent Playground 測試畫面">
+      <figcaption>透過 Agent Playground 即時測試多輪對話、檢視工具呼叫與 Thread 訊息狀態。</figcaption>
+    </figure>
+
+    <h4>MAF 與 Foundry Agent Service 怎麼選？完整比較表</h4>
+    <p>一句話選擇指南：<strong>「用 Microsoft Agent Framework（MAF）寫程式打造代理邏輯；需要企業級託管、內建搜尋與大規模部署時，交給 Microsoft Foundry Agent Service。」</strong></p>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>框架／服務</th><th>定位重點</th><th>核心概念</th><th>適用場景</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Microsoft Agent Framework (MAF)</strong></td>
+            <td>精簡的 Agent 開發 SDK，主打直覺的工具呼叫</td>
+            <td>Agents、Tools、Azure Identity、Session</td>
+            <td>快速開發 AI Agent、自訂工具呼叫、多步驟程式工作流</td>
+          </tr>
+          <tr>
+            <td><strong>Microsoft Foundry Agent Service</strong></td>
+            <td>彈性多模型支援、企業級資安、程式碼生成與託管</td>
+            <td>模組化、協作、流程編排、Threads &amp; Messages</td>
+            <td>需要高安全性、可擴展、深度整合 Azure Search／Bing／Functions 的企業部署</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>可以直接整合既有的 Azure 生態系工具嗎？</h4>
+    <p>答案是<strong>可以</strong>！Microsoft Foundry Agent Service 原生就能無縫串接 Bing、Azure AI Search 與 Azure Functions；而 Microsoft Agent Framework 也能透過 <code>FoundryChatClient</code> 與 Azure Identity 憑證，直接在你的 Agent 工具內安全地呼叫各項 Azure 服務。</p>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>官方 Python 範例</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/02-explore-agentic-frameworks/code_samples/02-python-agent-framework.ipynb" target="_blank" rel="noopener">Agent Framework (Microsoft Foundry)</a> ／ <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/02-explore-agentic-frameworks/code_samples/02-python-agent-framework-azure-openai.ipynb" target="_blank" rel="noopener">Azure OpenAI Responses API 版本</a></li>
+      <li><strong>官方 .NET 範例</strong>：🔷 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/02-explore-agentic-frameworks/code_samples/02-dotnet-agent-framework.md" target="_blank" rel="noopener">.NET（C#）Agent Framework 說明</a></li>
+      <li><strong>官方技術文件</strong>：<a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank" rel="noopener">Microsoft Foundry Agent Service 概觀</a> ／ <a href="https://learn.microsoft.com/azure/ai-services/openai/how-to/responses" target="_blank" rel="noopener">MAF - Azure OpenAI Responses</a></li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>02-python-agent-framework.ipynb</code>。本課示範如何用 MAF 的四大積木（Client → Agent → Tools → Session）打造一個支援多輪記憶的旅遊訂位可用性查詢代理。</p>
+
+  <div class="code-pair">
+    <pre><code># 1. 安裝官方套件（建議在虛擬環境執行）
+pip install agent-framework azure-ai-projects -U -q
+pip install python-dotenv -q
+
+# 2. 登入 Azure CLI（本機開發憑證）
+az login
+
+# 3. 在專案根目錄建立 .env 檔：
+AZURE_AI_PROJECT_ENDPOINT="https://你的專案.services.ai.azure.com/api/projects/..."
+AZURE_AI_MODEL_DEPLOYMENT_NAME="gpt-5-mini"</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置準備（Setup）</h4>
+      <p>安裝 <code>agent-framework</code> 與 <code>azure-ai-projects</code>，並確認終端機已透過 <code>az login</code> 完成身分驗證，程式就能免寫死 API Key 直接連線。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+import os
+import asyncio
+import dotenv
+from typing import Annotated
+
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import AzureCliCredential
+
+dotenv.load_dotenv(dotenv.find_dotenv())
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+model = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+if not endpoint or not model:
+    raise ValueError(
+        "Missing required environment variables. "
+        "Please set AZURE_AI_PROJECT_ENDPOINT and AZURE_AI_MODEL_DEPLOYMENT_NAME."
+    )
+
+provider = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=model,
+    credential=AzureCliCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜載入環境變數並建立 Client 連線</h4>
+      <p>建立架構最底層的 <strong>Client（<code>FoundryChatClient</code>）</strong>，負責與 Azure OpenAI 部署模型溝通。</p>
+      <ul>
+        <li><strong><code>Annotated</code> 匯入</strong>：等一下會用來替工具參數加上白話說明，讓 LLM 更精準傳參。</li>
+        <li><strong>防呆檢查</strong>：若 <code>.env</code> 漏填端點或模型名稱，在連線前就立刻拋出明確的 <code>ValueError</code>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>@tool(approval_mode="never_require")
+def check_destination_availability(
+    destination: Annotated[str, "The destination to check availability for"]
+) -&gt; str:
+    """Check if a vacation destination is currently available for booking."""
+    available = {
+        "Barcelona": True,
+        "Tokyo": True,
+        "Cape Town": False,
+        "Vancouver": True,
+        "Dubai": False,
+    }
+    is_available = available.get(destination, False)
+    return f"{destination} is {'available' if is_available else 'not available'} for booking."</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜用 @tool 與 Annotated 定義查詢工具</h4>
+      <p>這支工具專門用來查詢某個旅遊城市目前是否開放預訂。</p>
+      <ul>
+        <li><strong><code>Annotated[str, "The destination..."]</code></strong>：除了告訴 Python 型別是字串，還把參數用途寫進 Tool Schema 給 LLM 看。</li>
+        <li><strong><code>available.get(destination, False)</code></strong>：沒列在字典裡的未知城市預設回傳「不可預訂」，避免 KeyError 當機。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>agent = provider.as_agent(
+    name="TravelAvailabilityAgent",
+    instructions=(
+        "You are a travel booking agent. Help users check destination availability "
+        "and make recommendations. Always check availability before recommending a destination."
+    ),
+    tools=[check_destination_availability],
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜組裝 Agent（指令 ＋ 工具清單）</h4>
+      <p>透過 <code>provider.as_agent()</code> 把模型連線包裝成專職代理，並在 <code>instructions</code> 明確要求「推薦任何城市前，務必先檢查可用性」，防止模型憑空亂推薦。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>session = agent.create_session()
+
+# Turn 1：詢問目前有哪些可預訂的目的地
+response = await agent.run(
+    "Which destinations do you have available?",
+    session=session,
+)
+print(f"Agent: {response}")
+
+# Turn 2：延續上一輪對話，追問想要「溫暖的地方」
+response = await agent.run(
+    "I'd like to go somewhere warm. What's available?",
+    session=session,
+)
+print(f"Agent: {response}")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 4｜建立 Session 進行多輪記憶對話</h4>
+      <p>只要在兩次 <code>agent.run()</code> 都傳入同一個 <code>session</code>，第二輪問「我想去溫暖的地方」時，Agent 就會記得第一輪已經查過的城市狀態，不必全部重問。</p>
+      <pre style="margin-top:8px;font-size:12px"><code># 模擬終端機輸出：
+Agent: Currently available destinations include Barcelona, Tokyo, and Vancouver (Cape Town and Dubai are unavailable).
+Agent: For a warm destination, I recommend Barcelona—it is currently available for booking!</code></pre>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看 <code>Session</code> 如何串起兩輪對話與工具呼叫</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. Turn 1 發問</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 批次呼叫工具</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 寫入 Session 記憶</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. Turn 2 延續推理</button>
+    </div>
+    <div class="trace-panel active">
+      使用者輸入：「Which destinations do you have available?」並帶入空的 <code>session</code>。<br>
+      Agent 讀到指令要求「推薦前必先檢查」，於是開始對常見城市發起查詢。
+    </div>
+    <div class="trace-panel">
+      LLM 依序請求呼叫 <code>check_destination_availability</code>，Python 執行後回傳各城市狀態：
+      <pre><code>Barcelona → available | Tokyo → available | Cape Town → not available | Vancouver → available | Dubai → not available</code></pre>
+    </div>
+    <div class="trace-panel">
+      Agent 整理出可預訂清單（Barcelona、Tokyo、Vancouver）回覆使用者，同時框架自動將「第一輪問答＋工具結果」存進 <code>session</code> 歷史紀錄中。
+    </div>
+    <div class="trace-panel">
+      Turn 2 使用者追問：「I'd like to go somewhere warm. What's available?」<br>
+      因為傳入同一個 <code>session</code>，Agent 直接參考紀錄中的可用城市，排除寒冷或不開放的選項，精準推薦 <strong>Barcelona</strong>！
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把 MAF 四層架構對照到你的專案設計！</strong><br>
+    • <strong>Client 層</strong>：就像專案裡的統一 API Gateway / LLM Provider 封裝，換模型（從 GPT 換成 Claude 或本地端模型）只需改這一層。<br>
+    • <strong>Agent 層</strong>：把 Prompt 與權限切分成獨立專員（例如「個股基本面分析師」與「新聞摘要員」），各自有專屬 <code>instructions</code> 與 <code>tools</code>。<br>
+    • <strong>Session 層</strong>：對應對話視窗的歷史脈絡，在多步驟除錯或追問財報細節時，避免每次都要重新貼上前面聊過的數據。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>FoundryChatClient</strong>MAF 的模型連線客戶端，負責身分驗證與收發請求。</div>
+      <div class="term-card"><strong>AgentSession</strong>保存多輪對話歷史的物件，避免 Agent 每一輪都失憶。</div>
+      <div class="term-card"><strong>Annotated[type, desc]</strong>Python 型別標註語法，用來把參數說明寫給 LLM 看。</div>
+      <div class="term-card"><strong>Thread &amp; Messages</strong>Foundry Agent Service 雲端管理對話脈絡與多媒體訊息的機制。</div>
+      <div class="term-card"><strong>Keyless Auth</strong>無金鑰驗證（如 AzureCliCredential），不把 API Key 寫死在程式裡。</div>
+      <div class="term-card"><strong>Sequential Hand-off</strong>依序交接：把 Agent A 的輸出結果直接當作 Agent B 的輸入。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>架構與套件選型</strong></td>
+            <td>產出 <code>FoundryChatClient</code> 連線樣板與多代理交接骨架。</td>
+            <td>決定只需輕量 SDK（MAF）本機跑，還是要上雲端託管（Foundry Agent Service）。</td>
+          </tr>
+          <tr>
+            <td><strong>工具與參數定義</strong></td>
+            <td>補齊 Python 函式、型別檢查與單元測試。</td>
+            <td>確認每個參數的 <code>Annotated</code> 描述無歧義，且查不到資料時有安全預設值（不噴 Exception）。</td>
+          </tr>
+          <tr>
+            <td><strong>對話狀態管理</strong></td>
+            <td>實作 <code>agent.create_session()</code> 迴圈與例外重試。</td>
+            <td>決定何時該開新 Session（換新任務）以免舊對話污染新判斷。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Microsoft Agent Framework (Python) 寫一個「雙代理協作」腳本：
+1. 使用 FoundryChatClient 與 AzureCliCredential()，環境變數從 .env 讀取且缺少時明確 raise ValueError。
+2. 定義一個 @tool 函式 get_stock_quote(symbol: Annotated[str, "台股代號，例如 2330"])，approval_mode="never_require"，若查無代號回傳明確字串而非拋出 KeyError。
+3. 建立兩個 Agent：fetcher（負責呼叫工具查報價）與 analyst（負責根據報價寫出三點摘要），並示範如何用同一組 AgentSession 支援使用者追問第二輪問題。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. Microsoft Agent Framework（MAF）和 Microsoft Foundry Agent Service 最核心的差異是什麼？</summary>
+      <div class="quiz-ans">MAF 是用來「寫程式打造 Agent 邏輯」的開發 SDK；Foundry Agent Service 則是「雲端託管、執行與部署平台」（內建 Threads、Search、Code Interpreter 與企業級資安）。兩者通常搭配使用。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 在定義 <code>@tool</code> 函式時，為什麼建議參數要寫成 <code>Annotated[str, "..."]</code>？</summary>
+      <div class="quiz-ans">因為框架會把 <code>Annotated</code> 裡的描述文字打包進 Tool Schema 傳給 LLM，讓模型精準理解這個參數該填什麼格式或內容，大幅降低傳錯參數的機率。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 如果使用者連續問了兩輪問題，但第二輪 Agent 卻完全忘記第一輪講過什麼，最常見的原因是什麼？</summary>
+      <div class="quiz-ans">呼叫 <code>agent.run()</code> 時沒有透過 <code>session=session</code> 傳入同一個 <code>AgentSession</code> 物件，導致每一輪都被當成全新的獨立對話。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 為什麼在範例程式中，我們在 <code>instructions</code> 特別寫了「Always check availability before recommending」？</summary>
+      <div class="quiz-ans">如果不加這句強制規範，LLM 可能會直接靠訓練時的先驗知識「憑感覺」推薦城市（例如推薦已經客滿的 Dubai），而不是先呼叫工具查真實庫存。</div>
+    </details>
+  </div>
+</section>

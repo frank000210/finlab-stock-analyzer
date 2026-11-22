@@ -1,0 +1,336 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    透過 <strong>Microsoft Foundry Local</strong> 在筆電上啟動支援 Function Calling 的 <strong>Qwen</strong> 小型語言模型（SLM），搭配 <strong>Chroma 本地向量庫</strong> 與 <strong>沙盒化本機工具</strong>，只需把 <code>base_url</code> 換成 <code>localhost</code>，就能打造資料不出機、免 Token 費、斷網也能跑的本機工程師助理。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：理解為什麼「讓 SLM 專心做工具編排（Orchestration），把讀檔、算行數與 RAG 檢索交給確定性 Python 工具」是本機代理的致勝關鍵，並看懂如何用 <code>_safe_path()</code> 鎖死專案沙盒邊界。<br>
+    ② <strong>精準指揮 AI 工具</strong>：需要把雲端 Agent 改造成離線機密版或「雲端＋地端混合路由（Hybrid Routing）」時，能精確指定 Foundry Local SDK、Qwen 與本地 Chroma 的接線規格。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">組件 1</span>
+      <div class="step-title">Foundry Local 引擎</div>
+      <div class="step-desc">自動偵測你的 CPU／CUDA GPU／NPU 硬體挑選最佳模型版本，並提供 OpenAI 相容的 <code>localhost</code> 端點。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">組件 2</span>
+      <div class="step-title">Qwen 函數呼叫模型</div>
+      <div class="step-desc">多數小模型只會聊天但 Tool Call 格式常出錯；Qwen 專為 Function Calling 訓練，能穩定吐出正確工具參數。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">組件 3</span>
+      <div class="step-title">Chroma 本地 RAG</div>
+      <div class="step-desc">內嵌於 Python 進程的輕量向量資料庫，本機嵌入、本機存檔、本機檢索文件，完全不碰雲端。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">組件 4</span>
+      <div class="step-title">混合式雲地路由</div>
+      <div class="step-desc">機敏程式碼／離線／簡單任務走本機 SLM；非機敏的高難度多跳推理走雲端大模型，雲端斷線時自動降級本機。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 什麼時候「最適合」把 Agent 搬到本機？</h4>
+      <ul>
+        <li><strong>高度機敏／法規合規（Privacy）</strong>：公司原始碼、財務報表或醫療病歷絕對不能離開內網或筆電。</li>
+        <li><strong>高頻開發測試省費用（Cost）</strong>：每天要跑幾百次實驗迴圈，本機推論零 API 帳單，只需付電費。</li>
+        <li><strong>無網路或降級備援（Offline）</strong>：飛機上、隔離機房，或當雲端 API 掛點時的優雅降級（Graceful Degradation）備案。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 本機 SLM 常見地雷（不要硬上）</h4>
+      <ul>
+        <li><strong>叫 7B 小模型硬背整個專案或做超長多跳推理</strong>：SLM 世界知識與上下文記憶遠不如雲端旗艦模型，不靠 <code>read_file</code> 與 RAG 工具一定會出現幻覺。</li>
+        <li><strong>本機工具沒做目錄沙盒檢查</strong>：本機工具是以「你的作業系統使用者權限」執行，沒擋住 <code>../</code> 路徑穿越就可能誤讀家目錄機密檔案。</li>
+        <li><strong>記憶體低於 8 GB 硬跑大模型</strong>：建議至少 8 GB RAM（16 GB+ 更順暢），否則模型載入會卡死或頻繁 Swap。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <img src="/ai-agents/images/17/lesson-17-thumbnail.png" width="3840" height="2160" alt="Creating Local AI Agents Using Microsoft Foundry Local and Qwen 主視覺">
+      <figcaption>第 17 課：使用 Microsoft Foundry Local 與 Qwen 在單機上打造完全離線的 AI 工程助理。</figcaption>
+    </figure>
+
+    <p>上一課我們把 Agent 擴展到雲端；這一課我們把它「收斂」回單一筆電上。學完後你將擁有一位能推理、呼叫工具、讀寫專案檔案並搜尋技術文件的工程助理——<strong>而且全程不發出任何一次雲端推論請求</strong>。這在實務上有三大核心價值：<strong>隱私（Privacy）</strong>、<strong>零邊際成本（Cost）</strong>與<strong>離線可用（Offline）</strong>。</p>
+
+    <h4>小型語言模型（SLM）：本機任務的正確定位</h4>
+    <p>雲端旗艦模型擁有數千億參數與資料中心支撐；本機 SLM 只有幾十億參數，必須塞進筆電記憶體裡。因此兩者能力邊界非常明確：</p>
+    <ul>
+      <li><strong>SLM 的強項</strong>：有明確邊界的結構化任務（分類、萃取、文件摘要）、<strong>工具呼叫（Tool Calling）</strong>，以及針對自有資料的快速隱私迭代。</li>
+      <li><strong>SLM 的弱項</strong>：跨超長上下文的開放式多跳推理，以及廣博的世界知識。</li>
+    </ul>
+    <p>因此本機 Agent 的致勝策略是：<strong>「讓 SLM 負責編排決策，讓工具去做繁重工作（Let the SLM orchestrate, and let tools do the heavy lifting）」</strong>——模型不需要背下你的程式碼，只需要知道什麼時候該呼叫 <code>read_file</code> 和 <code>search_docs</code>。</p>
+
+    <h4>Microsoft Foundry Local 與 Qwen 函數呼叫</h4>
+    <p><strong>Microsoft Foundry Local</strong> 是一個輕量級本機執行期，會自動依據你的硬體（CPU、CUDA GPU 或 NPU）挑選最佳模型建置版，並在背景啟動一個<strong>與 OpenAI 相容的 HTTP 端點</strong>（<code>http://127.0.0.1:PORT/v1</code>）。這代表你前幾課學過的 OpenAI SDK 與 MAF 程式碼幾乎不用改，只要把 <code>base_url</code> 換成本機位址即可。</p>
+    <p>為什麼特別選用 <strong>Qwen（如 <code>qwen2.5-7b</code>）</strong>？因為許多小型模型只會聊天，遇到需要呼叫工具時常產生格式錯誤的 JSON；Qwen 經過專門的 Function Calling 訓練，能穩定輸出結構正確的 <code>tool_calls</code>，這正是把「本機聊天機器人」升級為「本機 Agent」的關鍵。</p>
+
+    <h4>本地 RAG（Chroma）與本地 MCP 伺服器</h4>
+    <ul>
+      <li><strong>Local RAG with Chroma</strong>：使用內嵌式向量資料庫 Chroma（直接隨 Python 進程運行、不需另外架伺服器），完成「本機文件 → 本機嵌入模型 → 本機 Chroma 磁碟索引 → 本機 Qwen 檢索回答」的全離線閉環。</li>
+      <li><strong>Local MCP Servers</strong>：MCP 是一種傳輸協定而非雲端服務，可以在本機透過 <code>stdio</code> 啟動（如 <code>@modelcontextprotocol/server-filesystem</code>）。但請注意：本地 MCP 擁有你本機使用者的權限，務必將存取範圍限制在單一專案目錄內，並驗證其回傳內容。</li>
+    </ul>
+
+    <h4>雲地混合模式（Hybrid Cloud-and-Local Patterns）</h4>
+    <p>「Local-first」不代表「Local-only」。成熟的系統會比照第 16 課的模型路由思維，依照<strong>機敏性</strong>與<strong>任務難度</strong>在雲端與本機之間分流：</p>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>情境條件</th><th>執行位置</th><th>設計理由</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>機敏程式碼／資料，或處於離線狀態</strong></td>
+            <td><strong>本機 SLM</strong></td>
+            <td>資料絕不離開裝置，符合隱私與合規要求。</td>
+          </tr>
+          <tr>
+            <td><strong>簡單、邊界明確的任務</strong></td>
+            <td><strong>本機 SLM</strong></td>
+            <td>速度快、零 Token 費用。</td>
+          </tr>
+          <tr>
+            <td><strong>非機敏資料的高難度多跳推理</strong></td>
+            <td><strong>雲端大模型</strong></td>
+            <td>發揮旗艦模型的深度推理與廣博知識優勢。</td>
+          </tr>
+          <tr>
+            <td><strong>雲端服務發生中斷（Outage）</strong></td>
+            <td><strong>本機 SLM</strong></td>
+            <td>作為優雅降級（Graceful Degradation）備援，系統不中斷。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>Notebook 原檔</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/17-creating-local-ai-agents/code_samples/17-local-agent-foundry-local.ipynb" target="_blank" rel="noopener">17-local-agent-foundry-local.ipynb（Foundry Local + Qwen 本機工程助理）</a>。</li>
+      <li><strong>官方文件</strong>：<a href="https://learn.microsoft.com/azure/ai-foundry/foundry-local/" target="_blank" rel="noopener">Microsoft Foundry Local 文件</a> ／ <a href="https://docs.trychroma.com/" target="_blank" rel="noopener">Chroma 向量資料庫文件</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自 <code>17-local-agent-foundry-local.ipynb</code>，示範如何透過 <code>foundry-local-sdk</code> 自動下載並啟動 Qwen 模型、實作沙盒化讀檔工具，並跑通完整的本機 Tool-Calling 迴圈。</p>
+
+  <div class="code-pair">
+    <pre><code># 1. 安裝 Microsoft Foundry Local（系統層）
+# Windows: winget install Microsoft.FoundryLocal
+# macOS:   brew install microsoft/foundrylocal/foundrylocal
+
+# 2. 安裝 Python 套件
+pip install "foundry-local-sdk>=2.0.1,&lt;3" openai chromadb</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置準備</h4>
+      <p>建議工作站配備至少 8 GB RAM（16 GB 以上更佳）。沒有獨立顯卡也沒關係，Foundry Local 會自動退回 CPU 建置版運行。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>from foundry_local_sdk import Configuration, FoundryLocalManager
+from openai import OpenAI
+
+MODEL_ALIAS = "qwen2.5-7b"
+
+if FoundryLocalManager.instance is None:
+    FoundryLocalManager.initialize(Configuration(app_name="ai_agents_for_beginners"))
+manager = FoundryLocalManager.instance
+
+model = manager.catalog.get_model(MODEL_ALIAS)
+if model is None:
+    raise ValueError(f"Model {MODEL_ALIAS!r} not found in catalog.")
+if not model.is_cached:
+    model.download()
+model.load()
+
+if not manager.urls:
+    manager.start_web_service()
+endpoint = manager.urls[0].rstrip("/") + "/v1"
+
+# api_key 只需填入本地佔位字串，不需任何雲端金鑰
+client = OpenAI(base_url=endpoint, api_key="not-required")
+MODEL_ID = model.id</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜透過 SDK 啟動 Foundry Local 並指向 OpenAI Client</h4>
+      <p>SDK 會自動處理模型下載、硬體加速註冊與 Web Service 啟動，並動態取得本地 Port（免寫死）。接著標準的 <code>OpenAI(base_url=endpoint)</code> 就能無縫接上！</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>from pathlib import Path
+
+PROJECT_ROOT = (Path.cwd() / "sample_project").resolve()
+
+def _safe_path(path: str) -&gt; Path | None:
+    """解析路徑並強制檢查是否位於 PROJECT_ROOT 沙盒之內。"""
+    full = (PROJECT_ROOT / path).resolve()
+    if full == PROJECT_ROOT or PROJECT_ROOT in full.parents:
+        return full
+    return None
+
+def read_file(path: str) -&gt; str:
+    """安全讀取專案目錄內的檔案內容。"""
+    target = _safe_path(path)
+    if target is None:
+        return "Access denied: path is outside the project directory."
+    if not target.is_file():
+        return f"File not found: {path}"
+    return target.read_text(encoding="utf-8")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜實作沙盒化（Sandboxed）本機工具</h4>
+      <p>就算全在自己電腦跑，也絕不能讓模型傳入 <code>../../.ssh/id_rsa</code>！透過 <code>.resolve()</code> 與 <code>PROJECT_ROOT in full.parents</code> 檢查，嚴格鎖死讀檔範圍。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import json
+
+TOOLS_SCHEMA = [{
+    "type": "function",
+    "function": {
+        "name": "read_file",
+        "description": "Read a file inside the project directory.",
+        "parameters": {
+            "type": "object",
+            "properties": {"path": {"type": "string"} },
+            "required": ["path"],
+        },
+    },
+}]
+TOOL_IMPL = {"read_file": read_file}
+
+def run_agent(user_query: str, max_iterations: int = 5) -&gt; str:
+    messages = [
+        {"role": "system", "content": "Prefer calling tools over guessing. Be concise."},
+        {"role": "user", "content": user_query},
+    ]
+    for _ in range(max_iterations):
+        resp = client.chat.completions.create(
+            model=MODEL_ID, messages=messages, tools=TOOLS_SCHEMA
+        )
+        msg = resp.choices[0].message
+        if not msg.tool_calls:
+            return msg.content or "(no answer)"
+
+        messages.append({
+            "role": "assistant",
+            "content": msg.content,
+            "tool_calls": [tc.model_dump() for tc in msg.tool_calls],
+        })
+        for tc in msg.tool_calls:
+            args = json.loads(tc.function.arguments or "{}")
+            fn = TOOL_IMPL.get(tc.function.name)
+            result = fn(**args) if fn else f"Unknown tool: {tc.function.name}"
+            messages.append({"role": "tool", "tool_call_id": tc.id, "content": str(result)})
+
+    return "Stopped: reached max iterations."</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜手寫完整的本機 Tool-Calling 迴圈</h4>
+      <p>這段透明的 <code>for _ in range(max_iterations)</code> 迴圈讓你看清所有細節：本機 Qwen 模型回傳 <code>tool_calls</code> → Python 執行沙盒工具 → 把結果用 <code>role="tool"</code> 塞回 <code>messages</code> → 模型整理最終答案。</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看 Qwen 本機模型如何看懂專案程式碼</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 開發者本機發問</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. Qwen 請求讀檔</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 沙盒檢查與執行</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 全離線產出解答</button>
+    </div>
+    <div class="trace-panel active">
+      開發者提問：「<code>auth.py</code> 在做什麼？裡面有沒有需要修復的問題？」程式將問題送往本機 <code>http://127.0.0.1:PORT/v1</code>（全程無外網流量）。
+    </div>
+    <div class="trace-panel">
+      Qwen 2.5-7B 遵循系統指示「不猜測、先查工具」，產生標準 Tool Call：
+      <pre><code>{"name": "read_file", "arguments": {"path": "auth.py"} }</code></pre>
+    </div>
+    <div class="trace-panel">
+      Python 呼叫 <code>_safe_path("auth.py")</code> 確認路徑落在 <code>sample_project/</code> 內，讀取檔案內容並回傳（包含那行 <code># TODO: hash the password before comparing</code> 明文密碼註解）。
+    </div>
+    <div class="trace-panel">
+      Qwen 讀完實際原始碼後回覆：「<code>auth.py</code> 實作了登入與登出，但目前密碼直接用明文比對（<code>password == 'secret'</code>），應依註解改為雜湊驗證！」
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜對照到我們的 Frank 開發工作站！</strong><br>
+    在實作 FinLab 台股策略或讀取未公開的個人交易筆記時，如果不想把敏感策略邏輯送到雲端，就能直接套用本課架構：用 <strong>Foundry Local + Qwen</strong> 搭配 <strong>Chroma 本地索引</strong> 與 <code>_safe_path()</code> 沙盒工具，在自己電腦上免費、私密地完成程式碼審查與筆記檢索！
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>SLM (Small Language Model)</strong>參數較少、可塞進個人電腦記憶體本地運行的小型語言模型。</div>
+      <div class="term-card"><strong>OpenAI-Compatible Endpoint</strong>模仿 OpenAI HTTP 格式的本地端點，只需改 <code>base_url</code> 即可無痛切換。</div>
+      <div class="term-card"><strong>Path Sandbox (_safe_path)</strong>強制檢查解析後路徑必須位於專案根目錄內，防止路徑穿越攻擊。</div>
+      <div class="term-card"><strong>Chroma (Embedded Vector DB)</strong>內嵌於 Python 進程的輕量本機向量庫，免另外架設資料庫服務。</div>
+      <div class="term-card"><strong>Stdio MCP</strong>透過標準輸入輸出在本機進程間溝通的離線 MCP 工具伺服器。</div>
+      <div class="term-card"><strong>Graceful Degradation</strong>優雅降級：雲端斷線或超額時自動退回本機 SLM 維持基本服務。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>本機模型與 RAG 接線</strong></td>
+            <td>撰寫 <code>FoundryLocalManager</code> 初始化、Chroma 索引建置與 Tool-Calling 迴圈。</td>
+            <td>評估筆電 RAM 容量與延遲是否符合日常工作流，決定哪幾項任務要切到雲端。</td>
+          </tr>
+          <tr>
+            <td><strong>本機工具與 MCP 權限</strong></td>
+            <td>補齊 <code>_safe_path()</code> 沙盒檢查與唯讀工具清單。</td>
+            <td>嚴格審查本機 MCP 的啟動目錄參數，絕不把整個 <code>C:\</code> 或家目錄暴露給模型。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Python + Foundry Local (qwen2.5-7b) 建立一個「離線專案 TODO 檢查助理」：
+1. 使用 foundry_local_sdk 啟動本地服務並透過 OpenAI SDK (base_url 指向 localhost) 連線。
+2. 實作兩個沙盒化工具：read_file(path) 與 find_todos()，必須透過 Path.resolve() 檢查路徑不可跳出 PROJECT_ROOT。
+3. 實作 max_iterations=5 的 Tool-Calling 迴圈，讓代理掃描專案內的 TODO/FIXME 並整理成修復優先順序報告。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 為什麼本課建議本機 SLM「負責編排呼叫工具」，而不是把所有專案文件都塞進模型權重或單次長 Prompt？</summary>
+      <div class="quiz-ans">因為 SLM 參數量小、對廣博知識與超長上下文多跳推理較弱，但經過訓練後非常擅長「判斷該呼叫哪個工具與填寫參數」；把重活交給 <code>read_file</code> 與 Chroma RAG，能避開短板、發揮強項。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 為什麼把雲端 OpenAI 程式切換成 Foundry Local 幾乎不用重寫業務邏輯？</summary>
+      <div class="quiz-ans">因為 Foundry Local 會在本機提供標準的 OpenAI 相容 HTTP 端點（<code>/v1</code>），只要將 OpenAI SDK 的 <code>base_url</code> 改指向本機位址即可無痛沿用既有程式碼。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 既然工具只跑在自己電腦上，為什麼還需要寫 <code>_safe_path()</code> 做目錄沙盒檢查？</summary>
+      <div class="quiz-ans">因為本機工具會繼承「目前作業系統使用者」的完整權限；如果模型（或被污染的文件）傳入 <code>../../</code> 路徑，就可能意外讀取或修改專案以外的私密檔案或系統設定。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 在雲地混合路由（Hybrid Routing）中，本機 SLM 通常負責哪三類請求？</summary>
+      <div class="quiz-ans">① 包含機敏程式碼／個資或處於離線環境的請求；② 簡單且邊界明確的任務（省錢又快）；③ 當雲端模型斷線或限流時的降級備援（Graceful Degradation）。</div>
+    </details>
+  </div>
+</section>

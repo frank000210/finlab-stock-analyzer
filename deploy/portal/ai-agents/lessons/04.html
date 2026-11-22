@@ -1,0 +1,440 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    Tool Use（工具使用）設計模式讓 LLM 從「只會聊天」升級為「能查即時資料、跑程式、呼叫外部 API」；核心關鍵在於用清楚的 Tool Schema 讓模型選對工具，並用 <code>approval_mode</code> 與唯讀權限守住安全底線。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：看懂原生 Function Calling 的兩段式來回機制（LLM 回傳 <code>function_call</code> → Python 執行 → 塞回 <code>function_call_output</code>），以及 MAF 如何用 <code>@tool</code> 與 <code>MCPStreamableHTTPTool</code> 幫你自動封裝這段迴圈。<br>
+    ② <strong>精準指揮 AI 工具</strong>：讓 AI 幫 Agent 接資料庫或 API 時，自己把關三件事：唯讀（<code>SELECT</code>）權限隔離、參數型別與 <code>Annotated</code> 說明、高風險動作設為 <code>approval_mode="always_require"</code>。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">組件 1</span>
+      <div class="step-title">Tool Schema 工具說明書</div>
+      <div class="step-desc">包含函式名稱、Docstring 用途描述、參數型別與必填欄位，是 LLM 選工具的唯一依據。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">組件 2</span>
+      <div class="step-title">Execution Logic 執行與路由</div>
+      <div class="step-desc">依據使用者意圖決定呼叫哪支工具，或連續串接多支工具（查城市 → 查空位 → 查航班）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">組件 3</span>
+      <div class="step-title">Message &amp; State 訊息管理</div>
+      <div class="step-desc">負責把使用者的問題、模型的工具呼叫指令與程式執行結果接續回傳給 LLM。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">組件 4</span>
+      <div class="step-title">Approval &amp; Security 安全守門</div>
+      <div class="step-desc">透過 <code>approval_mode</code> 人工核准與資料庫唯讀權限，防止誤下單或 SQL Injection。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 工具設計的最佳實務</h4>
+      <ul>
+        <li><strong>唯讀查詢設 <code>never_require</code></strong>：查股價、查天氣、查空房等無副作用工具可自動執行，體驗最流暢。</li>
+        <li><strong>高風險寫入設 <code>always_require</code></strong>：訂機票、扣款、寄信、刪資料務必先經人類點頭核准。</li>
+        <li><strong>善用遠端 MCP 工具</strong>：不必每支工具都自己寫，可直接用 <code>MCPStreamableHTTPTool</code> 掛載現成 MCP 伺服器。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 使用工具最常見的安全地雷</h4>
+      <ul>
+        <li><strong>給 LLM 寫入／刪除權限的資料庫連線</strong>：一旦模型被 Prompt Injection 誘導產生惡意 SQL，整張表可能被 DROP；務必使用唯讀（<code>SELECT</code>）帳號。</li>
+        <li><strong>工具回傳未經處理的 Exception</strong>：查詢找不到時應回傳友善字串（如 <code>"Unknown destination"</code>），而非讓程式直接當機中斷對話。</li>
+        <li><strong>工具數量過多且描述重疊</strong>：兩支工具 Docstring 寫得太像，模型會隨機選錯支。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/vieRiPRx-gI?si=cEZ8ApnT6Sus9rhn" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/04/lesson-4-thumbnail.webp" width="1280" height="720" alt="Tool Use 設計模式教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/vieRiPRx-gI?si=cEZ8ApnT6Sus9rhn" target="_blank" rel="noopener">Tool Use Design Pattern</a>）</figcaption>
+    </figure>
+
+    <p>「工具（Tools）」之所以迷人，是因為它讓 AI Agent 擁有遠超單純聊天之外的行動能力。透過掛載工具，Agent 不再被困在有限的文字回覆裡，而是能實際執行各種任務。本章將深入探討 <strong>Tool Use Design Pattern（工具使用設計模式）</strong>。</p>
+
+    <h4>學習目標</h4>
+    <ul>
+      <li>定義什麼是 Tool Use Design Pattern 及其核心目的。</li>
+      <li>辨識適合套用 Tool Use 設計模式的五大實務場景。</li>
+      <li>理解實作 Tool Use 所需的六大關鍵組件與 Function Calling 原理。</li>
+      <li>掌握打造可信賴（Trustworthy）工具代理的安全注意事項。</li>
+    </ul>
+
+    <h4>五大常見應用場景</h4>
+    <ul>
+      <li><strong>動態資訊擷取（Dynamic Information Retrieval）</strong>：查詢外部 API 或資料庫取得即時數據（例如查詢 SQLite 數據、即時股價或天氣預報）。</li>
+      <li><strong>程式碼執行與直譯（Code Execution &amp; Interpretation）</strong>：執行腳本來解數學題、產製圖表報告或進行模擬運算。</li>
+      <li><strong>工作流程自動化（Workflow Automation）</strong>：串接排程器、Email 服務或資料管線，自動化重複性多步驟流程。</li>
+      <li><strong>客戶支援（Customer Support）</strong>：讀寫 CRM 系統、工單平台或知識庫來解決客戶問題。</li>
+      <li><strong>內容生成與編輯（Content Generation &amp; Editing）</strong>：整合文法檢查器、摘要工具或內容安全評估器協助產製內容。</li>
+    </ul>
+
+    <h4>實作 Tool Use 的六大關鍵組件</h4>
+    <ul>
+      <li><strong>Function/Tool Schemas（函式／工具結構描述）</strong>：詳細定義可用工具的名稱、用途、必填參數與預期輸出，讓 LLM 知道有哪些工具可用以及如何組裝合法請求。</li>
+      <li><strong>Function Execution Logic（函式執行邏輯）</strong>：決定何時與如何依據使用者意圖與對話脈絡喚起工具（例如規劃模組或條件路由）。</li>
+      <li><strong>Message Handling System（訊息處理系統）</strong>：管理使用者輸入、LLM 回覆、工具呼叫指令與工具執行結果之間的對話流轉。</li>
+      <li><strong>Tool Integration Framework（工具整合框架）</strong>：將 Agent 連接到各種簡單函式或複雜外部服務的基礎設施。</li>
+      <li><strong>Error Handling &amp; Validation（錯誤處理與驗證）</strong>：處理工具執行失敗、驗證輸入參數並應對非預期回傳。</li>
+      <li><strong>State Management（狀態管理）</strong>：追蹤對話脈絡、過去的工具互動紀錄與持久資料，確保多輪互動的一致性。</li>
+    </ul>
+
+    <h4>底層核心：Function / Tool Calling 如何運作？</h4>
+    <p><strong>Function Calling</strong> 是讓 LLM 與工具互動的最主要方式（實務上 Function 與 Tool 常交互使用）。要讓模型能呼叫你的程式函式，需要準備三樣東西：(1) 支援 Function Calling 的 LLM、(2) 包含函式描述的 JSON Schema、(3) 每個函式實際對應的程式碼。</p>
+    <p>以「查詢舊金山現在幾點」為例，底層 API（Azure OpenAI Responses API <code>/openai/v1/</code>）其實經歷了<strong>兩次 API 呼叫</strong>：</p>
+    <ol>
+      <li><strong>第一次呼叫</strong>：把使用者問題與 <code>tools</code> JSON Schema 送給模型；模型<strong>不會</strong>直接給你答案，而是回傳一個 <code>function_call</code> 物件（例如 <code>name='get_current_time'</code>, <code>arguments='{"location":"San Francisco"}'</code>）。</li>
+      <li><strong>本地執行＋第二次呼叫</strong>：你的 Python 程式解析參數並執行 <code>get_current_time()</code> 拿到時間字串，再把它包成 <code>function_call_output</code> 塞回對話歷史送給模型，模型這才整理出最終自然語言回覆：「The current time in San Francisco is 09:24 AM.」。</li>
+    </ol>
+
+    <h4>用 Agent 框架大幅簡化：MAF、MCP 與 Foundry Agent Service</h4>
+    <p>手動寫兩次 API 呼叫與解析迴圈非常繁瑣，因此 Agent 框架替我們把這些髒活包起來了：</p>
+
+    <figure class="fig">
+      <img src="/ai-agents/images/04/functioncalling-diagram.png" width="670" height="456" loading="lazy" alt="Microsoft Agent Framework Function Calling 流程圖">
+      <figcaption>圖解：Microsoft Agent Framework 自動處理「工具序列化 → 模型挑選工具 → 本機執行 → 回傳結果給模型」的完整往返。</figcaption>
+    </figure>
+
+    <ul>
+      <li><strong>Microsoft Agent Framework（MAF）</strong>：只需在 Python 函式加上 <code>@tool</code> 裝飾器，框架就會自動序列化參數與 Docstring 產生 Schema 並跑完執行迴圈。</li>
+      <li><strong>掛載遠端 MCP 伺服器工具</strong>：工具不一定要自己寫！支援 Model Context Protocol（MCP，第 11 課詳述）的伺服器會公開工具與 Schema，用 <code>MCPStreamableHTTPTool(name=..., url="https://api.keenable.ai/mcp")</code> 就能直接連上遠端搜尋工具並與本地工具混用。</li>
+      <li><strong>Microsoft Foundry Agent Service</strong>：提供伺服器端自動工具呼叫、<code>Threads</code> 狀態託管與開箱即用的企業級工具集（<code>ToolSet</code>），分為兩大類：</li>
+    </ul>
+
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>Foundry 工具分類</th><th>內建工具項目</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>知識型工具（Knowledge Tools）</strong></td>
+            <td>Bing Search 接地搜尋（Grounding with Bing Search）、檔案搜尋（File Search）、Azure AI Search</td>
+          </tr>
+          <tr>
+            <td><strong>行動型工具（Action Tools）</strong></td>
+            <td>Function Calling、Code Interpreter（程式碼直譯器）、OpenAPI 規格工具、Azure Functions</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="fig">
+      <img src="/ai-agents/images/04/agent-service-in-action.jpg" width="1280" height="720" loading="lazy" alt="Foundry Agent Service 整合 SQLite 與 Code Interpreter 實戰架構">
+      <figcaption>實戰情境：Contoso 銷售代理結合自訂 SQLite 查詢工具與內建 Code Interpreter，自動分析銷售數據並繪圖。</figcaption>
+    </figure>
+
+    <h4>安全與可信賴考量（Trustworthy AI Agents）</h4>
+    <p>當 LLM 動態產生 SQL 查詢資料庫時，最大的風險就是 <strong>SQL Injection（SQL 隱碼攻擊）</strong> 或誤觸刪除／竄改資料的惡意指令。官方建議兩道防線：</p>
+    <ol>
+      <li><strong>嚴格配置唯讀權限</strong>：對於 PostgreSQL、Azure SQL 等資料庫，應用程式連線帳號應僅授予唯讀（<code>SELECT</code>）角色，從權限層杜絕 <code>DROP</code> 或 <code>UPDATE</code>。</li>
+      <li><strong>隔離執行環境與資料倉儲</strong>：在企業場景中，應將營運系統資料抽取轉換（ETL）至欄位友善的唯讀資料倉儲或副本中再開放給 Agent 查詢，兼顧安全、效能與易讀性。</li>
+    </ol>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>官方 Python 範例</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/04-tool-use/code_samples/04-python-agent-framework.ipynb" target="_blank" rel="noopener">04-python-agent-framework.ipynb</a></li>
+      <li><strong>官方 .NET 範例</strong>：🔷 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/04-tool-use/code_samples/04-dotnet-agent-framework.md" target="_blank" rel="noopener">.NET（C#）Agent Framework 說明</a></li>
+      <li><strong>Smoke-Testing 健康檢查（第 16 課預告）</strong>：可套用 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/tests/lesson-04-smoke-tests.json" target="_blank" rel="noopener">tests/lesson-04-smoke-tests.json</a> 驗證 <code>TravelToolAgent</code> 的工具呼叫能力。</li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>04-python-agent-framework.ipynb</code>。本課打造一個配備「查目的地、查空位、查航班」三支工具的旅遊代理，並示範結構化輸出與高風險工具的人工核准機制。</p>
+
+  <div class="code-pair">
+    <pre><code># 1. 安裝官方套件
+pip install agent-framework azure-ai-projects azure-identity python-dotenv -U -q
+
+# 2. .env 設定：
+AZURE_AI_PROJECT_ENDPOINT="https://你的專案.services.ai.azure.com/api/projects/..."
+AZURE_AI_MODEL_DEPLOYMENT_NAME="gpt-5-mini"</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置準備（Setup）</h4>
+      <p>確認套件已更新至最新版，且 <code>.env</code> 中已填入 Foundry 專案端點與部署模型名稱。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+import os
+import asyncio
+import dotenv
+from typing import Annotated
+
+from pydantic import BaseModel
+from agent_framework import tool
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv(dotenv.find_dotenv())
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+missing = [k for k, v in {
+    "AZURE_AI_PROJECT_ENDPOINT": endpoint,
+    "AZURE_AI_MODEL_DEPLOYMENT_NAME": deployment_name
+}.items() if not v]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}. "
+        "Please set them as environment variables (e.g., in your .env file or shell environment)."
+    )
+
+client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜環境變數檢查與 Client 初始化</h4>
+      <p>匯入 <code>tool</code>、<code>BaseModel</code> 與 <code>FoundryChatClient</code>，並用 <code>DefaultAzureCredential()</code> 建立連線客戶端。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>@tool(approval_mode="never_require")
+def get_destinations() -&gt; list[str]:
+    """Get available vacation destinations."""
+    return ["Barcelona", "Paris", "Berlin", "Tokyo", "Sydney", "New York City"]
+
+
+@tool(approval_mode="never_require")
+def check_availability(
+    destination: Annotated[str, "The destination to check"],
+) -&gt; str:
+    """Check booking availability for a destination."""
+    availability = {
+        "Barcelona": "Available - 3 spots left",
+        "Paris": "Available",
+        "Berlin": "Sold out",
+        "Tokyo": "Available - 1 spot left",
+        "Sydney": "Available",
+        "New York City": "Available",
+    }
+    return availability.get(destination, "Unknown destination")
+
+
+@tool(approval_mode="never_require")
+def get_flight_info(
+    origin: Annotated[str, "Origin airport code"],
+    destination: Annotated[str, "Destination airport code"],
+) -&gt; str:
+    """Get flight information between two cities."""
+    flights = {
+        "LHR-BCN": "BA 2042, Departs 08:30, Arrives 11:45, $350",
+        "LHR-CDG": "AF 1081, Departs 09:15, Arrives 11:30, $280",
+        "LHR-NRT": "JL 044, Departs 11:00, Arrives 07:00+1, $890",
+    }
+    return flights.get(
+        f"{origin}-{destination}",
+        f"No direct flights from {origin} to {destination}",
+    )</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜定義三支互補的 @tool 工具</h4>
+      <p>這三支工具各自負責不同層次的查詢，組合起來就能解決複雜旅遊問題：</p>
+      <ul>
+        <li><strong><code>get_destinations</code></strong>：無參數，列出所有支援城市。</li>
+        <li><strong><code>check_availability</code></strong>：接收城市名稱，回傳剩餘名額或已售罄。</li>
+        <li><strong><code>get_flight_info</code></strong>：接收起訖機場代碼（如 <code>LHR</code> → <code>BCN</code>），回傳航班時刻與票價。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>travel_tools = [get_destinations, check_availability, get_flight_info]
+
+agent = client.as_agent(
+    name="TravelToolAgent",
+    instructions="You are a travel agent. Use the available tools to answer questions about destinations, availability, and flights.",
+    tools=travel_tools,
+)
+
+response = await agent.run(
+    "What destinations do you have? Which ones are still available?"
+)
+print(response)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜組合多工具並讓 Agent 自主串聯呼叫</h4>
+      <p>一次把 3 支工具交給 <code>TravelToolAgent</code>。當使用者問「有哪些目的地？哪些還有名額？」時，模型會自己先呼叫 <code>get_destinations()</code> 拿到 6 個城市，接著針對每個城市呼叫 <code>check_availability()</code>，最後彙整出「Berlin 已售罄、其餘皆可預訂」的精準回答。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>class BookingRecommendation(BaseModel):
+    destination: str
+    available: bool
+    flight_details: str
+    estimated_cost: int
+
+class TravelPlan(BaseModel):
+    recommendations: list[BookingRecommendation]
+
+structured_agent = client.as_agent(
+    name="StructuredTravelAgent",
+    instructions=(
+        "You are a travel agent. Use the available tools to find destinations, "
+        "check availability, and get flight info. Return structured results."
+    ),
+    tools=[get_destinations, check_availability, get_flight_info],
+)
+
+response = await structured_agent.run(
+    "I want to fly from London Heathrow to somewhere warm in Europe. Check what's available.",
+    options={"response_format": TravelPlan},
+)
+if response:
+    plan = response.value
+    for rec in plan.recommendations:
+        status = "available" if rec.available else "unavailable"
+        print(f"{rec.destination}: {status} - {rec.flight_details} (~${rec.estimated_cost})")</code></pre>
+    <div class="code-explain">
+      <h4>步驟 4｜多工具結果 ＋ Pydantic 結構化輸出</h4>
+      <p>把工具查回來的文字情報，透過 <code>options={"response_format": TravelPlan}</code> 強制收斂成強型別的 <code>BookingRecommendation</code> 陣列，方便前端或訂位系統直接取用 <code>rec.estimated_cost</code>。</p>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>@tool(approval_mode="always_require")
+def book_flight(
+    origin: Annotated[str, "Origin airport code"],
+    destination: Annotated[str, "Destination airport code"],
+    passenger_name: Annotated[str, "Full name of the passenger"],
+) -&gt; str:
+    """Book a flight for a passenger. Requires approval before executing."""
+    return (
+        f"Flight booked from {origin} to {destination} "
+        f"for {passenger_name}. Confirmation #TRV-2024-{hash(passenger_name) % 10000:04d}"
+    )
+
+print("Tool name:", book_flight.name)
+print("Approval mode:", book_flight.approval_mode)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 5｜高風險動作必加：approval_mode="always_require"</h4>
+      <p>前面 3 支只是「唯讀查詢」，所以設 <code>"never_require"</code>；但 <code>book_flight</code> 會真正產生訂單與扣款副作用，必須改為 <code>"always_require"</code>，確保每次執行前都由人類按下核准才能放行！</p>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式執行軌跡模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看「倫敦希斯洛飛歐洲溫暖城市」如何連續呼叫 3 支工具</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 查城市清單</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. 篩選歐洲並查空位</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. 查 LHR 出發航班</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. 輸出 TravelPlan 物件</button>
+    </div>
+    <div class="trace-panel active">
+      使用者問：「I want to fly from London Heathrow to somewhere warm in Europe.」<br>
+      Agent 先呼叫 <code>get_destinations()</code>，取得 <code>["Barcelona", "Paris", "Berlin", "Tokyo", "Sydney", "New York City"]</code>。
+    </div>
+    <div class="trace-panel">
+      LLM 過濾出歐洲城市（Barcelona、Paris、Berlin），並特別針對溫暖的 Barcelona 與鄰近的 Paris 呼叫 <code>check_availability()</code>，確認「Barcelona: Available - 3 spots left」。
+    </div>
+    <div class="trace-panel">
+      接著模型自己將 London Heathrow 對應到機場代碼 <code>LHR</code>、Barcelona 對應到 <code>BCN</code>，呼叫 <code>get_flight_info("LHR", "BCN")</code>，拿到：
+      <pre><code>BA 2042, Departs 08:30, Arrives 11:45, $350</code></pre>
+    </div>
+    <div class="trace-panel">
+      所有工具執行完畢後，模型依 <code>TravelPlan</code> Schema 輸出驗證通過的物件：
+      <pre><code>Barcelona: available - BA 2042, Departs 08:30, Arrives 11:45, $350 (~$350)</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把 Tool Use 模式對照到真實開發與交易系統！</strong><br>
+    • <strong>唯讀 Tool（<code>never_require</code>）</strong>：例如「查詢台股即時報價」、「讀取 MongoDB 歷史回測紀錄」、「取得技術指標 RSI」——這類工具盡量多開給 Agent 用，讓它有足夠的感測器。<br>
+    • <strong>寫入／執行 Tool（<code>always_require</code>）</strong>：例如「送出委託單」、「寫入正式資料庫」、「發送 LINE/Telegram 群組通知」——這類致動器必須強制人類覆核（Human-in-the-Loop），絕不允許自動放行。<br>
+    • <strong>資料庫安全</strong>：若讓 Agent 動態產生 SQL 查持股損益，連線字串務必使用僅有 <code>SELECT</code> 權限的唯讀帳號。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>Function Calling</strong>LLM 不直接回答，而是回傳「函式名＋JSON 參數」請程式代為執行的機制。</div>
+      <div class="term-card"><strong>approval_mode</strong>MAF 的工具核准開關：<code>never_require</code>（自動）vs. <code>always_require</code>（需人工點頭）。</div>
+      <div class="term-card"><strong>MCPStreamableHTTPTool</strong>透過 HTTP 掛載遠端 MCP 伺服器工具的 MAF 元件，免自己重寫工具。</div>
+      <div class="term-card"><strong>Code Interpreter</strong>Foundry 內建沙盒程式碼執行工具，適合讓 Agent 算數學或畫統計圖表。</div>
+      <div class="term-card"><strong>Read-Only Role (SELECT)</strong>防止 LLM 產生的 SQL 誤刪或被注入攻擊的最基本資料庫權限防線。</div>
+      <div class="term-card"><strong>ToolSet</strong>Foundry Agent Service 用來打包多支 FunctionTool 與內建工具的集合容器。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>撰寫 @tool 函式</strong></td>
+            <td>自動補齊 <code>Annotated</code> 型別標註、Docstring 與單元測試。</td>
+            <td>確認兩支以上工具的用途描述沒有重疊，並檢查查無資料時的預設回傳值。</td>
+          </tr>
+          <tr>
+            <td><strong>設定安全與核准</strong></td>
+            <td>加上參數驗證邏輯與唯讀 SQL 查詢封裝。</td>
+            <td>逐一審查每支工具的 <code>approval_mode</code>，任何寫入／下單／對外發訊工具必須設為 <code>always_require</code>。</td>
+          </tr>
+          <tr>
+            <td><strong>整合 MCP 遠端工具</strong></td>
+            <td>寫出 <code>async with MCPStreamableHTTPTool(...)</code> 連線樣板。</td>
+            <td>審查傳給遠端 MCP 伺服器的查詢是否會外洩機密個資或內部商業數據。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Microsoft Agent Framework (Python) 建立一個「SQLite 唯讀查詢 ＋ 安全核准」的財務助理 Agent：
+1. 定義 2 個 @tool：
+   - query_expenses(category: Annotated[str, "費用類別，例如 Food, Travel"])：使用唯讀模式 (mode=ro) 連接 SQLite，只允許 SELECT 查詢，approval_mode="never_require"。
+   - export_and_email_report(recipient: Annotated[str, "收件者 Email"])：屬於對外發送動作，必須設定 approval_mode="always_require"。
+2. 搭配 Pydantic BaseModel ExpenseReport(total_twd: int, items: list[str]) 使用 options={"response_format": ExpenseReport} 回傳結構化統計。
+3. 查無類別時回傳友善字串，不可拋出未處理的例外。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 在原生的 Function Calling 流程中，第一次呼叫 LLM API 會直接拿到最終答案嗎？</summary>
+      <div class="quiz-ans">不會！第一次呼叫只會拿到模型挑選的 <code>function_call</code>（函式名稱與參數 JSON）；必須由你的程式實際執行該函式，再把結果包成 <code>function_call_output</code> 進行第二次 API 呼叫，才會得到最終自然語言答案。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 為什麼「寄送正式 Email」或「刷卡訂機票」這類工具應該設定 <code>approval_mode="always_require"</code>？</summary>
+      <div class="quiz-ans">因為這類動作具有外部副作用且不可逆，設為 <code>always_require</code> 可確保每次工具執行前都必須經過人類確認核准，避免模型誤判造成損失。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 讓 Agent 動態產生 SQL 查詢公司資料庫時，最關鍵的安全防線是什麼？</summary>
+      <div class="quiz-ans">將應用程式連接資料庫的帳號權限嚴格限制為唯讀（僅允許 <code>SELECT</code>），並在安全隔離環境或專屬資料倉儲副本上執行，以防範 SQL Injection 或誤刪資料。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 如果想讓 Agent 直接使用外部現成的網頁搜尋工具而不自己寫爬蟲，課文介紹了哪個 MAF 類別？</summary>
+      <div class="quiz-ans"><code>MCPStreamableHTTPTool</code>！透過它連上支援 Model Context Protocol (MCP) 的遠端伺服器，框架就會自動載入伺服器公開的工具 Schema 供 Agent 呼叫。</div>
+    </details>
+  </div>
+</section>

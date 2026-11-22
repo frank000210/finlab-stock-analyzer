@@ -1,0 +1,448 @@
+<section class="sec" id="sec-digest">
+  <h3>📌 一、重點整理與架構鳥瞰（先看懂全局再讀課文）</h3>
+  <div class="one-liner">
+    單一 Agent 什麼都想管，最後只會變成又肥又難維護的「雜貨店」；<strong>多代理設計模式（Multi-Agent Design Pattern）</strong>把大任務拆給各懷絕技的專員協作，透過結構化流程接力與把關，讓系統更專業、好擴充也更耐錯。
+  </div>
+
+  <div class="analogy-card" style="margin-top:14px">
+    <strong>🎯 本課雙軌定位（看懂程式架構 ＋ 指揮 AI 工具實作）：</strong><br>
+    ① <strong>看懂底層程式邏輯</strong>：掌握何時該從單一 Agent 升級成多代理團隊、如何用 <code>WorkflowBuilder</code> 與 <code>add_edge()</code> 把多個專職 Agent 串成有向工作流，以及如何追蹤每個發言者（<code>author_name</code>）。<br>
+    ② <strong>精準指揮 AI 工具</strong>：請 Claude Code / Antigravity 實作多代理時，能清楚指定要採用「群聊（Group Chat）」、「接力轉交（Hand-off）」還是「協同過濾（Collaborative Filtering）」模式，並親自把關權限邊界與可視化稽核。
+  </div>
+
+  <div class="role-grid">
+    <div class="flow-step">
+      <span class="step-no">模式 1</span>
+      <div class="step-title">Group Chat 群聊協作</div>
+      <div class="step-desc">多個 Agent 在同一個聊天室討論、互相回應，適合腦力激盪或客服團隊會診。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">模式 2</span>
+      <div class="step-title">Hand-off 接力轉交</div>
+      <div class="step-desc">依照規則或工作流把任務交棒給下一位專員（如規劃師 → 禮賓師 → 預算審查員）。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">模式 3</span>
+      <div class="step-title">Collaborative Filtering 協同過濾</div>
+      <div class="step-desc">產業、技術面、基本面等不同專家各自給出專業意見，最後綜合成最佳推薦。</div>
+    </div>
+    <div class="flow-step">
+      <span class="step-no">關鍵底座</span>
+      <div class="step-title">Visibility 可視化與人工把關</div>
+      <div class="step-desc">透過日誌監控、互動圖譜與效能指標看清代理對話，必要時由人類介入拍板。</div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="panel ok">
+      <h4>✅ 什麼時候「最適合」採用多代理（Multi-Agent）？</h4>
+      <ul>
+        <li><strong>任務可拆解且需不同專業</strong>：例如旅遊規劃（行程、美食禮賓、預算把關）或股票分析（產業、技術面、基本面）。</li>
+        <li><strong>角色權限與稽核必須隔離</strong>：例如退款流程需要「詐欺檢查」「金流退款」「合規審查」各自獨立工具與審計軌跡。</li>
+        <li><strong>需要平行處理或模組化擴充</strong>：想在不改動現有代理的前提下，隨時外掛一位新的審查員進工作流。</li>
+      </ul>
+    </div>
+    <div class="panel warn">
+      <h4>⚠️ 什麼時候「不要」硬上多代理？</h4>
+      <ul>
+        <li><strong>單一代理就夠用</strong>：任務只靠一組清楚的指令與少數工具就能搞定，拆成多個代理反而增加延遲與除錯成本。</li>
+        <li><strong>只是請求量很大</strong>：每小時幾千次相同的簡單分類請求，該做的是水平擴展（Scaling），而不是硬拆多代理。</li>
+        <li><strong>缺乏互動可視化與終止條件</strong>：沒設好日誌追蹤與轉交規則，多個 Agent 很容易在群聊裡互相客套打轉、燒光 Token。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-original">
+  <h3>📖 二、原課程完整教材（Microsoft 官方原文繁體中文精譯）</h3>
+  <div class="orig-box">
+    <figure class="fig">
+      <a href="https://youtu.be/V6HpE9hZEx0?si=A7K44uMCqgvLQVCa" target="_blank" rel="noopener">
+        <img src="/ai-agents/images/08/lesson-8-thumbnail.webp" width="1280" height="720" alt="Multi-Agent Design 教學影片縮圖">
+      </a>
+      <figcaption>點擊上方圖片可觀看本課官方英文教學影片（YouTube：<a href="https://youtu.be/V6HpE9hZEx0?si=A7K44uMCqgvLQVCa" target="_blank" rel="noopener">Multi-Agent Design Patterns</a>）</figcaption>
+    </figure>
+
+    <p>一旦你開始開發涉及多個 Agent 的專案，就會需要考慮<strong>多代理設計模式（Multi-Agent Design Pattern）</strong>。不過，什麼時候該從單一 Agent 切換成多代理？它又能帶來哪些實質好處？往往不是一眼就能看穿的。</p>
+
+    <h4>課程簡介與學習目標</h4>
+    <p>本課將回答四個核心問題：<strong>多代理適合哪些應用場景？</strong>、<strong>相較於單一 Agent 身兼多職有哪些優勢？</strong>、<strong>實作多代理設計模式的核心組件是什麼？</strong>，以及<strong>如何看清多個 Agent 之間的互動狀況？</strong>學完本課後，你應該能夠：</p>
+    <ul>
+      <li>辨識適合導入多代理系統的真實場景。</li>
+      <li>理解多代理系統相對於單一全能代理的優勢。</li>
+      <li>掌握實作多代理設計模式所需的基礎建築積木。</li>
+    </ul>
+    <blockquote><strong>全局觀</strong>：多代理（Multi-Agents）是一種讓多個各自獨立的 Agent 彼此協作、共同達成目標的設計模式，廣泛應用於機器人、自主系統與分散式運算領域。</blockquote>
+
+    <h4>多代理系統的適用場景</h4>
+    <ul>
+      <li><strong>龐大工作負載（Large workloads）</strong>：把大型任務拆成小塊，分派給不同 Agent 平行處理以加速完成（例如大型資料處理管線）。</li>
+      <li><strong>複雜任務（Complex tasks）</strong>：將複雜問題拆解成子任務，交給專精特定面向的代理處理。例如自動駕駛系統中，分別由不同代理負責導航、障礙物偵測與車間通訊。</li>
+      <li><strong>跨領域多元專業（Diverse expertise）</strong>：不同 Agent 各自擁有不同專業知識，合起來比單一通才更有效率。例如醫療照護領域中，分別由診斷、治療計畫與病患監護代理各司其職。</li>
+    </ul>
+
+    <h4>為什麼選多代理，而不是一個「全能單一代理」？</h4>
+    <p>簡單任務用單一 Agent 就很好用，但在複雜情境下，多代理系統有三大壓倒性優勢：</p>
+    <ul>
+      <li><strong>專業分工（Specialization）</strong>：每個 Agent 只專注於一項任務。單一通才代理面對複雜問題時容易混淆，甚至做出自己不擅長的決策。</li>
+      <li><strong>可擴充性（Scalability）</strong>：需要新能力時，只要再加入新的專屬 Agent 即可，不必把所有規則與工具硬塞進同一個代理裡。</li>
+      <li><strong>容錯能力（Fault Tolerance）</strong>：即使其中一個 Agent 出錯或失效，其他 Agent 仍能維持系統運作，提升整體可靠度。</li>
+    </ul>
+    <p>以「幫使用者訂一趟旅遊」為例：單一代理必須同時包辦找機票、訂飯店、租車，工具越多越像難維護的巨石系統；多代理系統則像「連鎖加盟旅遊集團」對比「夫妻小店」，把找機票、訂飯店、租車拆給三位專員，模組化且容易擴充。</p>
+
+    <h4>實作多代理設計模式的六大組件</h4>
+    <p>延續旅遊訂購的例子，要打造一套可運作的多代理系統，你必須事先設計好以下六個環節：</p>
+    <ul>
+      <li><strong>代理間通訊（Agent Communication）</strong>：機票、飯店、租車代理必須交換使用者的日期、偏好與限制條件。你要決定「誰跟誰分享資訊、用什麼協定分享」。</li>
+      <li><strong>協調機制（Coordination Mechanisms）</strong>：例如使用者偏好「離機場近的飯店」，而限制是「只有機場才有租車點」，飯店代理就必須與租車代理協調動作，確保條件同時滿足。</li>
+      <li><strong>代理內部架構（Agent Architecture）</strong>：每個代理內部如何做決策與從互動中學習（例如機票代理根據過去偏好調整推薦）。</li>
+      <li><strong>互動可視化（Visibility into Multi-Agent Interactions）</strong>：透過日誌、監控、視覺化圖表與效能指標，看清代理之間到底聊了什麼、做了什麼。</li>
+      <li><strong>多代理架構模式（Multi-Agent Patterns）</strong>：選擇最適合場景的編排架構，例如集中式（Centralized）、去中心化（Decentralized）或混合式。</li>
+      <li><strong>人類把關（Human in the loop）</strong>：明確指示 Agent 何時該停下來詢問人類（例如找不到符合預算的飯店，或正式刷卡訂房前需要使用者確認）。</li>
+    </ul>
+
+    <h4>多代理互動的可視化與監控</h4>
+    <p>多代理系統一旦跑起來，沒有可視化就無法除錯與最佳化。想像一個旅遊儀表板，能即時顯示每個代理的狀態、使用者條件，以及機票／飯店／租車代理各自的推薦結果。實務上需要三類工具：</p>
+    <ul>
+      <li><strong>日誌與監控工具（Logging and Monitoring）</strong>：記錄每一個動作是由哪個 Agent 在什麼時間執行、採取了什麼動作、結果為何。</li>
+      <li><strong>視覺化工具（Visualization Tools）</strong>：用節點與連線圖呈現資訊在各個 Agent 之間的流動，一眼找出瓶頸或無效迴圈。</li>
+      <li><strong>效能指標（Performance Metrics）</strong>：追蹤任務完成時間、單位時間處理量，以及代理推薦的準確率。</li>
+    </ul>
+
+    <h4>三大實戰多代理設計模式</h4>
+    <p><strong>1. 群聊模式（Group chat）</strong><br>
+    適合團隊協作、客服支援或社群互動場景。每個 Agent 在群聊中代表一個角色，透過訊息協定收發並回應彼此的訊息；可採用中央伺服器統一路由的集中式架構，或代理直接點對點交換的去中心化架構。</p>
+    <figure class="fig">
+      <img src="/ai-agents/images/08/multi-agent-group-chat.png" width="1920" height="1080" loading="lazy" alt="Group chat 多代理群聊模式圖解">
+      <figcaption>圖解：Group Chat 模式——多個代理在同一群聊空間中互相溝通、回應與協作。</figcaption>
+    </figure>
+
+    <p><strong>2. 接力轉交模式（Hand-off）</strong><br>
+    適合客服分流、任務管理與工作流自動化。每個 Agent 代表流程中的一個步驟或專責角色，依據事先定義好的規則或狀態，把任務接棒轉交給下一位 Agent。</p>
+    <figure class="fig">
+      <img src="/ai-agents/images/08/multi-agent-hand-off.png" width="1920" height="1080" loading="lazy" alt="Hand-off 多代理接力轉交模式圖解">
+      <figcaption>圖解：Hand-off 模式——代理依照流程規則將任務依序轉交給下一位專責代理。</figcaption>
+    </figure>
+
+    <p><strong>3. 協同過濾／推薦模式（Collaborative filtering）</strong><br>
+    適合需要集結多方專業知識給出綜合建議的場景。例如使用者想問「現在該買哪支股票？」時，可以由三位專家代理協作：<br>
+    • <strong>產業專家（Industry expert）</strong>：熟悉特定產業趨勢。<br>
+    • <strong>技術分析師（Technical analysis）</strong>：專精價格型態與技術指標。<br>
+    • <strong>基本面分析師（Fundamental analysis）</strong>：專精財報與估值。<br>
+    三方意見彙整後，就能產出比單一代理更周全的投資建議。</p>
+    <figure class="fig">
+      <img src="/ai-agents/images/08/multi-agent-filtering.png" width="1920" height="1080" loading="lazy" alt="Collaborative filtering 多代理協同推薦模式圖解">
+      <figcaption>圖解：Collaborative Filtering 模式——不同領域的專家代理各自分析後共同產出綜合建議。</figcaption>
+    </figure>
+
+    <h4>實戰情境拆解：客戶退貨退款流程（Refund Process）</h4>
+    <p>在設計企業級多代理系統時，一個很實用的思考方式是把代理拆成「<strong>流程專屬代理</strong>」與「<strong>跨部門通用代理</strong>」兩群：</p>
+    <div class="table-wrap">
+      <table class="course-table">
+        <thead>
+          <tr><th>代理分類</th><th>建議拆出的代理角色與職責</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>退款流程專屬代理</strong><br>（Specific to refund）</td>
+            <td>
+              • <strong>Customer agent</strong>：代表客戶發起退款申請。<br>
+              • <strong>Seller agent</strong>：代表賣家處理退貨審核。<br>
+              • <strong>Payment agent</strong>：執行金流刷退作業。<br>
+              • <strong>Resolution agent</strong>：處理退款過程中的爭議或異常。<br>
+              • <strong>Compliance agent</strong>：確保整個退款符合法規與公司政策。
+            </td>
+          </tr>
+          <tr>
+            <td><strong>跨業務通用代理</strong><br>（General agents）</td>
+            <td>
+              • <strong>Shipping agent</strong>（物流退件與一般出貨共用）、<strong>Feedback agent</strong>（蒐集回饋）、<strong>Escalation agent</strong>（問題升級至高階客服）、<strong>Notification agent</strong>（各階段通知）、<strong>Analytics / Audit / Reporting agent</strong>（數據分析、稽核與報表）、<strong>Knowledge agent</strong>（維護知識庫）、<strong>Security / Quality agent</strong>（資安與品質把關）。
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h4>課後設計練習與官方知識測驗</h4>
+    <p><strong>練習題</strong>：請為「客戶支援（Customer Support）流程」設計一套多代理系統，列出參與的專屬代理與通用代理、各自職責及互動方式（提示：你需要的代理數量通常比直覺想的還要多！可參考官方 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/08-multi-agent/solution/solution.md" target="_blank" rel="noopener">Solution.md</a>）。</p>
+    <ul>
+      <li><strong>官方測驗 Q1</strong>：哪種情境最適合多代理系統？👉 <strong>A2</strong>：退款流程需要獨立的詐欺檢查、金流與合規角色，各自擁有不同工具且結果需協調。</li>
+      <li><strong>官方測驗 Q2</strong>：何時單一代理通常是較好的選擇？👉 <strong>A1</strong>：任務只需一組指令與工具就能處理，不需要專家轉交時（工具多不代表一定要拆多代理）。</li>
+    </ul>
+
+    <h4>原課程延伸資源與程式範例（GitHub 原始檔案對照）</h4>
+    <ul>
+      <li><strong>雙語程式碼原檔</strong>：🐍 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/08-multi-agent/code_samples/08-python-agent-framework.ipynb" target="_blank" rel="noopener">Python Notebook（WorkflowBuilder 循序工作流）</a> ／ 🔷 <a href="https://github.com/microsoft/ai-agents-for-beginners/blob/main/08-multi-agent/code_samples/08-dotnet-agent-framework.md" target="_blank" rel="noopener">.NET（C#）範例說明</a>。</li>
+      <li><strong>進階 Workflows 範例集</strong>：<a href="https://github.com/microsoft/ai-agents-for-beginners/tree/main/08-multi-agent/code_samples/workflows-agent-framework" target="_blank" rel="noopener">workflows-agent-framework</a>（涵蓋 Basic、Sequential、Concurrent 平行與 Conditional 條件分支工作流）。</li>
+      <li><strong>官方社群</strong>：<a href="https://discord.com/invite/ATgtXmAS5D" target="_blank" rel="noopener">Microsoft Foundry Discord</a> ／ <a href="https://learn.microsoft.com/azure/ai-services/agents/overview" target="_blank" rel="noopener">Microsoft Agent Framework 官方文件</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="sec-code">
+  <h3>💻 三、程式碼實戰拆解（完整可執行 Python 原碼 × 白話翻譯）</h3>
+  <p class="muted">以下完整整理自官方教材 <code>08-python-agent-framework.ipynb</code>。展示如何建立專職代理、用 <code>WorkflowBuilder</code> 接力串流輸出，以及如何零痛擴充第三位預算審查代理。</p>
+
+  <div class="code-pair">
+    <pre><code>import logging
+logging.getLogger("agent_framework.foundry").setLevel(logging.ERROR)
+
+# 安裝套件：
+# pip install agent-framework azure-ai-projects azure-identity python-dotenv --quiet
+
+import os
+import asyncio
+import dotenv
+
+from agent_framework import AgentResponseUpdate, WorkflowBuilder
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import DefaultAzureCredential
+
+dotenv.load_dotenv()
+
+endpoint = os.getenv("AZURE_AI_PROJECT_ENDPOINT")
+deployment_name = os.getenv("AZURE_AI_MODEL_DEPLOYMENT_NAME")
+
+missing = [k for k, v in [
+    ("AZURE_AI_PROJECT_ENDPOINT", endpoint),
+    ("AZURE_AI_MODEL_DEPLOYMENT_NAME", deployment_name),
+] if not v]
+
+if missing:
+    raise ValueError(
+        f"Missing required environment variables: {', '.join(missing)}. "
+        "Please set them as environment variables (e.g., in your .env file or shell environment)."
+    )</code></pre>
+    <div class="code-explain">
+      <h4>步驟 0｜環境前置與變數檢查（Setup）</h4>
+      <p>載入工作流核心類別 <code>WorkflowBuilder</code> 與串流更新型別 <code>AgentResponseUpdate</code>，並檢查必要的 Azure Foundry 環境變數是否齊備。</p>
+      <ul>
+        <li><strong><code>DefaultAzureCredential()</code></strong>：自動依序嘗試環境變數、VS Code 或 Azure CLI 登入憑證。</li>
+        <li><strong>防呆檢查</strong>：缺漏變數時在程式一開頭就立刻拋出明確的 <code>ValueError</code>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>client = FoundryChatClient(
+    project_endpoint=endpoint,
+    model=deployment_name,
+    credential=DefaultAzureCredential()
+)
+
+planner_agent = client.as_agent(
+    name="TravelPlanner",
+    instructions=(
+        "You are a travel planning specialist. Create detailed trip itineraries "
+        "based on the traveler's preferences. Include daily schedules, "
+        "must-see attractions, and logistical tips."
+    ),
+)
+
+concierge_agent = client.as_agent(
+    name="TravelConcierge",
+    instructions=(
+        "You are a travel concierge who reviews and enhances trip plans. "
+        "Review the plan for completeness, add local insider tips, "
+        "suggest restaurants, and identify potential issues. "
+        "Provide your feedback in a constructive format."
+    ),
+)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 1｜建立兩位各司其職的專員 Agent</h4>
+      <p>共用同一個 <code>FoundryChatClient</code> 連線，透過不同的 <code>name</code> 與 <code>instructions</code> 定義出兩個完全專注於單一角色的代理：</p>
+      <ul>
+        <li><strong><code>TravelPlanner</code>（行程規劃師）</strong>：專心排出每日行程、必去景點與交通動線。</li>
+        <li><strong><code>TravelConcierge</code>（旅遊禮賓師）</strong>：專門挑毛病、補上在地美食與私房建議，不做重複排程。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="code-pair">
+    <pre><code>workflow = (
+    WorkflowBuilder(start_executor=planner_agent)
+    .add_edge(planner_agent, concierge_agent)
+    .build()
+)
+
+last_author = None
+events = workflow.run(
+    "Plan a 5-day trip to Paris for a food-loving couple on a $3000 budget.",
+    stream=True,
+)
+
+async for event in events:
+    if event.type == "output" and isinstance(event.data, AgentResponseUpdate):
+        update = event.data
+        author = update.author_name
+        if author != last_author:
+            if last_author is not None:
+                print()
+            print(f"\n{'='*50}")
+            print(f"🤖 {author}:")
+            print(f"{'='*50}")
+            last_author = author
+        print(update.text, end="", flush=True)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 2｜用 WorkflowBuilder 接力串流輸出</h4>
+      <p><code>WorkflowBuilder</code> 把多個 Agent 接成有向圖（Directed Graph）：從 <code>start_executor=planner_agent</code> 起跑，再由 <code>add_edge</code> 把輸出交棒給 <code>concierge_agent</code>。</p>
+      <ul>
+        <li><strong>追蹤發言者（<code>author != last_author</code>）</strong>：當事件串流切換到下一位 Agent 時，自動印出分隔線與 <code>🤖 代理名稱</code>，讓團隊協作過程一目了然。</li>
+      </ul>
+      <pre style="margin-top:8px;font-size:12px"><code># 模擬終端機輸出：
+==================================================
+🤖 TravelPlanner:
+==================================================
+Day 1: Arrive in Paris, check into Le Marais...
+==================================================
+🤖 TravelConcierge:
+==================================================
+Great itinerary! Insider tip: book Septime 3 weeks ahead...</code></pre>
+    </div>
+  </div>
+
+  <div class="trace-sim" aria-label="互動式多代理工作流模擬器">
+    <strong>🔎 互動式執行軌跡模擬器：點按步驟看 <code>TravelPlanner → TravelConcierge → BudgetReviewer</code> 如何接力</strong>
+    <div class="trace-tabs" role="tablist" style="margin-top:10px">
+      <button type="button" class="trace-tab active" role="tab" aria-selected="true">1. 啟動工作流</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">2. TravelPlanner 出草稿</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">3. TravelConcierge 補強</button>
+      <button type="button" class="trace-tab" role="tab" aria-selected="false">4. BudgetReviewer 把關</button>
+    </div>
+    <div class="trace-panel active">
+      使用者輸入：「Plan a 5-day trip to Paris for a food-loving couple on a $3000 budget.」<br>
+      <code>WorkflowBuilder</code> 依據 <code>start_executor</code>，先將任務送給 <code>TravelPlanner</code> 開始執行。
+    </div>
+    <div class="trace-panel">
+      <code>TravelPlanner</code> 產出 5 天巴黎行程表（包含羅浮宮、瑪黑區散步、左岸咖啡廳）。串流事件標記 <code>author_name="TravelPlanner"</code>，結束後框架沿著 <code>add_edge</code> 自動把對話脈絡交給下一棒。
+    </div>
+    <div class="trace-panel">
+      <code>TravelConcierge</code> 讀到前一位的行程草稿，補充在地美食建議（例如：避開觀光客地雷店、改訂預約制小酒館），此時 <code>author_name</code> 切換為 <code>"TravelConcierge"</code>。
+    </div>
+    <div class="trace-panel">
+      擴充後的最後一棒 <code>BudgetReviewer</code> 接手，逐項估算機票、住宿與餐飲花費，發現高級餐廳可能讓總價超出 <strong>$3,000 預算</strong>，立刻標記警示並提供平價替代方案！
+    </div>
+  </div>
+
+  <div class="code-pair" style="margin-top:16px">
+    <pre><code>budget_agent = client.as_agent(
+    name="BudgetReviewer",
+    instructions=(
+        "You are a budget-conscious travel advisor. Review the proposed trip plan "
+        "and concierge enhancements against the traveler's stated budget. "
+        "Estimate costs for flights, hotels, meals, and activities. Flag anything "
+        "that risks exceeding the budget and suggest cost-saving alternatives "
+        "while preserving the trip's quality."
+    ),
+)
+
+extended_workflow = (
+    WorkflowBuilder(start_executor=planner_agent)
+    .add_edge(planner_agent, concierge_agent)
+    .add_edge(concierge_agent, budget_agent)
+    .build()
+)
+
+last_author = None
+events = extended_workflow.run(
+    "Plan a 5-day trip to Paris for a food-loving couple on a $3000 budget.",
+    stream=True,
+)
+async for event in events:
+    if event.type == "output" and isinstance(event.data, AgentResponseUpdate):
+        update = event.data
+        author = update.author_name
+        if author != last_author:
+            if last_author is not None:
+                print()
+            print(f"\n{'='*50}")
+            print(f"🤖 {author}:")
+            print(f"{'='*50}")
+            last_author = author
+        print(update.text, end="", flush=True)</code></pre>
+    <div class="code-explain">
+      <h4>步驟 3｜零痛擴充第三位預算審查員（BudgetReviewer）</h4>
+      <p>這就是模組化的威力：完全不用修改 <code>TravelPlanner</code> 或 <code>TravelConcierge</code> 的任何一行指令，只要新增一個 <code>budget_agent</code> 並多加一條 <code>.add_edge(concierge_agent, budget_agent)</code>，就完成「規劃 → 禮賓補強 → 預算審查」三段式管線！</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="sec-extra">
+  <h3>📚 四、補充資料、雙軌實戰與隨堂自檢</h3>
+
+  <div class="analogy-card">
+    <strong>🏗️ 補充資料 A｜把課本概念對照到我們的 Frank 入口團隊！</strong><br>
+    你現在操作的 <strong>Frank 入口團隊</strong>正是標準的多代理設計模式實踐：<br>
+    • <strong>Hand-off 接力模式</strong>：工頭（Foreman）拆解任務 → 派給門面管家寫課文 → 回報工頭驗收 → 再交給部署流程。<br>
+    • <strong>Collaborative Filtering 協同過濾（選股對照）</strong>：課本舉的「產業專家 ＋ 技術分析師 ＋ 基本面分析師」三方會診，正好對應我們台股分析站的多維度選股架構。<br>
+    • <strong>流程專屬 vs. 通用代理</strong>：個股分析師、晨興小編屬於特定領域專屬代理；門面管家與知識庫管家則偏向跨專案共用的基礎設施代理。
+  </div>
+
+  <div style="margin-top:14px">
+    <strong>🔑 補充資料 B｜Vibe Coder 必背 6 個精準術語（對 AI 下指令更好用）</strong>
+    <div class="term-grid">
+      <div class="term-card"><strong>WorkflowBuilder</strong>MAF 用來將多個 Agent 串接成有向執行圖的建構器。</div>
+      <div class="term-card"><strong>Hand-off Pattern</strong>接力轉交模式：依規則或順序將任務交棒給下一位專員。</div>
+      <div class="term-card"><strong>Group Chat Pattern</strong>群聊模式：多個代理在共用頻道討論並回應彼此。</div>
+      <div class="term-card"><strong>Collaborative Filtering</strong>協同過濾／會診模式：多領域專家各自分析後彙整建議。</div>
+      <div class="term-card"><strong>author_name</strong>串流輸出時用來辨識「目前是哪個 Agent 在講話」的欄位。</div>
+      <div class="term-card"><strong>Interaction Visibility</strong>互動可視化：透過日誌、流程圖與指標監控代理間的對話。</div>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>🤝 補充資料 C｜雙軌實戰：AI 工具代勞 vs. 人類拍板把關</strong>
+    <div class="table-wrap" style="margin-top:8px">
+      <table class="course-table">
+        <thead>
+          <tr><th>任務環節</th><th>🤖 可交給 Claude Code / Antigravity 代勞</th><th>🧠 人類（你）必須親自拍板審查</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>決定要不要拆多代理</strong></td>
+            <td>整理單一代理與多代理的程式碼結構差異。</td>
+            <td>拍板「角色權限、工具與指令是否真的需要隔離」，避免過度拆細。</td>
+          </tr>
+          <tr>
+            <td><strong>撰寫工作流接線</strong></td>
+            <td>寫出 <code>WorkflowBuilder</code>、<code>add_edge</code> 與 <code>author_name</code> 串流列印迴圈。</td>
+            <td>確認交棒順序合理，且敏感動作（如付款、發信）有安插 Human-in-the-loop。</td>
+          </tr>
+          <tr>
+            <td><strong>設計通用與專屬代理</strong></td>
+            <td>依據流程草擬各代理的 <code>instructions</code> 樣板。</td>
+            <td>檢查每個代理的職責邊界是否清楚、會不會互相搶工作或漏接條件。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin:8px 0 6px"><strong>📋 可直接複製給 Claude Code / Antigravity 的規格 Prompt 範本：</strong></p>
+    <pre><code>請幫我用 Microsoft Agent Framework (Python) 的 WorkflowBuilder 建立一個「台股研究三段式多代理工作流」：
+1. 建立三個專責 Agent：
+   - FundamentalAgent（基本面）：檢視營收、毛利率與本益比。
+   - TechnicalAgent（技術面）：檢視均線排列、量價與支撐壓力。
+   - RiskReviewer（風控審查）：檢查停損空間、部位上限與潛在風險，輸出最終結論。
+2. 用 WorkflowBuilder().add_edge(...) 依序串接：FundamentalAgent -> TechnicalAgent -> RiskReviewer。
+3. 以 stream=True 執行，並在切換 author_name 時印出清晰的代理分隔標題與錯誤/環境變數檢查。</code></pre>
+  </div>
+
+  <div style="margin-top:16px">
+    <strong>📝 隨堂自檢（4 題，點開看解答）</strong>
+    <details class="quiz-item" style="margin-top:8px">
+      <summary>Q1. 如果一個系統每小時會收到 5,000 次「相同的簡單文字分類請求」，應該改成多代理架構嗎？</summary>
+      <div class="quiz-ans">不需要！單純請求量大屬於水平擴展（Scaling）與併發處理的問題，並不需要拆成多個不同專業的 Agent；單一輕量分類器或腳本反而更快更省錢。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q2. 在本課 Python 範例中，想在兩位代理之間加進第三位「預算審查員」，需要重寫前兩位的程式碼嗎？</summary>
+      <div class="quiz-ans">完全不用！只需新建一個 <code>BudgetReviewer</code> 代理，並在 <code>WorkflowBuilder</code> 中補上一條 <code>.add_edge(concierge_agent, budget_agent)</code> 即可模組化擴充。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q3. 什麼時候該用「Group Chat（群聊）」、什麼時候該用「Hand-off（接力轉交）」？</summary>
+      <div class="quiz-ans">需要多方反覆討論、腦力激盪或動態互評時用 <strong>Group Chat</strong>；步驟與責任邊界明確、像生產線一樣一棒接一棒（例如規劃 → 審核 → 付款）時用 <strong>Hand-off</strong>。</div>
+    </details>
+    <details class="quiz-item">
+      <summary>Q4. 為什麼多代理系統特別強調「Interaction Visibility（互動可視化）」？</summary>
+      <div class="quiz-ans">因為多個 Agent 之間會互相傳遞訊息與交棒，如果沒有記錄 <code>author_name</code>、執行時間與決策軌跡，一旦結果出錯或無限互踢皮球，開發者根本無從除錯與最佳化。</div>
+    </details>
+  </div>
+</section>
