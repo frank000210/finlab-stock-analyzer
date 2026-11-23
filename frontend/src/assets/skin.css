@@ -121,12 +121,18 @@ html[data-rough="off"] .btn::before { filter: none; }
 thead { border-bottom: 1.5px solid var(--ink-2); }
 
 /* 左側選單：像資料夾側邊，右邊一條虛線 */
-#app-root .app-sidebar { border-right: 2px dashed var(--border-color); }
-#app-root .sidebar-header, #app-root .sidebar-footer { border-color: var(--border-color); }
-#app-root .nav-item.router-link-active {
+#app-root .app-sidebar,
+#app-root .course-sidebar { border-right: 2px dashed var(--border-color); }
+#app-root .sidebar-header,
+#app-root .sidebar-footer,
+#app-root .course-footer { border-color: var(--border-color); }
+#app-root .nav-item.router-link-active,
+#app-root .course-nav-item.active,
+#app-root .course-nav-item.router-link-active {
   background: linear-gradient(transparent 12%, var(--mark) 12%); color: var(--text-primary); font-weight: 700;
 }
-#app-root .nav-group-title { color: var(--heading); font-family: var(--font-kai); font-weight: 700; letter-spacing: 0.06em; text-transform: none; font-size: 0.78rem; }
+#app-root .nav-group-title,
+#app-root .stage-heading { color: var(--heading); font-family: var(--font-kai); font-weight: 700; letter-spacing: 0.06em; text-transform: none; font-size: 0.78rem; }
 
 *:focus-visible { outline: 2.5px solid var(--accent-blue); outline-offset: 2px; }
 

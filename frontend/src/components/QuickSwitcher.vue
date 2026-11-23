@@ -53,7 +53,7 @@ const inputEl = ref(null)
 const stockHits = ref([])
 let debounceTimer = null
 
-// Y9 + T-026：頁面捷徑（含常用別名，補齊 /learn、/kb-qa、/feedback 等全部靜態路由）
+// Y9 + T-026：頁面捷徑（含常用別名，補齊 /kb-qa、/feedback 等全部站內路由；公開教學已獨立側欄）
 const PAGES = [
   { icon: '⭐', title: '首頁', sub: '/', to: '/', alias: 'home 首頁 最近瀏覽' },
   { icon: '🎯', title: '決策面板', sub: '/decision', to: '/decision', alias: 'decision 決策' },
@@ -80,7 +80,6 @@ const PAGES = [
   { icon: '🎲', title: '風險模擬', sub: '/monte-carlo', to: '/monte-carlo', alias: 'monte carlo 蒙地卡羅 破產 模擬' },
   { icon: '🔔', title: '價格警報', sub: '/price-alerts', to: '/price-alerts', alias: 'price alerts 警報 提醒' },
   { icon: '🚀', title: '新手上路', sub: '/guide', to: '/guide', alias: 'guide 導覽 教學' },
-  { icon: '🎓', title: '學習中心', sub: '/learn', to: '/learn', alias: 'learn 學習中心 課程 教學 claude' },
   { icon: '📰', title: '資料爬蟲與新聞檢查', sub: '/data-agent', to: '/data-agent', alias: 'data agent 爬蟲 新聞檢查' },
   { icon: '🧩', title: '信號規則編輯器', sub: '/signal-rules', to: '/signal-rules', alias: 'signal rules 規則編輯器' },
   { icon: '⚙️', title: '設定', sub: '/settings', to: '/settings', alias: 'settings 設定' },

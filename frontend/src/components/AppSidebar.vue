@@ -191,7 +191,7 @@ import {
   Gauge, ScanSearch, Search, Shield, Flame, AlertTriangle,
   Calculator, BookOpen, Dices, Bell, Rocket, Newspaper, Puzzle,
   Settings, Wrench, Brain, Lightbulb, Diamond,
-  ChevronLeft, ChevronRight, ChevronDown, Key, GraduationCap, Layers, CalendarClock,
+  ChevronLeft, ChevronRight, ChevronDown, Key, Layers, CalendarClock,
   Pin, PinOff,
 } from 'lucide-vue-next'
 
@@ -350,10 +350,9 @@ const navGroups = [
   {
     id: 'other',
     title: '其他',
-    matchPaths: ['/guide', '/learn', '/data-agent', '/signal-rules', '/settings', '/admin', '/kb-qa', '/feedback'],
+    matchPaths: ['/guide', '/data-agent', '/signal-rules', '/settings', '/admin', '/kb-qa', '/feedback'],
     items: [
       { key: 'guide', icon: Rocket, label: '新手上路', to: () => '/guide' },
-      { key: 'learn', icon: GraduationCap, label: '學習中心', to: () => '/learn' },
       { key: 'data-agent', icon: Newspaper, label: '資料爬蟲與新聞檢查', to: () => '/data-agent' },
       { key: 'signal-rules', icon: Puzzle, label: '信號規則編輯器', to: () => '/signal-rules' },
       { key: 'settings', icon: Settings, label: '設定', to: () => '/settings' },

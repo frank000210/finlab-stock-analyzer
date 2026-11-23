@@ -26,40 +26,6 @@
     </section>
 
     <div class="bg-layout">
-      <nav class="bg-toc" :class="{ open: tocOpen }" aria-label="本頁章節" data-testid="toc">
-        <button class="toc-toggle" type="button" :aria-expanded="tocOpen" @click="tocOpen = !tocOpen">
-          章節與進度
-          <ChevronDown :size="16" class="toc-chev" aria-hidden="true" />
-        </button>
-        <div class="toc-body">
-          <div class="toc-progress" data-testid="overall-progress">
-            <div class="toc-progress-text">
-              <span>我的進度</span>
-              <b>{{ overall.done }} / {{ overall.total }}</b>
-            </div>
-            <div class="bar" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="overall.pct">
-              <i :style="{ width: overall.pct + '%' }"></i>
-            </div>
-            <button v-if="overall.done" class="link-btn" type="button" data-testid="reset-progress" @click="resetProgress">清除勾選</button>
-          </div>
-          <ol class="toc-list">
-            <li v-for="(c, i) in CHAPTERS" :key="c.id">
-              <a
-                :href="'#' + c.id"
-                data-testid="toc-link"
-                :class="{ active: activeId === c.id }"
-                :aria-current="activeId === c.id ? 'true' : undefined"
-                @click.prevent="goTo(c.id)"
-              >
-                <span class="toc-no">{{ i + 1 }}</span>
-                <span class="toc-title">{{ c.title }}</span>
-                <span v-if="c.track" class="toc-prog">{{ chapterProgress[c.id].done }}/{{ chapterProgress[c.id].total }}</span>
-              </a>
-            </li>
-          </ol>
-        </div>
-      </nav>
-
       <div class="bg-main">
         <!-- 1 全貌 -->
         <section id="overview" class="chapter" aria-labelledby="overview-h">
@@ -263,10 +229,10 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  Bot, ChevronDown, ClipboardCheck, ExternalLink, GitBranch, Globe, Info,
+  Bot, ClipboardCheck, ExternalLink, GitBranch, Globe, Info,
   Lightbulb, Printer, Server, TriangleAlert, User,
 } from 'lucide-vue-next'
 import GuideFigure from '../components/guide/GuideFigure.vue'
@@ -276,63 +242,16 @@ import {
   AFTER, CHAPTERS, CHECKLIST, CYCLE, FAQ, FIGURES, FLOW, GITHUB, HOSTING, LINKS, META,
   OUR_SETUP, QUICK, ROLES, SOURCES, WORDS,
 } from '../lib/buildGuideContent.js'
+import { useBuildGuideStore } from '../stores/buildGuide.js'
 
 const ICONS = { Lightbulb, Bot, GitBranch, ClipboardCheck, Server, Globe }
 
 const route = useRoute()
 const router = useRouter()
+const buildGuide = useBuildGuideStore()
+const { isDone, toggle } = buildGuide
 
-// ── 完成進度：只存在這台瀏覽器（localStorage 取不到時，頁面照常運作、只是不記得）──
-const DONE_KEY = 'finlab.buildGuide.done'
-const TRACKED = {
-  github: GITHUB.steps.map(s => s.id),
-  hosting: HOSTING.steps.map(s => s.id),
-  faq: CHECKLIST.map(c => c.id),
-}
-const KNOWN_IDS = new Set(Object.values(TRACKED).flat())
-
-function loadDone() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(DONE_KEY) || '[]')
-    return Array.isArray(raw) ? raw.filter(id => KNOWN_IDS.has(id)) : []
-  } catch {
-    return []
-  }
-}
-function saveDone() {
-  try { localStorage.setItem(DONE_KEY, JSON.stringify([...doneSet.value])) } catch { /* 無痕或被封鎖時不記就好 */ }
-}
-
-const doneSet = ref(new Set(loadDone()))
-const isDone = id => doneSet.value.has(id)
-
-function toggle(id) {
-  const next = new Set(doneSet.value)
-  if (next.has(id)) next.delete(id)
-  else next.add(id)
-  doneSet.value = next
-  saveDone()
-}
-function resetProgress() {
-  doneSet.value = new Set()
-  saveDone()
-}
-
-const chapterProgress = computed(() => Object.fromEntries(
-  Object.entries(TRACKED).map(([k, ids]) => [k, { done: ids.filter(isDone).length, total: ids.length }]),
-))
-const overall = computed(() => {
-  let done = 0
-  let total = 0
-  for (const p of Object.values(chapterProgress.value)) { done += p.done; total += p.total }
-  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 }
-})
-
-// ── 章節導覽 ──────────────────────────────────────────
-const activeId = ref(CHAPTERS[0].id)
-const tocOpen = ref(false)
-
-// 最近一次捲去的章節：點目錄時我們自己會改網址 #，這時 watch 不必再捲一次
+// ── 章節導覽（狀態與左側 CourseSidebar 同步） ───────────────
 let lastTarget = ''
 
 function goTo(id) {
@@ -341,10 +260,13 @@ function goTo(id) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   lastTarget = id
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-  activeId.value = id
-  tocOpen.value = false
+  buildGuide.setActiveId(id)
   router.replace({ hash: '#' + id }).catch(() => {})
 }
+
+watch(() => buildGuide.scrollRequest.seq, () => {
+  if (buildGuide.scrollRequest.id) goTo(buildGuide.scrollRequest.id)
+})
 
 // 網址的 #章節 被改掉（手動改網址、瀏覽器上一頁）而不是點目錄時，也要捲到該章。
 // 用立即捲動：它會中斷還在進行的平滑捲動，不會被舊動畫拉回原處。
@@ -353,7 +275,7 @@ watch(() => route.hash, (h) => {
   if (!id || id === lastTarget || !CHAPTERS.some(c => c.id === id)) return
   lastTarget = id
   document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' })
-  activeId.value = id
+  buildGuide.setActiveId(id)
 })
 
 let observer = null
@@ -363,7 +285,7 @@ function watchChapters() {
     const hit = entries
       .filter(e => e.isIntersecting)
       .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-    if (hit) activeId.value = hit.target.id
+    if (hit) buildGuide.setActiveId(hit.target.id)
   }, { rootMargin: '-10% 0px -70% 0px' })
   document.querySelectorAll('.bg-main > section[id]').forEach(el => observer.observe(el))
 }
@@ -389,7 +311,9 @@ function restoreAfterPrint() {
 function printPage() { window.print() }
 
 onMounted(async () => {
-  document.title = '建站教學｜FinLab'
+  document.title = '從零開始建站教學'
+  buildGuide.reloadFromStorage()
+  buildGuide.setActiveId(CHAPTERS[0].id)
   window.addEventListener('beforeprint', expandForPrint)
   window.addEventListener('afterprint', restoreAfterPrint)
   await nextTick()
@@ -426,38 +350,9 @@ onBeforeUnmount(() => {
 .quick li { line-height: 1.7; color: var(--text-secondary); }
 .quick :deep(strong) { color: var(--text-primary); }
 
-/* ── 版型：左章節、右內容 ─────────────────── */
-.bg-layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 32px; align-items: start; }
-
-.bg-toc {
-  position: sticky; top: 16px;
-  background: var(--bg-card); border: 1px solid var(--border-color);
-  border-radius: 14px; padding: 14px;
-  max-height: calc(100vh - 32px); overflow-y: auto;
-}
-.toc-toggle { display: none; }
-.toc-progress { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); margin-bottom: 8px; }
-.toc-progress-text { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.toc-progress-text b { color: var(--text-primary); }
-.bar { height: 6px; background: var(--bg-well); border-radius: 999px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--accent-blue); border-radius: 999px; transition: width 0.25s ease; }
-.link-btn { align-self: flex-start; background: none; border: none; padding: 0; font-size: 0.76rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.link-btn:hover { color: var(--text-primary); }
-
-.toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.toc-list a {
-  display: flex; align-items: baseline; gap: 8px;
-  padding: 7px 8px; border-radius: 8px;
-  color: var(--text-secondary); text-decoration: none; font-size: 0.86rem; line-height: 1.4;
-}
-.toc-list a:hover { background: var(--bg-hover); color: var(--text-primary); }
-.toc-list a.active { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--text-primary); font-weight: 600; }
-.toc-list a:focus-visible { outline: 2px solid var(--accent-blue); outline-offset: 1px; }
-.toc-no { flex: none; width: 1.2em; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.toc-title { flex: 1; min-width: 0; }
-.toc-prog { flex: none; font-size: 0.72rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-
-.bg-main { display: flex; flex-direction: column; gap: 44px; min-width: 0; }
+/* ── 版型：章節目錄已整合進左側 CourseSidebar，主文保持舒適單欄 ─────── */
+.bg-layout { display: block; }
+.bg-main { display: flex; flex-direction: column; gap: 44px; min-width: 0; max-width: 920px; }
 
 /* ── 章節 ─────────────────────────────── */
 .chapter { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
@@ -649,7 +544,7 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
 <style>
 /* 全站側邊欄與計數器在 scoped 樣式管不到，列印時另外隱藏 */
 @media print {
-  .app-sidebar, .sidebar-mobile-toggle, .sidebar-backdrop, .global-counter-wrap, .onboard-banner { display: none !important; }
+  .app-sidebar, .course-sidebar, .sidebar-mobile-toggle, .sidebar-backdrop, .global-counter-wrap, .onboard-banner { display: none !important; }
   body { background: #fff !important; }
 }
 </style>

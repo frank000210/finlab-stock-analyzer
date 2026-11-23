@@ -35,17 +35,40 @@ test('不用登入即可看：標題、30 秒摘要、八個章節與各區塊�
   expect(pageErrors).toEqual([])
 })
 
-// 入口已移到「入口網頁 → 教學」區（deploy/portal/index.html，另一個 Caddy 站台、不在這個 SPA 裡）：
-// 主站側邊欄與 Ctrl+K 不再放「建站教學」；頁面本身（/build-guide）仍在、仍不需登入。
-test('主站側邊欄與 Ctrl+K 不再有「建站教學」（入口移到入口網頁的教學區）', async ({ page }) => {
+// 入口已移到公開作品集與入口網頁（/portfolio/ 與 deploy/portal/index.html）：
+// FinLab 主站側邊欄與 Ctrl+K 不再放「建站教學」與「學習中心」；
+// 而 /build-guide 本身改用獨立課程綱要側欄（.course-sidebar），不顯示 FinLab 側欄、個股搜尋或交易切換器。
+test('主站側邊欄與 Ctrl+K 不再有「建站教學」與「學習中心」', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/')
   await expect(page.locator('.app-sidebar .nav-item').first()).toBeVisible()
   await expect(page.locator('.app-sidebar .nav-item', { hasText: '建站教學' })).toHaveCount(0)
+  await expect(page.locator('.app-sidebar .nav-item', { hasText: '學習中心' })).toHaveCount(0)
 
   await page.keyboard.press('Control+k')
   await page.locator('.qs-input').fill('建站')
   await expect(page.locator('.qs-item', { hasText: '建站教學' })).toHaveCount(0)
+  await page.locator('.qs-input').fill('學習中心')
+  await expect(page.locator('.qs-item', { hasText: '學習中心' })).toHaveCount(0)
+})
+
+test('建站教學採用獨立課程綱要側欄，隔離 FinLab 交易選單與回主站連結', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/build-guide')
+  await expect(page.getByTestId('course-sidebar')).toBeVisible()
+  await expect(page.getByTestId('toc')).toBeVisible()
+  await expect(page.locator('.app-sidebar')).toHaveCount(0)
+  await expect(page.getByTestId('topbar-stock-pill')).toHaveCount(0)
+  await expect(page.getByTestId('topbar-quick-switcher')).toHaveCount(0)
+
+  await page.keyboard.press('Control+k')
+  await expect(page.locator('.qs-panel')).toHaveCount(0)
+
+  const hrefs = await page.locator('a[href]').evaluateAll(els => els.map(a => a.getAttribute('href') || ''))
+  for (const h of hrefs) {
+    expect(h).not.toBe('/')
+    expect(h).not.toMatch(/^\/(guide|decision|watchlist|command|admin|journal)/)
+  }
 })
 
 test('入口網頁的「教學」區有「建站教學」卡片，連到本頁', async () => {
@@ -253,7 +276,7 @@ test('列印：隱藏側邊欄與章節，並自動展開常見問題', async ({
   await expect(page.getByTestId('guide-hero')).toBeVisible()
   await expect(page.getByTestId('toc')).toBeVisible()
   await page.emulateMedia({ media: 'print' })
-  await expect(page.locator('.app-sidebar')).toBeHidden()
+  await expect(page.locator('.course-sidebar')).toBeHidden()
   await expect(page.getByTestId('toc')).toBeHidden()
 
   await page.emulateMedia({ media: 'screen' })

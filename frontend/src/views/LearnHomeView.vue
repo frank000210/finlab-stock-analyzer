@@ -68,8 +68,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import CourseAuthCard from '../components/course/CourseAuthCard.vue'
 import { courseFetch } from '../lib/courseApi.js'
 import { useAuthStore } from '../stores/auth.js'
+import { useCourseOutlineStore } from '../stores/courseOutline.js'
 
 const auth = useAuthStore()
+const outlineStore = useCourseOutlineStore()
 const catalog = ref(null)
 const me = ref(null)
 const loading = ref(true)
@@ -114,19 +116,31 @@ function statusLabel(unit) {
 
 async function loadCatalog() {
   catalog.value = await courseFetch('/catalog')
+  outlineStore.setCatalog(catalog.value)
 }
 async function loadMe() {
-  if (!auth.isLoggedIn) { me.value = null; return }
+  if (!auth.isLoggedIn) {
+    me.value = null
+    outlineStore.syncProgress(null)
+    return
+  }
   try {
     me.value = await courseFetch('/me')
+    outlineStore.syncProgress(me.value)
   } catch (e) {
     if (e.status !== 401) error.value = e.message
   }
 }
 
-watch(() => auth.isLoggedIn, (v) => { if (!v) me.value = null })
+watch(() => auth.isLoggedIn, (v) => {
+  if (!v) {
+    me.value = null
+    outlineStore.syncProgress(null)
+  }
+})
 
 onMounted(async () => {
+  document.title = '學習中心｜從 AI Agent 原理到 Claude Code 客製化'
   try {
     await Promise.all([loadCatalog(), loadMe()])
   } catch (e) {

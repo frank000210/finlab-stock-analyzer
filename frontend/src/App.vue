@@ -9,23 +9,26 @@
         </filter>
       </defs>
     </svg>
-    <AppSidebar v-model:mobileOpen="mobileSidebarOpen" />
+    <CourseSidebar v-if="isStandaloneCourse" :mode="courseMode" v-model:mobileOpen="mobileSidebarOpen" />
+    <AppSidebar v-else v-model:mobileOpen="mobileSidebarOpen" />
     <div class="app-body">
       <header class="app-topbar" data-testid="app-topbar">
         <div class="topbar-left">
           <button
             type="button"
             class="sidebar-mobile-toggle"
+            :class="{ 'is-labeled': isStandaloneCourse }"
             @click="mobileSidebarOpen = !mobileSidebarOpen"
-            aria-label="開啟選單"
+            :aria-label="mobileToggleLabel"
             aria-haspopup="true"
             :aria-expanded="mobileSidebarOpen ? 'true' : 'false'"
           >
             <Menu :size="18" />
+            <span v-if="isStandaloneCourse" class="mobile-toggle-label">{{ mobileToggleLabel }}</span>
           </button>
           <span class="topbar-page-title" data-testid="topbar-page-title">{{ currentPageTitle }}</span>
           <router-link
-            v-if="stockStore.symbol"
+            v-if="!isStandaloneCourse && stockStore.symbol"
             :to="`/stocks/${stockStore.symbol}`"
             class="topbar-stock-pill"
             data-testid="topbar-stock-pill"
@@ -37,6 +40,7 @@
         </div>
 
         <button
+          v-if="!isStandaloneCourse"
           type="button"
           class="topbar-search-btn"
           data-testid="topbar-quick-switcher"
@@ -52,7 +56,7 @@
           <ThemePicker />
         </div>
       </header>
-      <div v-if="showOnboard" class="onboard-banner">
+      <div v-if="showOnboard && !isStandaloneCourse" class="onboard-banner">
         <span>👋 第一次來？花 3 分鐘看「新手上路」，把整套交易紀律流程走一遍。</span>
         <router-link class="ob-go" to="/guide" @click="dismissOnboard">開始導覽 →</router-link>
         <button class="ob-x" @click="dismissOnboard" aria-label="關閉導覽提示">✕</button>
@@ -66,8 +70,8 @@
     <div class="global-counter-wrap">
       <PageCounter :page="currentRouteName" :symbol="stockStore.symbol" />
     </div>
-    <!-- Ctrl/Cmd+K 全域快速切換（頁面 + 個股） -->
-    <QuickSwitcher ref="quickSwitcherRef" />
+    <!-- Ctrl/Cmd+K 全域快速切換（頁面 + 個股；公開課程頁停用，避免跳回 FinLab 交易選單） -->
+    <QuickSwitcher v-if="!isStandaloneCourse" ref="quickSwitcherRef" />
     <!-- Global error toasts (fed by app.config.errorHandler via finlab:app-error) -->
     <div v-if="errorToasts.length" class="error-toasts" role="alert" aria-live="assertive">
       <div v-for="t in errorToasts" :key="t.id" class="error-toast">
@@ -94,6 +98,7 @@ import { useStockStore } from './stores/stock.js'
 import PageCounter from './components/PageCounter.vue'
 import QuickSwitcher from './components/QuickSwitcher.vue'
 import AppSidebar from './components/AppSidebar.vue'
+import CourseSidebar from './components/CourseSidebar.vue'
 import ThemePicker from './components/ThemePicker.vue'
 
 const route = useRoute()
@@ -101,6 +106,18 @@ const stockStore = useStockStore()
 const showOnboard = ref(false)
 const mobileSidebarOpen = ref(false)
 const quickSwitcherRef = ref(null)
+
+const courseMode = computed(() => {
+  if (route.path === '/learn' || route.path.startsWith('/learn/')) return 'learn'
+  if (route.path === '/build-guide') return 'build-guide'
+  return null
+})
+const isStandaloneCourse = computed(() => Boolean(courseMode.value))
+const mobileToggleLabel = computed(() => {
+  if (courseMode.value === 'build-guide') return '章節與進度'
+  if (courseMode.value === 'learn') return '課程綱要'
+  return '開啟選單'
+})
 
 function dismissOnboard() { showOnboard.value = false; localStorage.setItem('finlab_onboarded', '1') }
 function openQuickSwitcher() {
@@ -254,6 +271,14 @@ onMounted(async () => {
   justify-content: center;
 }
 .sidebar-mobile-toggle:hover { background: var(--bg-hover); }
+.sidebar-mobile-toggle.is-labeled {
+  width: auto;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .topbar-page-title {
   font-weight: 700;
   font-size: 0.92rem;

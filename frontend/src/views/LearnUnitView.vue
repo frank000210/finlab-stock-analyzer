@@ -108,9 +108,11 @@ import CourseTutor from '../components/course/CourseTutor.vue'
 import { courseFetch } from '../lib/courseApi.js'
 import { renderChatMarkdown, renderCourseMarkdown, sectionId } from '../lib/courseMarkdown.js'
 import { useAuthStore } from '../stores/auth.js'
+import { useCourseOutlineStore } from '../stores/courseOutline.js'
 
 const route = useRoute()
 const auth = useAuthStore()
+const outlineStore = useCourseOutlineStore()
 
 const loading = ref(true)
 const error = ref('')
@@ -152,9 +154,14 @@ function openTutor(prefill) {
 }
 
 async function loadMe() {
-  if (!auth.isLoggedIn) { me.value = null; return }
+  if (!auth.isLoggedIn) {
+    me.value = null
+    outlineStore.syncProgress(null)
+    return
+  }
   try {
     me.value = await courseFetch('/me')
+    outlineStore.syncProgress(me.value)
     project.value = me.value.project
     if (project.value) {
       projectForm.repo_url = project.value.repo_url || ''
@@ -168,6 +175,7 @@ async function load(unitId) {
   error.value = ''
   try {
     const [unit, catalog] = await Promise.all([courseFetch(`/units/${unitId}`), courseFetch('/catalog')])
+    outlineStore.setCatalog(catalog)
     meta.value = unit.meta
     const rendered = renderCourseMarkdown(unit.markdown)
     html.value = rendered.html

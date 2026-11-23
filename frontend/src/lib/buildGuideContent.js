@@ -351,8 +351,7 @@ export const FAQ = [
 ]
 
 export const LINKS = [
-  { to: '/guide', title: '新手上路', text: '教你怎麼用本站做交易紀律的完整流程。' },
-  { to: '/learn', title: '學習中心', text: '想進一步自己客製 Claude Code 的人，從「L0 課前準備」開始（偏工程）。' },
+  { to: '/learn', title: '學習中心', text: '想進一步從 AI Agent 原理到客製 Claude Code 的人，從「L0 課前準備」開始（偏工程）。' },
 ]
 
 export const SOURCES = [

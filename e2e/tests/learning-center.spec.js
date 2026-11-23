@@ -22,6 +22,37 @@ async function registerAndSeed(page, request) {
   return data
 }
 
+test('學習中心採用獨立課程綱要左側欄，不顯示 FinLab 交易選單與連結', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/learn')
+
+  const outline = page.getByTestId('course-outline')
+  await expect(outline).toBeVisible()
+  await expect(outline).toContainText('入門')
+  await expect(outline).toContainText('核心模組')
+  await expect(outline).toContainText('L0')
+  await expect(outline).toContainText('U2')
+
+  await expect(page.locator('.app-sidebar')).toHaveCount(0)
+  await expect(page.getByTestId('topbar-stock-pill')).toHaveCount(0)
+  await expect(page.getByTestId('topbar-quick-switcher')).toHaveCount(0)
+
+  await page.keyboard.press('Control+k')
+  await expect(page.locator('.qs-panel')).toHaveCount(0)
+
+  const hrefs = await page.locator('a[href]').evaluateAll(els => els.map(a => a.getAttribute('href') || ''))
+  for (const h of hrefs) {
+    expect(h).not.toBe('/')
+    expect(h).not.toMatch(/^\/(guide|decision|watchlist|command|admin|journal)/)
+  }
+
+  // 從左側課程綱要直接點選單元切換
+  await outline.locator('a[href="/learn/u/u2"]').click()
+  await expect(page).toHaveURL(/\/learn\/u\/u2$/)
+  await expect(page.getByTestId('course-outline')).toBeVisible()
+  await expect(page.locator('.app-sidebar')).toHaveCount(0)
+})
+
 test('學習中心首頁列出各階段單元與登入卡片', async ({ page }) => {
   await page.goto('/learn')
   await expect(page.getByRole('heading', { name: /AI Agent 原理到 Claude Code 客製化/ })).toBeVisible()
