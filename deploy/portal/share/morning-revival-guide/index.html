@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 Antigravity 製作晨興聖言 — 零基礎實戰教學</title>
+<meta name="description" content="給完全沒用過 AI 工作台與 Skill 的新手：一步步拆解如何用 Google Antigravity、晨興聖言 Skill 與簡報風格 Skill（report-styles），從來源蒐集、NotebookLM 整理、防幻覺核對到產出筆記本網頁與簡報。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/share/share.css">
+<link rel="stylesheet" href="/theme/theme.css">
+<script src="/theme/theme.js"></script>
+<style>
+  .dir-tree, pre.prompt {
+    background: var(--paper);
+    border: 2px dashed var(--box-line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 0 0 12px;
+    font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    font-size: .88rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+  }
+  .kbd {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1.5px solid var(--box-line);
+    background: var(--paper);
+    font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    font-size: .85em;
+    font-weight: 700;
+  }
+  .warn-box {
+    background: var(--thm-bg);
+    border: 2px solid var(--thm);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 0 0 14px;
+  }
+  .warn-box strong { color: var(--thm); }
+</style>
+</head>
+<body class="has-read-bar">
+<main>
+  <nav class="crumbs"><a href="/">服務入口</a> › <a href="/share/">知識分享</a> › 用 Antigravity 製作晨興聖言</nav>
+
+  <header class="head">
+    <h1>用 Antigravity 製作晨興聖言</h1>
+    <p class="meta">Frank · 2026-11-23 · 零基礎實戰指南</p>
+  </header>
+
+  <aside class="sticky" aria-label="本頁重點數字">
+    <p>雙 Skill 協作</p>
+    <p class="big hand">6 步</p>
+    <small>從零產出晨興聖言<br>筆記網頁與簡報</small>
+  </aside>
+
+  <p class="sum"><span class="sumtag">一句話</span>用 <strong>Antigravity</strong> 當操作總控，交給 <span class="key">晨興聖言 Skill</span> 負責找資料與防幻覺核對（裏），再由 <span class="hl">簡報風格 Skill</span> 套用筆記本與手繪圖視覺（外），新手只要按表講清楚需求就能做完一週。</p>
+
+  <p class="lede">每週整理晨興聖言時，最花時間的往往是開十幾個分頁抄經節、比對講者訊息、檢查書報出處，最後還要排版成大家看得懂的筆記。這篇指南寫給<strong>完全沒用過 AI 工具、也不會寫程式</strong>的新手：只要跟著 6 個步驟，就能讓 AI 先照標準流程核對原文，再套用固定風格做成網頁或簡報。</p>
+
+  <div class="note">
+    <strong>想先看看做出來的長什麼樣子？</strong> 本站每週發表的實作成品就在這裡：👉 <a href="/morning-revival/">查看「晨興聖言 — 每週鳥瞰與生活應用」成品網站</a>（包含手繪脈絡圖、色卡重點與恢復本經文即時對照）。
+  </div>
+
+  <nav class="toc" aria-label="本頁目錄">
+    <ol>
+      <li><a href="#concepts">先搞懂三個名詞：Antigravity、Skill、簡報風格</a></li>
+      <li><a href="#setup">零經驗第一次準備（只需做一次）</a></li>
+      <li><a href="#workflow">逐步拆解「晨興聖言 Skill」六個實戰步驟</a></li>
+      <li><a href="#report-styles">套用「簡報風格 Skill」做成筆記本網頁與簡報</a></li>
+      <li><a href="#prompts">新手直接照抄！4 句實戰指令範本</a></li>
+      <li><a href="#checklist">交卷前 5 項自檢清單與常見疑問</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="concepts">1. 先搞懂三個名詞：Antigravity、Skill、簡報風格</h2>
+  <p>剛接觸這套做法時，最容易被英文工具名稱嚇到。其實你只要把這三個東西想像成「廚房裡的人與食譜」就好：</p>
+
+  <div class="tablewrap">
+    <table>
+      <tr><th>工具／名詞</th><th>白話比喻</th><th>在整個流程裡做什麼？</th></tr>
+      <tr>
+        <td><b>Google Antigravity</b><br><code>桌面版 AI 工作台</code></td>
+        <td>主動幫你跑腿的數位同工</td>
+        <td>不像傳統聊天機器人只會陪你聊天，它能打開 Chrome 瀏覽器幫你匯入資料、讀寫專案檔案、執行檢查腳本，需要你決定時才停下來問你。</td>
+      </tr>
+      <tr>
+        <td><b>morning-revival-weekly</b><br><code>晨興聖言 Skill（管裏）</code></td>
+        <td>寫得清清楚楚的「食譜＋備料清單」</td>
+        <td>告訴 Antigravity 去哪 5 個網站找本週綱要與影片、NotebookLM 要下哪兩句固定提問、逐字稿同音字怎麼改、哪些版權網站不能用。</td>
+      </tr>
+      <tr>
+        <td><b>report-styles</b><br><code>簡報風格 Skill（管外）</code></td>
+        <td>專業排版設計團隊的「版型樣板庫」</td>
+        <td>把核對好的內容，套進 8 種預先驗證好的視覺風格（晨興聖言主要使用<strong>⑦ 筆記本速查表</strong>＋<strong>⑧ 手繪架構圖</strong>），自動檢查不爆框、不重疊。</td>
+      </tr>
+    </table>
+  </div>
+
+  <p>很多人好奇：「什麼是 <b>Skill（技能包）</b>？」說穿了，它就只是一份給 AI 讀的說明書檔案（檔名固定叫 <code>SKILL.md</code>）。平常 Antigravity 只記住「技能名稱和一句話簡介」，不會把全部內容塞滿大腦；直到你說出「做第 N 週晨興聖言」或「幫我做成報告風格」，它才現場翻開那本手冊，嚴格照著裏面的步驟做。</p>
+
+  <h3>1.1 全流程鳥瞰圖（點方塊可直接跳到該步驟）</h3>
+  <div class="map-shell">
+    <div class="map-hint" aria-hidden="true">← 左右滑動看完整流程圖 →</div>
+    <div class="map-frame"><div class="mapwrap" tabindex="0">
+      <svg class="map" viewBox="0 0 860 236" role="img" aria-label="使用 Antigravity 與雙 Skill 製作晨興聖言的完整步驟流程圖">
+        <defs>
+          <marker id="arr-mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrow" d="M0 0L10 5L0 10z"/>
+          </marker>
+        </defs>
+        <!-- Row 1 connections -->
+        <path class="edge" d="M195 51 L233 51" marker-end="url(#arr-mr)"/>
+        <path class="edge" d="M410 51 L448 51" marker-end="url(#arr-mr)"/>
+        <path class="edge" d="M625 51 L663 51" marker-end="url(#arr-mr)"/>
+        <!-- Sweep from Node 4 bottom to Node 5 top -->
+        <path class="edge" d="M752 80 C752 122 107 114 107 154" marker-end="url(#arr-mr)"/>
+        <!-- Row 2 connections -->
+        <path class="edge" d="M195 185 L233 185" marker-end="url(#arr-mr)"/>
+        <path class="edge" d="M410 185 L448 185" marker-end="url(#arr-mr)"/>
+        <path class="edge" d="M625 185 L663 185" marker-end="url(#arr-mr)"/>
+
+        <!-- Row 1 Nodes -->
+        <a href="#setup" class="axm">
+          <title>第 2 章：零經驗第一次準備</title>
+          <rect x="20" y="22" width="175" height="58" rx="10"/>
+          <text class="code" x="107" y="45" text-anchor="middle">準備階段</text>
+          <text class="label" x="107" y="65" text-anchor="middle">Antigravity＋雙 Skill</text>
+        </a>
+        <a href="#step-0" class="def">
+          <title>Step 0：確認本週綱要與影片來源</title>
+          <rect x="235" y="22" width="175" height="58" rx="10"/>
+          <text class="code" x="322" y="45" text-anchor="middle">Step 0 盤點本週</text>
+          <text class="label" x="322" y="65" text-anchor="middle">召會綱要＋影片＋讀經</text>
+        </a>
+        <a href="#step-1" class="def">
+          <title>Step 1：建立 NotebookLM 筆記本</title>
+          <rect x="450" y="22" width="175" height="58" rx="10"/>
+          <text class="code" x="537" y="45" text-anchor="middle">Step 1 NotebookLM</text>
+          <text class="label" x="537" y="65" text-anchor="middle">建筆記本並匯入來源</text>
+        </a>
+        <a href="#step-2" class="cor">
+          <title>Step 2–3：產出信息鳥瞰與生活應用初稿</title>
+          <rect x="665" y="22" width="175" height="58" rx="10"/>
+          <text class="code" x="752" y="45" text-anchor="middle">Step 2–3 初稿</text>
+          <text class="label" x="752" y="65" text-anchor="middle">鳥瞰＋3 則生活應用</text>
+        </a>
+
+        <!-- Row 2 Nodes -->
+        <a href="#step-4" class="lem">
+          <title>Step 4：整理逐字稿與訂正錯字</title>
+          <rect x="20" y="156" width="175" height="58" rx="10"/>
+          <text class="code" x="107" y="179" text-anchor="middle">Step 4 逐字稿</text>
+          <text class="label" x="107" y="199" text-anchor="middle">改同音錯字・標〔？〕</text>
+        </a>
+        <a href="#step-5" class="thm">
+          <title>Step 5：交付前逐條防幻覺核對</title>
+          <rect x="235" y="156" width="175" height="58" rx="10"/>
+          <text class="code" x="322" y="179" text-anchor="middle">Step 5 嚴謹核對</text>
+          <text class="label" x="322" y="199" text-anchor="middle">講者・書報・恢復本經文</text>
+        </a>
+        <a href="#report-styles" class="cor">
+          <title>第 4 章：套用簡報風格 Skill 排版輸出</title>
+          <rect x="450" y="156" width="175" height="58" rx="10"/>
+          <text class="code" x="537" y="179" text-anchor="middle">簡報風格 Skill</text>
+          <text class="label" x="537" y="199" text-anchor="middle">⑦筆記本＋⑧手繪圖</text>
+        </a>
+        <a href="/morning-revival/" class="axm">
+          <title>前往查看成品網站：晨興聖言每週鳥瞰與生活應用</title>
+          <rect x="665" y="156" width="175" height="58" rx="10"/>
+          <text class="code" x="752" y="179" text-anchor="middle">成品交付</text>
+          <text class="label" x="752" y="199" text-anchor="middle">互動網頁・PPTX・PDF</text>
+        </a>
+      </svg>
+    </div></div>
+  </div>
+  <div class="legend">
+    <span class="axm"><i></i>環境準備與成品</span>
+    <span class="def"><i></i>蒐集與匯入來源</span>
+    <span class="cor"><i></i>生成整理與排版</span>
+    <span class="lem"><i></i>逐字稿訂正</span>
+    <span class="thm"><i></i>防幻覺核對關卡</span>
+  </div>
+
+  <h2 id="setup">2. 零經驗第一次準備（只需做一次）</h2>
+  <p>在開始跑第一週之前，先把這 4 樣東西放到定位。設定一次之後，以後每一週都只要打開對話框送出一句話就能開始。</p>
+
+  <ol>
+    <li><strong>安裝並開啟 Google Antigravity 桌面版：</strong> 打開後左側欄會有幾個常用按鈕：<code>New Conversation</code>（開新對話）、<code>Projects</code>（選擇你的工作資料夾）、<code>Skills &amp; Customizations</code>（查看目前已掛載的技能包）、<code>Settings</code>（調整安全與授權設定）。</li>
+    <li><strong>確認瀏覽器環境：</strong> 本機 Chrome 要先登入你自己的 Google 帳號，因為步驟 1 會由 AI 操作瀏覽器打開免費的 <strong>NotebookLM</strong>（<code>notebooklm.google.com</code>）建立筆記本。</li>
+    <li><strong>放好兩個 Skill 資料夾：</strong> 把技能包放進使用者家目錄的全域技能區（所有專案都能用），或放進專案底下的 <code>.agents/skills/</code>：
+<pre class="dir-tree">~/.gemini/config/skills/
+├── morning-revival-weekly/
+│   └── SKILL.md          ← 晨興聖言每週流程＋來源＋防幻覺規則
+└── report-styles/
+    ├── SKILL.md          ← 8 種企業簡報與筆記本風格總覽
+    ├── styles.md / storylines.md / charts.md
+    ├── templates/        ← 07-notebook-cheatsheet.html, 08-sketch-architecture.html 等
+    └── scripts/          ← build.py（版面檢查與轉檔）、leftover.py 等</pre>
+      放好後，在左側欄點開 <code>Skills &amp; Customizations</code>，看到清單裡有 <code>morning-revival-weekly</code> 與 <code>report-styles</code> 就代表成功啟用。
+    </li>
+    <li><strong>給新手的安全建議（Settings 設定）：</strong> 如果你是第一次讓 AI 幫你執行指令，建議在 <code>Settings</code> 將 <code>Tool Execution Policy</code> 維持在 <code>request-review</code>（需要執行本機終端機指令前先跳出來問你按同意），操作起來最安心。</li>
+  </ol>
+
+  <h2 id="workflow">3. 逐步拆解「晨興聖言 Skill」六個實戰步驟</h2>
+  <p>下面把 <code>morning-revival-weekly</code> 這份 Skill 裡面規定 Antigravity 該做的 6 個步驟，拆開給你看每一步「AI 做了什麼」以及「為什麼要這樣設計」。</p>
+
+  <article class="item def" id="step-0">
+    <div class="head"><span class="tag">Step 0 來源盤點</span><span class="name">確認本週篇題、綱要與 5 個官方來源</span></div>
+    <div class="stmt">
+      <div class="row pre"><span class="kw">目標</span><span>收集齊全本週權威文字與影音，不可用別週或無版權授權網站</span></div>
+      <div class="row"><span class="kw">1</span><span class="n c">1</span><span>讀取「淡水召會晨興聖言」當週網頁，記下篇題、讀經與六天大點中點。</span></div>
+      <div class="row"><span class="kw">2</span><span class="n c">2</span><span>從每天信息選讀末尾與「參讀」，列出用到的臺灣福音書房「網上生命讀經」篇號網址。</span></div>
+      <div class="row"><span class="kw">3</span><span class="n c">3</span><span>檢查兩位弟兄的 YouTube 頻道（劉葵元、台北市召會四十一會所）是否已上傳本週影片。</span></div>
+    </div>
+    <p class="remark"><strong>安全停止機制：</strong> 只要有任何一部強化影片還沒上傳，Skill 規定 Antigravity <strong>必須停下來問你</strong>「要只用現有來源先跑，還是等上傳再跑」，絕不能拿上週影片充數。</p>
+    <div class="warn-box">
+      <strong>版權紅線不可踩：</strong> Skill 明文禁止使用水流職事站（<code>lsmchinese.org</code>、<code>lsmwebcast.com</code>）的任何材料，因為其版權聲明明文禁止用於 AI 資料分析。綱要一律以淡水召會網頁為準，生命讀經原文一律對照臺灣福音書房（<code>line.twgbr.org/life-study/</code>）。
+    </div>
+  </article>
+
+  <article class="item def" id="step-1">
+    <div class="head"><span class="tag">Step 1 匯入資料</span><span class="name">自動建立 NotebookLM 筆記本</span></div>
+    <div class="stmt">
+      <div class="row pre"><span class="kw">工具</span><span>由 Antigravity 操作 Chrome 打開 notebooklm.google.com</span></div>
+      <div class="row"><span class="kw">1</span><span class="n c">1</span><span>以「本週篇題」命名建立新筆記本。</span></div>
+      <div class="row"><span class="kw">2</span><span class="n c">2</span><span>匯入淡水召會網頁，並確認來源名稱精準為「晨興聖言」（後續提問會點名這份來源）。</span></div>
+      <div class="row"><span class="kw">3</span><span class="n c">3</span><span>將兩部 YouTube 影片與所有生命讀經網址用空白隔開，一次貼入「新增來源 → 網站」批量匯入。</span></div>
+    </div>
+    <p class="remark"><strong>為什麼要先匯入整篇生命讀經？</strong> 如果沒有匯入原書報網址，AI 在寫「生活經歷」時很容易憑模糊印象編造見證；先把生命讀經網址全部塞進 NotebookLM 當依據，後面的每句引文才能回溯原文。</p>
+  </article>
+
+  <article class="item cor" id="step-2">
+    <div class="head"><span class="tag">Step 2 信息鳥瞰</span><span class="name">生成結構化大點鳥瞰初稿</span></div>
+    <div class="stmt">
+      <div class="row pre"><span class="kw">做法</span><span>向 NotebookLM 送出固定結構提示詞，要求對照經節、要點與講者重點</span></div>
+      <div class="row"><span class="kw">產出</span><span class="n r">a</span><span>完整鳥瞰初稿先存入知識庫，並明確標註「NotebookLM 產出，未核對」。</span></div>
+    </div>
+    <p><strong>Skill 內建原文提示詞（Antigravity 會幫你照貼進 NotebookLM）：</strong></p>
+    <pre class="prompt">重新整理，依來源 晨興聖言 的大點和中點整理，每一大點列出重要經節全文、屬靈要點和負擔。經節和要點要放一起對照。
+每個大點下會有多個中點，需要參照來源中的講者的內容，將大點和中點分組。</pre>
+  </article>
+
+  <article class="item cor" id="step-3">
+    <div class="head"><span class="tag">Step 3 生活應用</span><span class="name">抽出 3 則帶書報見證的生活應用</span></div>
+    <div class="stmt">
+      <div class="row pre"><span class="kw">做法</span><span>要求每則皆具備「重要經節＋真理要點＋主觀生活經歷」</span></div>
+      <div class="row"><span class="kw">限制</span><span class="n c">1</span><span>生活經歷優先引用來源裡已匯入的生命讀經或福音書房書報，<strong>嚴禁幻覺</strong>並要求去 AI 味。</span></div>
+    </div>
+    <p><strong>Skill 內建原文提示詞：</strong></p>
+    <pre class="prompt">請提供3個生活應用，包含 重要經節、真理要點、生活經歷。生活經歷優先引用 來源的資料，若無則引用福音書房出版的書報並註明出處嚴禁幻覺，最好是作者或聖徒的主觀見證。內容去ai味</pre>
+  </article>
+
+  <article class="item lem" id="step-4">
+    <div class="head"><span class="tag">Step 4 逐字稿訂正</span><span class="name">取出影片自動字幕、補標點並改同音錯字</span></div>
+    <div class="stmt">
+      <div class="row pre"><span class="kw">背景</span><span>YouTube 自動字幕常有中文字間多餘空白與大量同音錯別字</span></div>
+      <div class="row"><span class="kw">1</span><span class="n c">1</span><span>從 NotebookLM 影片來源取出完整逐字稿，先消除中文字之間的異常空白。</span></div>
+      <div class="row"><span class="kw">2</span><span class="n c">2</span><span>對照本週綱要與恢復本改同音錯字（例如：<code>以斯馬利→以實瑪利</code>、<code>別世巴→別是巴</code>、<code>凡技→燔祭</code>、<code>西安山→錫安山</code>、<code>權世→詮釋</code>）。</span></div>
+      <div class="row"><span class="kw">3</span><span class="n c">3</span><span>遇到語意斷裂或聽不清楚的字，<strong>保留原字並在後面加 <code>〔？〕</code></strong>，不自行腦補改寫，也不能擅自增刪講者內容。</span></div>
+    </div>
+  </article>
+
+  <article class="item thm" id="step-5">
+    <div class="head"><span class="tag">Step 5 嚴謹核對</span><span class="name">交付前最關鍵的「四道防幻覺檢查」</span></div>
+    <p>就算用了 NotebookLM，AI 整理稿還是經常出現「張冠李戴」或「字句被美化成不是原書寫的話」。<code>morning-revival-weekly</code> 要求做網頁或簡報前，<strong>必做</strong>下面四條核對：</p>
+    <div class="tablewrap">
+      <table>
+        <tr><th>AI 常見幻覺問題</th><th>正確核對與處理方式</th></tr>
+        <tr>
+          <td><strong>1. 講者話語張冠李戴</strong><br>把甲弟兄講的話掛到乙弟兄名下，或把綱要說成是講者說的。</td>
+          <td>把整篇逐字稿讀過比對（不可只搜關鍵字）。對得上就寫成「某弟兄：大意」；對不上就改回真正出處（綱要或生命讀經），自動字幕不加雙引號直接逐字引用。</td>
+        </tr>
+        <tr>
+          <td><strong>2. 書報引文與見證編造</strong><br>書報篇號、頁碼張冠李戴，或把 AI 自己的申述假裝是作者講的。</td>
+          <td>先對淡水網頁「信息選讀」原文；出自生命讀經者，直接到臺灣福音書房該篇逐字確認該句與小標題。兩邊都找不到就<strong>不要放</strong>，寧可留白說明。</td>
+        </tr>
+        <tr>
+          <td><strong>3. 經文擅改用字或記憶出錯</strong><br>把恢復本用字自動改成其他譯本。</td>
+          <td>網頁只寫經節出處（<code>data-ref="1:17:1,9-10"</code>）讓網頁即時向網上聖經恢復本抓取全文；內文保留恢復本用字（<code>豫備</code>、<code>豫表</code>、<code>裏</code>、<code>纔</code>）。</td>
+        </tr>
+        <tr>
+          <td><strong>4. 版權整段轉貼超界</strong><br>把課文與生命讀經大段複製貼上公開網站。</td>
+          <td>不整段轉貼有版權之課文，只保留骨架標題、結構化鳥瞰整理、簡短原文引述並附上出處連結。</td>
+        </tr>
+      </table>
+    </div>
+    <div class="links">跳轉延伸閱讀：<a class="chip cor" href="#report-styles">下一步：用簡報風格 Skill 排版</a> <a class="chip def" href="#prompts">看新手可直接複製的指令</a></div>
+  </article>
+
+  <h2 id="report-styles">4. 套用「簡報風格 Skill」做成筆記本網頁與簡報</h2>
+  <p>資料核對乾淨之後，交棒給第二個技能 <code>report-styles</code>（管「外」：視覺排版與產出格式）。這套 Skill 強調<strong>先定故事線（每頁只講一個重點結論，稱作「行動標題」）</strong>，再從 8 種已調校好的風格裡挑選最適合的一種：</p>
+
+  <div class="tablewrap">
+    <table>
+      <tr><th>編號與風格</th><th>視覺氣質</th><th>適合情境</th></tr>
+      <tr><td>① 財經報紙風</td><td>新聞頭版排版、高權威感</td><td>主管／負責弟兄看的正式總結月報</td></tr>
+      <tr><td>② 瑞士網格風</td><td>極簡留白、少字大數字</td><td>對外簡報、架構定調投影片</td></tr>
+      <tr><td>③ 便當盒儀表板</td><td>整齊模組化卡片格線</td><td>多組數據、週進度總覽</td></tr>
+      <tr><td>④ 深色戰情室</td><td>深底搭配高對比警示燈號</td><td>系統監控、異常排查回顧</td></tr>
+      <tr><td>⑤ 活潑貼紙風</td><td>手寫便利貼、輕快親和</td><td>小組週會、團隊內部分享</td></tr>
+      <tr><td>⑥ 企業藍白</td><td>商務藍白、含流程／架構版型</td><td>公司專案簡報、系統工具教育訓練</td></tr>
+      <tr><td><strong>⑦ 筆記本速查表</strong></td><td><strong>米白橫線紙＋紅邊線＋色塊標註</strong></td><td><strong>一頁看懂的讀書講義、操作速查表、晨興聖言筆記本</strong></td></tr>
+      <tr><td><strong>⑧ 手繪架構圖</strong></td><td><strong>白板筆觸方塊＋固定語意配色＋必附圖例</strong></td><td><strong>表示先後因果與脈絡關係的流程圖、架構分解圖</strong></td></tr>
+    </table>
+  </div>
+
+  <h3>4.1 晨興聖言怎麼組合「風格 ⑦ ＋ 風格 ⑧」？</h3>
+  <p>觀察本站 <a href="/morning-revival/">晨興聖言網站</a> 可以發現，它正是把 <strong>⑦ 筆記本</strong> 與 <strong>⑧ 手繪架構圖</strong> 融合在一起：</p>
+  <ul>
+    <li><strong>固定語意色卡（不亂塗顏色）：</strong> 藍卡＝屬靈要點／經文真理；紫卡＝屬靈負擔／實際操練；橘卡＝待釐清或核對備註。讀者不用看圖例就能直覺分辨「哪裡是真理、哪裡是操練」。</li>
+    <li><strong>手繪脈絡圖固定規則（藍起點 → 綠過程 → 橘結果）：</strong> 每張手繪 SVG 圖一定附在桌機寬圖與手機直圖，並在下方附上清楚圖例，搭配「四層樹狀圖」把大點分組、大點、中點分組、中點一次串起來。</li>
+  </ul>
+
+  <h3>4.2 做簡報（HTML / PPTX / PDF）時還會自動幫你檢查什麼？</h3>
+  <div class="compare">
+    <div>
+      <div class="cap">產出格式與快捷功能</div>
+      <ul>
+        <li><strong>互動式 HTML 簡報：</strong> 開啟後按 <kbd class="kbd">P</kbd> 進入全螢幕簡報（方向鍵翻頁）；按 <kbd class="kbd">E</kbd> 可直接在畫面上點文字修改，改完按 <kbd class="kbd">Ctrl+S</kbd> 存檔。</li>
+        <li><strong>一鍵轉出其他格式：</strong> 執行內建 <code>build.py --pptx --pdf</code> 即可輸出可編輯的 PowerPoint <code>.pptx</code>、<code>.pdf</code> 與整疊縮圖總覽 <code>_sheet-*.png</code>。</li>
+      </ul>
+    </div>
+    <div>
+      <div class="cap">交付前自動品質把關</div>
+      <ul>
+        <li>自動掃描<strong>文字是否溢出格子</strong>或互相重疊（<code>slides</code> 檢查為空才通過）。</li>
+        <li>自動抓出樣板假字殘留、無憑據數字（<code>check_numbers.py</code>），避免 AI 亂編數字。</li>
+        <li>PowerPoint 轉圖後注意：一般文字框都能直接編改，但<strong>圖表長度、色塊與手繪箭頭屬於背景圖</strong>，不會隨改字自動伸縮。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 id="prompts">5. 新手直接照抄！4 句實戰指令範本</h2>
+  <p>無使用經驗的人最常卡在「不知道怎麼對 Antigravity 開口」。下面對比模糊問法與搭配雙 Skill 的精準講法，你只要<strong>把週次或講稿放進去、照抄右邊這幾句</strong>就行：</p>
+
+  <div class="compare">
+    <div><div class="cap">新手模糊問法（AI 容易亂發揮）</div>「幫我整理這週晨興聖言，順便做一份漂亮的簡報。」<br><br><small style="color:var(--muted)">問題：AI 沒基準線，容易編造經文、寫出像廣告文案的空話，排版也每次都不一樣。</small></div>
+    <div><div class="cap">精準指令 ①：啟動雙 Skill 盤點本週來源</div><pre class="prompt" style="margin:0">請依照 morning-revival-weekly 技能做本週晨興聖言：
+先跑 Step 0 幫我盤點淡水召會當週綱要、兩部 YouTube 影片和生命讀經連結，列出本週共幾大點、來源是否齊全再跟我確認。</pre></div>
+  </div>
+
+  <div class="compare">
+    <div><div class="cap">精準指令 ②：把關防幻覺核對</div><pre class="prompt" style="margin:0">NotebookLM 的鳥瞰與生活應用初稿好了，請依 morning-revival-weekly 的 Step 4.5 逐條對照淡水網頁綱要、逐字稿和臺灣福音書房生命讀經：
+1. 列出每一項核對結果（對上／需改寫／找不到原文）。
+2. 找不到的見證先拿掉並註明，禁止自行補充例子。</pre></div>
+    <div><div class="cap">精準指令 ③：套用 report-styles 做教學講義 / PPTX</div><pre class="prompt" style="margin:0">請依 report-styles 技能，把剛剛核對完成的版本整理給小組聚會使用：
+- 風格請用「⑦ 筆記本速查表」搭配「⑧ 手繪架構圖」畫一篇本週脈絡圖。
+- 標題要改寫成一句話結論（行動標題），最後輸出 HTML、PDF 與可編輯 PPTX。</pre></div>
+  </div>
+
+  <div class="note">
+    <strong>精準指令 ④（直接上線成網站一頁）：</strong>「請比照 <code>/morning-revival/</code> 的第四週格式產生本週 HTML 片段（經文一律用 <code>data-ref</code> 讓網頁即時取恢復本），執行檢查腳本並先給我看桌機與手機預覽確認再上線。」
+  </div>
+
+  <h2 id="checklist">6. 交卷前 5 項自檢清單與常見疑問</h2>
+  <div class="tablewrap">
+    <table>
+      <tr><th>#</th><th>檢查項目</th><th>通過標準（新手自己一眼就能判斷）</th></tr>
+      <tr><td>1</td><td>來源合規與影片齊全</td><td>未使用水流職事站材料；兩部弟兄強化影片皆確實是本週篇題。</td></tr>
+      <tr><td>2</td><td>引文與見證可回溯</td><td>每段屬靈見證都能在「信息選讀」或「臺灣福音書房網上生命讀經」對到原句；找不到就寫在備註欄而不硬放。</td></tr>
+      <tr><td>3</td><td>恢復本經文正確</td><td>網頁不貼寫死經文，經節以 <code>data-ref</code> 即時讀取；內文維持「豫備、裏、纔」等恢復本用字。</td></tr>
+      <tr><td>4</td><td>圖例與配色有規律</td><td>筆記卡片顏色固定（藍真理／紫操練／橘備註），手繪脈絡圖附有圖例且標籤不壓線、不重疊。</td></tr>
+      <tr><td>5</td><td>手機與深淺主題正常</td><td>用手機窄螢幕打開不需左右硬拉整頁（只有大圖框內可左右滑動），切換深淺色文字皆清晰易讀。</td></tr>
+    </table>
+  </div>
+
+  <h3>常見新手疑問（點開看解答）</h3>
+  <details style="margin:0 0 10px;background:var(--paper);border:2px dashed var(--box-line);border-radius:12px;padding:10px 14px">
+    <summary style="cursor:pointer;font-weight:700">Q1：我完全不會寫 Python 或 HTML 程式，真的能用這套流程嗎？</summary>
+    <p style="margin:8px 0 0">可以。檔案寫作、經節編號轉換、SVG 座標計算、檢查腳本執行全部都由 Antigravity 執行；你真正扮演的角色是<strong>流程確認者與真理把關人</strong>——看清單確定來源都對、看核對報告確認沒有誤掛講者或編造見證、最後點開預覽確認畫面好讀。</p>
+  </details>
+  <details style="margin:0 0 10px;background:var(--paper);border:2px dashed var(--box-line);border-radius:12px;padding:10px 14px">
+    <summary style="cursor:pointer;font-weight:700">Q2：為什麼要把規範寫進兩個 Skill，而不是每次在對話框慢慢打提示詞？</summary>
+    <p style="margin:8px 0 0">因為每次重新口頭交代，人一定會漏掉某些細節（例如忘記提醒不要用特定網站、忘記改恢復本用字、忘記畫圖例）。把標準寫進 <code>SKILL.md</code> 之後，每次觸發 AI 就自動擁有同一套 100 分的操作記憶，而且你事後發現新踩雷點（例如某個常見錯別字），隨時補進 Skill 裡，下一週就永久生效。</p>
+  </details>
+  <details style="margin:0 0 10px;background:var(--paper);border:2px dashed var(--box-line);border-radius:12px;padding:10px 14px">
+    <summary style="cursor:pointer;font-weight:700">Q3：為什麼不直接問 AI 本週晨興聖言內容，一定要經過 NotebookLM？</summary>
+    <p style="margin:8px 0 0">一般 AI 模型的知識有時間落差，根本沒讀過「這週剛出版」的召會綱要與本週弟兄交通影片；直接問只會得到看起來很敬虔卻完全錯誤的內容。先匯入當週網頁、影片和生命讀經進 NotebookLM，就是幫 AI 綁上一條「只准從這幾本書回答」的範圍邊界，再搭配 Step 5 的原文比對把誤差降到最低。</p>
+  </details>
+
+  <footer><a href="/share/">← 回知識分享</a> · <a href="/morning-revival/">查看晨興聖言成品網站 →</a></footer>
+</main>
+
+<aside class="read-bar" aria-label="快速閱讀工具">
+  <div class="read-toc" id="read-toc" role="dialog" aria-label="章節目錄" hidden>
+    <div class="read-toc-head">
+      <strong>章節目錄</strong>
+      <button type="button" class="read-toc-close" id="read-toc-close" aria-label="關閉目錄">✕</button>
+    </div>
+    <ol class="read-toc-list" id="read-toc-list"></ol>
+  </div>
+  <div class="read-actions">
+    <button type="button" class="read-btn read-btn-back" id="read-back" hidden>↩ 回上一處</button>
+    <button type="button" class="read-btn" id="read-toc-btn" aria-expanded="false" aria-controls="read-toc">📑 目錄</button>
+    <button type="button" class="read-btn" id="read-top" aria-label="回到頁面頂部">↑ 回頂部</button>
+  </div>
+</aside>
+
+<script>
+  (function () {
+    const tocPanel = document.getElementById('read-toc');
+    const tocList = document.getElementById('read-toc-list');
+    const tocBtn = document.getElementById('read-toc-btn');
+    const tocClose = document.getElementById('read-toc-close');
+    const topBtn = document.getElementById('read-top');
+    const backBtn = document.getElementById('read-back');
+    const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let returnScrollY = null;
+
+    const sections = [];
+    const seen = new Set();
+    document.querySelectorAll('main h2[id], main section[id]').forEach(function (el) {
+      if (!el.id || seen.has(el.id)) return;
+      let title = '';
+      if (el.tagName === 'SECTION') {
+        const heading = el.querySelector('h2, h3');
+        if (heading && heading.id && seen.has(heading.id)) return;
+        title = heading ? heading.textContent.trim() : (el.getAttribute('aria-label') || el.id);
+      } else {
+        title = el.textContent.trim();
+      }
+      if (!title) return;
+      seen.add(el.id);
+      sections.push({ id: el.id, title: title, el: el });
+    });
+
+    if (tocList) {
+      sections.forEach(function (sec) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = '#' + sec.id;
+        a.textContent = sec.title;
+        a.addEventListener('click', function () {
+          setTocOpen(false);
+        });
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+    }
+
+    function updateActiveToc() {
+      if (!tocList || sections.length === 0) return;
+      let activeId = sections[0].id;
+      const offset = window.scrollY + 120;
+      for (let i = 0; i < sections.length; i += 1) {
+        const top = sections[i].el.getBoundingClientRect().top + window.scrollY;
+        if (top <= offset) activeId = sections[i].id;
+      }
+      tocList.querySelectorAll('a').forEach(function (a) {
+        const isCurrent = a.getAttribute('href') === '#' + activeId;
+        a.classList.toggle('active', isCurrent);
+        if (isCurrent) {
+          a.setAttribute('aria-current', 'location');
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    function setTocOpen(open) {
+      if (!tocPanel || !tocBtn) return;
+      tocPanel.hidden = !open;
+      tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) updateActiveToc();
+    }
+
+    if (tocBtn) {
+      tocBtn.addEventListener('click', function () {
+        setTocOpen(tocPanel.hidden);
+      });
+    }
+    if (tocClose) {
+      tocClose.addEventListener('click', function () {
+        setTocOpen(false);
+        if (tocBtn) tocBtn.focus();
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && tocPanel && !tocPanel.hidden) {
+        setTocOpen(false);
+        if (tocBtn) tocBtn.focus();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!tocPanel || tocPanel.hidden) return;
+      const target = e.target;
+      if (target && !tocPanel.contains(target) && tocBtn && !tocBtn.contains(target)) {
+        setTocOpen(false);
+      }
+    });
+
+    if (topBtn) {
+      topBtn.addEventListener('click', function () {
+        setTocOpen(false);
+        window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      const link = target.closest('a[href^="#"]');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!href || href.length <= 1) return;
+      const dest = document.getElementById(href.slice(1));
+      if (!dest) return;
+      returnScrollY = window.scrollY;
+      if (backBtn) backBtn.hidden = false;
+    });
+
+    if (backBtn) {
+      backBtn.addEventListener('click', function () {
+        if (returnScrollY === null) return;
+        const y = returnScrollY;
+        returnScrollY = null;
+        backBtn.hidden = true;
+        setTocOpen(false);
+        window.scrollTo({ top: y, behavior: prefersReduced() ? 'auto' : 'smooth' });
+      });
+    }
+
+    const mapShells = Array.from(document.querySelectorAll('.map-shell'));
+    function syncMapShell(shell) {
+      const wrap = shell.querySelector('.mapwrap');
+      if (!wrap) return;
+      const scrollable = wrap.scrollWidth > wrap.clientWidth + 4;
+      shell.classList.toggle('is-scrollable', scrollable);
+      const atEnd = !scrollable || (wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4);
+      shell.classList.toggle('is-scrolled-end', atEnd);
+      if (wrap.scrollLeft > 12) {
+        shell.classList.add('is-scrolled');
+      }
+    }
+    mapShells.forEach(function (shell) {
+      const wrap = shell.querySelector('.mapwrap');
+      if (!wrap) return;
+      wrap.addEventListener('scroll', function () {
+        syncMapShell(shell);
+      }, { passive: true });
+      syncMapShell(shell);
+    });
+    window.addEventListener('resize', function () {
+      mapShells.forEach(syncMapShell);
+    }, { passive: true });
+  })();
+</script>
+</body>
+</html>

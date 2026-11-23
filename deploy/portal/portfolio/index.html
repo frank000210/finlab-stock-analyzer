@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frank — 系統架構教學與知識分享作品集</title>
+<meta name="description" content="彙整大型系統 AI 架構重構實戰、AI Agent 工程化筆記、實作建站指引與跨領域讀書方法，全部免費對外開放。">
+<meta property="og:title" content="Frank — 系統架構教學與知識分享作品集">
+<meta property="og:description" content="系統架構、AI 協作教學與結構化知識筆記。公開開放閱覽，著重實務落地與結構可驗證。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141416'/%3E%3Cpath d='M9.5 22.5v-13h10.5v2.6h-7.3v2.8h6.1v2.5h-6.1v5.1z' fill='%23FFFFFF'/%3E%3Ccircle cx='22.5' cy='20.8' r='2.1' fill='%232563EB'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<script>
+(function () {
+  var key = 'frank.portfolio.theme.v1';
+  var saved = null;
+  try { saved = localStorage.getItem(key); } catch (e) {}
+  var theme = (saved === 'dark' || saved === 'light')
+    ? saved
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = theme;
+})();
+</script>
+<link rel="stylesheet" href="/portfolio/portfolio.css">
+<script src="/portfolio/portfolio.js" defer></script>
+</head>
+<body>
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand" aria-label="回到頁面頂端">
+      <span class="brand-mark" aria-hidden="true">F<span class="dot-accent">.</span></span>
+      <span class="brand-text">
+        <strong>Frank</strong>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub">Portfolio</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="作品集章節導覽">
+      <a href="#teaching" class="nav-link" data-nav="teaching">教學課程</a>
+      <a href="#sharing" class="nav-link" data-nav="sharing">知識分享</a>
+      <a href="#principles" class="nav-link" data-nav="principles">創作理念</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button type="button" id="btn-copy-url" class="btn-ghost" aria-label="複製作品集公開網址">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M6.5 9.5a3.2 3.2 0 0 0 4.5.2l2-2a3.2 3.2 0 0 0-4.5-4.5l-1.1 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M9.5 6.5a3.2 3.2 0 0 0-4.5-.2l-2 2a3.2 3.2 0 0 0 4.5 4.5l1.1-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span class="copy-label">複製連結</span>
+      </button>
+      <button type="button" id="theme-toggle" class="btn-theme" aria-pressed="false" aria-label="切換深色或淺色主題">
+        <svg class="ico ico-moon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M13.3 9.9A5.5 5.5 0 0 1 6.1 2.7a5.6 5.6 0 1 0 7.2 7.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        <svg class="ico ico-sun" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="theme-label">深色</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="page">
+  <section class="hero-backdrop" aria-label="作品集總覽與介紹">
+    <div class="container hero">
+      <div class="hero-intro">
+        <div class="eyebrow">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>OPEN PORTFOLIO · 公開開放閱覽</span>
+        </div>
+        <h1>系統架構、AI 協作教學與結構化知識筆記。</h1>
+        <p class="hero-lead">
+          彙整大型企業系統 AI 重構實戰課程、AI Agent 工程化筆記、零基礎建站指南與跨領域讀書方法。所有內容免費對外開放，著重實務落地、清楚脈絡與結構可驗證。
+        </p>
+        <div class="hero-cta">
+          <a href="#teaching" class="btn-primary">瀏覽教學課程 <span aria-hidden="true">→</span></a>
+          <a href="#sharing" class="btn-secondary">閱讀知識分享</a>
+        </div>
+      </div>
+
+      <aside class="hero-bento" aria-label="作品收錄概況">
+        <div class="bento-grid">
+          <div class="bento-cell">
+            <span class="bento-val">04</span>
+            <span class="bento-label">系統化教學課程</span>
+          </div>
+          <div class="bento-cell">
+            <span class="bento-val">30+</span>
+            <span class="bento-label">完整互動章節</span>
+          </div>
+          <div class="bento-cell">
+            <span class="bento-val">02</span>
+            <span class="bento-label">公開知識專欄</span>
+          </div>
+          <div class="bento-cell">
+            <span class="bento-val">100%</span>
+            <span class="bento-label">免費對外開放</span>
+          </div>
+        </div>
+        <div class="bento-foot">
+          <span class="bento-code">FOCUS // MULTI-AGENT SDLC · VUE 3 · SPRING BOOT</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="container content-area">
+    <div class="filter-bar" role="region" aria-label="作品篩選與即時搜尋">
+      <div class="filter-tabs" role="tablist" aria-label="作品分類篩選">
+        <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">全部作品 <span class="tab-count">(6)</span></button>
+        <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="teaching">教學課程 <span class="tab-count">(4)</span></button>
+        <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="sharing">知識分享 <span class="tab-count">(2)</span></button>
+      </div>
+
+      <div class="filter-tools">
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="m10.8 10.8 3.2 3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input id="work-search" type="search" placeholder="搜尋 Vue 3、AI Agent、數學…" aria-label="搜尋作品關鍵字" autocomplete="off">
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <button type="button" id="btn-clear-search" class="btn-clear" hidden aria-label="清除搜尋字詞">✕</button>
+        </div>
+        <span id="result-count" class="result-count" aria-live="polite">顯示 6 / 6 項作品</span>
+      </div>
+    </div>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <p>找不到符合「<strong id="empty-query"></strong>」的作品項目。</p>
+      <button type="button" id="btn-reset-filters" class="btn-secondary">重設篩選條件</button>
+    </div>
+
+    <section id="teaching" class="catalog-section" data-section="teaching">
+      <div class="sec-head">
+        <span class="sec-kicker">01 / TEACHING &amp; COURSES</span>
+        <h2>系統化實戰教學</h2>
+      </div>
+
+      <div class="work-grid">
+        <article class="work-card is-featured" data-category="teaching" data-keywords="電信系統 AI 重構實戰 Copilot Desktop 5G 門號新申裝 200萬行 Legacy SDLC Multi-Agent Vue 3 TypeScript Spring Boot OpenSpec Superpowers Strangler Fig">
+          <div class="work-top">
+            <span class="work-num">01</span>
+            <span class="work-badge is-accent">代表作品 · 12 堂課</span>
+          </div>
+          <div class="work-diagram" aria-hidden="true">
+            <svg viewBox="0 0 460 88" fill="none">
+              <rect x="6" y="18" width="114" height="52" rx="6" class="svg-box"/>
+              <text x="63" y="40" text-anchor="middle" class="svg-title">Legacy 2M LOC</text>
+              <text x="63" y="57" text-anchor="middle" class="svg-meta">5G 新申裝邊界</text>
+              <path d="M124 44h32" class="svg-arrow"/>
+              <path d="m151 39 6 5-6 5" class="svg-arrow"/>
+              <rect x="160" y="14" width="140" height="60" rx="6" class="svg-box-accent"/>
+              <text x="230" y="39" text-anchor="middle" class="svg-title-accent">Multi-Agent SDLC</text>
+              <text x="230" y="57" text-anchor="middle" class="svg-meta">OpenSpec · 4 SME Gates</text>
+              <path d="M304 44h32" class="svg-arrow"/>
+              <path d="m331 39 6 5-6 5" class="svg-arrow"/>
+              <rect x="340" y="18" width="114" height="52" rx="6" class="svg-box"/>
+              <text x="397" y="40" text-anchor="middle" class="svg-title">Vue 3 + Boot</text>
+              <text x="397" y="57" text-anchor="middle" class="svg-meta">Strangler Fig 遷移</text>
+            </svg>
+          </div>
+          <h3 class="work-title">
+            <a class="card-link" href="/telco-refactor/">電信系統 AI 重構實戰 <span class="card-arrow" aria-hidden="true">→</span></a>
+          </h3>
+          <p class="work-desc">
+            以「5G 門號新申裝」貫穿 200 萬行電信訂單系統重構實戰；從業務分析視角切入 Legacy 盤點、OpenSpec / Superpowers 多 Agent 協作、Strangler Fig 遷移至 Vue 3 + TypeScript 與 Spring Boot，並落實 4 道領域專家簽核關卡。
+          </p>
+          <ul class="work-tags">
+            <li>12 堂互動課程</li>
+            <li>Multi-Agent SDLC</li>
+            <li>Vue 3 + TS</li>
+            <li>Spring Boot</li>
+          </ul>
+        </article>
+
+        <article class="work-card is-featured" data-category="teaching" data-keywords="AI Agent 18 堂課筆記 Microsoft Agents for Beginners Workflow Planner Tools Memory RAG Multi-Agent 運作圖解 隨堂自檢">
+          <div class="work-top">
+            <span class="work-num">02</span>
+            <span class="work-badge is-live">完整整理 · 18 堂課</span>
+          </div>
+          <div class="work-diagram" aria-hidden="true">
+            <svg viewBox="0 0 460 88" fill="none">
+              <rect x="6" y="18" width="96" height="52" rx="6" class="svg-box"/>
+              <text x="54" y="40" text-anchor="middle" class="svg-title">Goal Input</text>
+              <text x="54" y="57" text-anchor="middle" class="svg-meta">生活類比與情境</text>
+              <path d="M106 44h28" class="svg-arrow"/>
+              <path d="m129 39 6 5-6 5" class="svg-arrow"/>
+              <rect x="138" y="14" width="182" height="60" rx="6" class="svg-box-accent"/>
+              <text x="229" y="39" text-anchor="middle" class="svg-title-accent">Planner · Tools · Memory</text>
+              <text x="229" y="57" text-anchor="middle" class="svg-meta">Agent Loop 運作圖解</text>
+              <path d="M324 44h28" class="svg-arrow"/>
+              <path d="m347 39 6 5-6 5" class="svg-arrow"/>
+              <rect x="356" y="18" width="98" height="52" rx="6" class="svg-box"/>
+              <text x="405" y="40" text-anchor="middle" class="svg-title">Practice</text>
+              <text x="405" y="57" text-anchor="middle" class="svg-meta">實作對照＋自檢</text>
+            </svg>
+          </div>
+          <h3 class="work-title">
+            <a class="card-link" href="/ai-agents/">AI Agent 18 堂課筆記 <span class="card-arrow" aria-hidden="true">→</span></a>
+          </h3>
+          <p class="work-desc">
+            系統化白話整理 Microsoft《AI Agents for Beginners》全 18 堂課程，結合生活化類比、架構運作圖解、程式實作對照與每課隨堂自檢，快速掌握 Agentic Workflow 設計模式。
+          </p>
+          <ul class="work-tags">
+            <li>18 堂完整筆記</li>
+            <li>運作圖解</li>
+            <li>隨堂自檢</li>
+            <li>AI Agent</li>
+          </ul>
+        </article>
+
+        <article class="work-card" data-category="teaching" data-keywords="學習中心 AI Agent Claude Code 工具呼叫 客製化規則 Skills Hooks 互動教材">
+          <div class="work-top">
+            <span class="work-num">03</span>
+            <span class="work-badge">互動模組</span>
+          </div>
+          <h3 class="work-title">
+            <a class="card-link" href="https://finlab.{{env "BASE_HOST"}}/learn">學習中心：AI Agent 與 Claude Code <span class="card-arrow" aria-hidden="true">↗</span></a>
+          </h3>
+          <p class="work-desc">
+            從 AI Agent 核心運作原理、工具呼叫到 Claude Code 客製化工作流與規則設計的互動式教學模組。
+          </p>
+          <ul class="work-tags">
+            <li>AI Agent 原理</li>
+            <li>Claude Code</li>
+            <li>互動教材</li>
+          </ul>
+        </article>
+
+        <article class="work-card" data-category="teaching" data-keywords="從零開始建站教學 零基礎友善 GitHub 雲端部署 實戰 上線">
+          <div class="work-top">
+            <span class="work-num">04</span>
+            <span class="work-badge">入門實作</span>
+          </div>
+          <h3 class="work-title">
+            <a class="card-link" href="https://finlab.{{env "BASE_HOST"}}/build-guide">從零開始建站教學 <span class="card-arrow" aria-hidden="true">↗</span></a>
+          </h3>
+          <p class="work-desc">
+            專為非資訊背景設計的逐步實戰教學：從註冊 GitHub、設定雲端主機環境到網站正式上線運作。
+          </p>
+          <ul class="work-tags">
+            <li>零基礎友善</li>
+            <li>GitHub</li>
+            <li>雲端部署</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="sharing" class="catalog-section" data-section="sharing">
+      <div class="sec-head">
+        <span class="sec-kicker">02 / KNOWLEDGE SHARING</span>
+        <h2>知識分享與結構化筆記</h2>
+      </div>
+
+      <div class="work-grid">
+        <article class="work-card" data-category="sharing" data-keywords="知識分享 教學筆記 讀書方法 高等數學 微積分 高微 心智圖 定義 公設 定理 關聯圖譜 Antigravity 晨興聖言製作 Skill 簡報風格 report-styles NotebookLM 零基礎 筆記本 手繪圖 PPTX">
+          <div class="work-top">
+            <span class="work-num">05</span>
+            <span class="work-badge">方法論專欄</span>
+          </div>
+          <h3 class="work-title">
+            <a class="card-link" href="/share/">知識分享 — 教學筆記與讀書方法 <span class="card-arrow" aria-hidden="true">→</span></a>
+          </h3>
+          <p class="work-desc">
+            收錄跨領域讀書方法論與實戰工具步驟拆解，強調從結構與原文脈絡出發、可複製驗證的學習與整理策略。
+          </p>
+          <div class="sub-link-row">
+            <a class="sub-link" href="/share/morning-revival-guide/">
+              <span>精選教學：用 Antigravity＋雙 Skill 製作晨興聖言（零基礎指南）</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="sub-link" href="/share/math-study-method/">
+              <span>精選筆記：讀書方法分享 — 高等數學（微積分／高微心智圖示範）</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <ul class="work-tags">
+            <li>讀書方法</li>
+            <li>Antigravity</li>
+            <li>知識關聯圖</li>
+            <li>持續增補</li>
+          </ul>
+        </article>
+
+        <article class="work-card" data-category="sharing" data-keywords="晨興聖言 每週鳥瞰 生活應用 讀經筆記 恢復本 經文對照 讀經指引">
+          <div class="work-top">
+            <span class="work-num">06</span>
+            <span class="work-badge is-live">每週更新</span>
+          </div>
+          <h3 class="work-title">
+            <a class="card-link" href="/morning-revival/">晨興聖言 — 每週鳥瞰與生活應用 <span class="card-arrow" aria-hidden="true">→</span></a>
+          </h3>
+          <p class="work-desc">
+            以結構化信息鳥瞰與生活應用視角整理的每週讀經筆記，內建恢復本經文對照介面（現已收錄 7 篇週次與讀經指引）。
+          </p>
+          <ul class="work-tags">
+            <li>每週更新</li>
+            <li>結構化鳥瞰</li>
+            <li>恢復本經文</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="principles" class="principles-section">
+      <div class="sec-head">
+        <span class="sec-kicker">03 / PRINCIPLES</span>
+        <h2>整理與創作的三個原則</h2>
+      </div>
+
+      <div class="principles-grid">
+        <div class="principle-item">
+          <span class="principle-no">01</span>
+          <h3>實務可驗證</h3>
+          <p>每套課程與筆記皆附上可追溯的操作步驟、流程圖解或自我檢核，避免空泛理論堆砌。</p>
+        </div>
+        <div class="principle-item">
+          <span class="principle-no">02</span>
+          <h3>結構先於細節</h3>
+          <p>無論重構百萬行企業系統或研讀抽象數學，先釐清邊界、定義與關聯脈絡，再深入實作細節。</p>
+        </div>
+        <div class="principle-item">
+          <span class="principle-no">03</span>
+          <h3>開放共享迭代</h3>
+          <p>公開教材與讀書方法保持持續增補與脈絡整理，讓不同背景的讀者都能循序掌握並直接應用。</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>© 2026 Frank · Teaching &amp; Knowledge Sharing Portfolio</span>
+      <span>公開作品集入口 · 僅收錄對外開放之教學與知識分享</span>
+    </footer>
+  </div>
+</main>
+</body>
+</html>

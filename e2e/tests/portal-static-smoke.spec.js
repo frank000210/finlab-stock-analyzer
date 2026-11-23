@@ -27,6 +27,7 @@ const CORE_PAGES = [
   { name: '入口頁', path: '/' },
   { name: '知識分享目錄', path: '/share/' },
   { name: '數學讀書法課程頁', path: '/share/math-study-method/' },
+  { name: '晨興聖言製作教學', path: '/share/morning-revival-guide/' },
   { name: '晨興聖言', path: '/morning-revival/' },
 ]
 
@@ -107,6 +108,15 @@ async function setupOfflineRoutes(page) {
     }),
   )
 
+  // Google Fonts（/portfolio/ 使用）：回空 200 CSS 避免離線請求失敗
+  await page.route(/^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/css; charset=utf-8',
+      body: '',
+    }),
+  )
+
   // 晨興聖言恢復本經文 API：回模擬 JSON，避免打外網
   await page.route('https://www.recoveryversion.com.tw/api/getVerses**', (route) =>
     route.fulfill({
@@ -162,10 +172,13 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     const html = await page.content()
     expect(html).not.toContain('{{')
 
-    // 驗證全部 10 張服務卡片皆存在且連結已正確替換 BASE_HOST
+    // 驗證全部 13 張服務卡片皆存在且連結已正確替換 BASE_HOST
     const expectedCards = [
       { title: 'FinLab 選股分析', href: `https://finlab.${BASE_HOST}/` },
       { title: 'FinLab 後台', href: `https://finlab.${BASE_HOST}/admin` },
+      { title: 'Frank 個人作品集（公開版）', href: '/portfolio/' },
+      { title: '電信系統 AI 重構實戰', href: '/telco-refactor/' },
+      { title: 'AI Agent 18 堂課筆記', href: '/ai-agents/' },
       { title: '學習中心', href: `https://finlab.${BASE_HOST}/learn` },
       { title: '建站教學', href: `https://finlab.${BASE_HOST}/build-guide` },
       { title: '知識分享', href: '/share/' },
@@ -243,6 +256,10 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     expect(await page.content()).not.toContain('{{')
     await expect(page.locator('h1')).toHaveText('知識分享')
     await expect(page.locator('nav.crumbs a[href="/"]')).toBeVisible()
+
+    const guideCard = page.locator('a.card[href="/share/morning-revival-guide/"]')
+    await expect(guideCard).toBeVisible()
+    await expect(guideCard).toContainText('用 Antigravity 製作晨興聖言')
 
     const courseCard = page.locator('a.card[href="/share/math-study-method/"]')
     await expect(courseCard).toBeVisible()
@@ -395,6 +412,166 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('#content h2.week-title')).toContainText(normalizeHeading(otherWeek.title))
     await expect(page.locator('#content')).not.toContainText('載入失敗')
     expect(await page.title()).toContain(otherWeek.title)
+
+    expect(errors).toEqual([])
+  })
+
+  test('晨興聖言製作教學 /share/morning-revival-guide/：章節目錄、流程心智圖、成品示範連結與浮動閱讀列', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+
+    await page.goto(`${baseUrl}/share/morning-revival-guide/`)
+    await waitPageReady(page, '/share/morning-revival-guide/')
+
+    expect(await page.content()).not.toContain('{{')
+    await expect(page.locator('h1')).toHaveText('用 Antigravity 製作晨興聖言')
+    await expect(page.locator('aside.sticky')).toBeVisible()
+    await expect(page.locator('nav.toc a')).toHaveCount(6)
+    expect(await page.locator('article.item').count()).toBeGreaterThanOrEqual(6)
+    expect(await page.locator('.mapwrap svg').count()).toBeGreaterThanOrEqual(1)
+    expect(await page.locator('a[href="/morning-revival/"]').count()).toBeGreaterThanOrEqual(1)
+
+    const tocBtn = page.locator('#read-toc-btn')
+    const topBtn = page.locator('#read-top')
+    const backBtn = page.locator('#read-back')
+    const tocPanel = page.locator('#read-toc')
+    await expect(tocBtn).toBeVisible()
+    await expect(topBtn).toBeVisible()
+    await expect(backBtn).toBeHidden()
+    await expect(tocPanel).toBeHidden()
+
+    await tocBtn.click()
+    await expect(tocPanel).toBeVisible()
+    await expect(page.locator('#read-toc-list a')).toHaveCount(6)
+    await page.locator('#read-toc-list a[href="#workflow"]').click()
+    await expect(tocPanel).toBeHidden()
+    await expect(backBtn).toBeVisible()
+
+    const mapNode = page.locator('svg.map a[href="#step-5"]').first()
+    await mapNode.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(150)
+    const beforeMapY = await page.evaluate(() => window.scrollY)
+    await mapNode.click()
+    await expect(backBtn).toBeVisible()
+    await backBtn.click()
+    await expect(backBtn).toBeHidden()
+    await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - beforeMapY)).toBeLessThan(80)
+
+    await topBtn.click()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(20)
+
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    const shell = page.locator('.map-shell').first()
+    const hint = shell.locator('.map-hint')
+    await shell.scrollIntoViewIfNeeded()
+    await expect(shell).toHaveClass(/is-scrollable/)
+    await expect(hint).toBeVisible()
+    await shell.locator('.mapwrap').evaluate((el) => {
+      el.scrollLeft = 80
+      el.dispatchEvent(new Event('scroll'))
+    })
+    await expect(shell).toHaveClass(/is-scrolled/)
+
+    expect(errors).toEqual([])
+  })
+
+  test('公開作品集入口 /portfolio/：僅保留教學與知識分享、篩選搜尋、雙主題與手機無溢位', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+
+    await page.goto(`${baseUrl}/portfolio/`)
+    await expect(page.locator('#theme-toggle')).toBeVisible()
+
+    const html = await page.content()
+    expect(html).not.toContain('{{')
+
+    // 驗證 6 張作品與 2 條知識分享精選連結存在
+    const expectedLinks = [
+      '/telco-refactor/',
+      '/ai-agents/',
+      `https://finlab.${BASE_HOST}/learn`,
+      `https://finlab.${BASE_HOST}/build-guide`,
+      '/share/',
+      '/morning-revival/',
+    ]
+    for (const href of expectedLinks) {
+      await expect(page.locator(`a.card-link[href="${href}"]`)).toBeVisible()
+    }
+    await expect(page.locator('a.sub-link[href="/share/morning-revival-guide/"]')).toBeVisible()
+    await expect(page.locator('a.sub-link[href="/share/math-study-method/"]')).toBeVisible()
+
+    // 嚴格驗證零內部／私人連結與字串外洩
+    const leakCheck = await page.evaluate((host) => {
+      const hrefs = Array.from(document.querySelectorAll('a[href]')).map((a) => a.getAttribute('href') || '')
+      const badHrefs = hrefs.filter((h) => (
+        h === '/' ||
+        h.includes('/admin') ||
+        h === `https://finlab.${host}/` ||
+        h.includes(`kb.${host}`) ||
+        h.includes(`dashboard.${host}`) ||
+        h.includes(`food.${host}`) ||
+        h.includes(`food-admin.${host}`)
+      ))
+      const text = document.body.innerText || ''
+      const forbiddenWords = ['訂餐', '選股分析', 'FinLab 後台', 'Agent 工作儀表板', '知識庫 kb-web', '騰訊雲', 'Docker Compose']
+      const badWords = forbiddenWords.filter((w) => text.includes(w))
+      return { badHrefs, badWords }
+    }, BASE_HOST)
+    expect(leakCheck.badHrefs).toEqual([])
+    expect(leakCheck.badWords).toEqual([])
+
+    // 分類篩選
+    await page.locator('.filter-tab[data-filter="teaching"]').click()
+    await expect(page.locator('.work-card:not([hidden])')).toHaveCount(4)
+    await expect(page.locator('#sharing')).toBeHidden()
+
+    await page.locator('.filter-tab[data-filter="sharing"]').click()
+    await expect(page.locator('.work-card:not([hidden])')).toHaveCount(2)
+    await expect(page.locator('#teaching')).toBeHidden()
+
+    await page.locator('.filter-tab[data-filter="all"]').click()
+    await expect(page.locator('.work-card:not([hidden])')).toHaveCount(6)
+    await expect(page.locator('#teaching')).toBeVisible()
+    await expect(page.locator('#sharing')).toBeVisible()
+
+    // 關鍵字搜尋與空狀態重設
+    const searchInput = page.locator('#work-search')
+    await searchInput.fill('Antigravity')
+    await expect(page.locator('.work-card:not([hidden])')).toHaveCount(1)
+    await expect(page.locator('.work-card:not([hidden]) a.sub-link[href="/share/morning-revival-guide/"]')).toBeVisible()
+
+    await searchInput.fill('5G')
+    await expect(page.locator('.work-card:not([hidden])')).toHaveCount(1)
+    await expect(page.locator('.work-card:not([hidden]) a.card-link[href="/telco-refactor/"]')).toBeVisible()
+
+    await searchInput.fill('絕對找不到XYZ')
+    await expect(page.locator('.work-card:not([hidden])')).toHaveCount(0)
+    await expect(page.locator('#empty-state')).toBeVisible()
+
+    await page.locator('#btn-reset-filters').click()
+    await expect(page.locator('#empty-state')).toBeHidden()
+    await expect(page.locator('.work-card:not([hidden])')).toHaveCount(6)
+
+    // 深／淺主題切換並於重整後維持
+    const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme)
+    const toggledTheme = initialTheme === 'dark' ? 'light' : 'dark'
+    await page.locator('#theme-toggle').click()
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(toggledTheme)
+    expect(await page.evaluate(() => localStorage.getItem('frank.portfolio.theme.v1'))).toBe(toggledTheme)
+
+    await page.reload()
+    await expect(page.locator('#theme-toggle')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(toggledTheme)
+
+    // 手機寬度 390×844 無水平捲動溢位
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }))
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth)
 
     expect(errors).toEqual([])
   })
