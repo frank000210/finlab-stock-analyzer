@@ -49,6 +49,8 @@ STATIC_ALLOWLIST = {
     "spline.html",
     "spline.css",
     "spline-app.js",
+    "spline-studio3d.js",
+    "three.module.min.js",
     "sprites-pixel.js",
     "sprites-notebook.js",
     "simulab-engine.js",

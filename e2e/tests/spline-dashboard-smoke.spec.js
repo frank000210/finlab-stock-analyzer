@@ -131,7 +131,7 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     if (ctx) await ctx.closeAll()
   })
 
-  test('/spline 獨立運作：11 位成員、篩選、Spline 設定、主題切換、報告與手機無溢位', async ({ page }) => {
+  test('/spline 預設 3D Agent 實景、演練派工流、11 位成員連動與雙模式切換皆正常', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(String(e)))
     await setupOfflineRoutes(page)
@@ -145,23 +145,41 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     await expect(page.locator('#btn-style-pixel')).toHaveCount(0)
     await expect(page.locator('#btn-style-notebook')).toHaveCount(0)
 
-    // 確認 Spline 3D 舞台在離線時優雅退回備援且 0 pageerror
+    // 預設應為 studio3d 模式且畫布可見
     const stageCard = page.locator('#sp-stage-card')
     await expect(stageCard).toBeVisible()
-    await expect(stageCard).toHaveAttribute('data-spline-state', 'fallback')
+    await expect(stageCard).toHaveAttribute('data-stage-mode', 'studio3d')
+    await expect(page.locator('#sp-studio-canvas')).toBeVisible()
 
-    // 驗證 11 位成員渲染完整與焦點篩選
+    // 測試「演練派工流」與「切換活躍管線」
+    const demoBtn = page.locator('#sp-btn-demo')
+    await expect(demoBtn).toBeVisible()
+    await demoBtn.click()
+    await expect(demoBtn).toHaveText('⏹ 停止演練')
+    await expect(page.locator('#sp-demo-banner')).toBeVisible()
+    await demoBtn.click()
+    await expect(demoBtn).toHaveText('🚶 演練派工流')
+    await expect(page.locator('#sp-demo-banner')).toBeHidden()
+
+    const pipesBtn = page.locator('#sp-btn-active-pipes')
+    await pipesBtn.click()
+    await expect(pipesBtn).toHaveText('⚡ 只看活躍管線')
+    await pipesBtn.click()
+    await expect(pipesBtn).toHaveText('⚡ 全部管線')
+
+    // 驗證 11 位成員渲染完整、點擊焦點篩選與「全局視角」重設
     const expectedAgents = ctx.stateData.agents.length
     expect(expectedAgents).toBe(11)
     await expect(page.locator('#sp-agent-list .sp-agent-pill')).toHaveCount(expectedAgents)
     await expect(page.locator('#sp-stat-members')).toHaveText(`👥 ${expectedAgents} 位成員`)
+    await expect(page.locator('#sp-agent-list')).toContainText('實習生-TONG')
 
     const firstAgent = page.locator('#sp-agent-list .sp-agent-pill[data-agent-id="foreman"]')
     await firstAgent.click()
     await expect(firstAgent).toHaveClass(/selected/)
     await expect(page.locator('#sp-inspector')).toBeVisible()
     await expect(page.locator('#sp-inspector')).toContainText('工頭')
-    await page.locator('#sp-clear-agent-btn').click()
+    await page.locator('#sp-btn-reset-cam').click()
     await expect(page.locator('#sp-inspector')).toBeHidden()
 
     // 收合／展開成員列
@@ -170,13 +188,14 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     await page.locator('#sp-btn-dock-toggle').click()
     await expect(page.locator('#sp-agent-list')).toBeVisible()
 
-    // 開啟 Spline 設定視窗、預設切換、阻擋無效 URL、記憶自訂 URL 與重設
+    // 開啟設定視窗、切換為原生 .splinecode 模式、阻擋無效 URL、記憶自訂 URL 與重設回 studio3d
     await page.locator('#sp-btn-spline-config').click()
     const spModal = page.locator('#sp-spline-modal')
     await expect(spModal).toBeVisible()
 
     await page.locator('.sp-preset-btn[data-sp-preset="robot"]').click()
     await expect(page.locator('.sp-preset-btn[data-sp-preset="robot"]')).toHaveClass(/is-active/)
+    await expect(stageCard).toHaveAttribute('data-stage-mode', 'spline-url')
     expect(await page.evaluate(() => localStorage.getItem('frank.splineDash.splineUrl.v1'))).toBe(
       'https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode',
     )
@@ -199,15 +218,17 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     expect(await page.evaluate(() => localStorage.getItem('frank.splineDash.theme.v1'))).toBe('light')
 
     await page.reload()
-    await expect(page.locator('#sp-stage-card')).toBeVisible()
+    await expect(stageCard).toHaveAttribute('data-stage-mode', 'spline-url')
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('light')
     expect(await page.evaluate(() => localStorage.getItem('frank.splineDash.splineUrl.v1'))).toBe(customSplineUrl)
 
-    // 重設 Spline URL 回預設
+    // 點擊重設按鈕切回預設 3D Agent 實景模式
     await page.locator('#sp-btn-stage-config').click()
     await page.locator('#sp-btn-reset-url').click()
     expect(await page.evaluate(() => localStorage.getItem('frank.splineDash.splineUrl.v1'))).toBeNull()
+    await expect(stageCard).toHaveAttribute('data-stage-mode', 'studio3d')
     await page.locator('#sp-btn-modal-done').click()
+    await expect(spModal).toBeHidden()
 
     // 點擊具報告任務開啟報告 Modal
     const reportBtn = page.locator('[data-report-task-id="T-005"]')

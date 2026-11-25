@@ -28,7 +28,7 @@
             <a class="sp-nav-link" href="https://43-133-44-216.sslip.io/" title="返回 Frank 服務入口頁">← 服務入口</a>
           </nav>
         </div>
-        <p class="sp-subtitle">獨立 Spline 3D 空間舞台 · 直連 MongoDB &amp; SSE 即時任務狀態同步 · 與舊版完全分離</p>
+        <p class="sp-subtitle">Spline 風格真 3D WebGL Agent 實景工作室 · 直連 MongoDB &amp; SSE 即時任務狀態同步 · 與舊版完全分離</p>
       </div>
 
       <div class="sp-hud-controls">
@@ -46,33 +46,44 @@
         </div>
 
         <div class="sp-btn-row">
-          <button class="sp-btn sp-btn-accent" id="sp-btn-spline-config" type="button">🧊 切換／自訂模型</button>
+          <button class="sp-btn sp-btn-accent" id="sp-btn-spline-config" type="button">🧊 原生 .splinecode / 設定</button>
           <button class="sp-btn" id="sp-btn-theme" type="button" aria-pressed="true">☀️ 淺色模式</button>
           <button class="sp-btn" id="sp-btn-refresh" type="button">🔄 重新整理</button>
         </div>
       </div>
     </header>
 
-    <!-- Standalone Spline 3D Interactive Stage -->
+    <!-- Dual-Mode 3D Agent Studio / Native Spline Viewer Stage -->
     <section class="sp-stage-section" aria-label="Spline 3D 空間舞台">
-      <div class="sp-stage-card" id="sp-stage-card" data-spline-state="loading">
+      <div class="sp-stage-card" id="sp-stage-card" data-stage-mode="studio3d" data-spline-state="loading">
         <div class="sp-stage-hud">
           <div class="sp-hud-left">
             <span class="sp-stage-badge">
               <span class="sp-stage-dot" aria-hidden="true"></span>
-              <span id="sp-scene-title">Spline 3D 空間舞台 · 空間幾何矩陣（預設）</span>
+              <span id="sp-scene-title">🏛️ Spline 風格 3D Agent 實景工作室（預設）</span>
             </span>
             <span class="sp-storage-badge" id="sp-storage-badge">本地預覽資料</span>
           </div>
           <div class="sp-hud-right">
+            <button class="sp-btn sp-btn-sm sp-studio-only" id="sp-btn-demo" type="button" title="演練：休息區 → 工頭領任務 → 主題工作坊開工 → 工頭匯報 → 回休息區">🚶 演練派工流</button>
+            <button class="sp-btn sp-btn-sm sp-studio-only" id="sp-btn-reset-cam" type="button" title="清除焦點並回到 3D 全局鳥瞰視角">🌐 全局視角</button>
+            <button class="sp-btn sp-btn-sm sp-studio-only" id="sp-btn-active-pipes" type="button" title="切換僅顯示進行中與選取成員的發光管線">⚡ 全部管線</button>
             <button class="sp-btn sp-btn-sm" id="sp-btn-stage-toggle" type="button" aria-pressed="false">暫停 3D</button>
-            <button class="sp-btn sp-btn-sm" id="sp-btn-stage-config" type="button">切換模型</button>
+            <button class="sp-btn sp-btn-sm" id="sp-btn-stage-config" type="button">🧊 原生 .splinecode</button>
             <button class="sp-btn sp-btn-sm" id="sp-btn-dock-toggle" type="button" aria-expanded="true">收合成員列</button>
           </div>
         </div>
 
+        <div class="sp-demo-banner" id="sp-demo-banner" hidden></div>
+
         <div class="sp-stage-viewport">
+          <div class="sp-studio-wrap" id="sp-studio-wrap">
+            <canvas id="sp-studio-canvas" aria-label="3D WebGL Agent 實景工作室"></canvas>
+            <div class="sp-3d-overlay" id="sp-3d-overlay"></div>
+          </div>
+
           <div class="sp-mount" id="sp-mount"></div>
+
           <div class="sp-stage-fallback" id="sp-stage-fallback">
             <svg class="sp-spatial-svg" viewBox="0 0 640 280" fill="none" aria-hidden="true">
               <defs>
@@ -95,14 +106,14 @@
             </svg>
             <div class="sp-fallback-meta">
               <span class="sp-fallback-pill">SPATIAL WORKSPACE WIREFRAME · 備援視覺</span>
-              <p id="sp-status-text">正在連線 Spline 3D 空間場景…</p>
+              <p id="sp-status-text">正在初始化 3D 空間舞台…</p>
             </div>
           </div>
         </div>
 
         <div class="sp-stage-foot">
-          <span class="sp-foot-hint">互動提示：滑鼠拖曳 360° 旋轉視角 · 滾輪縮放 · 可隨時貼上自訂 .splinecode 場景</span>
-          <span class="sp-foot-url" id="sp-scene-url-label">preset: grid</span>
+          <span class="sp-foot-hint" id="sp-stage-foot-hint">🏀🎮🍵 工頭後方休閒區 · 🏮 Portal &amp; FinLab 主題工坊 · 🐶 實習生-TONG · 左鍵拖曳 360° 旋轉 / 滾輪縮放 / 右鍵平移 / 點擊公仔聚焦</span>
+          <span class="sp-foot-url" id="sp-scene-url-label">mode: studio3d · Three.js 黏土 3D 實景</span>
         </div>
       </div>
     </section>
@@ -110,7 +121,7 @@
     <!-- 11-Member Live Status Dock -->
     <section class="sp-dock-section" id="sp-dock-section" aria-label="團隊成員即時狀態列">
       <div class="sp-dock-head">
-        <h2>👥 團隊即時狀態列（點擊成員可篩選任務）</h2>
+        <h2>👥 團隊即時狀態列（點擊成員可同步聚焦 3D 鏡頭與篩選任務）</h2>
         <span class="sp-dock-sub" id="sp-dock-summary">全部成員總覽</span>
       </div>
       <div class="sp-agent-dock" id="sp-agent-list"></div>
@@ -159,27 +170,35 @@
     </footer>
   </main>
 
-  <!-- Spline Model Config Modal -->
+  <!-- Stage Mode & Native Spline .splinecode Config Modal -->
   <div class="sp-modal-backdrop" id="sp-spline-modal" hidden aria-hidden="true">
     <div class="sp-modal-box" role="dialog" aria-modal="true" aria-labelledby="sp-spline-modal-title">
       <div class="sp-modal-head">
         <div>
-          <span class="sp-modal-kicker">SPLINE 3D SCENE CONFIG</span>
-          <h2 id="sp-spline-modal-title">切換或自訂 Spline 3D 場景</h2>
+          <span class="sp-modal-kicker">3D STAGE MODE &amp; NATIVE .SPLINECODE</span>
+          <h2 id="sp-spline-modal-title">切換 3D 實景工作室或自訂原生 .splinecode</h2>
         </div>
         <button class="sp-btn" id="sp-btn-modal-close" type="button" aria-label="關閉視窗">✕</button>
       </div>
 
+      <div class="sp-mode-switch-banner">
+        <div>
+          <strong>🏛️ 3D Agent 實景工作室（預設模式）</strong>
+          <p>以 Three.js 黏土質感重現 11 位成員、休閒區、夜市工作坊與即時走動派工流。</p>
+        </div>
+        <button class="sp-btn sp-btn-accent" id="sp-btn-mode-studio" type="button">切回 3D Agent 實景</button>
+      </div>
+
       <div class="sp-modal-block">
-        <div class="sp-modal-label">官方公開互動預設（點選即時切換）</div>
+        <div class="sp-modal-label">或切換至官方／自訂原生 <code>.splinecode</code> 檢視器</div>
         <div class="sp-preset-grid">
           <button class="sp-preset-btn" data-sp-preset="grid" type="button">
-            <strong>空間幾何矩陣（預設）</strong>
-            <span>無浮水印深空網格 · 懸浮立體模組陣列</span>
+            <strong>空間幾何矩陣</strong>
+            <span>無浮水印深空網格 · 懸浮立體模組</span>
           </button>
           <button class="sp-preset-btn" data-sp-preset="robot" type="button">
             <strong>AI 互動機器人</strong>
-            <span>游標追蹤互動角色 · 雙主題背景透通</span>
+            <span>游標追蹤互動角色 · 雙主題透通</span>
           </button>
           <button class="sp-preset-btn" data-sp-preset="axis" type="button">
             <strong>建築座標核心</strong>
@@ -193,7 +212,7 @@
       </div>
 
       <form class="sp-modal-form" id="sp-spline-form" novalidate>
-        <label class="sp-modal-label" for="sp-custom-url">貼上自訂 <code>.splinecode</code> 網址或本機檔名</label>
+        <label class="sp-modal-label" for="sp-custom-url">貼上自製 <code>.splinecode</code> 網址或本機檔名</label>
         <div class="sp-input-row">
           <input id="sp-custom-url" type="text" placeholder="https://prod.spline.design/.../scene.splinecode 或 ./team.splinecode" autocomplete="off" spellcheck="false">
           <button class="sp-btn sp-btn-accent" type="submit">套用場景</button>
@@ -202,16 +221,25 @@
       </form>
 
       <div class="sp-guide-box">
-        <div class="sp-guide-title">日後換上專屬 3D 團隊場景的 3 個步驟</div>
-        <ol class="sp-guide-list">
-          <li>在 <code>app.spline.design</code> 設計舞台角色，為狀態燈或指標命名並設定 Spline Variables。</li>
-          <li>選 <strong>Export → Viewer</strong> 取得公開 <code>.splinecode</code> 網址，或下載後放進 <code>agent-dashboard/</code> 目錄自託管（例如 <code>./team.splinecode</code>）。</li>
-          <li>將網址或檔名貼入上方輸入欄並套用（或加網址參數 <code>?spline=...</code> 預覽）。</li>
-        </ol>
+        <div class="sp-guide-title">日後在 Spline 編輯器自製團隊 `.splinecode` 的物件命名對照表</div>
+        <p class="sp-guide-sub">在 <code>app.spline.design</code> 建置專屬辦公室時，請將 11 位成員群組依下列名稱命名並匯出為 <code>./team.splinecode</code> 放進 <code>agent-dashboard/</code>：</p>
+        <div class="sp-node-tags">
+          <code>agent_foreman</code>
+          <code>agent_portal-agent</code>
+          <code>agent_share-agent</code>
+          <code>agent_revival-agent</code>
+          <code>agent_kb-agent</code>
+          <code>agent_finlab-decision-agent</code>
+          <code>agent_finlab-stock-agent</code>
+          <code>agent_finlab-market-agent</code>
+          <code>agent_finlab-risk-agent</code>
+          <code>agent_finlab-platform-agent</code>
+          <code>agent_intern-agent</code>
+        </div>
       </div>
 
       <div class="sp-modal-foot">
-        <button class="sp-btn" id="sp-btn-reset-url" type="button">重設回預設場景</button>
+        <button class="sp-btn" id="sp-btn-reset-url" type="button">重設回 3D Agent 實景（預設）</button>
         <button class="sp-btn" id="sp-btn-modal-done" type="button">完成</button>
       </div>
     </div>
@@ -232,6 +260,6 @@
   </div>
 
   <script src="dashboard-data.js"></script>
-  <script src="spline-app.js"></script>
+  <script type="module" src="spline-app.js"></script>
 </body>
 </html>
