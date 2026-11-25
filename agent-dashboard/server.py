@@ -6,6 +6,7 @@ import asyncio
 import hmac
 import json
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
@@ -45,6 +46,9 @@ STATIC_ALLOWLIST = {
     "index.html",
     "styles.css",
     "app.js",
+    "spline.html",
+    "spline.css",
+    "spline-app.js",
     "sprites-pixel.js",
     "sprites-notebook.js",
     "simulab-engine.js",
@@ -456,11 +460,23 @@ async def serve_root():
     return FileResponse(BASE_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/spline")
+async def serve_spline_dashboard():
+    return FileResponse(BASE_DIR / "spline.html", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/{filename}")
 async def serve_static(filename: str):
-    if filename not in STATIC_ALLOWLIST:
+    is_allowed_static = filename in STATIC_ALLOWLIST
+    is_local_spline = bool(re.fullmatch(r"[A-Za-z0-9._-]+\.splinecode", filename)) and ".." not in filename
+    if not (is_allowed_static or is_local_spline):
         raise HTTPException(status_code=404, detail="Not found")
-    path = BASE_DIR / filename
-    if not path.exists():
+    path = (BASE_DIR / filename).resolve()
+    try:
+        path.relative_to(BASE_DIR)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Not found")
+    if not path.exists() or not path.is_file():
         raise HTTPException(status_code=404, detail="File not found")
-    return FileResponse(path, headers={"Cache-Control": "no-store"})
+    media_type = "application/octet-stream" if filename.endswith(".splinecode") else None
+    return FileResponse(path, media_type=media_type, headers={"Cache-Control": "no-store"})

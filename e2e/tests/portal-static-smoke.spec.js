@@ -502,6 +502,50 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('a.sub-link[href="/share/morning-revival-guide/"]')).toBeVisible()
     await expect(page.locator('a.sub-link[href="/share/math-study-method/"]')).toBeVisible()
 
+    // 驗證 Spline 3D 舞台與建築藍圖備援／模型切換互動
+    await expect(page.locator('.hero-stats .hero-stat-item')).toHaveCount(4)
+    const splineCard = page.locator('#hero-spline-card')
+    await expect(splineCard).toBeVisible()
+    await expect(splineCard).toHaveAttribute('data-spline-state', 'fallback')
+    await expect(page.locator('#spline-fallback')).toBeVisible()
+
+    await page.locator('#btn-spline-toggle').click()
+    await expect(splineCard).toHaveAttribute('data-spline-state', 'paused')
+    await expect(page.locator('#btn-spline-toggle')).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('#btn-spline-toggle').click()
+    await expect(splineCard).toHaveAttribute('data-spline-state', 'fallback')
+
+    await page.locator('#btn-spline-config').click()
+    const splineModal = page.locator('#spline-config-modal')
+    await expect(splineModal).toBeVisible()
+
+    await page.locator('.spline-preset-btn[data-spline-preset="grid"]').click()
+    await expect(page.locator('.spline-preset-btn[data-spline-preset="grid"]')).toHaveClass(/is-active/)
+    expect(await page.evaluate(() => localStorage.getItem('frank.portfolio.splineUrl.v1'))).toBe(
+      'https://prod.spline.design/DGI6oWLNcrhyDwvi/scene.splinecode',
+    )
+
+    await page.locator('#spline-custom-url').fill('javascript:alert(1)')
+    await page.locator('#spline-custom-form button[type="submit"]').click()
+    await expect(page.locator('#spline-url-error')).toBeVisible()
+    await expect(splineModal).toBeVisible()
+
+    const customUrl = 'https://prod.spline.design/6Wq1Q7YGyM-iab9i/scene.splinecode'
+    await page.locator('#spline-custom-url').fill(customUrl)
+    await page.locator('#spline-custom-form button[type="submit"]').click()
+    await expect(splineModal).toBeHidden()
+    expect(await page.evaluate(() => localStorage.getItem('frank.portfolio.splineUrl.v1'))).toBe(customUrl)
+
+    await page.reload()
+    await expect(page.locator('#btn-spline-config')).toBeVisible()
+    expect(await page.evaluate(() => localStorage.getItem('frank.portfolio.splineUrl.v1'))).toBe(customUrl)
+    await page.locator('#btn-spline-config').click()
+    await expect(page.locator('#spline-custom-url')).toHaveValue(customUrl)
+    await page.locator('#btn-spline-reset').click()
+    expect(await page.evaluate(() => localStorage.getItem('frank.portfolio.splineUrl.v1'))).toBeNull()
+    await page.locator('#btn-spline-modal-done').click()
+    await expect(splineModal).toBeHidden()
+
     // 嚴格驗證零內部／私人連結與字串外洩
     const leakCheck = await page.evaluate((host) => {
       const hrefs = Array.from(document.querySelectorAll('a[href]')).map((a) => a.getAttribute('href') || '')

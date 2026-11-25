@@ -213,11 +213,11 @@ body {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  gap: 36px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 32px;
   align-items: stretch;
-  padding-top: 52px;
-  padding-bottom: 52px;
+  padding-top: 48px;
+  padding-bottom: 48px;
 }
 
 .hero-intro {
@@ -313,38 +313,32 @@ body {
   transform: translateY(-1px);
 }
 
-/* Bento Summary Panel */
-.hero-bento {
-  background: var(--surface);
+/* Compact 4-Stat Strip under Hero CTA */
+.hero-stats {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--border);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
+  border-radius: 10px;
+  background: var(--surface);
   overflow: hidden;
 }
 
-.bento-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  flex: 1;
-}
-
-.bento-cell {
-  padding: 20px 18px;
+.hero-stat-item {
+  padding: 13px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  border-bottom: 1px solid var(--border);
+  gap: 3px;
+  border-right: 1px solid var(--border);
 }
 
-.bento-cell:nth-child(odd) {
-  border-right: 1px solid var(--border);
+.hero-stat-item:last-child {
+  border-right: 0;
 }
 
 .bento-val {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 1.8rem;
+  font-size: 1.45rem;
   font-weight: 600;
   line-height: 1.1;
   color: var(--ink);
@@ -352,24 +346,408 @@ body {
 }
 
 .bento-label {
-  font-size: 0.84rem;
+  font-size: 0.78rem;
   color: var(--muted);
   font-weight: 500;
 }
 
-.bento-foot {
-  padding: 12px 18px;
+/* Hero Spline 3D Card */
+.hero-spline-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] .hero-spline-card {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.spline-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
   background: var(--surface-subtle);
+}
+
+.spline-head-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink-2);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spline-state-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.hero-spline-card[data-spline-state="ready"] .spline-state-dot {
+  background: var(--live);
+  box-shadow: 0 0 0 3px var(--live-soft);
+}
+
+.hero-spline-card[data-spline-state="fallback"] .spline-state-dot,
+.hero-spline-card[data-spline-state="paused"] .spline-state-dot {
+  background: var(--muted);
+  box-shadow: none;
+}
+
+.spline-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-spline-sm {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-spline-sm:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+  background: var(--surface-subtle);
+}
+
+.btn-spline-sm[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.spline-viewport {
+  position: relative;
+  height: 360px;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, var(--accent-soft), var(--surface-subtle) 75%);
+}
+
+.spline-mount {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.spline-mount spline-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spline-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-subtle) 100%);
+  color: var(--ink);
+  text-align: center;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.hero-spline-card[data-spline-state="ready"] .spline-fallback {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.spline-blueprint-svg {
+  width: min(310px, 90%);
+  height: auto;
+  color: var(--ink);
+}
+
+.sp-plane-base {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.sp-plane-mid {
+  fill: var(--live-soft);
+  stroke: var(--live);
+  stroke-width: 1.6;
+}
+
+.sp-plane-top {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+
+.sp-axis {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.sp-node-accent {
+  fill: var(--accent);
+}
+
+.sp-node-live {
+  fill: var(--live);
+}
+
+.sp-node-muted {
+  fill: var(--muted);
+}
+
+.spline-fallback-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.spline-badge-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.spline-fallback-meta p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.spline-card-foot {
+  padding: 10px 14px;
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
 }
 
 .bento-code {
   display: block;
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--muted);
   overflow-wrap: anywhere;
+}
+
+.spline-scene-meta {
+  font-family: "JetBrains Mono", "Noto Sans TC", monospace;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* Spline Config Modal */
+.spline-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.spline-modal-backdrop[hidden] {
+  display: none;
+}
+
+.spline-modal-box {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+.spline-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.spline-modal-head h2 {
+  margin: 2px 0 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.spline-modal-section {
+  margin-bottom: 18px;
+}
+
+.spline-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.spline-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.spline-preset-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.spline-preset-btn strong {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.spline-preset-btn span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.spline-preset-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.spline-preset-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.spline-preset-btn.is-active strong {
+  color: var(--accent);
+}
+
+.spline-custom-form {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.spline-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.spline-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+}
+
+.spline-input-row input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.spline-error {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #dc2626;
+}
+
+[data-theme="dark"] .spline-error {
+  color: #f87171;
+}
+
+.spline-help {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.spline-help code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-subtle);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.76rem;
+  color: var(--ink-2);
+}
+
+.spline-modal-foot {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 /* Filter & Search Bar */
@@ -910,6 +1288,37 @@ body {
   }
 
   .work-card {
+    padding: 18px;
+  }
+
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-stat-item:nth-child(1),
+  .hero-stat-item:nth-child(2) {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-stat-item:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .spline-viewport {
+    height: 250px;
+  }
+
+  .btn-spline-sm {
+    padding: 4px 8px;
+  }
+
+  .spline-preset-grid,
+  .spline-input-row {
+    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+  }
+
+  .spline-modal-box {
     padding: 18px;
   }
 }

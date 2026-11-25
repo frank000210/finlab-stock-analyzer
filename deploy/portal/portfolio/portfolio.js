@@ -198,5 +198,338 @@
     observed.forEach(function (el) { observer.observe(el); });
   }
 
+  /* Spline 3D Hero Controller */
+  var SPLINE_STORAGE_KEY = 'frank.portfolio.splineUrl.v1';
+  var SPLINE_VIEWER_CDN = 'https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js';
+  var SPLINE_PRESETS = [
+    {
+      key: 'robot',
+      name: 'AI 互動機器人',
+      url: 'https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode'
+    },
+    {
+      key: 'grid',
+      name: '空間幾何矩陣',
+      url: 'https://prod.spline.design/DGI6oWLNcrhyDwvi/scene.splinecode'
+    },
+    {
+      key: 'cube',
+      name: '極簡立體方塊',
+      url: 'https://prod.spline.design/LEvjG3OETYd2GsRw/scene.splinecode'
+    },
+    {
+      key: 'axis',
+      name: '建築座標核心',
+      url: 'https://prod.spline.design/6Wq1Q7YGyM-iab9i/scene.splinecode'
+    }
+  ];
+
+  var splineCard = document.getElementById('hero-spline-card');
+  var splineMount = document.getElementById('spline-mount');
+  var splineStatusText = document.getElementById('spline-status-text');
+  var splineSceneName = document.getElementById('spline-scene-name');
+  var btnSplineToggle = document.getElementById('btn-spline-toggle');
+  var btnSplineConfig = document.getElementById('btn-spline-config');
+  var splineModal = document.getElementById('spline-config-modal');
+  var btnSplineClose = document.getElementById('btn-spline-modal-close');
+  var btnSplineDone = document.getElementById('btn-spline-modal-done');
+  var btnSplineReset = document.getElementById('btn-spline-reset');
+  var splineForm = document.getElementById('spline-custom-form');
+  var splineUrlInput = document.getElementById('spline-custom-url');
+  var splineUrlError = document.getElementById('spline-url-error');
+  var presetButtons = Array.from(document.querySelectorAll('.spline-preset-btn[data-spline-preset]'));
+
+  var splineScriptPromise = null;
+  var splineLoadToken = 0;
+  var splineLoadTimer = null;
+  var splinePaused = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function normalizeSplineUrl(raw) {
+    if (typeof raw !== 'string') return null;
+    var trimmed = raw.trim();
+    if (!trimmed || /[\s<>"'`]/.test(trimmed)) return null;
+    if (trimmed.indexOf('..') !== -1) return null;
+
+    if (/^(?:\.\/|\/portfolio\/)[A-Za-z0-9._\/-]+\.splinecode(?:\?[A-Za-z0-9=&._%-]+)?$/i.test(trimmed)) {
+      return trimmed;
+    }
+
+    try {
+      var parsed = new URL(trimmed);
+      if (parsed.protocol !== 'https:') return null;
+      if (!/\.splinecode$/i.test(parsed.pathname)) return null;
+      return parsed.href;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function findPresetByUrl(url) {
+    return SPLINE_PRESETS.find(function (p) { return p.url === url; }) || null;
+  }
+
+  function getActiveSplineUrl() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var fromQuery = normalizeSplineUrl(params.get('spline') || '');
+      if (fromQuery) return fromQuery;
+    } catch (e) {}
+
+    try {
+      var fromStorage = normalizeSplineUrl(localStorage.getItem(SPLINE_STORAGE_KEY) || '');
+      if (fromStorage) return fromStorage;
+    } catch (e) {}
+
+    return SPLINE_PRESETS[0].url;
+  }
+
+  function supportsWebGL() {
+    try {
+      var canvas = document.createElement('canvas');
+      return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setSplineState(stateName, message) {
+    if (splineCard) {
+      splineCard.setAttribute('data-spline-state', stateName);
+    }
+    if (splineStatusText && message) {
+      splineStatusText.textContent = message;
+    }
+    if (btnSplineToggle) {
+      var isPaused = stateName === 'paused';
+      btnSplineToggle.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+      btnSplineToggle.textContent = isPaused ? '啟用 3D' : '暫停 3D';
+    }
+  }
+
+  function syncSplineMetaUI(url) {
+    var preset = findPresetByUrl(url);
+    if (splineSceneName) {
+      splineSceneName.textContent = (preset ? preset.name : '自訂 Spline 模型') + ' · 拖曳旋轉 / 滾輪縮放';
+    }
+    presetButtons.forEach(function (btn) {
+      var key = btn.getAttribute('data-spline-preset');
+      btn.classList.toggle('is-active', Boolean(preset && preset.key === key));
+    });
+    if (splineUrlInput) {
+      splineUrlInput.value = url;
+    }
+  }
+
+  function ensureSplineViewerScript() {
+    if (typeof window.customElements !== 'undefined' && window.customElements.get('spline-viewer')) {
+      return Promise.resolve();
+    }
+    if (splineScriptPromise) return splineScriptPromise;
+
+    splineScriptPromise = new Promise(function (resolve, reject) {
+      var settled = false;
+      var timeoutId = setTimeout(function () {
+        if (settled) return;
+        settled = true;
+        splineScriptPromise = null;
+        reject(new Error('Spline Viewer 載入逾時'));
+      }, 8000);
+
+      var script = document.createElement('script');
+      script.type = 'module';
+      script.src = SPLINE_VIEWER_CDN;
+      script.async = true;
+
+      script.addEventListener('load', function () {
+        if (typeof window.customElements !== 'undefined' && window.customElements.whenDefined) {
+          window.customElements.whenDefined('spline-viewer').then(function () {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            resolve();
+          }).catch(function (err) {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            splineScriptPromise = null;
+            reject(err);
+          });
+        } else {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
+          resolve();
+        }
+      });
+
+      script.addEventListener('error', function () {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeoutId);
+        splineScriptPromise = null;
+        reject(new Error('離線或無法連線 Spline CDN'));
+      });
+
+      document.head.appendChild(script);
+    });
+
+    return splineScriptPromise;
+  }
+
+  function mountSplineScene(url) {
+    splineLoadToken += 1;
+    var token = splineLoadToken;
+    clearTimeout(splineLoadTimer);
+
+    syncSplineMetaUI(url);
+    if (!splineMount || !splineCard) return;
+
+    splineMount.innerHTML = '';
+
+    if (splinePaused) {
+      setSplineState('paused', '已暫停 3D 渲染（顯示省電建築藍圖）');
+      return;
+    }
+
+    if (!supportsWebGL()) {
+      setSplineState('fallback', '目前瀏覽環境不支援 WebGL，已切換為建築藍圖視覺');
+      return;
+    }
+
+    setSplineState('loading', '正在連線 Spline 3D 互動場景…');
+
+    ensureSplineViewerScript().then(function () {
+      if (token !== splineLoadToken || splinePaused) return;
+
+      var viewer = document.createElement('spline-viewer');
+      viewer.setAttribute('url', url);
+      viewer.setAttribute('loading-anim-type', 'none');
+
+      var markReady = function () {
+        if (token !== splineLoadToken || splinePaused) return;
+        clearTimeout(splineLoadTimer);
+        setSplineState('ready', 'Spline 3D 互動場景已就緒');
+      };
+
+      viewer.addEventListener('load-complete', markReady);
+      viewer.addEventListener('error', function () {
+        if (token !== splineLoadToken || splinePaused) return;
+        clearTimeout(splineLoadTimer);
+        setSplineState('fallback', '無法載入場景檔案，已切換為建築藍圖備援視覺');
+      });
+
+      splineMount.appendChild(viewer);
+
+      splineLoadTimer = setTimeout(function () {
+        if (token !== splineLoadToken || splinePaused) return;
+        var hasCanvas = viewer.shadowRoot && viewer.shadowRoot.querySelector('canvas');
+        if (hasCanvas && hasCanvas.width > 0) {
+          markReady();
+        } else {
+          setSplineState('fallback', '場景連線逾時，已維持建築藍圖備援視覺');
+        }
+      }, 10000);
+    }).catch(function () {
+      if (token !== splineLoadToken || splinePaused) return;
+      setSplineState('fallback', '離線或外部資源受限，已自動切換建築藍圖備援視覺');
+    });
+  }
+
+  function openSplineModal() {
+    if (!splineModal) return;
+    syncSplineMetaUI(getActiveSplineUrl());
+    if (splineUrlError) {
+      splineUrlError.hidden = true;
+      splineUrlError.textContent = '';
+    }
+    splineModal.hidden = false;
+    splineModal.setAttribute('aria-hidden', 'false');
+    if (btnSplineClose) btnSplineClose.focus();
+  }
+
+  function closeSplineModal() {
+    if (!splineModal) return;
+    splineModal.hidden = true;
+    splineModal.setAttribute('aria-hidden', 'true');
+    if (btnSplineConfig) btnSplineConfig.focus();
+  }
+
+  if (btnSplineToggle) {
+    btnSplineToggle.addEventListener('click', function () {
+      splinePaused = !splinePaused;
+      mountSplineScene(getActiveSplineUrl());
+    });
+  }
+
+  if (btnSplineConfig) {
+    btnSplineConfig.addEventListener('click', openSplineModal);
+  }
+  if (btnSplineClose) {
+    btnSplineClose.addEventListener('click', closeSplineModal);
+  }
+  if (btnSplineDone) {
+    btnSplineDone.addEventListener('click', closeSplineModal);
+  }
+  if (splineModal) {
+    splineModal.addEventListener('click', function (e) {
+      if (e.target === splineModal) closeSplineModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !splineModal.hidden) {
+        closeSplineModal();
+      }
+    });
+  }
+
+  presetButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-spline-preset');
+      var preset = SPLINE_PRESETS.find(function (p) { return p.key === key; });
+      if (!preset) return;
+      try { localStorage.setItem(SPLINE_STORAGE_KEY, preset.url); } catch (e) {}
+      if (splineUrlError) {
+        splineUrlError.hidden = true;
+        splineUrlError.textContent = '';
+      }
+      splinePaused = false;
+      mountSplineScene(preset.url);
+    });
+  });
+
+  if (splineForm) {
+    splineForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var validUrl = normalizeSplineUrl(splineUrlInput ? splineUrlInput.value : '');
+      if (!validUrl) {
+        if (splineUrlError) {
+          splineUrlError.textContent = '請輸入有效的 https://...splinecode 網址，或 ./ / /portfolio/ 開頭的 .splinecode 相對路徑';
+          splineUrlError.hidden = false;
+        }
+        return;
+      }
+      if (splineUrlError) {
+        splineUrlError.hidden = true;
+        splineUrlError.textContent = '';
+      }
+      try { localStorage.setItem(SPLINE_STORAGE_KEY, validUrl); } catch (err) {}
+      splinePaused = false;
+      mountSplineScene(validUrl);
+      closeSplineModal();
+    });
+  }
+
+  if (btnSplineReset) {
+    btnSplineReset.addEventListener('click', function () {
+      try { localStorage.removeItem(SPLINE_STORAGE_KEY); } catch (e) {}
+      if (splineUrlError) {
+        splineUrlError.hidden = true;
+        splineUrlError.textContent = '';
+      }
+      splinePaused = false;
+      mountSplineScene(SPLINE_PRESETS[0].url);
+    });
+  }
+
+  mountSplineScene(getActiveSplineUrl());
   applyFilters();
 })();

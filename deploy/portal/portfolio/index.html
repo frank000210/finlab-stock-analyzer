@@ -83,29 +83,70 @@
           <a href="#teaching" class="btn-primary">瀏覽教學課程 <span aria-hidden="true">→</span></a>
           <a href="#sharing" class="btn-secondary">閱讀知識分享</a>
         </div>
-      </div>
-
-      <aside class="hero-bento" aria-label="作品收錄概況">
-        <div class="bento-grid">
-          <div class="bento-cell">
+        <div class="hero-stats" aria-label="作品收錄概況">
+          <div class="hero-stat-item">
             <span class="bento-val">04</span>
             <span class="bento-label">系統化教學課程</span>
           </div>
-          <div class="bento-cell">
+          <div class="hero-stat-item">
             <span class="bento-val">30+</span>
             <span class="bento-label">完整互動章節</span>
           </div>
-          <div class="bento-cell">
+          <div class="hero-stat-item">
             <span class="bento-val">02</span>
             <span class="bento-label">公開知識專欄</span>
           </div>
-          <div class="bento-cell">
+          <div class="hero-stat-item">
             <span class="bento-val">100%</span>
             <span class="bento-label">免費對外開放</span>
           </div>
         </div>
-        <div class="bento-foot">
+      </div>
+
+      <aside class="hero-spline-card" id="hero-spline-card" data-spline-state="loading" aria-label="Spline 3D 互動主視覺">
+        <div class="spline-card-head">
+          <div class="spline-head-title">
+            <span class="spline-state-dot" aria-hidden="true"></span>
+            <span>SPLINE 3D · 互動視覺</span>
+          </div>
+          <div class="spline-head-actions">
+            <button type="button" id="btn-spline-toggle" class="btn-spline-sm" aria-pressed="false">暫停 3D</button>
+            <button type="button" id="btn-spline-config" class="btn-spline-sm">切換模型</button>
+          </div>
+        </div>
+
+        <div class="spline-viewport">
+          <div class="spline-mount" id="spline-mount"></div>
+          <div class="spline-fallback" id="spline-fallback">
+            <svg class="spline-blueprint-svg" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+              <defs>
+                <pattern id="sp-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <path d="M 24 0 L 0 0 0 24" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="360" height="220" fill="url(#sp-grid)"/>
+              <g class="sp-iso-stack">
+                <polygon points="180,126 266,158 180,190 94,158" class="sp-plane-base"/>
+                <polygon points="180,86 266,118 180,150 94,118" class="sp-plane-mid"/>
+                <polygon points="180,44 266,76 180,108 94,76" class="sp-plane-top"/>
+                <line x1="180" y1="44" x2="180" y2="190" class="sp-axis"/>
+                <line x1="94" y1="76" x2="94" y2="158" class="sp-axis"/>
+                <line x1="266" y1="76" x2="266" y2="158" class="sp-axis"/>
+                <circle cx="180" cy="76" r="6" class="sp-node-accent"/>
+                <circle cx="180" cy="118" r="5" class="sp-node-live"/>
+                <circle cx="180" cy="158" r="5" class="sp-node-muted"/>
+              </g>
+            </svg>
+            <div class="spline-fallback-meta">
+              <span class="spline-badge-pill">ARCHITECTURAL WIREFRAME · 備援視覺</span>
+              <p id="spline-status-text">正在連線 Spline 3D 互動場景…</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="spline-card-foot">
           <span class="bento-code">FOCUS // MULTI-AGENT SDLC · VUE 3 · SPRING BOOT</span>
+          <span class="spline-scene-meta" id="spline-scene-name">AI 互動機器人 · 游標追蹤 / 拖曳互動</span>
         </div>
       </aside>
     </div>
@@ -342,5 +383,56 @@
     </footer>
   </div>
 </main>
+
+<div id="spline-config-modal" class="spline-modal-backdrop" hidden aria-hidden="true">
+  <div class="spline-modal-box" role="dialog" aria-modal="true" aria-labelledby="spline-modal-title">
+    <div class="spline-modal-head">
+      <div>
+        <span class="sec-kicker">SPLINE 3D SCENE</span>
+        <h2 id="spline-modal-title">切換或自訂 Spline 3D 場景</h2>
+      </div>
+      <button type="button" id="btn-spline-modal-close" class="btn-ghost" aria-label="關閉設定視窗">✕</button>
+    </div>
+
+    <div class="spline-modal-section">
+      <div class="spline-label">官方公開互動預設（點選即時切換）</div>
+      <div class="spline-preset-grid">
+        <button type="button" class="spline-preset-btn" data-spline-preset="robot">
+          <strong>AI 互動機器人（預設）</strong>
+          <span>透明底雙主題適配 · 游標追蹤視覺</span>
+        </button>
+        <button type="button" class="spline-preset-btn" data-spline-preset="grid">
+          <strong>空間幾何矩陣</strong>
+          <span>懸浮立體模組與空間格線陣列</span>
+        </button>
+        <button type="button" class="spline-preset-btn" data-spline-preset="cube">
+          <strong>極簡立體方塊</strong>
+          <span>透明底極輕量平滑幾何展示</span>
+        </button>
+        <button type="button" class="spline-preset-btn" data-spline-preset="axis">
+          <strong>建築座標核心</strong>
+          <span>XYZ 空間軸線 · 等距立體定位</span>
+        </button>
+      </div>
+    </div>
+
+    <form id="spline-custom-form" class="spline-custom-form" novalidate>
+      <label class="spline-label" for="spline-custom-url">或貼上自訂 <code>.splinecode</code> 網址</label>
+      <div class="spline-input-row">
+        <input id="spline-custom-url" type="text" placeholder="https://prod.spline.design/.../scene.splinecode 或 ./assets/hero.splinecode" autocomplete="off" spellcheck="false">
+        <button type="submit" class="btn-primary">套用網址</button>
+      </div>
+      <p id="spline-url-error" class="spline-error" hidden role="alert"></p>
+      <p class="spline-help">
+        支援 <code>https://...splinecode</code> 或同源路徑（如 <code>./assets/scene.splinecode</code>、<code>/portfolio/assets/scene.splinecode</code>），設定會記住於本機瀏覽器，亦可用網址參數 <code>?spline=網址</code> 預覽。在 Spline 編輯器選擇 <strong>Export → Viewer</strong> 即可取得。
+      </p>
+    </form>
+
+    <div class="spline-modal-foot">
+      <button type="button" id="btn-spline-reset" class="btn-secondary">重設回預設場景</button>
+      <button type="button" id="btn-spline-modal-done" class="btn-ghost">完成</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
