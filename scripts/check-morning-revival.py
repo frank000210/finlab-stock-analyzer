@@ -38,6 +38,26 @@ def main() -> int:
         errors.append("weeks.json 有重複的週 id")
     if data.get("latest") not in ids:
         errors.append(f"weeks.json 的 latest（{data.get('latest')}）不在週次清單裡")
+    for t in data.get("trainings", []):
+        for w in t.get("weeks", []):
+            media = w.get("media")
+            if not media:
+                continue
+            if not isinstance(media, dict):
+                errors.append(f"{w.get('id')} 的 media 必須是物件")
+                continue
+            for key in ("bgm", "heroVideo", "heroPoster"):
+                rel = media.get(key)
+                if not rel:
+                    continue
+                if not isinstance(rel, str) or rel.startswith("/") or ".." in Path(rel).parts:
+                    errors.append(f"{w.get('id')} 的 media.{key} 路徑必須是站內相對路徑：{rel}")
+                    continue
+                fpath = ROOT / rel
+                if not fpath.is_file():
+                    errors.append(f"{w.get('id')} 缺少多媒體檔案：{rel}")
+                elif fpath.stat().st_size > 2_621_440:
+                    errors.append(f"{w.get('id')} 的 media.{key} 超過 2.5 MB 上限（{fpath.stat().st_size} bytes）：{rel}")
     for wid in ids:
         if not (ROOT / "weeks" / f"{wid}.html").is_file():
             errors.append(f"缺少 weeks/{wid}.html")

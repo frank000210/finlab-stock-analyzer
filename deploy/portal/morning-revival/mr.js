@@ -16,6 +16,17 @@
   var loadSeq = 0;
   var lastRoutedHash = null;
   var chapterCache = {};   // "書:章" -> Promise<Map 節 -> 經文>
+  var activeAudio = null;
+
+  function stopAmbientAudio() {
+    if (!activeAudio) return;
+    try {
+      activeAudio.pause();
+      activeAudio.removeAttribute('src');
+      activeAudio.load();
+    } catch (e) { /* 忽略瀏覽器清理例外 */ }
+    activeAudio = null;
+  }
 
   function readPref(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -165,7 +176,7 @@
       group.appendChild(el('summary', null, t.title));
       var ul = el('ul');
       t.weeks.forEach(function (w) {
-        weeks.push({ id: w.id, no: w.no, title: w.title, training: t.title });
+        weeks.push({ id: w.id, no: w.no, title: w.title, training: t.title, media: w.media || null });
         var li = el('li');
         var a = el('a');
         a.href = '#' + w.id;
@@ -259,6 +270,165 @@
     syncToolbarOffset();
   }
 
+  // 選配多媒體：靜心讀經配樂（絕不自動播放）＋ 頁首輕量意象短片／海報
+  function renderWeekMedia(w) {
+    var m = w && w.media;
+    if (!m) return;
+
+    if (m.bgm) {
+      var bar = contentEl.querySelector('.mr-toolbar');
+      if (!bar) {
+        bar = el('div', 'mr-toolbar');
+        bar.setAttribute('role', 'region');
+        bar.setAttribute('aria-label', '讀經工具與配樂');
+        var headEl = contentEl.querySelector('header.week-head');
+        if (headEl && headEl.parentNode === contentEl) {
+          headEl.insertAdjacentElement('afterend', bar);
+        } else {
+          contentEl.insertBefore(bar, contentEl.firstChild);
+        }
+      }
+
+      var ctrl = el('div', 'mr-bgm-ctrl');
+      var bgmBtn = el('button', 'mr-bgm-btn', '🎵 靜心配樂');
+      bgmBtn.type = 'button';
+      bgmBtn.id = 'bgmToggle';
+      bgmBtn.setAttribute('aria-pressed', 'false');
+      bgmBtn.title = '播放或暫停晨興靜心背景音樂';
+
+      var savedVol = parseFloat(readPref('mr.bgmVol'));
+      var initVol = (!isNaN(savedVol) && savedVol >= 0 && savedVol <= 1) ? savedVol : 0.35;
+
+      var vol = document.createElement('input');
+      vol.type = 'range';
+      vol.className = 'mr-bgm-vol';
+      vol.min = '0';
+      vol.max = '1';
+      vol.step = '0.05';
+      vol.value = String(initVol);
+      vol.setAttribute('aria-label', '靜心配樂音量');
+      vol.title = '調整配樂音量';
+
+      var audio = null;
+      var syncBgmBtn = function (playing) {
+        bgmBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+        bgmBtn.classList.toggle('is-active', playing);
+        bgmBtn.textContent = playing ? '⏸ 暫停配樂' : '🎵 靜心配樂';
+      };
+
+      bgmBtn.addEventListener('click', function () {
+        if (!audio) {
+          audio = new Audio(m.bgm);
+          audio.loop = true;
+          audio.preload = 'none';
+          audio.volume = parseFloat(vol.value);
+          audio.addEventListener('error', function () {
+            syncBgmBtn(false);
+            bgmBtn.title = '配樂載入失敗';
+          });
+          audio.addEventListener('pause', function () { syncBgmBtn(false); });
+          audio.addEventListener('play', function () { syncBgmBtn(true); });
+          activeAudio = audio;
+        }
+        if (audio.paused) {
+          var p = audio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () { syncBgmBtn(false); });
+          }
+        } else {
+          audio.pause();
+        }
+      });
+
+      vol.addEventListener('input', function () {
+        var v = parseFloat(vol.value);
+        writePref('mr.bgmVol', String(v));
+        if (audio) audio.volume = v;
+      });
+
+      ctrl.appendChild(bgmBtn);
+      ctrl.appendChild(vol);
+      bar.appendChild(ctrl);
+    }
+
+    if (m.heroVideo || m.heroPoster) {
+      var fig = el('figure', 'mr-hero-media');
+      var frame = el('div', 'mr-hero-frame');
+      var altText = m.heroAlt || (w.no + '「' + w.title + '」主題意象');
+      var showPosterOnly = prefersReducedMotion() || !m.heroVideo;
+
+      var mountImg = function () {
+        frame.textContent = '';
+        if (!m.heroPoster) return;
+        var img = document.createElement('img');
+        img.className = 'mr-hero-img';
+        img.src = m.heroPoster;
+        img.alt = altText;
+        img.loading = 'lazy';
+        frame.appendChild(img);
+      };
+
+      if (showPosterOnly && m.heroPoster) {
+        mountImg();
+      } else if (m.heroVideo) {
+        var vid = document.createElement('video');
+        vid.className = 'mr-hero-video';
+        vid.autoplay = true;
+        vid.muted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.preload = 'metadata';
+        vid.setAttribute('muted', '');
+        vid.setAttribute('playsinline', '');
+        vid.setAttribute('aria-label', altText);
+        if (m.heroPoster) vid.poster = m.heroPoster;
+
+        var src = document.createElement('source');
+        src.src = m.heroVideo;
+        src.type = 'video/mp4';
+        vid.appendChild(src);
+        vid.addEventListener('error', function () {
+          if (m.heroPoster) mountImg();
+        });
+
+        var toggleVid = el('button', 'mr-hero-toggle', '⏸ 暫停動畫');
+        toggleVid.type = 'button';
+        toggleVid.setAttribute('aria-pressed', 'false');
+        toggleVid.addEventListener('click', function () {
+          if (vid.paused) {
+            vid.play().catch(function () {});
+            toggleVid.textContent = '⏸ 暫停動畫';
+            toggleVid.setAttribute('aria-pressed', 'false');
+          } else {
+            vid.pause();
+            toggleVid.textContent = '▶ 播放動畫';
+            toggleVid.setAttribute('aria-pressed', 'true');
+          }
+        });
+
+        frame.appendChild(vid);
+        frame.appendChild(toggleVid);
+      }
+
+      if (frame.childNodes.length > 0) {
+        fig.appendChild(frame);
+        if (m.heroCaption) {
+          fig.appendChild(el('figcaption', 'mr-hero-cap', m.heroCaption));
+        }
+        var toolbar = contentEl.querySelector('.mr-toolbar');
+        var header = contentEl.querySelector('header.week-head');
+        var anchor = (toolbar && toolbar.parentNode === contentEl) ? toolbar : header;
+        if (anchor && anchor.parentNode === contentEl) {
+          anchor.insertAdjacentElement('afterend', fig);
+        } else {
+          contentEl.insertBefore(fig, contentEl.firstChild);
+        }
+      }
+    }
+
+    syncToolbarOffset();
+  }
+
   // 文末補上「← 上一週｜↑ 回頂部｜下一週 →」導覽列（依 weeks.json 順序）
   function appendWeekNav(weekId) {
     var idx = -1;
@@ -322,6 +492,7 @@
 
   function show(w, sectionId) {
     if (!w) return;
+    stopAmbientAudio();
     var seq = ++loadSeq;
     markCurrent(w.id);
     document.title = w.no + ' ' + w.title + '｜晨興聖言';
@@ -336,6 +507,7 @@
         currentWeekId = w.id;
         contentEl.innerHTML = html;
         enhanceToolbar(w.id);
+        renderWeekMedia(w);
         appendWeekNav(w.id);
         fillVerses(contentEl);
         if (sectionId) {

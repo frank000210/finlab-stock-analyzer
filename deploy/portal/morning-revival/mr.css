@@ -77,7 +77,7 @@ h2.week-title { margin: 2px 0 4px; font-size: 26px; line-height: 1.45; color: va
 /* 黏性工具列：頁內章節跳轉＋精簡／展開經文開關 */
 .mr-toolbar {
   position: sticky; top: 8px; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px;
   margin: 0 0 16px; padding: 8px 10px;
   background: var(--paper);
   background: color-mix(in srgb, var(--paper) 90%, transparent);
@@ -105,6 +105,37 @@ h2.week-title { margin: 2px 0 4px; font-size: 26px; line-height: 1.45; color: va
 .verse-toggle:hover { border-color: var(--teal); color: var(--teal); }
 .verse-toggle.is-active { background: var(--teal); border-color: var(--teal); color: var(--paper); }
 .verse-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* ===== 靜心讀經配樂與頁首意象短片（Google Flow Music / Flow） ===== */
+.mr-bgm-ctrl { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.mr-bgm-btn {
+  flex: none; white-space: nowrap; font: inherit; font-size: 13.5px; font-weight: 600; line-height: 1.4;
+  padding: 4px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--box-line); background: var(--box); color: var(--ink);
+  transition: background-color .15s, border-color .15s, color .15s;
+}
+.mr-bgm-btn:hover { border-color: var(--teal); color: var(--teal); }
+.mr-bgm-btn.is-active { background: var(--teal); border-color: var(--teal); color: var(--paper); }
+.mr-bgm-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.mr-bgm-vol { width: 68px; accent-color: var(--teal); cursor: pointer; margin: 0; }
+.mr-hero-media { margin: 0 0 18px; }
+.mr-hero-frame {
+  position: relative; overflow: hidden; border-radius: 12px;
+  border: 1px solid var(--box-line); background: var(--box);
+  max-height: 260px; aspect-ratio: 16 / 6.5;
+}
+.mr-hero-video, .mr-hero-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mr-hero-toggle {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2;
+  font: inherit; font-size: 12px; font-weight: 600; line-height: 1.3;
+  padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--box-line);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  color: var(--ink); backdrop-filter: blur(4px);
+}
+.mr-hero-toggle:hover { border-color: var(--teal); color: var(--teal); }
+.mr-hero-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.mr-hero-cap { margin: 5px 2px 0; font-size: 12.5px; color: var(--muted); }
 
 h3.part {
   margin: 28px 0 10px; font-size: 20px; padding: 6px 12px; border-radius: 8px;
@@ -317,6 +348,9 @@ figure.sketch .legend svg { width: 40px; height: 12px; overflow: visible; displa
   }
   .mr-toolbar .jump::-webkit-scrollbar { display: none; }
   .verse-toggle { font-size: 13px; padding: 4px 10px; }
+  .mr-bgm-btn { font-size: 13px; padding: 4px 10px; }
+  .mr-bgm-vol { width: 54px; }
+  .mr-hero-frame { aspect-ratio: 16 / 9; max-height: 200px; }
   .week-nav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .week-nav .top { grid-column: 1 / -1; order: 3; }
   .pair, .stages, .cards, .groups { grid-template-columns: 1fr; }
