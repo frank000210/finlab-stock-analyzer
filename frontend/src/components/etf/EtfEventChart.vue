@@ -3,7 +3,7 @@
     <div class="evc-head">
       <div class="evc-title">
         <strong>{{ symbol }}</strong> <span class="nm">{{ name }}</span>
-        <span v-if="range" class="muted small">急跌區間 {{ range.start }} ～ {{ range.end }}（淡藍色底帶）</span>
+        <span v-if="range" class="muted small">急跌區間 {{ range.start }} ～ {{ range.end }}（藍色虛線框）</span>
       </div>
       <button v-if="status === 'ready'" type="button" class="btn btn-secondary xs" data-testid="event-chart-reset" @click="resetRange">重設範圍</button>
     </div>
@@ -79,7 +79,7 @@ const API_BASE = import.meta.env.VITE_API_BASE ?? ''
 const props = defineProps({
   symbol: { type: String, required: true },
   name: { type: String, default: '' },
-  // 急跌區間 { start, end }；沒有就不畫底帶
+  // 急跌區間 { start, end }；沒有就不畫虛線框
   range: { type: Object, default: null },
   // 這檔在區間內的事件數字（/compare 的 symbols[].event）；沒有就只畫走勢、不標註
   event: { type: Object, default: null },
@@ -258,11 +258,93 @@ const lowerBound = (arr, x) => {
   }
   return lo
 }
-const withAlpha = (hex, a) => {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '')
-  if (!m) return hex
-  const n = parseInt(m[1], 16)
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
+const withAlpha = (color, a) => {
+  if (!color) return color
+  const c = color.trim()
+  const hex6 = /^#?([0-9a-f]{6})$/i.exec(c)
+  if (hex6) {
+    const n = parseInt(hex6[1], 16)
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
+  }
+  const hex3 = /^#?([0-9a-f]{3})$/i.exec(c)
+  if (hex3) {
+    const [r, g, b] = hex3[1].split('').map(ch => parseInt(ch + ch, 16))
+    return `rgba(${r}, ${g}, ${b}, ${a})`
+  }
+  const rgb = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(c)
+  if (rgb) return `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${a})`
+  return color
+}
+
+function createRangeDashedBoxPrimitive(startIdx, endIdx, strokeColor) {
+  let chart = null
+  let bounds = null
+
+  const renderer = {
+    draw(target) {
+      target.useMediaCoordinateSpace(({ context: ctx, mediaSize }) => {
+        if (!bounds) return
+        if (bounds.right < 0 || bounds.left > mediaSize.width) return
+        const padY = 6
+        const x = Math.round(bounds.left) + 0.5
+        const w = Math.max(2, Math.round(bounds.right - bounds.left))
+        const y = padY + 0.5
+        const h = Math.max(2, Math.round(mediaSize.height - padY * 2))
+        ctx.save()
+        ctx.strokeStyle = strokeColor
+        ctx.lineWidth = 1.5
+        ctx.setLineDash([6, 4])
+        ctx.strokeRect(x, y, w, h)
+        ctx.restore()
+      })
+    },
+  }
+
+  const view = {
+    zOrder: () => 'bottom',
+    renderer: () => renderer,
+  }
+  const views = [view]
+
+  return {
+    attached({ chart: attachedChart }) {
+      chart = attachedChart
+    },
+    detached() {
+      chart = null
+    },
+    updateAllViews() {
+      const ts = chart?.timeScale()
+      if (!ts) {
+        bounds = null
+        return
+      }
+      const xStart = ts.logicalToCoordinate(startIdx)
+      const xEnd = ts.logicalToCoordinate(endIdx)
+      if (xStart == null || xEnd == null) {
+        bounds = null
+        return
+      }
+      let barStep
+      if (endIdx > startIdx) {
+        barStep = (xEnd - xStart) / (endIdx - startIdx)
+      } else {
+        const nextX = ts.logicalToCoordinate(startIdx + 1)
+        const prevX = ts.logicalToCoordinate(startIdx - 1)
+        if (nextX != null) barStep = nextX - xStart
+        else if (prevX != null) barStep = xStart - prevX
+        else barStep = ts.options().barSpacing || 8
+      }
+      const half = Math.max(2, Math.abs(barStep) * 0.45)
+      bounds = {
+        left: Math.min(xStart, xEnd) - half,
+        right: Math.max(xStart, xEnd) + half,
+      }
+    },
+    paneViews() {
+      return views
+    },
+  }
 }
 
 function destroyCharts() {
@@ -308,23 +390,23 @@ function render() {
     timeScale: { borderColor: t.border, rightOffset: 4, timeVisible: false },
   })
 
-  // 急跌區間的淡色底帶：lightweight-charts 沒有矩形工具，用一條隱藏座標軸的面積圖、座標範圍固定 0～1、
-  // 值恆為 1，就會鋪滿整個高度（直方圖會因為柱與柱之間的縫隙變成直條紋）。要最先建立，才會畫在 K 線與均線後面。
-  if (props.range?.start && props.range?.end) {
-    const band = priceChart.addAreaSeries({
-      priceScaleId: 'band', topColor: withAlpha(t.blue, 0.14), bottomColor: withAlpha(t.blue, 0.14),
-      lineVisible: false, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false,
-      autoscaleInfoProvider: () => ({ priceRange: { minValue: 0, maxValue: 1 } }),
-    })
-    priceChart.priceScale('band').applyOptions({ scaleMargins: { top: 0, bottom: 0 }, visible: false })
-    band.setData(d.dates.filter(x => x >= props.range.start && x <= props.range.end).map(x => ({ time: x, value: 1 })))
-  }
-
   candles = priceChart.addCandlestickSeries({
     upColor: t.up, downColor: t.down, borderVisible: false, wickUpColor: t.up, wickDownColor: t.down,
     priceLineVisible: false, lastValueVisible: false,
   })
   candles.setData(d.dates.map((x, i) => ({ time: x, open: d.open[i], high: d.high[i], low: d.low[i], close: d.close[i] })))
+
+  // 急跌區間用虛線框標示（ISeriesPrimitive）：純虛線外框、不填實心底色，避免遮擋 K 線
+  if (props.range?.start && props.range?.end) {
+    const inRange = d.dates.filter(x => x >= props.range.start && x <= props.range.end)
+    if (inRange.length) {
+      const startIdx = d.dates.indexOf(inRange[0])
+      const endIdx = d.dates.indexOf(inRange[inRange.length - 1])
+      candles.attachPrimitive(
+        createRangeDashedBoxPrimitive(startIdx, endIdx, withAlpha(t.blue, 0.85)),
+      )
+    }
+  }
 
   MAS.forEach(m => {
     const s = priceChart.addLineSeries({
