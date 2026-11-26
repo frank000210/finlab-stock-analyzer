@@ -985,3 +985,58 @@ test('手機：走勢圖不撐寬頁面，圖例會換行，兩張圖都在畫�
   await expect(page.getByTestId('chart-ma')).toBeVisible()
   await expect(page.getByTestId('chart-marks')).toBeVisible()
 })
+
+test('急跌區間標示：改用藍色虛線框且不再出現實心亮藍遮罩', async ({ page }) => {
+  await mockApi(page)
+  await page.goto('/etf-compare?symbols=0050,0056')
+  const evc = page.getByTestId('event-chart')
+  await expect(evc).toBeVisible()
+  await expect(evc).toContainText('（藍色虛線框）')
+  await expect(evc).not.toContainText('淡藍色底帶')
+  await expect(page.getByTestId('chart-price').locator('canvas').first()).toBeVisible()
+  // 等一個 animation frame 讓 primitive draw 完成
+  await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+
+  const stats = await page.evaluate(() => {
+    const host = document.querySelector('[data-testid="chart-price"]')
+    const canvases = [...host.querySelectorAll('canvas')]
+    let totalPixels = 0
+    let nonZero = 0
+    let opaqueBlueBlock = 0
+    let blueStroke = 0
+    for (const c of canvases) {
+      if (!c.width || !c.height) continue
+      const ctx = c.getContext('2d')
+      const data = ctx.getImageData(0, 0, c.width, c.height).data
+      // 取第一張有內容的主繪圖 canvas（避免十字線透明圖層分母稀釋）
+      let cNonZero = 0
+      let cOpaqueBlue = 0
+      let cBlueStroke = 0
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3]
+        if (a > 0) {
+          cNonZero += 1
+          if (b > 180 && b - r > 50 && a > 200) cOpaqueBlue += 1
+          if (b > r + 20 && a > 100) cBlueStroke += 1
+        }
+      }
+      if (cNonZero > nonZero) {
+        totalPixels = c.width * c.height
+        nonZero = cNonZero
+        opaqueBlueBlock = cOpaqueBlue
+        blueStroke = cBlueStroke
+      }
+    }
+    return {
+      totalPixels,
+      nonZero,
+      blueStroke,
+      opaqueBlueRatio: totalPixels ? opaqueBlueBlock / totalPixels : 0,
+    }
+  })
+
+  expect(stats.nonZero).toBeGreaterThan(100)
+  expect(stats.blueStroke).toBeGreaterThan(20)
+  // 若退化成原本實心亮藍底帶，實心亮藍像素佔比會超過 25%；純虛線框應遠低於 5%
+  expect(stats.opaqueBlueRatio).toBeLessThan(0.05)
+})
