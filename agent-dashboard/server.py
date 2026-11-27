@@ -50,6 +50,9 @@ STATIC_ALLOWLIST = {
     "spline.css",
     "spline-app.js",
     "spline-studio3d.js",
+    "sprint.html",
+    "sprint.css",
+    "sprint-app.js",
     "three.module.min.js",
     "sprites-pixel.js",
     "sprites-notebook.js",
@@ -146,6 +149,8 @@ class CreateTaskRequest(BaseModel):
     branch: str = "待開 worktree"
     tags: list[str] = Field(default_factory=list)
     dispatch: str = "manual"
+    sprintId: Optional[str] = None
+    size: Optional[str] = None
     notify: bool = True
 
 
@@ -159,10 +164,31 @@ class UpdateTaskRequest(BaseModel):
     branch: Optional[str] = None
     tags: Optional[list[str]] = None
     dispatch: Optional[str] = None
+    sprintId: Optional[str] = None
+    size: Optional[str] = None
     note: Optional[str] = None
     agentStatus: Optional[str] = None
     agentText: Optional[str] = None
     notify: bool = True
+
+
+class UpdateSprintMetaRequest(BaseModel):
+    goal: Optional[str] = Field(default=None, max_length=300)
+    sprintId: Optional[str] = None
+
+
+class AddRetroRequest(BaseModel):
+    category: str
+    text: str = Field(..., min_length=1, max_length=300)
+    sprintId: Optional[str] = None
+
+
+class AddIncrementRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=160)
+    summary: str = Field(default="", max_length=600)
+    taskIds: list[str] = Field(default_factory=list)
+    dateLabel: Optional[str] = None
+    sprintId: Optional[str] = None
 
 
 class UpdateAgentRequest(BaseModel):
@@ -304,6 +330,8 @@ async def api_create_task(payload: CreateTaskRequest):
             branch=payload.branch,
             tags=payload.tags,
             dispatch=payload.dispatch,
+            sprint_id=payload.sprintId,
+            size=payload.size,
             notify=payload.notify,
         )
     except ValueError as exc:
@@ -327,6 +355,8 @@ async def api_update_task(task_id: str, payload: UpdateTaskRequest):
             branch=payload.branch,
             tags=payload.tags,
             dispatch=payload.dispatch,
+            sprint_id=payload.sprintId,
+            size=payload.size,
             note=payload.note,
             agent_status=payload.agentStatus,
             agent_text=payload.agentText,
@@ -457,6 +487,75 @@ async def api_import_snapshot(request: Request):
     return result
 
 
+@app.patch("/api/sprint/meta", dependencies=[Depends(require_write)])
+async def api_update_sprint_meta(payload: UpdateSprintMetaRequest):
+    result = await asyncio.to_thread(
+        db_store.update_sprint_meta,
+        goal=payload.goal,
+        sprint_id=payload.sprintId,
+    )
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.post("/api/sprint/retro", dependencies=[Depends(require_write)])
+async def api_add_sprint_retro(payload: AddRetroRequest):
+    try:
+        result = await asyncio.to_thread(
+            db_store.add_retro_item,
+            payload.category,
+            payload.text,
+            sprint_id=payload.sprintId,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.delete("/api/sprint/retro/{category}/{item_id}", dependencies=[Depends(require_write)])
+async def api_delete_sprint_retro(category: str, item_id: str, sprintId: Optional[str] = None):
+    try:
+        result = await asyncio.to_thread(
+            db_store.delete_retro_item,
+            category,
+            item_id,
+            sprint_id=sprintId,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.post("/api/sprint/increments", dependencies=[Depends(require_write)])
+async def api_add_sprint_increment(payload: AddIncrementRequest):
+    try:
+        result = await asyncio.to_thread(
+            db_store.add_increment,
+            payload.title,
+            payload.summary,
+            payload.taskIds,
+            date_label=payload.dateLabel,
+            sprint_id=payload.sprintId,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.delete("/api/sprint/increments/{inc_id}", dependencies=[Depends(require_write)])
+async def api_delete_sprint_increment(inc_id: str, sprintId: Optional[str] = None):
+    result = await asyncio.to_thread(
+        db_store.delete_increment,
+        inc_id,
+        sprint_id=sprintId,
+    )
+    await _broadcast_state(force=True)
+    return result
+
+
 @app.get("/")
 async def serve_root():
     return FileResponse(BASE_DIR / "index.html", headers={"Cache-Control": "no-store"})
@@ -465,6 +564,11 @@ async def serve_root():
 @app.get("/spline")
 async def serve_spline_dashboard():
     return FileResponse(BASE_DIR / "spline.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/sprint")
+async def serve_sprint_dashboard():
+    return FileResponse(BASE_DIR / "sprint.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/{filename}")

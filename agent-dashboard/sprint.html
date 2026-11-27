@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="sticker">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprint 駕駛艙 — Frank Agent 工作儀表板</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFD84D' stroke='%231A1A1A' stroke-width='2.5'/%3E%3Cpath d='M9 22l4.5-9L18 17l5-8' stroke='%23E11D74' stroke-width='2.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('frank.sprintDash.theme.v1');
+      if (saved === 'sticker' || saved === 'bento' || saved === 'dark' || saved === 'notebook') {
+        document.documentElement.setAttribute('data-theme', saved);
+      }
+    } catch (e) {}
+  })();
+  </script>
+  <link rel="stylesheet" href="sprint.css">
+</head>
+<body>
+  <main class="sp-cockpit">
+    <!-- Top Header -->
+    <header class="sp-header">
+      <div class="sp-brand-block">
+        <div class="sp-title-line">
+          <h1 class="sp-title-sticker">Sprint 駕駛艙</h1>
+          <nav class="sp-top-nav" aria-label="儀表板切換與入口">
+            <a class="sp-nav-pill" href="/">← 3D 儀表板</a>
+            <a class="sp-nav-pill" href="/spline">🧊 Spline 3D</a>
+            <a class="sp-nav-pill" href="https://43-133-44-216.sslip.io/">🏠 入口</a>
+          </nav>
+        </div>
+        <p class="sp-meta-sub" id="sp-meta-sub">載入 Sprint 週期中…</p>
+      </div>
+
+      <div class="sp-toolbar">
+        <button class="sp-pill sp-goal-pill" id="btn-edit-goal" type="button" title="點擊編輯本週 Sprint 目標">
+          <span aria-hidden="true">🎯</span>
+          <span id="sp-goal-text">Sprint 目標：（點這裡寫本週目標）</span>
+        </button>
+        <span class="sp-pill sp-stat-pill" id="sp-days-left">剩 — 天</span>
+        <span class="sp-pill sp-stat-pill" id="sp-done-pill">完成 —/—</span>
+
+        <select class="sp-select" id="sp-theme-select" aria-label="切換儀表板風格">
+          <option value="sticker">⑤ 活潑貼紙</option>
+          <option value="bento">③ 便當盒卡片</option>
+          <option value="dark">④ 深色戰情室</option>
+          <option value="notebook">⑦ 筆記本米白</option>
+        </select>
+
+        <span class="sp-pill sp-conn-pill" id="sp-conn-pill"><span class="sp-conn-dot"></span><span id="sp-conn-label">連線中…</span></span>
+        <button class="sp-pill sp-btn sp-btn-amber" id="btn-notify" type="button">🔔 開啟通知</button>
+        <button class="sp-pill sp-btn" id="btn-unlock" type="button" style="display:none;">🔒 解鎖編輯</button>
+        <button class="sp-pill sp-btn sp-btn-pink" id="btn-add-sprint-task" type="button">＋ 新增工作</button>
+      </div>
+    </header>
+
+    <!-- Row 1: 4 Big KPI Stickers + Burndown Chart -->
+    <section class="sp-kpi-row" aria-label="Sprint 即時指標與燃盡圖">
+      <div class="sp-kpi-card is-green">
+        <div class="sp-kpi-val" id="kpi-done">0 / 0</div>
+        <div class="sp-kpi-label">Sprint 完成</div>
+      </div>
+      <div class="sp-kpi-card is-blue">
+        <div class="sp-kpi-val" id="kpi-doing">0</div>
+        <div class="sp-kpi-label">進行中</div>
+      </div>
+      <div class="sp-kpi-card is-yellow">
+        <div class="sp-kpi-val" id="kpi-review">0</div>
+        <div class="sp-kpi-label">待組長審核 🔍</div>
+      </div>
+      <div class="sp-kpi-card is-pink">
+        <div class="sp-kpi-val" id="kpi-blocked">0</div>
+        <div class="sp-kpi-label">卡關 ⛔</div>
+      </div>
+
+      <article class="sp-card sp-burndown-card">
+        <div class="sp-card-head">
+          <h2>📉 燃盡圖</h2>
+          <span class="sp-card-sub">剩下幾項沒做完</span>
+        </div>
+        <div class="sp-burndown-wrap" id="sp-burndown-wrap"></div>
+        <div class="sp-burndown-legend" id="sp-burndown-legend"></div>
+      </article>
+    </section>
+
+    <!-- Row 2: Daily Standup Matrix + Current Week Active Tasks -->
+    <section class="sp-mid-row" aria-label="每日站會與本週進行中工作">
+      <article class="sp-card sp-standup-card">
+        <div class="sp-card-head">
+          <h2>🗣️ 每日站會</h2>
+          <span class="sp-card-sub">昨天完成 / 今天要做 / 卡關，點工作看細節</span>
+        </div>
+        <div class="sp-table-scroll">
+          <table class="sp-standup-table">
+            <thead>
+              <tr>
+                <th>小組</th>
+                <th>昨天完成</th>
+                <th>今天要做</th>
+                <th>卡關</th>
+              </tr>
+            </thead>
+            <tbody id="sp-standup-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="sp-card sp-week-card">
+        <div class="sp-card-head">
+          <div class="sp-head-left">
+            <h2>📌 本週工作</h2>
+            <span class="sp-count-badge" id="sp-active-count">0</span>
+          </div>
+          <span class="sp-card-sub">審核、卡關排最前面</span>
+        </div>
+        <div class="sp-scroll-list sp-active-list" id="sp-active-list"></div>
+      </article>
+    </section>
+
+    <!-- Row 3: Product Backlog + Increment + Retro -->
+    <section class="sp-bottom-row" aria-label="Backlog、成果與週五回顧">
+      <article class="sp-card is-yellow-bg sp-backlog-card">
+        <div class="sp-card-head">
+          <div class="sp-head-left">
+            <h2>📥 Product Backlog</h2>
+            <span class="sp-count-badge" id="sp-backlog-count">0</span>
+            <span class="sp-card-sub">排越前面越先做</span>
+          </div>
+          <button class="sp-mini-btn" id="btn-add-backlog" type="button">＋ 新增 Backlog</button>
+        </div>
+        <div class="sp-scroll-list sp-backlog-list" id="sp-backlog-list"></div>
+      </article>
+
+      <article class="sp-card is-mint-bg sp-increment-card">
+        <div class="sp-card-head">
+          <div class="sp-head-left">
+            <h2>🏆 成果 Increment</h2>
+            <span class="sp-card-sub">本 Sprint</span>
+          </div>
+          <div class="sp-head-actions">
+            <button class="sp-text-link" id="btn-add-increment" type="button">＋彙整</button>
+            <button class="sp-text-link" id="btn-show-history" type="button">看歷史</button>
+          </div>
+        </div>
+        <div class="sp-scroll-list sp-increment-list" id="sp-increment-list"></div>
+      </article>
+
+      <article class="sp-card is-pink-bg sp-retro-card">
+        <div class="sp-card-head">
+          <h2>🔄 回顧 Retro</h2>
+          <span class="sp-card-sub">週五寫，下週照著改</span>
+        </div>
+        <div class="sp-retro-stack">
+          <div class="sp-retro-box">
+            <div class="sp-retro-box-head">
+              <strong>🔥 做得好</strong>
+              <button class="sp-plus-circle" data-retro-add="good" type="button" aria-label="新增做得好的項目">＋</button>
+            </div>
+            <div class="sp-retro-items" id="retro-good"></div>
+          </div>
+          <div class="sp-retro-box">
+            <div class="sp-retro-box-head">
+              <strong>🔧 要改進</strong>
+              <button class="sp-plus-circle" data-retro-add="improve" type="button" aria-label="新增要改進的項目">＋</button>
+            </div>
+            <div class="sp-retro-items" id="retro-improve"></div>
+          </div>
+          <div class="sp-retro-box">
+            <div class="sp-retro-box-head">
+              <strong>🧪 下週試試</strong>
+              <button class="sp-plus-circle" data-retro-add="tryNext" type="button" aria-label="新增下週試試的項目">＋</button>
+            </div>
+            <div class="sp-retro-items" id="retro-tryNext"></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Footer -->
+    <footer class="sp-footer">
+      <span id="sp-footer-updated">最後更新：—</span>
+      <span id="sp-footer-storage">MongoDB (agent_dashboard) · SSE 即時同步</span>
+    </footer>
+  </main>
+
+  <div class="sp-toast-stack" id="sp-toast-stack" aria-live="polite"></div>
+
+  <!-- Shared Modal Shell -->
+  <div class="sp-modal-backdrop" id="sp-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="sp-modal-title">
+    <div class="sp-modal-card">
+      <div class="sp-modal-head">
+        <h3 id="sp-modal-title">視窗</h3>
+        <button class="sp-plus-circle" id="sp-modal-close" type="button" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="sp-modal-body" id="sp-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="dashboard-data.js"></script>
+  <script src="sprint-app.js"></script>
+</body>
+</html>

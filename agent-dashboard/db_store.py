@@ -6,6 +6,7 @@ import json
 import os
 import re
 import subprocess
+import uuid
 import xml.sax.saxutils as xml_utils
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -37,6 +38,8 @@ VALID_TASK_STATUSES = {"todo", "in_progress", "blocked", "done"}
 VALID_AGENT_STATUSES = {"working", "idle", "blocked", "done"}
 VALID_PRIORITIES = {"P0", "P1", "P2"}
 VALID_DISPATCH_STATES = {"manual", "queued", "dispatched"}
+VALID_RETRO_CATEGORIES = {"good", "improve", "tryNext"}
+VALID_TASK_SIZES = {"S", "M", "L"}
 PRIORITY_RANK = {"P0": 0, "P1": 1, "P2": 2}
 
 _client: Optional[MongoClient] = None
@@ -72,6 +75,44 @@ def ensure_indexes() -> None:
     db.tasks.create_index([("agentId", ASCENDING)])
     db.tasks.create_index([("updatedAt", DESCENDING)])
     db.activity_logs.create_index([("seq", DESCENDING)])
+    db.sprint_meta.create_index([("updatedAt", DESCENDING)])
+
+
+def current_sprint_info(ref_dt: Optional[datetime] = None) -> dict[str, Any]:
+    now = ref_dt or datetime.now(TAIPEI_TZ)
+    iso_year, iso_week, iso_weekday = now.isocalendar()
+    monday = (now - timedelta(days=iso_weekday - 1)).date()
+    friday = monday + timedelta(days=4)
+    days_left = (6 - iso_weekday) if iso_weekday <= 5 else 0
+    return {
+        "sprintId": f"S-{iso_year}W{iso_week:02d}",
+        "startDate": monday.strftime("%Y-%m-%d"),
+        "endDate": friday.strftime("%Y-%m-%d"),
+        "rangeLabel": f"{monday.strftime('%m/%d')} (一) - {friday.strftime('%m/%d')} (五)",
+        "daysLeft": days_left,
+    }
+
+
+def get_sprint_state(db=None, sprint_id: Optional[str] = None) -> dict[str, Any]:
+    db = db if db is not None else get_db()
+    info = current_sprint_info()
+    sid = sprint_id or info["sprintId"]
+    doc = db.sprint_meta.find_one({"_id": sid}, {"_id": 0}) or {}
+    retro = doc.get("retro") if isinstance(doc.get("retro"), dict) else {}
+    return {
+        "sprintId": sid,
+        "startDate": doc.get("startDate", info["startDate"]),
+        "endDate": doc.get("endDate", info["endDate"]),
+        "rangeLabel": doc.get("rangeLabel", info["rangeLabel"]),
+        "daysLeft": info["daysLeft"],
+        "goal": str(doc.get("goal", "") or ""),
+        "retro": {
+            "good": list(retro.get("good") or []),
+            "improve": list(retro.get("improve") or []),
+            "tryNext": list(retro.get("tryNext") or []),
+        },
+        "increments": list(doc.get("increments") or []),
+    }
 
 
 def ping_mongo() -> dict[str, Any]:
@@ -339,6 +380,7 @@ def get_state(auto_seed: bool = True) -> dict[str, Any]:
     )
     return {
         "meta": meta,
+        "sprint": get_sprint_state(db),
         "agents": agents,
         "tasks": tasks,
         "activityLog": logs,
@@ -366,6 +408,7 @@ def export_full_snapshot() -> dict[str, Any]:
     db = get_db()
     return {
         "meta": db.meta.find_one({"_id": "singleton"}, {"_id": 0}) or {},
+        "sprint_meta": list(db.sprint_meta.find({}, {"_id": 0})),
         "agents": list(db.agents.find({}, {"_id": 0}).sort("order", ASCENDING)),
         "tasks": list(db.tasks.find({}, {"_id": 0}).sort("order", ASCENDING)),
         "activity_logs": list(db.activity_logs.find({}, {"_id": 0}).sort("seq", ASCENDING)),
@@ -379,10 +422,20 @@ def import_full_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
     agents = snapshot.get("agents") or []
     tasks = snapshot.get("tasks") or []
     logs = snapshot.get("activity_logs") or []
+    sprints = snapshot.get("sprint_meta") or []
     meta = dict(snapshot.get("meta") or {})
     meta["_id"] = "singleton"
     meta["updatedAt"] = now_display()
     meta["revision"] = int(meta.get("revision", 1)) + 1
+
+    if sprints:
+        db.sprint_meta.delete_many({})
+        for sdoc in sprints:
+            sitem = dict(sdoc)
+            sid = sitem.get("sprintId")
+            if sid:
+                sitem["_id"] = sid
+                db.sprint_meta.replace_one({"_id": sid}, sitem, upsert=True)
 
     db.agents.delete_many({})
     for idx, doc in enumerate(agents):
@@ -431,6 +484,8 @@ def add_task(
     tags: Optional[list[str]] = None,
     task_id: Optional[str] = None,
     dispatch: str = "manual",
+    sprint_id: Optional[str] = None,
+    size: Optional[str] = None,
     notify: bool = True,
     sync_cache: bool = True,
 ) -> dict[str, Any]:
@@ -440,6 +495,8 @@ def add_task(
         raise ValueError(f"Invalid priority: {priority}")
     if dispatch not in VALID_DISPATCH_STATES:
         raise ValueError(f"Invalid dispatch state: {dispatch}")
+    if size is not None and size.strip() and size.strip() not in VALID_TASK_SIZES:
+        raise ValueError(f"Invalid task size: {size}")
 
     ensure_indexes()
     db = get_db()
@@ -470,6 +527,10 @@ def add_task(
         "updatedAt": ts,
         "order": new_order,
     }
+    if sprint_id is not None and sprint_id.strip():
+        task_doc["sprintId"] = sprint_id.strip()
+    if size is not None and size.strip():
+        task_doc["size"] = size.strip()
     db.tasks.insert_one(task_doc)
 
     agent_label = _agent_name(db, agent_id)
@@ -524,6 +585,8 @@ def update_task(
     branch: Optional[str] = None,
     tags: Optional[list[str]] = None,
     dispatch: Optional[str] = None,
+    sprint_id: Optional[str] = None,
+    size: Optional[str] = None,
     note: Optional[str] = None,
     agent_status: Optional[str] = None,
     agent_text: Optional[str] = None,
@@ -563,6 +626,13 @@ def update_task(
         if dispatch not in VALID_DISPATCH_STATES:
             raise ValueError(f"Invalid dispatch state: {dispatch}")
         updates["dispatch"] = dispatch
+    if sprint_id is not None:
+        updates["sprintId"] = sprint_id.strip()
+    if size is not None:
+        s_val = size.strip()
+        if s_val and s_val not in VALID_TASK_SIZES:
+            raise ValueError(f"Invalid task size: {size}")
+        updates["size"] = s_val
 
     ts = now_display()
     updates["updatedAt"] = ts
@@ -1110,3 +1180,157 @@ def get_task_report(task_id: str) -> dict[str, Any]:
         "filePath": str(report_path) if report_path.exists() else "",
         "updatedAt": (doc or {}).get("reportUpdatedAt", ""),
     }
+
+
+def _ensure_sprint_doc(db, sprint_id: Optional[str] = None) -> tuple[str, dict[str, Any]]:
+    info = current_sprint_info()
+    sid = (sprint_id or info["sprintId"]).strip()
+    doc = db.sprint_meta.find_one({"_id": sid})
+    if not doc:
+        doc = {
+            "_id": sid,
+            "sprintId": sid,
+            "startDate": info["startDate"],
+            "endDate": info["endDate"],
+            "rangeLabel": info["rangeLabel"],
+            "goal": "",
+            "retro": {"good": [], "improve": [], "tryNext": []},
+            "increments": [],
+            "updatedAt": now_display(),
+        }
+        db.sprint_meta.insert_one(doc)
+    return sid, doc
+
+
+def update_sprint_meta(
+    *,
+    goal: Optional[str] = None,
+    sprint_id: Optional[str] = None,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    ensure_indexes()
+    db = get_db()
+    sid, _ = _ensure_sprint_doc(db, sprint_id)
+    ts = now_display()
+    updates: dict[str, Any] = {"updatedAt": ts}
+    if goal is not None:
+        updates["goal"] = goal.strip()
+    db.sprint_meta.update_one({"_id": sid}, {"$set": updates})
+    event = {
+        "kind": "sprint_updated",
+        "title": f"🎯 更新 {sid} 目標",
+        "message": updates.get("goal", "") or "已更新 Sprint 目標",
+        "at": ts,
+    }
+    rev = _bump_meta(db, event)
+    if sync_cache:
+        export_local_cache()
+    return {"sprint": get_sprint_state(db, sid), "revision": rev, "event": event}
+
+
+def add_retro_item(
+    category: str,
+    text: str,
+    *,
+    sprint_id: Optional[str] = None,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    if category not in VALID_RETRO_CATEGORIES:
+        raise ValueError(f"Invalid retro category: {category}")
+    clean = text.strip()
+    if not clean:
+        raise ValueError("Retro item text is required")
+    ensure_indexes()
+    db = get_db()
+    sid, _ = _ensure_sprint_doc(db, sprint_id)
+    ts = now_display()
+    item = {"id": uuid.uuid4().hex[:10], "text": clean, "at": ts}
+    db.sprint_meta.update_one(
+        {"_id": sid},
+        {"$push": {f"retro.{category}": item}, "$set": {"updatedAt": ts}},
+    )
+    rev = _bump_meta(db, {"kind": "sprint_retro", "title": f"🔄 新增 {sid} 回顧", "message": clean, "at": ts})
+    if sync_cache:
+        export_local_cache()
+    return {"item": item, "sprint": get_sprint_state(db, sid), "revision": rev}
+
+
+def delete_retro_item(
+    category: str,
+    item_id: str,
+    *,
+    sprint_id: Optional[str] = None,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    if category not in VALID_RETRO_CATEGORIES:
+        raise ValueError(f"Invalid retro category: {category}")
+    ensure_indexes()
+    db = get_db()
+    sid, _ = _ensure_sprint_doc(db, sprint_id)
+    ts = now_display()
+    db.sprint_meta.update_one(
+        {"_id": sid},
+        {"$pull": {f"retro.{category}": {"id": item_id}}, "$set": {"updatedAt": ts}},
+    )
+    rev = _bump_meta(db)
+    if sync_cache:
+        export_local_cache()
+    return {"deleted": item_id, "sprint": get_sprint_state(db, sid), "revision": rev}
+
+
+def add_increment(
+    title: str,
+    summary: str = "",
+    task_ids: Optional[list[str]] = None,
+    *,
+    date_label: Optional[str] = None,
+    sprint_id: Optional[str] = None,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    clean_title = title.strip()
+    if not clean_title:
+        raise ValueError("Increment title is required")
+    ensure_indexes()
+    db = get_db()
+    sid, _ = _ensure_sprint_doc(db, sprint_id)
+    ts = now_display()
+    now_local = datetime.now(TAIPEI_TZ)
+    inc = {
+        "id": uuid.uuid4().hex[:10],
+        "title": clean_title,
+        "summary": summary.strip(),
+        "taskIds": [t.strip() for t in (task_ids or []) if t.strip()],
+        "dateLabel": (date_label or now_local.strftime("%m/%d")).strip(),
+        "at": ts,
+    }
+    db.sprint_meta.update_one(
+        {"_id": sid},
+        {"$push": {"increments": {"$each": [inc], "$position": 0}}, "$set": {"updatedAt": ts}},
+    )
+    rev = _bump_meta(
+        db,
+        {"kind": "sprint_increment", "title": f"🏆 彙整成果：{clean_title}", "message": inc["summary"] or clean_title, "at": ts},
+    )
+    if sync_cache:
+        export_local_cache()
+    return {"increment": inc, "sprint": get_sprint_state(db, sid), "revision": rev}
+
+
+def delete_increment(
+    inc_id: str,
+    *,
+    sprint_id: Optional[str] = None,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    ensure_indexes()
+    db = get_db()
+    sid, _ = _ensure_sprint_doc(db, sprint_id)
+    ts = now_display()
+    db.sprint_meta.update_one(
+        {"_id": sid},
+        {"$pull": {"increments": {"id": inc_id}}, "$set": {"updatedAt": ts}},
+    )
+    rev = _bump_meta(db)
+    if sync_cache:
+        export_local_cache()
+    return {"deleted": inc_id, "sprint": get_sprint_state(db, sid), "revision": rev}
