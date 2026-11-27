@@ -19,6 +19,8 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
 }
@@ -172,7 +174,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     const html = await page.content()
     expect(html).not.toContain('{{')
 
-    // 驗證全部 13 張服務卡片皆存在且連結已正確替換 BASE_HOST
+    // 驗證全部 14 張字卡存在、連結已正確替換 BASE_HOST、且均含實景預覽圖與關鍵字標籤
     const expectedCards = [
       { title: 'FinLab 選股分析', href: `https://finlab.${BASE_HOST}/` },
       { title: 'FinLab 後台', href: `https://finlab.${BASE_HOST}/admin` },
@@ -185,6 +187,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       { title: '晨興聖言', href: '/morning-revival/' },
       { title: '知識庫 kb-web', href: `https://kb.${BASE_HOST}/` },
       { title: 'Agent 工作儀表板', href: `https://dashboard.${BASE_HOST}/` },
+      { title: 'Sprint 駕駛艙', href: `https://dashboard.${BASE_HOST}/sprint` },
       { title: '訂餐前台', href: `https://food.${BASE_HOST}/` },
       { title: '訂餐後台', href: `https://food-admin.${BASE_HOST}/admin/` },
     ]
@@ -196,7 +199,22 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       const card = page.locator(`a.card[href="${item.href}"]`)
       await expect(card).toBeVisible()
       await expect(card).toContainText(item.title)
+      await expect(card.locator('.kw-pill').first()).toBeVisible()
     }
+
+    // 強制載入全部 lazy 預覽圖並確認 14 張均成功解碼
+    const previewChecks = await page.evaluate(async () => {
+      const imgs = Array.from(document.querySelectorAll('a.card img.card-preview'))
+      for (const img of imgs) {
+        img.loading = 'eager'
+        if (!img.complete) {
+          await new Promise((res) => { img.onload = res; img.onerror = res })
+        }
+      }
+      return imgs.map((img) => ({ src: img.getAttribute('src'), nw: img.naturalWidth }))
+    })
+    expect(previewChecks).toHaveLength(expectedCards.length)
+    expect(previewChecks.every((x) => x.nw > 0)).toBe(true)
 
     // 健康檢查攔截回 200 後，全部狀態點變正常、移除 aria-hidden 盲點、提供無障礙文字
     await expect(page.locator('a.card .dot[aria-hidden="true"]')).toHaveCount(0)
@@ -501,6 +519,21 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     }
     await expect(page.locator('a.sub-link[href="/share/morning-revival-guide/"]')).toBeVisible()
     await expect(page.locator('a.sub-link[href="/share/math-study-method/"]')).toBeVisible()
+
+    // 驗證 6 張作品字卡皆含上半部實景預覽圖與下半部關鍵字標籤
+    const portfolioPreviews = await page.evaluate(async () => {
+      const imgs = Array.from(document.querySelectorAll('.work-card img.work-preview-img'))
+      for (const img of imgs) {
+        img.loading = 'eager'
+        if (!img.complete) {
+          await new Promise((res) => { img.onload = res; img.onerror = res })
+        }
+      }
+      return imgs.map((img) => ({ src: img.getAttribute('src'), nw: img.naturalWidth }))
+    })
+    expect(portfolioPreviews).toHaveLength(6)
+    expect(portfolioPreviews.every((x) => x.nw > 0)).toBe(true)
+    await expect(page.locator('.work-card .work-tags')).toHaveCount(6)
 
     // 驗證 Spline 3D 舞台與建築藍圖備援／模型切換互動
     await expect(page.locator('.hero-stats .hero-stat-item')).toHaveCount(4)

@@ -181,7 +181,7 @@
   }
 
   if ('IntersectionObserver' in window && navLinks.length > 0) {
-    var observed = ['showcase', 'teaching', 'sharing', 'principles']
+    var observed = ['teaching', 'sharing', 'principles']
       .map(function (id) { return document.getElementById(id); })
       .filter(Boolean);
 
@@ -529,64 +529,6 @@
       mountSplineScene(SPLINE_PRESETS[0].url);
     });
   }
-
-  /* Lazy Showcase Previews */
-  var reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var finePointerQuery = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
-
-  document.querySelectorAll('.showcase-card').forEach(function (card) {
-    var vid = card.querySelector('.showcase-video');
-    var btn = card.querySelector('.showcase-play-btn');
-    if (!vid || !btn) return;
-    var pinned = false;
-
-    function syncShowcaseBtn(playing) {
-      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-      btn.textContent = playing ? '⏸ 暫停' : '▶ 預覽動態';
-    }
-
-    function playPreview() {
-      if (vid.preload === 'none') vid.preload = 'metadata';
-      var p = vid.play();
-      if (p && typeof p.then === 'function') {
-        p.then(function () {
-          syncShowcaseBtn(true);
-        }).catch(function () {
-          pinned = false;
-          syncShowcaseBtn(false);
-        });
-      } else {
-        syncShowcaseBtn(true);
-      }
-    }
-
-    function pausePreview() {
-      vid.pause();
-      syncShowcaseBtn(false);
-    }
-
-    card.addEventListener('mouseenter', function () {
-      if (pinned) return;
-      if (reduceMotionQuery && reduceMotionQuery.matches) return;
-      if (finePointerQuery && !finePointerQuery.matches) return;
-      playPreview();
-    });
-
-    card.addEventListener('mouseleave', function () {
-      if (pinned) return;
-      pausePreview();
-    });
-
-    btn.addEventListener('click', function () {
-      if (vid.paused || !pinned) {
-        pinned = true;
-        playPreview();
-      } else {
-        pinned = false;
-        pausePreview();
-      }
-    });
-  });
 
   mountSplineScene(getActiveSplineUrl());
   applyFilters();

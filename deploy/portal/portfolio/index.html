@@ -40,7 +40,6 @@
     </a>
 
     <nav class="nav-links" aria-label="作品集章節導覽">
-      <a href="#showcase" class="nav-link" data-nav="showcase">實景預覽</a>
       <a href="#teaching" class="nav-link" data-nav="teaching">教學課程</a>
       <a href="#sharing" class="nav-link" data-nav="sharing">知識分享</a>
       <a href="#principles" class="nav-link" data-nav="principles">創作理念</a>
@@ -154,64 +153,6 @@
   </section>
 
   <div class="container content-area">
-    <section id="showcase" class="showcase-section" aria-label="系統實景動態預覽">
-      <div class="sec-head">
-        <span class="sec-kicker">00 / LIVE SHOWCASE · GOOGLE FLOW</span>
-        <h2>系統實景動態預覽</h2>
-        <p class="showcase-sub">滑鼠懸停或點擊右下角按鈕播放意象短片；預設僅載入輕量預覽圖並遵循減少動態偏好。</p>
-      </div>
-
-      <div class="showcase-grid">
-        <article class="showcase-card">
-          <div class="showcase-media">
-            <video class="showcase-video" poster="/portfolio/media/finlab-poster.jpg" muted loop playsinline preload="none" aria-label="FinLab 台股視覺化決策系統動態預覽">
-              <source src="/portfolio/media/finlab-showcase.mp4" type="video/mp4">
-            </video>
-            <button type="button" class="showcase-play-btn" aria-pressed="false">▶ 預覽動態</button>
-          </div>
-          <div class="showcase-body">
-            <span class="showcase-tag">台股量化 · Vue 3 + FastAPI</span>
-            <h3 class="showcase-title">
-              <a class="showcase-link" href="https://finlab.{{env "BASE_HOST"}}/">FinLab 台股視覺化決策系統 <span class="card-arrow" aria-hidden="true">↗</span></a>
-            </h3>
-            <p class="showcase-desc">多維度台股視覺化剖析、籌碼流向、K 線急跌偵測與交易紀律風控儀表板。</p>
-          </div>
-        </article>
-
-        <article class="showcase-card">
-          <div class="showcase-media">
-            <video class="showcase-video" poster="/portfolio/media/studio3d-poster.jpg" muted loop playsinline preload="none" aria-label="Multi-Agent 3D 指揮工作室動態預覽">
-              <source src="/portfolio/media/studio3d-showcase.mp4" type="video/mp4">
-            </video>
-            <button type="button" class="showcase-play-btn" aria-pressed="false">▶ 預覽動態</button>
-          </div>
-          <div class="showcase-body">
-            <span class="showcase-tag">Multi-Agent · 3D 協作</span>
-            <h3 class="showcase-title">
-              <a class="showcase-link" href="https://dashboard.{{env "BASE_HOST"}}/">Multi-Agent 3D 指揮工作室 <span class="card-arrow" aria-hidden="true">↗</span></a>
-            </h3>
-            <p class="showcase-desc">以 3D 互動場景與任務看板即時協調多位 AI 子代理分工開發、測試與驗證。</p>
-          </div>
-        </article>
-
-        <article class="showcase-card">
-          <div class="showcase-media">
-            <video class="showcase-video" poster="/portfolio/media/revival-poster.jpg" muted loop playsinline preload="none" aria-label="晨興聖言每週互動筆記動態預覽">
-              <source src="/portfolio/media/revival-showcase.mp4" type="video/mp4">
-            </video>
-            <button type="button" class="showcase-play-btn" aria-pressed="false">▶ 預覽動態</button>
-          </div>
-          <div class="showcase-body">
-            <span class="showcase-tag">每週鳥瞰 · 恢復本經文</span>
-            <h3 class="showcase-title">
-              <a class="showcase-link" href="/morning-revival/">晨興聖言每週互動筆記 <span class="card-arrow" aria-hidden="true">→</span></a>
-            </h3>
-            <p class="showcase-desc">結合信息鳥瞰、手繪關聯圖與恢復本經文即時對照，打造沈浸式讀經整理體驗。</p>
-          </div>
-        </article>
-      </div>
-    </section>
-
     <div class="filter-bar" role="region" aria-label="作品篩選與即時搜尋">
       <div class="filter-tabs" role="tablist" aria-label="作品分類篩選">
         <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">全部作品 <span class="tab-count">(6)</span></button>
@@ -246,111 +187,97 @@
 
       <div class="work-grid">
         <article class="work-card is-featured" data-category="teaching" data-keywords="電信系統 AI 重構實戰 Copilot Desktop 5G 門號新申裝 200萬行 Legacy SDLC Multi-Agent Vue 3 TypeScript Spring Boot OpenSpec Superpowers Strangler Fig">
-          <div class="work-top">
-            <span class="work-num">01</span>
-            <span class="work-badge is-accent">代表作品 · 12 堂課</span>
+          <div class="work-preview">
+            <img class="work-preview-img" src="/previews/telco-refactor.webp" alt="電信系統 AI 重構實戰課程實景預覽" loading="lazy">
           </div>
-          <div class="work-diagram" aria-hidden="true">
-            <svg viewBox="0 0 460 88" fill="none">
-              <rect x="6" y="18" width="114" height="52" rx="6" class="svg-box"/>
-              <text x="63" y="40" text-anchor="middle" class="svg-title">Legacy 2M LOC</text>
-              <text x="63" y="57" text-anchor="middle" class="svg-meta">5G 新申裝邊界</text>
-              <path d="M124 44h32" class="svg-arrow"/>
-              <path d="m151 39 6 5-6 5" class="svg-arrow"/>
-              <rect x="160" y="14" width="140" height="60" rx="6" class="svg-box-accent"/>
-              <text x="230" y="39" text-anchor="middle" class="svg-title-accent">Multi-Agent SDLC</text>
-              <text x="230" y="57" text-anchor="middle" class="svg-meta">OpenSpec · 4 SME Gates</text>
-              <path d="M304 44h32" class="svg-arrow"/>
-              <path d="m331 39 6 5-6 5" class="svg-arrow"/>
-              <rect x="340" y="18" width="114" height="52" rx="6" class="svg-box"/>
-              <text x="397" y="40" text-anchor="middle" class="svg-title">Vue 3 + Boot</text>
-              <text x="397" y="57" text-anchor="middle" class="svg-meta">Strangler Fig 遷移</text>
-            </svg>
+          <div class="work-body">
+            <div class="work-top">
+              <span class="work-num">01</span>
+              <span class="work-badge is-accent">代表作品 · 12 堂課</span>
+            </div>
+            <h3 class="work-title">
+              <a class="card-link" href="/telco-refactor/">電信系統 AI 重構實戰 <span class="card-arrow" aria-hidden="true">→</span></a>
+            </h3>
+            <p class="work-desc">
+              以「5G 門號新申裝」貫穿 200 萬行電信訂單系統重構實戰；從業務分析視角切入 Legacy 盤點、OpenSpec / Superpowers 多 Agent 協作、Strangler Fig 遷移至 Vue 3 + TypeScript 與 Spring Boot，並落實 4 道領域專家簽核關卡。
+            </p>
+            <ul class="work-tags">
+              <li>12 堂互動課程</li>
+              <li>Multi-Agent SDLC</li>
+              <li>Vue 3 + TS</li>
+              <li>Spring Boot</li>
+            </ul>
           </div>
-          <h3 class="work-title">
-            <a class="card-link" href="/telco-refactor/">電信系統 AI 重構實戰 <span class="card-arrow" aria-hidden="true">→</span></a>
-          </h3>
-          <p class="work-desc">
-            以「5G 門號新申裝」貫穿 200 萬行電信訂單系統重構實戰；從業務分析視角切入 Legacy 盤點、OpenSpec / Superpowers 多 Agent 協作、Strangler Fig 遷移至 Vue 3 + TypeScript 與 Spring Boot，並落實 4 道領域專家簽核關卡。
-          </p>
-          <ul class="work-tags">
-            <li>12 堂互動課程</li>
-            <li>Multi-Agent SDLC</li>
-            <li>Vue 3 + TS</li>
-            <li>Spring Boot</li>
-          </ul>
         </article>
 
         <article class="work-card is-featured" data-category="teaching" data-keywords="AI Agent 18 堂課筆記 Microsoft Agents for Beginners Workflow Planner Tools Memory RAG Multi-Agent 運作圖解 隨堂自檢">
-          <div class="work-top">
-            <span class="work-num">02</span>
-            <span class="work-badge is-live">完整整理 · 18 堂課</span>
+          <div class="work-preview">
+            <img class="work-preview-img" src="/previews/ai-agents.webp" alt="AI Agent 18 堂課筆記實景預覽" loading="lazy">
           </div>
-          <div class="work-diagram" aria-hidden="true">
-            <svg viewBox="0 0 460 88" fill="none">
-              <rect x="6" y="18" width="96" height="52" rx="6" class="svg-box"/>
-              <text x="54" y="40" text-anchor="middle" class="svg-title">Goal Input</text>
-              <text x="54" y="57" text-anchor="middle" class="svg-meta">生活類比與情境</text>
-              <path d="M106 44h28" class="svg-arrow"/>
-              <path d="m129 39 6 5-6 5" class="svg-arrow"/>
-              <rect x="138" y="14" width="182" height="60" rx="6" class="svg-box-accent"/>
-              <text x="229" y="39" text-anchor="middle" class="svg-title-accent">Planner · Tools · Memory</text>
-              <text x="229" y="57" text-anchor="middle" class="svg-meta">Agent Loop 運作圖解</text>
-              <path d="M324 44h28" class="svg-arrow"/>
-              <path d="m347 39 6 5-6 5" class="svg-arrow"/>
-              <rect x="356" y="18" width="98" height="52" rx="6" class="svg-box"/>
-              <text x="405" y="40" text-anchor="middle" class="svg-title">Practice</text>
-              <text x="405" y="57" text-anchor="middle" class="svg-meta">實作對照＋自檢</text>
-            </svg>
+          <div class="work-body">
+            <div class="work-top">
+              <span class="work-num">02</span>
+              <span class="work-badge is-live">完整整理 · 18 堂課</span>
+            </div>
+            <h3 class="work-title">
+              <a class="card-link" href="/ai-agents/">AI Agent 18 堂課筆記 <span class="card-arrow" aria-hidden="true">→</span></a>
+            </h3>
+            <p class="work-desc">
+              系統化白話整理 Microsoft《AI Agents for Beginners》全 18 堂課程，結合生活化類比、架構運作圖解、程式實作對照與每課隨堂自檢，快速掌握 Agentic Workflow 設計模式。
+            </p>
+            <ul class="work-tags">
+              <li>18 堂完整筆記</li>
+              <li>運作圖解</li>
+              <li>隨堂自檢</li>
+              <li>AI Agent</li>
+            </ul>
           </div>
-          <h3 class="work-title">
-            <a class="card-link" href="/ai-agents/">AI Agent 18 堂課筆記 <span class="card-arrow" aria-hidden="true">→</span></a>
-          </h3>
-          <p class="work-desc">
-            系統化白話整理 Microsoft《AI Agents for Beginners》全 18 堂課程，結合生活化類比、架構運作圖解、程式實作對照與每課隨堂自檢，快速掌握 Agentic Workflow 設計模式。
-          </p>
-          <ul class="work-tags">
-            <li>18 堂完整筆記</li>
-            <li>運作圖解</li>
-            <li>隨堂自檢</li>
-            <li>AI Agent</li>
-          </ul>
         </article>
 
         <article class="work-card" data-category="teaching" data-keywords="學習中心 AI Agent Claude Code 工具呼叫 客製化規則 Skills Hooks 互動教材">
-          <div class="work-top">
-            <span class="work-num">03</span>
-            <span class="work-badge">互動模組</span>
+          <div class="work-preview">
+            <img class="work-preview-img" src="/previews/learn.webp" alt="學習中心：AI Agent 與 Claude Code 實景預覽" loading="lazy">
           </div>
-          <h3 class="work-title">
-            <a class="card-link" href="https://finlab.{{env "BASE_HOST"}}/learn">學習中心：AI Agent 與 Claude Code <span class="card-arrow" aria-hidden="true">↗</span></a>
-          </h3>
-          <p class="work-desc">
-            從 AI Agent 核心運作原理、工具呼叫到 Claude Code 客製化工作流與規則設計的互動式教學模組。
-          </p>
-          <ul class="work-tags">
-            <li>AI Agent 原理</li>
-            <li>Claude Code</li>
-            <li>互動教材</li>
-          </ul>
+          <div class="work-body">
+            <div class="work-top">
+              <span class="work-num">03</span>
+              <span class="work-badge">互動模組</span>
+            </div>
+            <h3 class="work-title">
+              <a class="card-link" href="https://finlab.{{env "BASE_HOST"}}/learn">學習中心：AI Agent 與 Claude Code <span class="card-arrow" aria-hidden="true">↗</span></a>
+            </h3>
+            <p class="work-desc">
+              從 AI Agent 核心運作原理、工具呼叫到 Claude Code 客製化工作流與規則設計的互動式教學模組。
+            </p>
+            <ul class="work-tags">
+              <li>AI Agent 原理</li>
+              <li>Claude Code</li>
+              <li>互動教材</li>
+            </ul>
+          </div>
         </article>
 
         <article class="work-card" data-category="teaching" data-keywords="從零開始建站教學 零基礎友善 GitHub 雲端部署 實戰 上線">
-          <div class="work-top">
-            <span class="work-num">04</span>
-            <span class="work-badge">入門實作</span>
+          <div class="work-preview">
+            <img class="work-preview-img" src="/previews/build-guide.webp" alt="從零開始建站教學實景預覽" loading="lazy">
           </div>
-          <h3 class="work-title">
-            <a class="card-link" href="https://finlab.{{env "BASE_HOST"}}/build-guide">從零開始建站教學 <span class="card-arrow" aria-hidden="true">↗</span></a>
-          </h3>
-          <p class="work-desc">
-            專為非資訊背景設計的逐步實戰教學：從註冊 GitHub、設定雲端主機環境到網站正式上線運作。
-          </p>
-          <ul class="work-tags">
-            <li>零基礎友善</li>
-            <li>GitHub</li>
-            <li>雲端部署</li>
-          </ul>
+          <div class="work-body">
+            <div class="work-top">
+              <span class="work-num">04</span>
+              <span class="work-badge">入門實作</span>
+            </div>
+            <h3 class="work-title">
+              <a class="card-link" href="https://finlab.{{env "BASE_HOST"}}/build-guide">從零開始建站教學 <span class="card-arrow" aria-hidden="true">↗</span></a>
+            </h3>
+            <p class="work-desc">
+              專為非資訊背景設計的逐步實戰教學：從註冊 GitHub、設定雲端主機環境到網站正式上線運作。
+            </p>
+            <ul class="work-tags">
+              <li>零基礎友善</li>
+              <li>GitHub</li>
+              <li>雲端部署</li>
+            </ul>
+          </div>
         </article>
       </div>
     </section>
@@ -363,50 +290,60 @@
 
       <div class="work-grid">
         <article class="work-card" data-category="sharing" data-keywords="知識分享 教學筆記 讀書方法 高等數學 微積分 高微 心智圖 定義 公設 定理 關聯圖譜 Antigravity 晨興聖言製作 Skill 簡報風格 report-styles NotebookLM 零基礎 筆記本 手繪圖 PPTX">
-          <div class="work-top">
-            <span class="work-num">05</span>
-            <span class="work-badge">方法論專欄</span>
+          <div class="work-preview">
+            <img class="work-preview-img" src="/previews/share.webp" alt="知識分享專欄實景預覽" loading="lazy">
           </div>
-          <h3 class="work-title">
-            <a class="card-link" href="/share/">知識分享 — 教學筆記與讀書方法 <span class="card-arrow" aria-hidden="true">→</span></a>
-          </h3>
-          <p class="work-desc">
-            收錄跨領域讀書方法論與實戰工具步驟拆解，強調從結構與原文脈絡出發、可複製驗證的學習與整理策略。
-          </p>
-          <div class="sub-link-row">
-            <a class="sub-link" href="/share/morning-revival-guide/">
-              <span>精選教學：用 Antigravity＋雙 Skill 製作晨興聖言（零基礎指南）</span>
-              <span aria-hidden="true">→</span>
-            </a>
-            <a class="sub-link" href="/share/math-study-method/">
-              <span>精選筆記：讀書方法分享 — 高等數學（微積分／高微心智圖示範）</span>
-              <span aria-hidden="true">→</span>
-            </a>
+          <div class="work-body">
+            <div class="work-top">
+              <span class="work-num">05</span>
+              <span class="work-badge">方法論專欄</span>
+            </div>
+            <h3 class="work-title">
+              <a class="card-link" href="/share/">知識分享 — 教學筆記與讀書方法 <span class="card-arrow" aria-hidden="true">→</span></a>
+            </h3>
+            <p class="work-desc">
+              收錄跨領域讀書方法論與實戰工具步驟拆解，強調從結構與原文脈絡出發、可複製驗證的學習與整理策略。
+            </p>
+            <div class="sub-link-row">
+              <a class="sub-link" href="/share/morning-revival-guide/">
+                <span>精選教學：用 Antigravity＋雙 Skill 製作晨興聖言（零基礎指南）</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a class="sub-link" href="/share/math-study-method/">
+                <span>精選筆記：讀書方法分享 — 高等數學（微積分／高微心智圖示範）</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <ul class="work-tags">
+              <li>讀書方法</li>
+              <li>Antigravity</li>
+              <li>知識關聯圖</li>
+              <li>持續增補</li>
+            </ul>
           </div>
-          <ul class="work-tags">
-            <li>讀書方法</li>
-            <li>Antigravity</li>
-            <li>知識關聯圖</li>
-            <li>持續增補</li>
-          </ul>
         </article>
 
         <article class="work-card" data-category="sharing" data-keywords="晨興聖言 每週鳥瞰 生活應用 讀經筆記 恢復本 經文對照 讀經指引">
-          <div class="work-top">
-            <span class="work-num">06</span>
-            <span class="work-badge is-live">每週更新</span>
+          <div class="work-preview">
+            <img class="work-preview-img" src="/previews/morning-revival.webp" alt="晨興聖言每週互動筆記實景預覽" loading="lazy">
           </div>
-          <h3 class="work-title">
-            <a class="card-link" href="/morning-revival/">晨興聖言 — 每週鳥瞰與生活應用 <span class="card-arrow" aria-hidden="true">→</span></a>
-          </h3>
-          <p class="work-desc">
-            以結構化信息鳥瞰與生活應用視角整理的每週讀經筆記，內建恢復本經文對照介面（現已收錄 7 篇週次與讀經指引）。
-          </p>
-          <ul class="work-tags">
-            <li>每週更新</li>
-            <li>結構化鳥瞰</li>
-            <li>恢復本經文</li>
-          </ul>
+          <div class="work-body">
+            <div class="work-top">
+              <span class="work-num">06</span>
+              <span class="work-badge is-live">每週更新</span>
+            </div>
+            <h3 class="work-title">
+              <a class="card-link" href="/morning-revival/">晨興聖言 — 每週鳥瞰與生活應用 <span class="card-arrow" aria-hidden="true">→</span></a>
+            </h3>
+            <p class="work-desc">
+              以結構化信息鳥瞰與生活應用視角整理的每週讀經筆記，內建恢復本經文對照介面（現已收錄 7 篇週次與讀經指引）。
+            </p>
+            <ul class="work-tags">
+              <li>每週更新</li>
+              <li>結構化鳥瞰</li>
+              <li>恢復本經文</li>
+            </ul>
+          </div>
         </article>
       </div>
     </section>
