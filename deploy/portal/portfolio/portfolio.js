@@ -210,7 +210,7 @@
   }
 
   if ('IntersectionObserver' in window && navLinks.length > 0) {
-    var observed = ['teaching', 'sharing', 'principles']
+    var observed = ['teaching', 'sharing', 'services', 'contact', 'principles']
       .map(function (id) { return document.getElementById(id); })
       .filter(Boolean);
 
@@ -556,6 +556,151 @@
       }
       splinePaused = false;
       mountSplineScene(SPLINE_PRESETS[0].url);
+    });
+  }
+
+  /* Enterprise Services & Public Inquiry Form */
+  var serviceSelectButtons = Array.from(document.querySelectorAll('.service-select-btn[data-inquiry-topic]'));
+  var copyEmailBtn = document.getElementById('btn-copy-email');
+  var inquiryForm = document.getElementById('inquiry-form');
+  var inqNameInput = document.getElementById('inq-name');
+  var inqCompanyInput = document.getElementById('inq-company');
+  var inqEmailInput = document.getElementById('inq-email');
+  var inqTeamInput = document.getElementById('inq-team-size');
+  var inqTopicSelect = document.getElementById('inq-topic');
+  var inqTimelineSelect = document.getElementById('inq-timeline');
+  var inqMessageInput = document.getElementById('inq-message');
+  var inqWebsiteInput = document.getElementById('inq-website');
+  var inqSubmitBtn = document.getElementById('btn-inquiry-submit');
+  var inqStatusEl = document.getElementById('inquiry-status');
+  var CONTACT_EMAIL = 'frank210@gmail.com';
+  var EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+  function showInquiryStatus(kind, mainText, includeMailtoFallback) {
+    if (!inqStatusEl) return;
+    inqStatusEl.hidden = false;
+    inqStatusEl.className = 'inquiry-status ' + (kind === 'success' ? 'is-success' : 'is-error');
+    inqStatusEl.textContent = mainText;
+    if (includeMailtoFallback) {
+      inqStatusEl.appendChild(document.createTextNode(' 您也可以直接來信 '));
+      var mailLink = document.createElement('a');
+      mailLink.href = 'mailto:' + CONTACT_EMAIL;
+      mailLink.textContent = CONTACT_EMAIL;
+      inqStatusEl.appendChild(mailLink);
+      inqStatusEl.appendChild(document.createTextNode('。'));
+    }
+  }
+
+  serviceSelectButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var topic = btn.getAttribute('data-inquiry-topic');
+      if (inqTopicSelect && topic) {
+        inqTopicSelect.value = topic;
+        inqTopicSelect.classList.add('is-highlighted');
+        setTimeout(function () {
+          inqTopicSelect.classList.remove('is-highlighted');
+        }, 1600);
+      }
+      var contactSection = document.getElementById('contact');
+      if (contactSection && contactSection.scrollIntoView) {
+        contactSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+      if (inqNameInput) {
+        setTimeout(function () { inqNameInput.focus({ preventScroll: true }); }, 280);
+      }
+    });
+  });
+
+  if (copyEmailBtn) {
+    var emailCopyTimer = null;
+    copyEmailBtn.addEventListener('click', function () {
+      var targetEmail = copyEmailBtn.getAttribute('data-email') || CONTACT_EMAIL;
+      var label = copyEmailBtn.querySelector('.copy-email-label');
+
+      function markEmailCopied() {
+        copyEmailBtn.classList.add('is-copied');
+        if (label) label.textContent = '已複製 ✓';
+        clearTimeout(emailCopyTimer);
+        emailCopyTimer = setTimeout(function () {
+          copyEmailBtn.classList.remove('is-copied');
+          if (label) label.textContent = '複製信箱';
+        }, 2000);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetEmail).then(markEmailCopied).catch(function () {
+          fallbackCopy(targetEmail, markEmailCopied);
+        });
+      } else {
+        fallbackCopy(targetEmail, markEmailCopied);
+      }
+    });
+  }
+
+  if (inquiryForm) {
+    inquiryForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nameVal = inqNameInput ? inqNameInput.value.trim() : '';
+      var companyVal = inqCompanyInput ? inqCompanyInput.value.trim() : '';
+      var emailVal = inqEmailInput ? inqEmailInput.value.trim() : '';
+      var teamVal = inqTeamInput ? inqTeamInput.value : '';
+      var topicVal = inqTopicSelect ? inqTopicSelect.value : 'workshop-refactor';
+      var timelineVal = inqTimelineSelect ? inqTimelineSelect.value : '';
+      var messageVal = inqMessageInput ? inqMessageInput.value.trim() : '';
+      var hpVal = inqWebsiteInput ? inqWebsiteInput.value.trim() : '';
+
+      if (!nameVal) {
+        showInquiryStatus('error', '請先填寫聯絡人姓名或稱呼。', false);
+        if (inqNameInput) inqNameInput.focus();
+        return;
+      }
+      if (!EMAIL_REGEX.test(emailVal)) {
+        showInquiryStatus('error', '請輸入有效的聯絡信箱格式（例如 you@company.com）。', false);
+        if (inqEmailInput) inqEmailInput.focus();
+        return;
+      }
+      if (messageVal.length < 5) {
+        showInquiryStatus('error', '請簡述系統技術棧或想解決的痛點（至少 5 個字元）。', false);
+        if (inqMessageInput) inqMessageInput.focus();
+        return;
+      }
+
+      var submitLabel = inqSubmitBtn ? inqSubmitBtn.querySelector('.submit-label') : null;
+      if (inqSubmitBtn) inqSubmitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = '送出中…';
+      if (inqStatusEl) inqStatusEl.hidden = true;
+
+      fetch('/api/public/inquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          name: nameVal,
+          company: companyVal,
+          email: emailVal,
+          teamSize: teamVal,
+          topic: topicVal,
+          timeline: timelineVal,
+          message: messageVal,
+          website: hpVal
+        })
+      }).then(function (resp) {
+        return resp.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: resp.ok, status: resp.status, data: data };
+        });
+      }).then(function (res) {
+        if (res.ok && res.data && res.data.ok) {
+          showInquiryStatus('success', res.data.message || '已收到您的合作洽談，將於 1～2 個工作天內回覆。', false);
+          inquiryForm.reset();
+        } else {
+          var detail = (res.data && (res.data.detail || res.data.message)) || ('伺服器回應錯誤（HTTP ' + res.status + '）');
+          showInquiryStatus('error', detail, true);
+        }
+      }).catch(function () {
+        showInquiryStatus('error', '目前連線不穩定或送出逾時。', true);
+      }).finally(function () {
+        if (inqSubmitBtn) inqSubmitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = '送出合作洽談';
+      });
     });
   }
 

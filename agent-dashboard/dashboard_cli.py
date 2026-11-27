@@ -154,6 +154,18 @@ def main(argv: list[str] | None = None) -> int:
     p_tn.add_argument("--title", default="Agent 工作儀表板測試通知")
     p_tn.add_argument("--message", default="雲端 MongoDB 與桌面通知運作正常！")
 
+    p_inq = sub.add_parser("inquiries", help="檢視 /portfolio/ 企業合作洽談紀錄")
+    p_inq.add_argument("--status", default=None, choices=sorted(db_store.VALID_INQUIRY_STATUSES))
+    p_inq.add_argument("--limit", type=int, default=50)
+
+    p_inqupd = sub.add_parser("inquiry-update", help="更新企業洽談紀錄狀態或備註")
+    p_inqupd.add_argument("--id", required=True)
+    p_inqupd.add_argument("--status", default=None, choices=sorted(db_store.VALID_INQUIRY_STATUSES))
+    p_inqupd.add_argument("--note", default=None)
+
+    p_inqdel = sub.add_parser("inquiry-delete", help="刪除指定企業洽談紀錄")
+    p_inqdel.add_argument("--id", required=True)
+
     args = parser.parse_args(argv)
     remote_url, write_token = ("", "") if args.local else _load_cloud_env()
 
@@ -248,6 +260,24 @@ def main(argv: list[str] | None = None) -> int:
             db_store.JS_CACHE_PATH.write_text(f"// Synced from {remote_url}\nwindow.AGENT_DASHBOARD_DATA = {txt.strip()};\n", encoding="utf-8")
             _print_json({"syncedFrom": remote_url, "revision": st.get("meta", {}).get("revision", 0)})
             return 0
+        if args.cmd == "inquiries":
+            qs = {"limit": str(args.limit)}
+            if args.status:
+                qs["status"] = args.status
+            _print_json(_remote_call(remote_url, write_token, "GET", f"/api/inquiries?{urllib.parse.urlencode(qs)}"))
+            return 0
+        if args.cmd == "inquiry-update":
+            _print_json(_remote_call(
+                remote_url,
+                write_token,
+                "PATCH",
+                f"/api/inquiries/{urllib.parse.quote(args.id)}",
+                {"status": args.status, "note": args.note},
+            ))
+            return 0
+        if args.cmd == "inquiry-delete":
+            _print_json(_remote_call(remote_url, write_token, "DELETE", f"/api/inquiries/{urllib.parse.quote(args.id)}"))
+            return 0
 
     # --- Local MongoDB Fallback Mode ---
     if args.cmd == "seed":
@@ -317,6 +347,16 @@ def main(argv: list[str] | None = None) -> int:
             agent_id=args.agent, action=args.action, message=args.message,
             task_id=args.task_id, notify=not args.no_notify,
         ))
+        return 0
+    if args.cmd == "inquiries":
+        items = db_store.list_portfolio_inquiries(status=args.status, limit=args.limit)
+        _print_json({"count": len(items), "inquiries": items})
+        return 0
+    if args.cmd == "inquiry-update":
+        _print_json(db_store.update_portfolio_inquiry(args.id, status=args.status, note=args.note))
+        return 0
+    if args.cmd == "inquiry-delete":
+        _print_json(db_store.delete_portfolio_inquiry(args.id))
         return 0
     return 1
 

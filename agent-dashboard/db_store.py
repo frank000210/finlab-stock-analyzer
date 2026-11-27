@@ -6,6 +6,8 @@ import json
 import os
 import re
 import subprocess
+import urllib.error
+import urllib.request
 import uuid
 import xml.sax.saxutils as xml_utils
 from datetime import datetime, timedelta, timezone
@@ -41,6 +43,22 @@ VALID_DISPATCH_STATES = {"manual", "queued", "dispatched"}
 VALID_RETRO_CATEGORIES = {"good", "improve", "tryNext"}
 VALID_TASK_SIZES = {"S", "M", "L"}
 PRIORITY_RANK = {"P0": 0, "P1": 1, "P2": 2}
+VALID_INQUIRY_TOPICS = {
+    "workshop-refactor",
+    "workshop-agent",
+    "pilot-advisory",
+    "retainer",
+    "other",
+}
+INQUIRY_TOPIC_LABELS = {
+    "workshop-refactor": "企業工作坊｜Legacy AI 重構實戰（NT$3.6 萬起）",
+    "workshop-agent": "企業工作坊｜AI Agent 與 Claude Code 導入（NT$3.6 萬起）",
+    "pilot-advisory": "專案導入｜核心模組 AI 重構試點（NT$12 萬起）",
+    "retainer": "常年顧問｜月費架構與 AI 工作流覆盤（NT$3 萬／月起）",
+    "other": "客製合作／其他需求",
+}
+VALID_INQUIRY_STATUSES = {"new", "contacted", "qualified", "archived"}
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 _client: Optional[MongoClient] = None
 
@@ -76,6 +94,8 @@ def ensure_indexes() -> None:
     db.tasks.create_index([("updatedAt", DESCENDING)])
     db.activity_logs.create_index([("seq", DESCENDING)])
     db.sprint_meta.create_index([("updatedAt", DESCENDING)])
+    db.portfolio_inquiries.create_index([("createdAt", DESCENDING)])
+    db.portfolio_inquiries.create_index([("status", ASCENDING), ("createdAt", DESCENDING)])
 
 
 def current_sprint_info(ref_dt: Optional[datetime] = None) -> dict[str, Any]:
@@ -1334,3 +1354,200 @@ def delete_increment(
     if sync_cache:
         export_local_cache()
     return {"deleted": inc_id, "sprint": get_sprint_state(db, sid), "revision": rev}
+
+
+def create_portfolio_inquiry(
+    *,
+    name: str,
+    email: str,
+    message: str,
+    company: str = "",
+    team_size: str = "",
+    topic: str = "workshop-refactor",
+    timeline: str = "",
+    source_ip: str = "",
+    user_agent: str = "",
+    notify: bool = True,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    """Persist a public /portfolio/ B2B consulting inquiry without leaking PII into public logs."""
+    clean_name = (name or "").strip()
+    clean_email = (email or "").strip()
+    clean_message = (message or "").strip()
+    clean_company = (company or "").strip()
+    clean_team = (team_size or "").strip()
+    clean_topic = (topic or "").strip() or "other"
+    clean_timeline = (timeline or "").strip()
+
+    if not clean_name:
+        raise ValueError("請填寫聯絡人姓名或稱呼")
+    if not _EMAIL_RE.match(clean_email):
+        raise ValueError("請輸入有效的電子信箱格式")
+    if len(clean_message) < 5:
+        raise ValueError("需求說明至少需填寫 5 個字元")
+    if clean_topic not in VALID_INQUIRY_TOPICS:
+        raise ValueError(f"不支援的合作主題：{clean_topic}")
+
+    ensure_indexes()
+    db = get_db()
+    now_local = datetime.now(TAIPEI_TZ)
+    inq_id = f"INQ-{now_local.strftime('%Y%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+    ts = now_display()
+    iso_ts = now_iso()
+    topic_label = INQUIRY_TOPIC_LABELS.get(clean_topic, clean_topic)
+
+    doc: dict[str, Any] = {
+        "_id": inq_id,
+        "id": inq_id,
+        "name": clean_name[:80],
+        "company": clean_company[:120],
+        "email": clean_email[:160],
+        "teamSize": clean_team[:40],
+        "topic": clean_topic,
+        "topicLabel": topic_label,
+        "timeline": clean_timeline[:60],
+        "message": clean_message[:2000],
+        "status": "new",
+        "note": "",
+        "sourceIp": (source_ip or "").strip()[:64],
+        "userAgent": (user_agent or "").strip()[:200],
+        "createdAt": iso_ts,
+        "displayAt": ts,
+        "updatedAt": ts,
+    }
+    db.portfolio_inquiries.insert_one(doc)
+    clean_doc = {k: v for k, v in doc.items() if k != "_id"}
+
+    # 避免將客戶 Email / 姓名 / 機密需求直接寫入未授權可讀的公開狀態流（GET /api/state）
+    team_suffix = f"（團隊 {clean_team}）" if clean_team else ""
+    db.activity_logs.insert_one(
+        {
+            "seq": _next_log_seq(db),
+            "time": now_hhmm(),
+            "createdAt": iso_ts,
+            "agentId": "portal-agent",
+            "taskId": None,
+            "action": "企業詢價",
+            "fromStatus": None,
+            "toStatus": None,
+            "message": f"📩 收到新企業洽談 {inq_id}｜{topic_label}{team_suffix}",
+        }
+    )
+    event = {
+        "kind": "portfolio_inquiry",
+        "inquiryId": inq_id,
+        "agentId": "portal-agent",
+        "title": f"📩 新企業洽談 {inq_id}",
+        "message": f"{topic_label}{team_suffix}",
+        "at": ts,
+    }
+    rev = _bump_meta(db, event)
+    event["revision"] = rev
+
+    if sync_cache:
+        export_local_cache()
+    if notify:
+        send_windows_toast(event["title"], event["message"])
+
+    return {"inquiry": clean_doc, "revision": rev, "event": event}
+
+
+def list_portfolio_inquiries(*, status: Optional[str] = None, limit: int = 50) -> list[dict[str, Any]]:
+    if status is not None and status.strip():
+        if status.strip() not in VALID_INQUIRY_STATUSES:
+            raise ValueError(f"Invalid inquiry status: {status}")
+        query: dict[str, Any] = {"status": status.strip()}
+    else:
+        query = {}
+    ensure_indexes()
+    db = get_db()
+    safe_limit = max(1, min(int(limit), 200))
+    return list(
+        db.portfolio_inquiries.find(query, {"_id": 0})
+        .sort([("createdAt", DESCENDING)])
+        .limit(safe_limit)
+    )
+
+
+def update_portfolio_inquiry(
+    inquiry_id: str,
+    *,
+    status: Optional[str] = None,
+    note: Optional[str] = None,
+) -> dict[str, Any]:
+    ensure_indexes()
+    db = get_db()
+    existing = db.portfolio_inquiries.find_one({"_id": inquiry_id})
+    if not existing:
+        raise KeyError(f"Inquiry not found: {inquiry_id}")
+
+    updates: dict[str, Any] = {"updatedAt": now_display()}
+    if status is not None:
+        clean_status = status.strip()
+        if clean_status not in VALID_INQUIRY_STATUSES:
+            raise ValueError(f"Invalid inquiry status: {status}")
+        updates["status"] = clean_status
+    if note is not None:
+        updates["note"] = note.strip()[:1000]
+
+    db.portfolio_inquiries.update_one({"_id": inquiry_id}, {"$set": updates})
+    updated = db.portfolio_inquiries.find_one({"_id": inquiry_id}, {"_id": 0})
+    return {"inquiry": updated}
+
+
+def delete_portfolio_inquiry(inquiry_id: str) -> dict[str, Any]:
+    ensure_indexes()
+    db = get_db()
+    res = db.portfolio_inquiries.delete_one({"_id": inquiry_id})
+    if res.deleted_count == 0:
+        raise KeyError(f"Inquiry not found: {inquiry_id}")
+    return {"deleted": inquiry_id}
+
+
+def dispatch_inquiry_webhook(inquiry: dict[str, Any]) -> None:
+    """Best-effort optional webhook / Telegram alert when a new inquiry arrives."""
+    summary_text = (
+        f"📩 新企業合作洽談 {inquiry.get('id', '')}\n"
+        f"主題：{inquiry.get('topicLabel', '')}\n"
+        f"聯絡人：{inquiry.get('name', '')}（{inquiry.get('company') or '未填公司'}）\n"
+        f"信箱：{inquiry.get('email', '')}\n"
+        f"規模／時程：{inquiry.get('teamSize') or '未指定'} ／ {inquiry.get('timeline') or '未指定'}\n"
+        f"內容：{inquiry.get('message', '')}"
+    )
+
+    webhook_url = os.environ.get("PORTFOLIO_INQUIRY_WEBHOOK_URL", "").strip()
+    if webhook_url:
+        try:
+            body = json.dumps(
+                {"content": summary_text, "text": summary_text, "inquiry": inquiry},
+                ensure_ascii=False,
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                webhook_url,
+                data=body,
+                method="POST",
+                headers={"Content-Type": "application/json", "User-Agent": "frank-portal-inquiry/1.0"},
+            )
+            with urllib.request.urlopen(req, timeout=8):
+                pass
+        except Exception:
+            pass
+
+    tg_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    tg_chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if tg_token and tg_chat_id:
+        try:
+            tg_body = json.dumps(
+                {"chat_id": tg_chat_id, "text": summary_text},
+                ensure_ascii=False,
+            ).encode("utf-8")
+            tg_req = urllib.request.Request(
+                f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                data=tg_body,
+                method="POST",
+                headers={"Content-Type": "application/json"},
+            )
+            with urllib.request.urlopen(tg_req, timeout=8):
+                pass
+        except Exception:
+            pass

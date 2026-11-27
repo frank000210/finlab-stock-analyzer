@@ -7,6 +7,7 @@ import hmac
 import json
 import os
 import re
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
@@ -19,6 +20,34 @@ import db_store
 
 WRITE_TOKEN = os.environ.get("AGENT_DASHBOARD_WRITE_TOKEN", "").strip()
 ALT_ADMIN_TOKEN = os.environ.get("AGENT_DASHBOARD_ALT_TOKEN", "").strip()
+
+_INQUIRY_WINDOW_SECONDS = 900
+_INQUIRY_MAX_PER_WINDOW = 5
+_inquiry_rate_hits: dict[str, list[float]] = {}
+
+
+def _extract_client_ip(request: Request) -> str:
+    fwd = request.headers.get("X-Forwarded-For", "").strip()
+    if fwd:
+        first = fwd.split(",", 1)[0].strip()
+        if first:
+            return first[:64]
+    real_ip = request.headers.get("X-Real-IP", "").strip()
+    if real_ip:
+        return real_ip[:64]
+    return (request.client.host if request.client else "unknown")[:64]
+
+
+def _check_inquiry_rate_limit(ip: str) -> bool:
+    now = time.monotonic()
+    cutoff = now - _INQUIRY_WINDOW_SECONDS
+    recent = [t for t in _inquiry_rate_hits.get(ip, []) if t > cutoff]
+    if len(recent) >= _INQUIRY_MAX_PER_WINDOW:
+        _inquiry_rate_hits[ip] = recent
+        return False
+    recent.append(now)
+    _inquiry_rate_hits[ip] = recent
+    return True
 
 
 def _token_ok(provided: str) -> bool:
@@ -225,6 +254,22 @@ class CreateLogRequest(BaseModel):
     message: str = Field(..., min_length=1, max_length=500)
     taskId: Optional[str] = None
     notify: bool = True
+
+
+class CreateInquiryRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=80)
+    company: str = Field(default="", max_length=120)
+    email: str = Field(..., min_length=5, max_length=160)
+    teamSize: str = Field(default="", max_length=40)
+    topic: str = Field(default="workshop-refactor", max_length=40)
+    timeline: str = Field(default="", max_length=60)
+    message: str = Field(..., min_length=5, max_length=2000)
+    website: str = Field(default="", max_length=200)
+
+
+class UpdateInquiryRequest(BaseModel):
+    status: Optional[str] = None
+    note: Optional[str] = Field(default=None, max_length=1000)
 
 
 @app.get("/api/health")
@@ -554,6 +599,89 @@ async def api_delete_sprint_increment(inc_id: str, sprintId: Optional[str] = Non
     )
     await _broadcast_state(force=True)
     return result
+
+
+@app.post("/api/public/inquiries", status_code=201)
+async def api_create_public_inquiry(payload: CreateInquiryRequest, request: Request):
+    # 蜜罐欄位：機器人填寫時靜默成功但不入庫、不通知
+    if payload.website.strip():
+        return {
+            "ok": True,
+            "id": "INQ-RECEIVED",
+            "message": "已收到您的合作洽談，將於 1～2 個工作天內回覆。",
+        }
+
+    client_ip = _extract_client_ip(request)
+    if not _check_inquiry_rate_limit(client_ip):
+        raise HTTPException(
+            status_code=429,
+            detail="送出次數過於頻繁，請稍候再試，或直接來信 frank210@gmail.com",
+        )
+
+    user_agent = request.headers.get("User-Agent", "")
+    try:
+        result = await asyncio.to_thread(
+            db_store.create_portfolio_inquiry,
+            name=payload.name,
+            company=payload.company,
+            email=payload.email,
+            team_size=payload.teamSize,
+            topic=payload.topic,
+            timeline=payload.timeline,
+            message=payload.message,
+            source_ip=client_ip,
+            user_agent=user_agent,
+            notify=True,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    inq = result["inquiry"]
+    asyncio.create_task(asyncio.to_thread(db_store.dispatch_inquiry_webhook, inq))
+    await _broadcast_state(force=True)
+    return {
+        "ok": True,
+        "id": inq["id"],
+        "displayAt": inq["displayAt"],
+        "topicLabel": inq["topicLabel"],
+        "message": f"已收到您的合作洽談（編號 {inq['id']}），將於 1～2 個工作天內回覆至 {inq['email']}。",
+    }
+
+
+@app.get("/api/inquiries", dependencies=[Depends(require_write)])
+async def api_list_inquiries(status: Optional[str] = None, limit: int = 50):
+    try:
+        items = await asyncio.to_thread(
+            db_store.list_portfolio_inquiries,
+            status=status,
+            limit=limit,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return {"count": len(items), "inquiries": items}
+
+
+@app.patch("/api/inquiries/{inquiry_id}", dependencies=[Depends(require_write)])
+async def api_update_inquiry(inquiry_id: str, payload: UpdateInquiryRequest):
+    try:
+        return await asyncio.to_thread(
+            db_store.update_portfolio_inquiry,
+            inquiry_id,
+            status=payload.status,
+            note=payload.note,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.delete("/api/inquiries/{inquiry_id}", dependencies=[Depends(require_write)])
+async def api_delete_inquiry(inquiry_id: str):
+    try:
+        return await asyncio.to_thread(db_store.delete_portfolio_inquiry, inquiry_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
 
 
 @app.get("/")

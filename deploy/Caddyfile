@@ -6,9 +6,14 @@
 # BASE_HOST 產生，換網域時不用改 HTML）
 {$BASE_HOST}, www.{$BASE_HOST} {
 	encode gzip
-	root * /srv/portal
-	templates
-	file_server
+	handle /api/public/* {
+		reverse_proxy dashboard:8080
+	}
+	handle {
+		root * /srv/portal
+		templates
+		file_server
+	}
 }
 
 finlab.{$BASE_HOST} {

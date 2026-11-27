@@ -38,6 +38,33 @@ function createPortalServer() {
   return http.createServer((req, res) => {
     try {
       const reqUrl = new URL(req.url || '/', 'http://127.0.0.1')
+      if (req.method === 'POST' && reqUrl.pathname === '/api/public/inquiries') {
+        let rawBody = ''
+        req.on('data', (chunk) => { rawBody += chunk })
+        req.on('end', () => {
+          try {
+            const body = JSON.parse(rawBody || '{}')
+            const email = String(body.email || '').trim()
+            const name = String(body.name || '').trim()
+            const message = String(body.message || '').trim()
+            if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || message.length < 5) {
+              res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' })
+              res.end(JSON.stringify({ detail: '欄位驗證失敗' }))
+              return
+            }
+            res.writeHead(201, { 'Content-Type': 'application/json; charset=utf-8' })
+            res.end(JSON.stringify({
+              ok: true,
+              id: 'INQ-TEST-0001',
+              message: `已收到您的合作洽談（編號 INQ-TEST-0001），將於 1～2 個工作天內回覆至 ${email}。`,
+            }))
+          } catch (e) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' })
+            res.end(JSON.stringify({ detail: 'JSON 格式錯誤' }))
+          }
+        })
+        return
+      }
       const relPath = decodeURIComponent(reqUrl.pathname).replace(/^\/+/, '')
       let filePath = path.resolve(PORTAL_ROOT, relPath)
 
@@ -658,6 +685,31 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await page.locator('#btn-reset-filters').click()
     await expect(page.locator('#empty-state')).toBeHidden()
     await expect(page.locator('.work-card:not([hidden])')).toHaveCount(6)
+
+    // 驗證企業服務方案、參考報價區間與直接聯絡信箱
+    await expect(page.locator('.service-card')).toHaveCount(3)
+    const servicesText = await page.locator('#services').innerText()
+    expect(servicesText).toContain('NT$36,000 起')
+    expect(servicesText).toContain('NT$120,000 起')
+    expect(servicesText).toContain('NT$30,000 起')
+    await expect(page.locator('#contact a[href="mailto:frank210@gmail.com"]')).toBeVisible()
+
+    // 點選方案 CTA 自動帶入合作主題，並驗證表單前端檢核與送出成功狀態
+    await page.locator('.service-select-btn[data-inquiry-topic="pilot-advisory"]').click()
+    await expect(page.locator('#inq-topic')).toHaveValue('pilot-advisory')
+    await page.locator('#btn-inquiry-submit').click()
+    await expect(page.locator('#inquiry-status')).toBeVisible()
+    await expect(page.locator('#inquiry-status')).toHaveClass(/is-error/)
+
+    await page.locator('#inq-name').fill('林技術主管')
+    await page.locator('#inq-company').fill('Test Corp')
+    await page.locator('#inq-email').fill('lead@testcorp.example')
+    await page.locator('#inq-team-size').selectOption('11～30 人')
+    await page.locator('#inq-message').fill('希望能協助既有 Spring Boot + Vue 系統進行 AI 重構試點。')
+    await page.locator('#btn-inquiry-submit').click()
+    await expect(page.locator('#inquiry-status')).toBeVisible()
+    await expect(page.locator('#inquiry-status')).toHaveClass(/is-success/)
+    await expect(page.locator('#inquiry-status')).toContainText('INQ-TEST-0001')
 
     // 深／淺主題切換並於重整後維持
     const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme)
