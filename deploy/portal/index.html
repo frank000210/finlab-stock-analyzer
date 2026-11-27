@@ -108,8 +108,8 @@
     border-bottom: 2px solid var(--ink); background: var(--paper);
   }
   .card-preview {
-    display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center;
-    transition: transform .22s ease;
+    display: block; width: 100%; height: 100%; object-fit: cover; object-position: center;
+    pointer-events: none; transition: transform .22s ease;
   }
   a.card:hover .card-preview { transform: scale(1.03); }
   .body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 13px 16px 15px; }
@@ -183,14 +183,14 @@
     <h2>選股分析</h2>
     <div class="grid">
       <a class="card" href="https://finlab.{{env "BASE_HOST"}}/" data-check="https://finlab.{{env "BASE_HOST"}}/api/health">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/finlab.webp" alt="FinLab 選股分析實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/finlab-poster.jpg" muted loop playsinline preload="none" aria-label="FinLab 選股分析 Google Flow 主題動畫"><source src="/previews/finlab.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📈</span><span>FinLab 選股分析</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">台股量化選股、法人籌碼動向、AI 交易信號、事件研究與紀律風控面板。</span>
           <span class="keywords"><span class="kw-pill">台股分析</span><span class="kw-pill">籌碼動向</span><span class="kw-pill">AI 信號</span><span class="kw-pill">交易風控</span></span>
           <span class="host">finlab.{{env "BASE_HOST"}}</span></span>
       </a>
       <a class="card" href="https://finlab.{{env "BASE_HOST"}}/admin" data-check="https://finlab.{{env "BASE_HOST"}}/api/health">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/finlab-admin.webp" alt="FinLab 後台管理頁面實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/finlab-admin-poster.jpg" muted loop playsinline preload="none" aria-label="FinLab 後台管理 Google Flow 主題動畫"><source src="/previews/finlab-admin.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">⚙️</span><span>FinLab 後台</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">管理員密碼驗證登入、排程控制、系統資料檢查與全域維運參數設定。</span>
           <span class="keywords"><span class="kw-pill">管理後台</span><span class="kw-pill">系統維運</span><span class="kw-pill">權限驗證</span></span>
@@ -203,7 +203,7 @@
     <h2>個人作品入口（對外開放）</h2>
     <div class="grid">
       <a class="card" href="/portfolio/" data-check="/portfolio/">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/portfolio.webp" alt="Frank 個人作品集公開入口實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/portfolio-poster.jpg" muted loop playsinline preload="none" aria-label="Frank 個人作品集公開入口 Google Flow 主題動畫"><source src="/previews/portfolio.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">💼</span><span>Frank 個人作品集（公開版）</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">面向外部讀者的公開入口頁：只收錄開放教學課程、結構化筆記與 3D 互動視覺。</span>
           <span class="keywords"><span class="kw-pill">公開入口</span><span class="kw-pill">教學作品集</span><span class="kw-pill">Spline 3D</span></span>
@@ -216,28 +216,28 @@
     <h2>教學</h2>
     <div class="grid">
       <a class="card" href="/telco-refactor/" data-check="/telco-refactor/">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/telco-refactor.webp" alt="電信系統 AI 重構實戰課程實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/telco-refactor-poster.jpg" muted loop playsinline preload="none" aria-label="電信系統 AI 重構實戰課程 Google Flow 主題動畫"><source src="/previews/telco-refactor.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📡</span><span>電信系統 AI 重構實戰</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">以 5G 門號新申裝貫穿 200 萬行 Legacy 系統重構，示範 OpenSpec 與 Strangler Fig 遷移。</span>
           <span class="keywords"><span class="kw-pill">12 堂課</span><span class="kw-pill">Multi-Agent</span><span class="kw-pill">Vue 3</span><span class="kw-pill">Spring Boot</span></span>
           <span class="host">{{env "BASE_HOST"}}/telco-refactor/</span></span>
       </a>
       <a class="card" href="/ai-agents/" data-check="/ai-agents/">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/ai-agents.webp" alt="AI Agent 18 堂課筆記實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/ai-agents-poster.jpg" muted loop playsinline preload="none" aria-label="AI Agent 18 堂課筆記 Google Flow 主題動畫"><source src="/previews/ai-agents.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🤖</span><span>AI Agent 18 堂課筆記</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">白話拆解 Microsoft《AI Agents for Beginners》18 堂課程，附生活類比與隨堂自檢。</span>
           <span class="keywords"><span class="kw-pill">18 堂課</span><span class="kw-pill">Agentic Loop</span><span class="kw-pill">RAG</span><span class="kw-pill">工具呼叫</span></span>
           <span class="host">{{env "BASE_HOST"}}/ai-agents/</span></span>
       </a>
       <a class="card" href="https://finlab.{{env "BASE_HOST"}}/learn" data-check="https://finlab.{{env "BASE_HOST"}}/api/health">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/learn.webp" alt="AI Agent 與 Claude Code 學習中心實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/learn-poster.jpg" muted loop playsinline preload="none" aria-label="學習中心 Google Flow 主題動畫"><source src="/previews/learn.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🎓</span><span>學習中心</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">從 AI Agent 核心概念、Tool Calling 到 Claude Code 規則與 Hooks 的互動式課程。</span>
           <span class="keywords"><span class="kw-pill">Claude Code</span><span class="kw-pill">Skills</span><span class="kw-pill">Hooks</span><span class="kw-pill">互動教材</span></span>
           <span class="host">finlab.{{env "BASE_HOST"}}/learn</span></span>
       </a>
       <a class="card" href="https://finlab.{{env "BASE_HOST"}}/build-guide" data-check="https://finlab.{{env "BASE_HOST"}}/api/health">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/build-guide.webp" alt="從零開始建站教學實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/build-guide-poster.jpg" muted loop playsinline preload="none" aria-label="建站教學 Google Flow 主題動畫"><source src="/previews/build-guide.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🔨</span><span>建站教學</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">專為非 IT 背景設計的步驟指引：申請 GitHub、設定雲端主機到正式部署上線。</span>
           <span class="keywords"><span class="kw-pill">零基礎友善</span><span class="kw-pill">GitHub</span><span class="kw-pill">雲端主機</span></span>
@@ -250,14 +250,14 @@
     <h2>知識分享</h2>
     <div class="grid">
       <a class="card" href="/share/" data-check="/share/">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/share.webp" alt="知識分享專欄實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="知識分享專欄 Google Flow 主題動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📚</span><span>知識分享</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">手帳筆記風教學專欄：含 Antigravity 實作流程與高等數學結構化讀書方法。</span>
           <span class="keywords"><span class="kw-pill">讀書方法</span><span class="kw-pill">高等數學</span><span class="kw-pill">心智圖</span></span>
           <span class="host">{{env "BASE_HOST"}}/share/</span></span>
       </a>
       <a class="card" href="/morning-revival/" data-check="/morning-revival/">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/morning-revival.webp" alt="晨興聖言每週互動筆記實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/morning-revival-poster.jpg" muted loop playsinline preload="none" aria-label="晨興聖言 Google Flow 主題動畫"><source src="/previews/morning-revival.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🌅</span><span>晨興聖言</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">每週訓練信息鳥瞰、手繪脈絡圖、生活應用與恢復本經文即時對照閱讀平台。</span>
           <span class="keywords"><span class="kw-pill">每週更新</span><span class="kw-pill">信息鳥瞰</span><span class="kw-pill">恢復本經文</span></span>
@@ -270,21 +270,21 @@
     <h2>知識庫與工頭儀表板</h2>
     <div class="grid">
       <a class="card" href="https://kb.{{env "BASE_HOST"}}/" data-check="https://kb.{{env "BASE_HOST"}}/">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/kb.webp" alt="知識庫 kb-web 實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/kb-poster.jpg" muted loop playsinline preload="none" aria-label="知識庫 kb-web Google Flow 主題動畫"><source src="/previews/kb.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🧠</span><span>知識庫 kb-web</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">跨領域 Notebook 知識庫索引、全文檢索與結合語意查詢的 AI 文件問答。</span>
           <span class="keywords"><span class="kw-pill">知識檢索</span><span class="kw-pill">RAG 問答</span><span class="kw-pill">Dev Note</span></span>
           <span class="host">kb.{{env "BASE_HOST"}}</span></span>
       </a>
       <a class="card" href="https://dashboard.{{env "BASE_HOST"}}/" data-check="https://dashboard.{{env "BASE_HOST"}}/api/health">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/dashboard.webp" alt="Agent 工作儀表板 3D 夜市實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/dashboard-poster.jpg" muted loop playsinline preload="none" aria-label="Agent 工作儀表板 Google Flow 主題動畫"><source src="/previews/dashboard.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🏮</span><span>Agent 工作儀表板</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">3D 夜市互動工作區、多風格成員檢視器、MongoDB 任務看板與 SSE 即時派工。</span>
           <span class="keywords"><span class="kw-pill">3D 夜市</span><span class="kw-pill">SSE 即時</span><span class="kw-pill">Multi-Agent</span></span>
           <span class="host">dashboard.{{env "BASE_HOST"}}</span></span>
       </a>
       <a class="card" href="https://dashboard.{{env "BASE_HOST"}}/sprint" data-check="https://dashboard.{{env "BASE_HOST"}}/api/health">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/sprint.webp" alt="Sprint 駕駛艙儀表板實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/sprint-poster.jpg" muted loop playsinline preload="none" aria-label="Sprint 駕駛艙儀表板 Google Flow 主題動畫"><source src="/previews/sprint.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🚀</span><span>Sprint 駕駛艙</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">活潑貼紙風 Scrum 週駕駛艙：週目標、燃盡圖、每日站會、Backlog 與週五回顧。</span>
           <span class="keywords"><span class="kw-pill">Scrum</span><span class="kw-pill">燃盡圖</span><span class="kw-pill">每日站會</span><span class="kw-pill">活潑貼紙</span></span>
@@ -297,14 +297,14 @@
     <h2>訂餐系統</h2>
     <div class="grid">
       <a class="card" href="https://food.{{env "BASE_HOST"}}/" data-check="https://food.{{env "BASE_HOST"}}/">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/food.webp" alt="訂餐前台實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/food-poster.jpg" muted loop playsinline preload="none" aria-label="訂餐前台 Google Flow 主題動畫"><source src="/previews/food.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🍱</span><span>訂餐前台</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">瀏覽合作餐廳商家、品項規格選擇與一鍵送出即時線上團購點餐訂單。</span>
           <span class="keywords"><span class="kw-pill">商家菜單</span><span class="kw-pill">線上點餐</span><span class="kw-pill">即時訂單</span></span>
           <span class="host">food.{{env "BASE_HOST"}}</span></span>
       </a>
       <a class="card" href="https://food-admin.{{env "BASE_HOST"}}/admin/" data-check="https://food-admin.{{env "BASE_HOST"}}/admin/">
-        <span class="card-preview-wrap"><img class="card-preview" src="/previews/food-admin.webp" alt="訂餐後台實景預覽" loading="lazy"></span>
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/food-admin-poster.jpg" muted loop playsinline preload="none" aria-label="訂餐後台 Google Flow 主題動畫"><source src="/previews/food-admin.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🧾</span><span>訂餐後台</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">今日營運總覽、合作店家管理、餐點上下架與每日即時訂單統計彙整。</span>
           <span class="keywords"><span class="kw-pill">營運總覽</span><span class="kw-pill">菜單管理</span><span class="kw-pill">統計彙整</span></span>
@@ -397,6 +397,24 @@
     retestBtn.addEventListener('click', runHealthChecks);
   }
   runHealthChecks();
+
+  // 進入視口才播放 Google Flow 主題動畫，離開即暫停；尊重減少動態偏好
+  const prefersReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const previewVideos = Array.from(document.querySelectorAll('video.card-preview'));
+  if (!prefersReducedMotion && previewVideos.length > 0 && 'IntersectionObserver' in window) {
+    const vidObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const vid = entry.target;
+        if (entry.isIntersecting) {
+          if (vid.preload === 'none') vid.preload = 'metadata';
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      });
+    }, { rootMargin: '80px 0px', threshold: 0.15 });
+    previewVideos.forEach((v) => vidObserver.observe(v));
+  }
 </script>
 </body>
 </html>

@@ -967,16 +967,17 @@ body {
   background: var(--surface-subtle);
 }
 
-.work-preview-img {
+.work-preview-video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: top center;
+  object-position: center;
+  pointer-events: none;
   transition: transform 0.24s ease;
 }
 
-.work-card:hover .work-preview-img {
+.work-card:hover .work-preview-video {
   transform: scale(1.03);
 }
 
@@ -1361,12 +1362,12 @@ body {
   .btn-primary,
   .btn-secondary,
   .work-card,
-  .work-preview-img,
+  .work-preview-video,
   .card-arrow {
     transition: none;
   }
   .work-card:hover,
-  .work-card:hover .work-preview-img,
+  .work-card:hover .work-preview-video,
   .btn-primary:hover,
   .btn-secondary:hover {
     transform: none;

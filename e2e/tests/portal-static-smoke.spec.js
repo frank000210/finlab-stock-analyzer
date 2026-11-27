@@ -69,8 +69,30 @@ function createPortalServer() {
         return
       }
 
+      const stat = fs.statSync(filePath)
+      const range = req.headers.range
+      if (range) {
+        const m = String(range).match(/bytes=(\d+)-(\d*)/)
+        const start = m ? parseInt(m[1], 10) : 0
+        const end = m && m[2] ? Math.min(parseInt(m[2], 10), stat.size - 1) : stat.size - 1
+        res.writeHead(206, {
+          'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+          'Accept-Ranges': 'bytes',
+          'Content-Length': end - start + 1,
+          'Content-Type': contentType,
+          'Cache-Control': 'no-store',
+        })
+        fs.createReadStream(filePath, { start, end }).pipe(res)
+        return
+      }
+
       const data = fs.readFileSync(filePath)
-      res.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': 'no-store' })
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Content-Length': data.length,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': 'no-store',
+      })
       res.end(data)
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
@@ -202,19 +224,22 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       await expect(card.locator('.kw-pill').first()).toBeVisible()
     }
 
-    // 強制載入全部 lazy 預覽圖並確認 14 張均成功解碼
+    // 驗證全部 14 支 Google Flow 動畫與海報均可存取、且視訊盒尺寸正常
     const previewChecks = await page.evaluate(async () => {
-      const imgs = Array.from(document.querySelectorAll('a.card img.card-preview'))
-      for (const img of imgs) {
-        img.loading = 'eager'
-        if (!img.complete) {
-          await new Promise((res) => { img.onload = res; img.onerror = res })
-        }
+      const vids = Array.from(document.querySelectorAll('a.card video.card-preview'))
+      const results = []
+      for (const v of vids) {
+        const poster = v.getAttribute('poster') || ''
+        const src = v.querySelector('source')?.getAttribute('src') || ''
+        const rect = v.getBoundingClientRect()
+        const pOk = poster ? (await fetch(poster)).ok : false
+        const mOk = src ? (await fetch(src)).ok : false
+        results.push({ poster, src, h: rect.height, pOk, mOk })
       }
-      return imgs.map((img) => ({ src: img.getAttribute('src'), nw: img.naturalWidth }))
+      return results
     })
     expect(previewChecks).toHaveLength(expectedCards.length)
-    expect(previewChecks.every((x) => x.nw > 0)).toBe(true)
+    expect(previewChecks.every((x) => x.pOk && x.mOk && x.h > 80)).toBe(true)
 
     // 健康檢查攔截回 200 後，全部狀態點變正常、移除 aria-hidden 盲點、提供無障礙文字
     await expect(page.locator('a.card .dot[aria-hidden="true"]')).toHaveCount(0)
@@ -520,19 +545,22 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('a.sub-link[href="/share/morning-revival-guide/"]')).toBeVisible()
     await expect(page.locator('a.sub-link[href="/share/math-study-method/"]')).toBeVisible()
 
-    // 驗證 6 張作品字卡皆含上半部實景預覽圖與下半部關鍵字標籤
+    // 驗證 6 張作品字卡皆含 Google Flow 主題動畫（MP4＋海報可存取）與關鍵字標籤
     const portfolioPreviews = await page.evaluate(async () => {
-      const imgs = Array.from(document.querySelectorAll('.work-card img.work-preview-img'))
-      for (const img of imgs) {
-        img.loading = 'eager'
-        if (!img.complete) {
-          await new Promise((res) => { img.onload = res; img.onerror = res })
-        }
+      const vids = Array.from(document.querySelectorAll('.work-card video.work-preview-video'))
+      const results = []
+      for (const v of vids) {
+        const poster = v.getAttribute('poster') || ''
+        const src = v.querySelector('source')?.getAttribute('src') || ''
+        const rect = v.getBoundingClientRect()
+        const pOk = poster ? (await fetch(poster)).ok : false
+        const mOk = src ? (await fetch(src)).ok : false
+        results.push({ poster, src, h: rect.height, pOk, mOk })
       }
-      return imgs.map((img) => ({ src: img.getAttribute('src'), nw: img.naturalWidth }))
+      return results
     })
     expect(portfolioPreviews).toHaveLength(6)
-    expect(portfolioPreviews.every((x) => x.nw > 0)).toBe(true)
+    expect(portfolioPreviews.every((x) => x.pOk && x.mOk && x.h > 80)).toBe(true)
     await expect(page.locator('.work-card .work-tags')).toHaveCount(6)
 
     // 驗證 Spline 3D 舞台與建築藍圖備援／模型切換互動
