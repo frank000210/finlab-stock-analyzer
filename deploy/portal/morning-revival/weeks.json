@@ -44,7 +44,13 @@
         {
           "id": "2026-09-w06",
           "no": "第六週",
-          "title": "伯特利的夢"
+          "title": "伯特利的夢",
+          "media": {
+            "heroVideo": "media/2026-09-w06-hero.mp4",
+            "heroPoster": "media/2026-09-w06-poster.jpg",
+            "heroAlt": "第六週「伯特利的夢」主題意象：星夜曠野中連結天地的光之天梯與枕石",
+            "heroCaption": "意象預覽｜創世記二八章：伯特利的夢與神的家（Google Flow 製作，可隨時暫停）"
+          }
         }
       ]
     },
