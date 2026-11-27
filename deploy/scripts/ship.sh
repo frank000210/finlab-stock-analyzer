@@ -28,7 +28,7 @@ case "$SERVICE" in
     git -C "$REPO_ROOT" archive --format=tar HEAD deploy |
       "${SSH[@]}" "mkdir -p ~/finlab/backups && tar -x -C ~/finlab && chmod +x ~/finlab/deploy/scripts/*.sh"
     # 映像還沒建好（第一次部署）時不能 up：compose 會一次同時建三個映像
-    "${SSH[@]}" 'cd ~/finlab/deploy && if docker image inspect finlab-stock-analyzer:prod kb-web:prod food-ordering-system:prod agent-dashboard:prod >/dev/null 2>&1; then docker compose up -d --no-build --remove-orphans && (docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || docker compose restart caddy); elif docker image inspect finlab-stock-analyzer:prod kb-web:prod food-ordering-system:prod >/dev/null 2>&1; then docker compose up -d --no-build caddy finlab kb-web food mongo && (docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || docker compose restart caddy); else echo "images missing: ship finlab / kb-web / food first"; fi'
+    "${SSH[@]}" 'cd ~/finlab/deploy && if docker image inspect finlab-stock-analyzer:prod kb-web:prod food-ordering-system:prod agent-dashboard:prod >/dev/null 2>&1; then docker compose up -d --no-build --remove-orphans && docker compose up -d --no-build --force-recreate caddy; elif docker image inspect finlab-stock-analyzer:prod kb-web:prod food-ordering-system:prod >/dev/null 2>&1; then docker compose up -d --no-build caddy finlab kb-web food mongo && docker compose up -d --no-build --force-recreate caddy; else echo "images missing: ship finlab / kb-web / food first"; fi'
     exit 0 ;;
   finlab|kb-web|dashboard) push_tree "$REPO_ROOT" "finlab/src/finlab" ;;
   food) push_tree "$FOOD_REPO" "finlab/src/food" ;;
