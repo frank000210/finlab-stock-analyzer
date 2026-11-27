@@ -40,6 +40,7 @@
     </a>
 
     <nav class="nav-links" aria-label="作品集章節導覽">
+      <a href="#showcase" class="nav-link" data-nav="showcase">實景預覽</a>
       <a href="#teaching" class="nav-link" data-nav="teaching">教學課程</a>
       <a href="#sharing" class="nav-link" data-nav="sharing">知識分享</a>
       <a href="#principles" class="nav-link" data-nav="principles">創作理念</a>
@@ -153,6 +154,64 @@
   </section>
 
   <div class="container content-area">
+    <section id="showcase" class="showcase-section" aria-label="系統實景動態預覽">
+      <div class="sec-head">
+        <span class="sec-kicker">00 / LIVE SHOWCASE · GOOGLE FLOW</span>
+        <h2>系統實景動態預覽</h2>
+        <p class="showcase-sub">滑鼠懸停或點擊右下角按鈕播放意象短片；預設僅載入輕量預覽圖並遵循減少動態偏好。</p>
+      </div>
+
+      <div class="showcase-grid">
+        <article class="showcase-card">
+          <div class="showcase-media">
+            <video class="showcase-video" poster="/portfolio/media/finlab-poster.jpg" muted loop playsinline preload="none" aria-label="FinLab 台股視覺化決策系統動態預覽">
+              <source src="/portfolio/media/finlab-showcase.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="showcase-play-btn" aria-pressed="false">▶ 預覽動態</button>
+          </div>
+          <div class="showcase-body">
+            <span class="showcase-tag">台股量化 · Vue 3 + FastAPI</span>
+            <h3 class="showcase-title">
+              <a class="showcase-link" href="https://finlab.{{env "BASE_HOST"}}/">FinLab 台股視覺化決策系統 <span class="card-arrow" aria-hidden="true">↗</span></a>
+            </h3>
+            <p class="showcase-desc">多維度台股視覺化剖析、籌碼流向、K 線急跌偵測與交易紀律風控儀表板。</p>
+          </div>
+        </article>
+
+        <article class="showcase-card">
+          <div class="showcase-media">
+            <video class="showcase-video" poster="/portfolio/media/studio3d-poster.jpg" muted loop playsinline preload="none" aria-label="Multi-Agent 3D 指揮工作室動態預覽">
+              <source src="/portfolio/media/studio3d-showcase.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="showcase-play-btn" aria-pressed="false">▶ 預覽動態</button>
+          </div>
+          <div class="showcase-body">
+            <span class="showcase-tag">Multi-Agent · 3D 協作</span>
+            <h3 class="showcase-title">
+              <a class="showcase-link" href="https://dashboard.{{env "BASE_HOST"}}/">Multi-Agent 3D 指揮工作室 <span class="card-arrow" aria-hidden="true">↗</span></a>
+            </h3>
+            <p class="showcase-desc">以 3D 互動場景與任務看板即時協調多位 AI 子代理分工開發、測試與驗證。</p>
+          </div>
+        </article>
+
+        <article class="showcase-card">
+          <div class="showcase-media">
+            <video class="showcase-video" poster="/portfolio/media/revival-poster.jpg" muted loop playsinline preload="none" aria-label="晨興聖言每週互動筆記動態預覽">
+              <source src="/portfolio/media/revival-showcase.mp4" type="video/mp4">
+            </video>
+            <button type="button" class="showcase-play-btn" aria-pressed="false">▶ 預覽動態</button>
+          </div>
+          <div class="showcase-body">
+            <span class="showcase-tag">每週鳥瞰 · 恢復本經文</span>
+            <h3 class="showcase-title">
+              <a class="showcase-link" href="/morning-revival/">晨興聖言每週互動筆記 <span class="card-arrow" aria-hidden="true">→</span></a>
+            </h3>
+            <p class="showcase-desc">結合信息鳥瞰、手繪關聯圖與恢復本經文即時對照，打造沈浸式讀經整理體驗。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <div class="filter-bar" role="region" aria-label="作品篩選與即時搜尋">
       <div class="filter-tabs" role="tablist" aria-label="作品分類篩選">
         <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">全部作品 <span class="tab-count">(6)</span></button>

@@ -131,11 +131,19 @@ a.card {
 }
 a.card:hover { transform: translateY(-2px) rotate(-.4deg); }
 a.card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+a.card.has-cover { overflow: hidden; padding-top: 0; }
+.card-cover {
+  display: block; width: calc(100% + 36px); margin: 0 -18px 14px;
+  aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 2px solid var(--def);
+  background: var(--paper);
+}
 .card .title {
   display: inline-block; max-width: 100%; margin: -17px 0 10px -2px;
   background: var(--def); color: var(--paper); font-weight: 700;
   padding: 3px 14px; border-radius: 10px; line-height: 1.45; overflow-wrap: anywhere;
 }
+a.card.has-cover .title { margin: 0 0 8px 0; }
+.share-sec-title { margin-top: 40px; }
 .card .desc { display: block; width: 100%; }
 .card .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; margin-top: 10px; font-size: .8rem; color: var(--muted); }
 .pill { background: var(--paper); border: 1.5px dashed var(--def); border-radius: 999px; padding: 0 10px; }
