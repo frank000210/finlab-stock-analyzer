@@ -333,7 +333,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
 
     const agyGuideCard = page.locator('a.card[href="/share/antigravity-guide/"]')
     await expect(agyGuideCard).toBeVisible()
-    await expect(agyGuideCard).toContainText('Antigravity 安裝與多代理工作儀表板實戰')
+    await expect(agyGuideCard).toContainText('Antigravity 零基礎實戰與工作儀表板')
 
     const guideCard = page.locator('a.card[href="/share/morning-revival-guide/"]')
     await expect(guideCard).toBeVisible()
@@ -494,7 +494,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     expect(errors).toEqual([])
   })
 
-  test('Antigravity 實戰教學 /share/antigravity-guide/：目錄、雙 SVG 架構圖、複製按鈕與浮動閱讀列', async ({ page }) => {
+  test('Antigravity 實戰教學 /share/antigravity-guide/：零基礎 7 章、現有看板實戰、入列指南與雙 SVG', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(String(e)))
     await setupOfflineRoutes(page)
@@ -503,16 +503,21 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await waitPageReady(page, '/share/antigravity-guide/')
 
     expect(await page.content()).not.toContain('{{')
-    await expect(page.locator('h1')).toHaveText('Antigravity 安裝、基礎用法與多代理工作儀表板')
+    await expect(page.locator('h1')).toHaveText('Antigravity 零基礎入門與工作儀表板實戰')
     await expect(page.locator('aside.sticky')).toBeVisible()
-    await expect(page.locator('nav.toc a')).toHaveCount(5)
+    await expect(page.locator('nav.toc a')).toHaveCount(7)
+    await expect(page.locator('#what-is')).toBeVisible()
+    await expect(page.locator('#dashboard')).toBeVisible()
+    await expect(page.locator('#onboarding')).toBeVisible()
+    expect(await page.locator('a[href="https://dashboard.43-133-44-216.sslip.io/sprint"]').count()).toBeGreaterThanOrEqual(2)
+    expect(await page.locator('a[href="https://dashboard.43-133-44-216.sslip.io/api/onboarding.md"]').count()).toBeGreaterThanOrEqual(2)
     expect(await page.locator('.mapwrap svg').count()).toBeGreaterThanOrEqual(2)
-    expect(await page.locator('[data-copy-prev]').count()).toBeGreaterThanOrEqual(3)
+    expect(await page.locator('[data-copy-prev]').count()).toBeGreaterThanOrEqual(4)
 
     await expect(page.locator('#read-toc-btn')).toBeVisible()
     await page.locator('#read-toc-btn').click()
     await expect(page.locator('#read-toc')).toBeVisible()
-    await page.locator('#read-toc-list a[href="#multi-agent"]').click()
+    await page.locator('#read-toc-list a[href="#onboarding"]').click()
     await expect(page.locator('#read-toc')).toBeHidden()
     await expect(page.locator('#read-back')).toBeVisible()
 
