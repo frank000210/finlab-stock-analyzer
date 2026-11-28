@@ -1,31 +1,642 @@
-// Auto-generated from local MongoDB (agent_dashboard) — do not edit directly.
+// Synced from https://dashboard.43-133-44-216.sslip.io
 window.AGENT_DASHBOARD_DATA = {
   "meta": {
     "title": "Frank 入口網站 — Agent 工作儀表板",
-    "subtitle": "1 工頭 ＋ 4 入口各站 ＋ 5 FinLab 側邊欄大類專屬開發團隊",
+    "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-21 18:37",
-    "revision": 107,
+    "updatedAt": "2026-11-28 12:40",
+    "revision": 211,
     "lastEvent": {
-      "kind": "agent_status",
-      "agentId": "finlab-platform-agent",
-      "fromStatus": "working",
-      "toStatus": "idle",
-      "title": "👤 平台總管 → 待機",
-      "message": "T-005 & T-006 皆已結案，回後方休息區打街機 🎮",
-      "at": "2026-11-21 18:37",
-      "revision": 107
+      "kind": "sprint_synced",
+      "title": "🚀 同步雙週 Sprint S-2026W47-48",
+      "message": "6 項 PO 目標 ⇄ 6 項具體成果（S-2026W47-48）",
+      "at": "2026-11-28 12:40",
+      "revision": 211
     }
   },
+  "sprint": {
+    "sprintId": "S-2026W47-48",
+    "startDate": "2026-11-16",
+    "endDate": "2026-11-29",
+    "rangeLabel": "11/16 (一) - 11/29 (日) · 2週",
+    "lengthDays": 14,
+    "daysLeft": 2,
+    "goal": "PO 交辦驅動 6 大雙週目標：Agent 三儀表板、FinLab 穩定與全站 UX、晨興第 1–6 週影音重製、雙旗艦課程＋Skill、公開作品集動畫字卡與正職對齊交流流程",
+    "goals": [
+      {
+        "id": "G-01",
+        "title": "建立 11 人 Agent 協作與三套雲端即時儀表板",
+        "poRequest": "PO 交辦（11/19–11/27）：建立 1 工頭＋9 專員＋實習生 TONG 編制，並自雙風格本機看板一路升級至雲端 MongoDB＋SSE、3D 夜市、Spline 3D 工作室與雙週制 Sprint 駕駛艙。",
+        "status": "achieved",
+        "dateLabel": "11/19–11/27",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "G-02",
+        "title": "強化 FinLab 主站穩定度、省額度與全站 T-021 UI/UX 優化",
+        "poRequest": "PO 交辦（11/19–11/26）：確認 md_*/od_* 讀庫優先省 FinMind 額度與白名單管理頁，全域審查提出 10 項 UI/UX 建議並一次排期修繕風控圖表與急跌虛線框。",
+        "status": "achieved",
+        "dateLabel": "11/19–11/26",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "G-03",
+        "title": "重製晨興聖言第 1–6 週並升級 Flow Music／Google Flow 影音閱讀",
+        "poRequest": "PO 交辦（11/19–11/27）：重做 2026-09 第 1–3 週並加入指定參考來源，完成第 6 週《伯特利的夢》脈絡樹狀對齊，再導入 Flow Music 配樂與 Google Flow 主題動畫。",
+        "status": "achieved",
+        "dateLabel": "11/19–11/27",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "G-04",
+        "title": "打造雙旗艦實戰課程並提煉自動化製課 Skill",
+        "poRequest": "PO 交辦（11/22–11/23）：編撰並經審查優化《AI Agent 18 堂課》與《200 萬行電信訂單系統 AI 重構 12 堂課》，產出 course-digest-builder Skill，補齊零基礎製作晨興教學與獨立課綱側欄。",
+        "status": "achieved",
+        "dateLabel": "11/22–11/23",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "G-05",
+        "title": "建置公開作品集 /portfolio/、雙入口 Google Flow 動畫字卡與 AI 工具流",
+        "poRequest": "PO 交辦（11/23–11/27）：建立對外公開且隔離內部系統的 /portfolio/（含 Spline 3D），將入口頁與 /portfolio/ 改為摘要驅動 Google Flow 動畫字卡，並整備 Colab／Deep Research／Jules 工作流。",
+        "status": "achieved",
+        "dateLabel": "11/23–11/27",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "G-06",
+        "title": "落地非同步技術交流表單、3 風格宣傳短片上網並依正職調整 /portfolio/",
+        "poRequest": "PO 交辦（11/27–11/28）：建立公開作品集交流表單、以 lemo-opuscar 試作 3 支 30 秒宣傳短片上傳主機並於入口頁放上連結；考量仍有正職工作，先移除 /portfolio/ 企業服務區塊。",
+        "status": "achieved",
+        "dateLabel": "11/27–11/28",
+        "at": "2026-11-28 12:40"
+      }
+    ],
+    "retro": {
+      "good": [
+        {
+          "id": "good-01",
+          "text": "1 工頭＋專員分區平行開發配合 worktree 與離線 Playwright 煙霧測試，兩週高密度交付 6 大目標 zero regression。",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "good-02",
+          "text": "Google Flow、Flow Music 與 lemo-opuscar 程式碼動畫管線打通，靜態文字頁全面升級為可視化多媒體作品體驗。",
+          "at": "2026-11-28 12:40"
+        }
+      ],
+      "improve": [
+        {
+          "id": "improve-01",
+          "text": "Caddy 單檔 bind-mount（Caddyfile）曾因 tar 替換 inode 導致 404，已透過 ship.sh config 強制重建 caddy 容器根治。",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "improve-02",
+          "text": "Sprint 駕駛艙初版僅呈現原始工單清單，且對外作品集誤放正職期間不適用的企業顧問報價，本輪已全面修正。",
+          "at": "2026-11-28 12:40"
+        }
+      ],
+      "tryNext": [
+        {
+          "id": "tryNext-01",
+          "text": "下期雙週 Sprint (S-2026W49-50) 自 11/30 起，PO 一交辦規劃方向即立刻建置目標卡，完工時直接產出目標綁定成果卡與可驗證連結。",
+          "at": "2026-11-28 12:40"
+        }
+      ]
+    },
+    "increments": [
+      {
+        "id": "INC-01",
+        "goalId": "G-01",
+        "title": "11 人團隊外掛與三套雲端即時工作儀表板上線",
+        "summary": "將架構規劃轉為永久化 frank-portal-team 外掛與實習生週報機制，並完成雲端 MongoDB＋SSE＋Windows Toast 同步，同時上線 3D 夜市、Spline 3D 工作室與目標導向雙週 Sprint 駕駛艙。",
+        "deliverables": [
+          "1 工頭＋9 專員＋實習生 TONG 編制與 frank-portal-team 規範落地",
+          "雲端 FastAPI + MongoDB + SSE 即時同步與表單金鑰解鎖／桌面通知機制",
+          "三套儀表板上線：3D 夜市 (/)、獨立 /spline 3D 工作室、/sprint 雙週駕駛艙"
+        ],
+        "links": [
+          {
+            "label": "3D 夜市儀表板",
+            "url": "https://dashboard.43-133-44-216.sslip.io/"
+          },
+          {
+            "label": "Spline 3D 工作室",
+            "url": "https://dashboard.43-133-44-216.sslip.io/spline"
+          },
+          {
+            "label": "Sprint 駕駛艙",
+            "url": "https://dashboard.43-133-44-216.sslip.io/sprint"
+          }
+        ],
+        "taskIds": [
+          "T-001",
+          "T-002",
+          "T-003",
+          "T-018",
+          "T-022",
+          "T-028",
+          "T-029",
+          "T-036",
+          "T-037",
+          "T-043"
+        ],
+        "dateLabel": "11/28",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "INC-02",
+        "goalId": "G-02",
+        "title": "FinLab 讀庫省額度、風控圖表修復與全站 UI/UX 優化",
+        "summary": "徹底打通 md_*/od_* 先讀庫後備援與白名單管理頁，消除風控 6 頁圖表黑底／對比與急跌藍塊問題，並完成跨 FinLab、kb-web、入口頁與知識分享之 T-021 全面體驗升級及 Playwright 煙霧測試。",
+        "deliverables": [
+          "FinLab 個股／評分卡改為讀庫優先，並補上 /admin 每日資料庫白名單管理",
+          "修復風控 & 紀律 6 頁圖表黑底與對比，ETF 比較改為虛線急跌提示框",
+          "全站 T-021 UI/UX 改造（入口狀態三重編碼＋重測、kb-web 歷史對話串、FinLab 手機頂欄）與 E2E 防護網"
+        ],
+        "links": [
+          {
+            "label": "FinLab 主站",
+            "url": "https://finlab.43-133-44-216.sslip.io/"
+          },
+          {
+            "label": "知識庫 kb-web",
+            "url": "https://kb.43-133-44-216.sslip.io/"
+          },
+          {
+            "label": "知識分享專欄",
+            "url": "https://43-133-44-216.sslip.io/share/"
+          }
+        ],
+        "taskIds": [
+          "T-004",
+          "T-005",
+          "T-006",
+          "T-007",
+          "T-008",
+          "T-009",
+          "T-010",
+          "T-012",
+          "T-013",
+          "T-014",
+          "T-019",
+          "T-020",
+          "T-021",
+          "T-023",
+          "T-024",
+          "T-025",
+          "T-026",
+          "T-027",
+          "T-038"
+        ],
+        "dateLabel": "11/26",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "INC-03",
+        "goalId": "G-03",
+        "title": "晨興聖言第 1–6 週重製上線與影音閱讀升級",
+        "summary": "依最新筆記本＋手繪樹狀圖結構重製第 1–3 週並補齊參考來源連結，完成第 6 週《伯特利的夢》並整合 Flow Music 背景配樂、Google Flow 主題短片與媒體規格檢查器。",
+        "deliverables": [
+          "完成 2026-09 第 1、2、3 週重製與第 6 週《伯特利的夢》（四層樹狀圖對齊＋恢復本經文即時對照）",
+          "左側參考來源補入 Notion 信息綱要與生命讀經網站",
+          "導入 Flow Music 原創配樂播放器、Google Flow 主題短片與 check-morning-revival 媒體檢查"
+        ],
+        "links": [
+          {
+            "label": "晨興聖言網站",
+            "url": "https://43-133-44-216.sslip.io/morning-revival/"
+          }
+        ],
+        "taskIds": [
+          "T-015",
+          "T-016",
+          "T-017",
+          "T-035",
+          "T-039"
+        ],
+        "dateLabel": "11/27",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "INC-04",
+        "goalId": "G-04",
+        "title": "兩門旗艦系統實戰課與自動化製課 Skill 上線",
+        "summary": "透過雙 Agent 審查與反覆優化完成 AI Agent 18 堂與 200 萬行電信重構 12 堂深度中文課程，沉澱出可複用 course-digest-builder Skill，並將 /learn、/build-guide 獨立為課程綱要側欄與補齊晨興製作教學。",
+        "deliverables": [
+          "上線《AI Agent 18 堂課筆記》(/ai-agents/)：雙軌實作、互動追蹤與隨堂自檢",
+          "上線《電信系統 AI 重構實戰》(/telco-refactor/)：5G 門號新申裝貫穿 OpenSpec / Strangler Fig",
+          "沉澱 course-digest-builder 全域 Skill、新增《Antigravity 製作晨興教學》及獨立課程側欄"
+        ],
+        "links": [
+          {
+            "label": "AI Agent 18 堂",
+            "url": "https://43-133-44-216.sslip.io/ai-agents/"
+          },
+          {
+            "label": "電信系統重構 12 堂",
+            "url": "https://43-133-44-216.sslip.io/telco-refactor/"
+          },
+          {
+            "label": "晨興製作指南",
+            "url": "https://43-133-44-216.sslip.io/share/morning-revival-guide/"
+          }
+        ],
+        "taskIds": [
+          "T-030",
+          "T-031",
+          "T-033",
+          "T-034"
+        ],
+        "dateLabel": "11/23",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "INC-05",
+        "goalId": "G-05",
+        "title": "公開作品集、雙入口 Google Flow 動畫字卡與 AI Pro 工具鏈",
+        "summary": "上線對外公開且嚴格隔離內部系統的 /portfolio/，並將服務入口 (14+張) 與作品集 (6張) 全面升級為摘要驅動 Google Flow 5 秒動態預覽字卡，同步整備 Colab／Deep Research／Jules 自動化開發模板。",
+        "deliverables": [
+          "上線對外作品集 /portfolio/（Swiss Editorial × Spline 3D），E2E 嚴格驗證零內部連結外洩",
+          "服務入口與 /portfolio/ 全面升級為上圖下文實景字卡並替換為 Google Flow 摘要動畫",
+          "完成 Colab 回測／Whisper 範本、Deep Research 研究模板與 Google Jules PR 驗收 SOP"
+        ],
+        "links": [
+          {
+            "label": "服務入口頁",
+            "url": "https://43-133-44-216.sslip.io/"
+          },
+          {
+            "label": "公開作品集 /portfolio/",
+            "url": "https://43-133-44-216.sslip.io/portfolio/"
+          }
+        ],
+        "taskIds": [
+          "T-032",
+          "T-040",
+          "T-041",
+          "T-042",
+          "T-044",
+          "T-045"
+        ],
+        "dateLabel": "11/27",
+        "at": "2026-11-28 12:40"
+      },
+      {
+        "id": "INC-06",
+        "goalId": "G-06",
+        "title": "非同步交流表單與 3 風格宣傳短片上線（正職對齊版）",
+        "summary": "完成公開留言表單後端入庫、限流與防機器人驗證，並使用 lemo-opuscar 產出 Dark Keynote、Blueprint、Swiss Motion 3 支 30 秒宣傳短片上架至 /portfolio-promos/ 與入口頁；同時依正職節奏移除 /portfolio/ 企業服務區塊，維持純粹公開教學與非同步技術交流。",
+        "deliverables": [
+          "/portfolio-promos/ 上線 3 支 1080p 宣傳短片與三欄並排試看頁，入口頁新增 5 秒合輯動畫字卡",
+          "/portfolio/ 移除 03 / ENTERPRISE SERVICES，改為 03 / CONTACT & EXCHANGE 非同步技術交流表單",
+          "後端 MongoDB 持久化交流留言與限流防濫用（Playwright 17/17 + 20/20 驗證通過）"
+        ],
+        "links": [
+          {
+            "label": "3 風格短片試看頁",
+            "url": "https://43-133-44-216.sslip.io/portfolio-promos/"
+          },
+          {
+            "label": "服務入口頁",
+            "url": "https://43-133-44-216.sslip.io/"
+          },
+          {
+            "label": "公開作品集 /portfolio/",
+            "url": "https://43-133-44-216.sslip.io/portfolio/"
+          }
+        ],
+        "taskIds": [
+          "T-046",
+          "T-047"
+        ],
+        "dateLabel": "11/28",
+        "at": "2026-11-28 12:40"
+      }
+    ],
+    "goalCount": 6,
+    "achievedGoalCount": 6,
+    "incrementCount": 6,
+    "updatedAt": "2026-11-28 12:40"
+  },
+  "sprints": [
+    {
+      "sprintId": "S-2026W47-48",
+      "startDate": "2026-11-16",
+      "endDate": "2026-11-29",
+      "rangeLabel": "11/16 (一) - 11/29 (日) · 2週",
+      "lengthDays": 14,
+      "daysLeft": 2,
+      "goal": "PO 交辦驅動 6 大雙週目標：Agent 三儀表板、FinLab 穩定與全站 UX、晨興第 1–6 週影音重製、雙旗艦課程＋Skill、公開作品集動畫字卡與正職對齊交流流程",
+      "goals": [
+        {
+          "id": "G-01",
+          "title": "建立 11 人 Agent 協作與三套雲端即時儀表板",
+          "poRequest": "PO 交辦（11/19–11/27）：建立 1 工頭＋9 專員＋實習生 TONG 編制，並自雙風格本機看板一路升級至雲端 MongoDB＋SSE、3D 夜市、Spline 3D 工作室與雙週制 Sprint 駕駛艙。",
+          "status": "achieved",
+          "dateLabel": "11/19–11/27",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "G-02",
+          "title": "強化 FinLab 主站穩定度、省額度與全站 T-021 UI/UX 優化",
+          "poRequest": "PO 交辦（11/19–11/26）：確認 md_*/od_* 讀庫優先省 FinMind 額度與白名單管理頁，全域審查提出 10 項 UI/UX 建議並一次排期修繕風控圖表與急跌虛線框。",
+          "status": "achieved",
+          "dateLabel": "11/19–11/26",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "G-03",
+          "title": "重製晨興聖言第 1–6 週並升級 Flow Music／Google Flow 影音閱讀",
+          "poRequest": "PO 交辦（11/19–11/27）：重做 2026-09 第 1–3 週並加入指定參考來源，完成第 6 週《伯特利的夢》脈絡樹狀對齊，再導入 Flow Music 配樂與 Google Flow 主題動畫。",
+          "status": "achieved",
+          "dateLabel": "11/19–11/27",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "G-04",
+          "title": "打造雙旗艦實戰課程並提煉自動化製課 Skill",
+          "poRequest": "PO 交辦（11/22–11/23）：編撰並經審查優化《AI Agent 18 堂課》與《200 萬行電信訂單系統 AI 重構 12 堂課》，產出 course-digest-builder Skill，補齊零基礎製作晨興教學與獨立課綱側欄。",
+          "status": "achieved",
+          "dateLabel": "11/22–11/23",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "G-05",
+          "title": "建置公開作品集 /portfolio/、雙入口 Google Flow 動畫字卡與 AI 工具流",
+          "poRequest": "PO 交辦（11/23–11/27）：建立對外公開且隔離內部系統的 /portfolio/（含 Spline 3D），將入口頁與 /portfolio/ 改為摘要驅動 Google Flow 動畫字卡，並整備 Colab／Deep Research／Jules 工作流。",
+          "status": "achieved",
+          "dateLabel": "11/23–11/27",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "G-06",
+          "title": "落地非同步技術交流表單、3 風格宣傳短片上網並依正職調整 /portfolio/",
+          "poRequest": "PO 交辦（11/27–11/28）：建立公開作品集交流表單、以 lemo-opuscar 試作 3 支 30 秒宣傳短片上傳主機並於入口頁放上連結；考量仍有正職工作，先移除 /portfolio/ 企業服務區塊。",
+          "status": "achieved",
+          "dateLabel": "11/27–11/28",
+          "at": "2026-11-28 12:40"
+        }
+      ],
+      "retro": {
+        "good": [
+          {
+            "id": "good-01",
+            "text": "1 工頭＋專員分區平行開發配合 worktree 與離線 Playwright 煙霧測試，兩週高密度交付 6 大目標 zero regression。",
+            "at": "2026-11-28 12:40"
+          },
+          {
+            "id": "good-02",
+            "text": "Google Flow、Flow Music 與 lemo-opuscar 程式碼動畫管線打通，靜態文字頁全面升級為可視化多媒體作品體驗。",
+            "at": "2026-11-28 12:40"
+          }
+        ],
+        "improve": [
+          {
+            "id": "improve-01",
+            "text": "Caddy 單檔 bind-mount（Caddyfile）曾因 tar 替換 inode 導致 404，已透過 ship.sh config 強制重建 caddy 容器根治。",
+            "at": "2026-11-28 12:40"
+          },
+          {
+            "id": "improve-02",
+            "text": "Sprint 駕駛艙初版僅呈現原始工單清單，且對外作品集誤放正職期間不適用的企業顧問報價，本輪已全面修正。",
+            "at": "2026-11-28 12:40"
+          }
+        ],
+        "tryNext": [
+          {
+            "id": "tryNext-01",
+            "text": "下期雙週 Sprint (S-2026W49-50) 自 11/30 起，PO 一交辦規劃方向即立刻建置目標卡，完工時直接產出目標綁定成果卡與可驗證連結。",
+            "at": "2026-11-28 12:40"
+          }
+        ]
+      },
+      "increments": [
+        {
+          "id": "INC-01",
+          "goalId": "G-01",
+          "title": "11 人團隊外掛與三套雲端即時工作儀表板上線",
+          "summary": "將架構規劃轉為永久化 frank-portal-team 外掛與實習生週報機制，並完成雲端 MongoDB＋SSE＋Windows Toast 同步，同時上線 3D 夜市、Spline 3D 工作室與目標導向雙週 Sprint 駕駛艙。",
+          "deliverables": [
+            "1 工頭＋9 專員＋實習生 TONG 編制與 frank-portal-team 規範落地",
+            "雲端 FastAPI + MongoDB + SSE 即時同步與表單金鑰解鎖／桌面通知機制",
+            "三套儀表板上線：3D 夜市 (/)、獨立 /spline 3D 工作室、/sprint 雙週駕駛艙"
+          ],
+          "links": [
+            {
+              "label": "3D 夜市儀表板",
+              "url": "https://dashboard.43-133-44-216.sslip.io/"
+            },
+            {
+              "label": "Spline 3D 工作室",
+              "url": "https://dashboard.43-133-44-216.sslip.io/spline"
+            },
+            {
+              "label": "Sprint 駕駛艙",
+              "url": "https://dashboard.43-133-44-216.sslip.io/sprint"
+            }
+          ],
+          "taskIds": [
+            "T-001",
+            "T-002",
+            "T-003",
+            "T-018",
+            "T-022",
+            "T-028",
+            "T-029",
+            "T-036",
+            "T-037",
+            "T-043"
+          ],
+          "dateLabel": "11/28",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "INC-02",
+          "goalId": "G-02",
+          "title": "FinLab 讀庫省額度、風控圖表修復與全站 UI/UX 優化",
+          "summary": "徹底打通 md_*/od_* 先讀庫後備援與白名單管理頁，消除風控 6 頁圖表黑底／對比與急跌藍塊問題，並完成跨 FinLab、kb-web、入口頁與知識分享之 T-021 全面體驗升級及 Playwright 煙霧測試。",
+          "deliverables": [
+            "FinLab 個股／評分卡改為讀庫優先，並補上 /admin 每日資料庫白名單管理",
+            "修復風控 & 紀律 6 頁圖表黑底與對比，ETF 比較改為虛線急跌提示框",
+            "全站 T-021 UI/UX 改造（入口狀態三重編碼＋重測、kb-web 歷史對話串、FinLab 手機頂欄）與 E2E 防護網"
+          ],
+          "links": [
+            {
+              "label": "FinLab 主站",
+              "url": "https://finlab.43-133-44-216.sslip.io/"
+            },
+            {
+              "label": "知識庫 kb-web",
+              "url": "https://kb.43-133-44-216.sslip.io/"
+            },
+            {
+              "label": "知識分享專欄",
+              "url": "https://43-133-44-216.sslip.io/share/"
+            }
+          ],
+          "taskIds": [
+            "T-004",
+            "T-005",
+            "T-006",
+            "T-007",
+            "T-008",
+            "T-009",
+            "T-010",
+            "T-012",
+            "T-013",
+            "T-014",
+            "T-019",
+            "T-020",
+            "T-021",
+            "T-023",
+            "T-024",
+            "T-025",
+            "T-026",
+            "T-027",
+            "T-038"
+          ],
+          "dateLabel": "11/26",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "INC-03",
+          "goalId": "G-03",
+          "title": "晨興聖言第 1–6 週重製上線與影音閱讀升級",
+          "summary": "依最新筆記本＋手繪樹狀圖結構重製第 1–3 週並補齊參考來源連結，完成第 6 週《伯特利的夢》並整合 Flow Music 背景配樂、Google Flow 主題短片與媒體規格檢查器。",
+          "deliverables": [
+            "完成 2026-09 第 1、2、3 週重製與第 6 週《伯特利的夢》（四層樹狀圖對齊＋恢復本經文即時對照）",
+            "左側參考來源補入 Notion 信息綱要與生命讀經網站",
+            "導入 Flow Music 原創配樂播放器、Google Flow 主題短片與 check-morning-revival 媒體檢查"
+          ],
+          "links": [
+            {
+              "label": "晨興聖言網站",
+              "url": "https://43-133-44-216.sslip.io/morning-revival/"
+            }
+          ],
+          "taskIds": [
+            "T-015",
+            "T-016",
+            "T-017",
+            "T-035",
+            "T-039"
+          ],
+          "dateLabel": "11/27",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "INC-04",
+          "goalId": "G-04",
+          "title": "兩門旗艦系統實戰課與自動化製課 Skill 上線",
+          "summary": "透過雙 Agent 審查與反覆優化完成 AI Agent 18 堂與 200 萬行電信重構 12 堂深度中文課程，沉澱出可複用 course-digest-builder Skill，並將 /learn、/build-guide 獨立為課程綱要側欄與補齊晨興製作教學。",
+          "deliverables": [
+            "上線《AI Agent 18 堂課筆記》(/ai-agents/)：雙軌實作、互動追蹤與隨堂自檢",
+            "上線《電信系統 AI 重構實戰》(/telco-refactor/)：5G 門號新申裝貫穿 OpenSpec / Strangler Fig",
+            "沉澱 course-digest-builder 全域 Skill、新增《Antigravity 製作晨興教學》及獨立課程側欄"
+          ],
+          "links": [
+            {
+              "label": "AI Agent 18 堂",
+              "url": "https://43-133-44-216.sslip.io/ai-agents/"
+            },
+            {
+              "label": "電信系統重構 12 堂",
+              "url": "https://43-133-44-216.sslip.io/telco-refactor/"
+            },
+            {
+              "label": "晨興製作指南",
+              "url": "https://43-133-44-216.sslip.io/share/morning-revival-guide/"
+            }
+          ],
+          "taskIds": [
+            "T-030",
+            "T-031",
+            "T-033",
+            "T-034"
+          ],
+          "dateLabel": "11/23",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "INC-05",
+          "goalId": "G-05",
+          "title": "公開作品集、雙入口 Google Flow 動畫字卡與 AI Pro 工具鏈",
+          "summary": "上線對外公開且嚴格隔離內部系統的 /portfolio/，並將服務入口 (14+張) 與作品集 (6張) 全面升級為摘要驅動 Google Flow 5 秒動態預覽字卡，同步整備 Colab／Deep Research／Jules 自動化開發模板。",
+          "deliverables": [
+            "上線對外作品集 /portfolio/（Swiss Editorial × Spline 3D），E2E 嚴格驗證零內部連結外洩",
+            "服務入口與 /portfolio/ 全面升級為上圖下文實景字卡並替換為 Google Flow 摘要動畫",
+            "完成 Colab 回測／Whisper 範本、Deep Research 研究模板與 Google Jules PR 驗收 SOP"
+          ],
+          "links": [
+            {
+              "label": "服務入口頁",
+              "url": "https://43-133-44-216.sslip.io/"
+            },
+            {
+              "label": "公開作品集 /portfolio/",
+              "url": "https://43-133-44-216.sslip.io/portfolio/"
+            }
+          ],
+          "taskIds": [
+            "T-032",
+            "T-040",
+            "T-041",
+            "T-042",
+            "T-044",
+            "T-045"
+          ],
+          "dateLabel": "11/27",
+          "at": "2026-11-28 12:40"
+        },
+        {
+          "id": "INC-06",
+          "goalId": "G-06",
+          "title": "非同步交流表單與 3 風格宣傳短片上線（正職對齊版）",
+          "summary": "完成公開留言表單後端入庫、限流與防機器人驗證，並使用 lemo-opuscar 產出 Dark Keynote、Blueprint、Swiss Motion 3 支 30 秒宣傳短片上架至 /portfolio-promos/ 與入口頁；同時依正職節奏移除 /portfolio/ 企業服務區塊，維持純粹公開教學與非同步技術交流。",
+          "deliverables": [
+            "/portfolio-promos/ 上線 3 支 1080p 宣傳短片與三欄並排試看頁，入口頁新增 5 秒合輯動畫字卡",
+            "/portfolio/ 移除 03 / ENTERPRISE SERVICES，改為 03 / CONTACT & EXCHANGE 非同步技術交流表單",
+            "後端 MongoDB 持久化交流留言與限流防濫用（Playwright 17/17 + 20/20 驗證通過）"
+          ],
+          "links": [
+            {
+              "label": "3 風格短片試看頁",
+              "url": "https://43-133-44-216.sslip.io/portfolio-promos/"
+            },
+            {
+              "label": "服務入口頁",
+              "url": "https://43-133-44-216.sslip.io/"
+            },
+            {
+              "label": "公開作品集 /portfolio/",
+              "url": "https://43-133-44-216.sslip.io/portfolio/"
+            }
+          ],
+          "taskIds": [
+            "T-046",
+            "T-047"
+          ],
+          "dateLabel": "11/28",
+          "at": "2026-11-28 12:40"
+        }
+      ],
+      "goalCount": 6,
+      "achievedGoalCount": 6,
+      "incrementCount": 6,
+      "updatedAt": "2026-11-28 12:40"
+    }
+  ],
   "agents": [
     {
       "id": "foreman",
       "name": "工頭",
       "roleTitle": "總管・調度與驗收",
       "zone": "command",
-      "status": "working",
-      "statusText": "執行 T-022：把工作儀表版佈署到線上",
+      "status": "idle",
+      "statusText": "T-037 完成：獨立 /spline 3D Agent 實景工作室（含小狗 TONG 與 11 成員互動）已上線，待命中",
       "siteLabel": "全局管理",
       "siteUrl": "https://43-133-44-216.sslip.io",
       "paths": "docs/交接-入口網站網頁開發.md, docs/agent-dashboard/",
@@ -33,31 +644,31 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": ".claude/worktrees/release-unified-e2e (feat/release-db-quota-risk)",
       "accentColor": "#E5A00D",
       "spriteKey": "foreman",
-      "updatedAt": "2026-11-21 18:32"
+      "updatedAt": "2026-11-26 00:02"
     },
     {
       "id": "portal-agent",
       "name": "門面管家",
       "roleTitle": "入口頁 & 共用主題",
       "zone": "portal",
-      "status": "done",
-      "statusText": "已推上 master bba51b6・453 項全過",
+      "status": "idle",
+      "statusText": "完成 /portfolio/ 企業內訓方案與洽談表單漏斗上線（6a1419d / 7f94993）",
       "siteLabel": "入口頁 / & /theme/",
       "siteUrl": "https://43-133-44-216.sslip.io/",
       "paths": "deploy/portal/index.html, deploy/portal/theme/",
       "deployCmd": "deploy/scripts/ship.sh config",
-      "worktree": "尚未開立",
+      "worktree": "feat-google-ai-pro",
       "accentColor": "#12706C",
       "spriteKey": "portal",
-      "updatedAt": "2026-11-21 08:29"
+      "updatedAt": "2026-11-28 06:34"
     },
     {
       "id": "share-agent",
       "name": "筆記助教",
       "roleTitle": "知識分享站",
       "zone": "portal",
-      "status": "done",
-      "statusText": "/share/ 6 主題對比修復已上線",
+      "status": "idle",
+      "statusText": "完成《用 Antigravity 製作晨興聖言》零基礎教學 (/share/morning-revival-guide/) 與目錄更新",
       "siteLabel": "知識分享 /share/",
       "siteUrl": "https://43-133-44-216.sslip.io/share/",
       "paths": "deploy/portal/share/",
@@ -65,31 +676,31 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "尚未開立",
       "accentColor": "#2F855A",
       "spriteKey": "share",
-      "updatedAt": "2026-11-21 13:29"
+      "updatedAt": "2026-11-23 08:31"
     },
     {
       "id": "revival-agent",
       "name": "晨興書記",
       "roleTitle": "晨興聖言每週頁",
       "zone": "portal",
-      "status": "done",
-      "statusText": "1～3週已正式上線・已推 master",
+      "status": "idle",
+      "statusText": "σ«îµêÉµÖ¿ΦêêΦüûΦ¿Çτ¼¼6ΘÇ▒ Flow µäÅΦ▒íτƒ¡τëçΣ╕èτ╖Ü∩╝êT-039∩╝ë",
       "siteLabel": "晨興聖言 /morning-revival/",
       "siteUrl": "https://43-133-44-216.sslip.io/morning-revival/",
       "paths": "deploy/portal/morning-revival/",
       "deployCmd": "deploy/scripts/ship.sh config",
-      "worktree": ".claude/worktrees/morning-revival-w01 (feat/morning-revival-w01)",
+      "worktree": "feat-google-ai-pro",
       "accentColor": "#9B5DE5",
       "spriteKey": "revival",
-      "updatedAt": "2026-11-20 06:54"
+      "updatedAt": "2026-11-27 21:22"
     },
     {
       "id": "kb-agent",
       "name": "圖書館員",
       "roleTitle": "知識庫 kb-web",
       "zone": "portal",
-      "status": "done",
-      "statusText": "kb-web 已上線・煙霧與手機修復完成",
+      "status": "idle",
+      "statusText": "T-024 已完工上線，回後方茶室翻書休息 🍵",
       "siteLabel": "知識庫 kb-web",
       "siteUrl": "https://kb.43-133-44-216.sslip.io/",
       "paths": "kb-web/frontend/, kb-web/backend/",
@@ -97,15 +708,15 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "尚未開立",
       "accentColor": "#3B82F6",
       "spriteKey": "kb",
-      "updatedAt": "2026-11-21 13:29"
+      "updatedAt": "2026-11-21 23:16"
     },
     {
       "id": "finlab-decision-agent",
       "name": "決策掃描",
       "roleTitle": "FinLab・決策 & 掃描",
       "zone": "finlab",
-      "status": "done",
-      "statusText": "日曆健康・下次重查 2026-12-15",
+      "status": "idle",
+      "statusText": "T-026 已完工上線，回後方街機區打電動 🎮",
       "siteLabel": "FinLab 決策 & 掃描",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/decision",
       "paths": "Decision/Watchlist/Command/Signals/EventDesk",
@@ -113,23 +724,23 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "尚未開立",
       "accentColor": "#10B981",
       "spriteKey": "decision",
-      "updatedAt": "2026-11-21 06:29"
+      "updatedAt": "2026-11-21 23:16"
     },
     {
       "id": "finlab-stock-agent",
       "name": "個股分析",
       "roleTitle": "FinLab・個股分析",
       "zone": "finlab",
-      "status": "done",
-      "statusText": "DB-first 讀庫已正式上線",
+      "status": "idle",
+      "statusText": "T-041 完成：Colab 回測／Whisper 範本與 Deep Research 研究模板已就緒",
       "siteLabel": "FinLab 個股分析",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/overview",
       "paths": "Overview/Analysis/Chip/Backtest/EtfCompare",
       "deployCmd": "deploy/scripts/ship.sh finlab",
-      "worktree": "尚未開立",
+      "worktree": "feat-google-ai-pro",
       "accentColor": "#EF4444",
       "spriteKey": "stock",
-      "updatedAt": "2026-11-21 08:25"
+      "updatedAt": "2026-11-26 20:18"
     },
     {
       "id": "finlab-market-agent",
@@ -169,18 +780,520 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "FinLab・其他 & 資料倉",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "T-005 & T-006 皆已結案，回後方休息區打街機 🎮",
+      "statusText": "完成 Sprint 駕駛艙 (/sprint) 上線（T-043）",
       "siteLabel": "FinLab 其他 / od_* / md_*",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/admin",
       "paths": "Learn/BuildGuide/Admin/Settings/od_*/md_*",
       "deployCmd": "deploy/scripts/ship.sh finlab",
-      "worktree": "無（已合併 master）",
+      "worktree": "feat-google-ai-pro",
       "accentColor": "#0EA5E9",
       "spriteKey": "platform",
-      "updatedAt": "2026-11-21 18:37"
+      "updatedAt": "2026-11-27 22:34"
+    },
+    {
+      "id": "intern-agent",
+      "name": "實習生-TONG",
+      "roleTitle": "Frank 數位分身・成果監督與週報",
+      "zone": "portal",
+      "status": "idle",
+      "statusText": "🐶 汪！我是 Frank 的數位分身，獨立確保工作成果、彙整回報並提交每週工作報告",
+      "siteLabel": "全局學習 & 每週總結",
+      "siteUrl": "https://dashboard.43-133-44-216.sslip.io/",
+      "paths": "docs/agent-dashboard/reports/, agent-dashboard/weekly_intern_digest.py",
+      "deployCmd": "每週日 21:00 自動提交團隊工作總結報告",
+      "worktree": "獨立成果監督與週報彙整",
+      "accentColor": "#F59E0B",
+      "spriteKey": "intern",
+      "updatedAt": "2026-11-22 09:39"
     }
   ],
   "tasks": [
+    {
+      "id": "T-047",
+      "title": "上傳 3 支宣傳短片至 /portfolio-promos/ 與入口頁，並依正職節奏移除 /portfolio/ 企業服務區塊",
+      "description": "使用 lemo-opuscar 製作 3 支 30 秒企業顧問試作短片上傳至 /portfolio-promos/ 並在 / 加入 5 秒合輯預覽字卡；同步依正職工作型態移除 /portfolio/ 之 03 / ENTERPRISE SERVICES 改為非同步技術交流表單。",
+      "agentId": "portal-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "portal,portfolio",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "lemo-opuscar",
+        "portfolio",
+        "promo"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 12:40",
+      "updatedAt": "2026-11-28 12:40",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
+    {
+      "id": "T-046",
+      "title": "公開作品集 /portfolio/ 新增企業內訓方案與合作洽談漏斗",
+      "description": "於 /portfolio/ 加入 L1~L3 企業服務方案（NT$3.6萬～12萬起）、frank210@gmail.com、洽談表單（/api/public/inquiries）與 MongoDB 留存/限流/無 PII SSE 推播，並修正 ship.sh 重建 Caddy 容器以重綁 Caddyfile（6a1419d / 7f94993）",
+      "agentId": "portal-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "portal",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 06:34",
+      "updatedAt": "2026-11-28 06:34",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-28 06:34",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-045",
+      "title": "Portal / 與 /portfolio/ 字卡上半部改為 Google Flow 摘要動畫",
+      "description": "將 /（14張）與 /portfolio/（6張）字卡上半部升級為依摘要生成的 Google Flow 動畫（640x360 H.264 MP4 + Poster + IntersectionObserver 視口播放），E2E 16/16 與線上 HTTPS 驗證通過（7f69d49）",
+      "agentId": "portal-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "portal",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-27 23:08",
+      "updatedAt": "2026-11-27 23:08",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-27 23:08",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-044",
+      "title": "公開入口與 Frank 入口全面改版為實景預覽字卡",
+      "description": "擷取 14 站 16:9 實景 WebP，全面改版 / (14卡含/sprint) 與 /portfolio/ (6卡) 為預覽字卡",
+      "agentId": "portal-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "portal",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-27 22:34",
+      "updatedAt": "2026-11-27 22:34",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-27 22:34",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-043",
+      "title": "新增 Sprint 駕駛艙儀表板（/sprint，活潑貼紙風）",
+      "description": "於 /sprint 新增風格⑤活潑貼紙 Scrum 駕駛艙，串接 MongoDB / SSE 與既有金鑰解鎖",
+      "agentId": "finlab-platform-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "dashboard",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-27 22:34",
+      "updatedAt": "2026-11-27 22:34",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-27 22:34",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-042",
+      "title": "Phase 2：/portfolio/ 作品集展示短片與 /share/ 統一視覺封面",
+      "description": "使用 Google Flow / Whisk / Flow Music 為 /portfolio/ 與 /share/ 製作輕量化靜態海報＋點擊播放短片＋課程封面與導讀音軌",
+      "agentId": "portal-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "portal",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-26 20:18",
+      "updatedAt": "2026-11-27 21:22",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-27 21:22",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-039",
+      "title": "Phase 1：晨興聖言加入 Flow Music 配樂與 Google Flow 意象短片",
+      "description": "升級 morning-revival mr.js/mr.css 支援靜心配樂與頁首意象短片、更新每週 SOP，並用 Flow Music / Google Flow 製作第 6 週示範素材",
+      "agentId": "revival-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "morning-revival",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-26 20:13",
+      "updatedAt": "2026-11-27 21:22",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-27 21:22",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-041",
+      "title": "Phase 3：建立 Colab 回測／Whisper 範本與 Deep Research 研究模板",
+      "description": "新增 notebooks/finlab_backtest_lab.ipynb、notebooks/morning_revival_whisper.ipynb 與 docs/deep-research-templates.md",
+      "agentId": "finlab-stock-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "finlab",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-26 20:17",
+      "updatedAt": "2026-11-26 20:18",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-26 20:18",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-040",
+      "title": "Phase 4：建立 Google Jules 非同步維護任務清單與 PR 驗收規範",
+      "description": "盤點 backend/frontend 純函式單元測試缺口與低風險維護任務，產出 docs/jules-tasks.md 含可直接貼上的 Prompt 與強制 PR E2E 驗收規範",
+      "agentId": "finlab-platform-agent",
+      "status": "done",
+      "priority": "P2",
+      "site": "finlab",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-26 20:16",
+      "updatedAt": "2026-11-26 20:17",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-26 20:17",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-038",
+      "title": "個股走勢急跌區間改為虛線框",
+      "description": "EtfEventChart.vue 的 withAlpha 無法解析 rgb() 導致急跌區間變成實心亮藍方塊；改用 ISeriesPrimitive 純虛線外框並修補 withAlpha",
+      "agentId": "finlab-stock-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "finlab",
+      "branch": "feat/etf-event-dashed-box",
+      "tags": [
+        "etf-compare",
+        "ui"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-26 18:56",
+      "updatedAt": "2026-11-26 19:19",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-26 19:19",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-037",
+      "title": "升級獨立 /spline 儀表板為真 3D WebGL Agent 實景工作室",
+      "description": "",
+      "agentId": "foreman",
+      "status": "done",
+      "priority": "P1",
+      "site": "dashboard /spline",
+      "branch": "feat-spline-3d (feat/spline-3d-portfolio-dashboard)",
+      "tags": [
+        "Three.js",
+        "Spline3D",
+        "dashboard",
+        "TONG"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-26 00:02",
+      "updatedAt": "2026-11-26 00:02",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-26 00:02",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-036",
+      "title": "公開入口頁 /portfolio/ 與獨立 Spline 3D 工作儀表板 /spline 上線",
+      "description": "",
+      "agentId": "foreman",
+      "status": "done",
+      "priority": "P1",
+      "site": "portal + dashboard",
+      "branch": "feat-spline-3d (feat/spline-3d-portfolio-dashboard)",
+      "tags": [
+        "Spline3D",
+        "portfolio",
+        "dashboard"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-25 23:12",
+      "updatedAt": "2026-11-25 23:12",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-25 23:12",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-035",
+      "title": "製作晨興聖言第六週《伯特利的夢》(2026-09-w06)",
+      "description": "依現有來源（淡水綱要＋周復初弟兄影片＋生命讀經）執行 NotebookLM、核對、產出網頁並上線",
+      "agentId": "revival-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "Portal (/morning-revival/)",
+      "branch": "feat/morning-revival-w06",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-24 08:04",
+      "updatedAt": "2026-11-24 23:22",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
+    {
+      "id": "T-034",
+      "title": "將學習中心與建站教學移出 FinLab 選單並改為獨立課程綱要側欄",
+      "description": "移除 AppSidebar 與 Ctrl+K 的 /learn 與 /build-guide，改用獨立 CourseSidebar 顯示該課程綱要且隔離 FinLab 導覽",
+      "agentId": "finlab-platform-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "FinLab (/learn, /build-guide)",
+      "branch": "feat/course-standalone-sidebar",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-23 23:15",
+      "updatedAt": "2026-11-23 23:27",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
+    {
+      "id": "T-033",
+      "title": "在知識分享新增《用 Antigravity 製作晨興聖言》零基礎教學 (/share/morning-revival-guide/)",
+      "description": "逐步拆解 Google Antigravity + 晨興聖言 Skill + 簡報風格 Skill (report-styles) 製作晨興聖言，適合無使用經驗的新手",
+      "agentId": "share-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "Portal (/share/)",
+      "branch": "feat/public-portfolio",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-23 08:23",
+      "updatedAt": "2026-11-23 08:31",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
+    {
+      "id": "T-032",
+      "title": "新增專業版對外個人作品集入口 (/portfolio/) 並連結至 Frank 主入口",
+      "description": "建立 Swiss Editorial × Architectural Bento Grid 風格公開作品集入口 /portfolio/，僅保留教學課程與知識分享並連結至 /",
+      "agentId": "portal-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "Portal (/portfolio/)",
+      "branch": "feat/public-portfolio",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-23 08:19",
+      "updatedAt": "2026-11-23 08:31",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
+    {
+      "id": "T-031",
+      "title": "製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)",
+      "description": "以 5G 門號新申裝貫穿全 12 課，Vue 3 + TypeScript 前端與 Java / Spring Boot 後端，先精做第 1 課供審核。",
+      "agentId": "share-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "Portal (/telco-refactor/)",
+      "branch": "feat/telco-refactor-course",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-22 22:34",
+      "updatedAt": "2026-11-23 00:02",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
+    {
+      "id": "T-030",
+      "title": "製作 18 堂 AI Agent 課程整理網頁 (/ai-agents/)",
+      "description": "比照晨興聖言分頁模式，將 Microsoft AI Agents for Beginners 18 堂課消化改寫為台灣繁體中文白話講義、生活類比、流程圖譜與隨堂自檢。",
+      "agentId": "share-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "Portal (/ai-agents/)",
+      "branch": "feat/ai-agents-course",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-22 14:27",
+      "updatedAt": "2026-11-22 15:31",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
+    {
+      "id": "T-029",
+      "title": "【實習生週報】2026-W47 團隊每週工作總結與學習報告",
+      "description": "由實習生每週自動記錄與學習全體 Agent 工作後彙整之 2026-W47 團隊週報。",
+      "agentId": "intern-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "全局學習 & 週報",
+      "branch": "weekly-digest",
+      "tags": [
+        "週報",
+        "實習生學習"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 23:16",
+      "updatedAt": "2026-11-21 23:16",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 23:16",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-028",
+      "title": "新增一個agent 實習生",
+      "description": "新增一個agent 實習生\n記錄和學習每個agent的工作，並於每週提交一份工作總結報告",
+      "agentId": "foreman",
+      "status": "done",
+      "priority": "P1",
+      "site": "全局",
+      "branch": "待開 worktree",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 20:44",
+      "updatedAt": "2026-11-21 23:16",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 23:16",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-027",
+      "title": "【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化",
+      "description": "落實 T-021 建議 5、6 & 7：抽出共用 Sticky StockContextBar 含 9 子頁與追蹤／試算捷徑；移除 :key=themeTick 改原地重繪省 FinMind 額度、還原等寬數字與骨架屏；首頁特色卡改真連結、搜尋即時補全防錯字。",
+      "agentId": "finlab-stock-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "FinLab 主站",
+      "branch": "待開 worktree",
+      "tags": [
+        "UI/UX",
+        "T-021"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 20:12",
+      "updatedAt": "2026-11-21 23:16",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 23:16",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-026",
+      "title": "【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦",
+      "description": "落實 T-021 建議 1 & 2：側邊欄加常用釘選與分組手風琴、統一手機頂欄與 Ctrl+K 入口、修補非個股頁搜尋換股；決策／風控首屏 16 張覆盤卡分頁化並新增 --status-ok/warn/danger 與台股漲跌色徹底解耦。",
+      "agentId": "finlab-decision-agent",
+      "status": "done",
+      "priority": "P0",
+      "site": "FinLab 主站",
+      "branch": "待開 worktree",
+      "tags": [
+        "UI/UX",
+        "T-021"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 20:12",
+      "updatedAt": "2026-11-21 23:16",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 23:16",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-025",
+      "title": "【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回",
+      "description": "落實 T-021 建議 9 & 10：入口頁服務燈號改形狀＋顏色＋無障礙文字三重編碼並於便利貼加「↻ 重測」；知識分享長文加浮動目錄、回頂部與跳轉後「↩ 回上一處」，心智圖補橫滑提示、卡片標題防換行壓字。",
+      "agentId": "portal-agent",
+      "status": "done",
+      "priority": "P1",
+      "site": "入口頁 / 知識分享",
+      "branch": "待開 worktree",
+      "tags": [
+        "UI/UX",
+        "T-021"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 20:12",
+      "updatedAt": "2026-11-21 23:16",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 23:16",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-024",
+      "title": "【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串",
+      "description": "落實 T-021 建議 4 & 8：修正寬螢幕 .page 右偏錯位、.brand 可回首頁並加「← 入口」與收斂專利分頁；總覽卡片直通 /ask?domain=、依 publicMode 切換文案、領域改下拉選單、Ask 升級保留歷史 Q&A 對話串與可展開引用。",
+      "agentId": "kb-agent",
+      "status": "done",
+      "priority": "P0",
+      "site": "知識庫 kb-web",
+      "branch": "待開 worktree",
+      "tags": [
+        "UI/UX",
+        "T-021"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 20:12",
+      "updatedAt": "2026-11-21 23:16",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 23:16",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-023",
+      "title": "【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正",
+      "description": "落實 T-021 建議 3：區分週次與錨點 Hash 避免誤跳 mt15、頁首黏性工具列加精簡經文開關、文末補上一週／下一週與回頂部、經文 API 失敗補重試鈕減少 CLS。",
+      "agentId": "revival-agent",
+      "status": "done",
+      "priority": "P0",
+      "site": "晨興聖言",
+      "branch": "待開 worktree",
+      "tags": [
+        "UI/UX",
+        "T-021"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 20:12",
+      "updatedAt": "2026-11-21 23:16",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 23:16",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-022",
+      "title": "把工作儀表版佈署到線上",
+      "description": "1. 工作儀表版佈署到線上，並在FRANK入口網頁加上連結\n2. 工作資料從PC端MONGODB換到雲端主機上的MONGODB",
+      "agentId": "foreman",
+      "status": "done",
+      "priority": "P1",
+      "site": "全局",
+      "branch": "待開 worktree",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 18:31",
+      "updatedAt": "2026-11-21 19:23",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 19:23",
+      "sprintId": "S-2026W47-48"
+    },
+    {
+      "id": "T-021",
+      "title": "REVIEW所有網頁，並提出10個UI/UX的優化建議",
+      "description": "REVIEW所有網頁，並提出10個UI/UX的優化建議",
+      "agentId": "foreman",
+      "status": "done",
+      "priority": "P1",
+      "site": "全局",
+      "branch": "待開 worktree",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-21 18:29",
+      "updatedAt": "2026-11-21 18:39",
+      "hasReport": true,
+      "reportUpdatedAt": "2026-11-21 18:39",
+      "sprintId": "S-2026W47-48"
+    },
     {
       "id": "T-005",
       "title": "每日資料庫（md_*）上線後排程確認",
@@ -201,37 +1314,8 @@ window.AGENT_DASHBOARD_DATA = {
       "reportUpdatedAt": "2026-11-21 18:37",
       "approval": "executing",
       "approvalNote": "",
-      "approvedAt": "2026-11-21 18:27"
-    },
-    {
-      "id": "T-022",
-      "title": "把工作儀表版佈署到線上",
-      "description": "1. 工作儀表版佈署到線上，並在FRANK入口網頁加上連結\n2. 工作資料從PC端MONGODB換到雲端主機上的MONGODB",
-      "agentId": "foreman",
-      "status": "in_progress",
-      "priority": "P1",
-      "site": "全局",
-      "branch": "待開 worktree",
-      "tags": [],
-      "dispatch": "dispatched",
-      "createdAt": "2026-11-21 18:31",
-      "updatedAt": "2026-11-21 18:32",
-      "hasReport": false
-    },
-    {
-      "id": "T-021",
-      "title": "REVIEW所有網頁，並提出10個UI/UX的優化建議",
-      "description": "REVIEW所有網頁，並提出10個UI/UX的優化建議",
-      "agentId": "foreman",
-      "status": "in_progress",
-      "priority": "P1",
-      "site": "全局",
-      "branch": "待開 worktree",
-      "tags": [],
-      "dispatch": "dispatched",
-      "createdAt": "2026-11-21 18:29",
-      "updatedAt": "2026-11-21 18:32",
-      "hasReport": false
+      "approvedAt": "2026-11-21 18:27",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-006",
@@ -250,7 +1334,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-19 22:55",
       "dispatch": "manual",
       "hasReport": true,
-      "reportUpdatedAt": "2026-11-21 15:48"
+      "reportUpdatedAt": "2026-11-21 15:48",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-009",
@@ -272,7 +1357,8 @@ window.AGENT_DASHBOARD_DATA = {
       "reportUpdatedAt": "2026-11-21 08:34",
       "approval": "executing",
       "approvalNote": "",
-      "approvedAt": "2026-11-21 13:20"
+      "approvedAt": "2026-11-21 13:20",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-010",
@@ -294,7 +1380,8 @@ window.AGENT_DASHBOARD_DATA = {
       "reportUpdatedAt": "2026-11-21 08:35",
       "approval": "executing",
       "approvalNote": "",
-      "approvedAt": "2026-11-21 13:20"
+      "approvedAt": "2026-11-21 13:20",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-008",
@@ -313,7 +1400,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-19 22:55",
       "dispatch": "manual",
       "hasReport": true,
-      "reportUpdatedAt": "2026-11-21 08:26"
+      "reportUpdatedAt": "2026-11-21 08:26",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-020",
@@ -336,7 +1424,8 @@ window.AGENT_DASHBOARD_DATA = {
       "reportUpdatedAt": "2026-11-21 07:00",
       "approval": "executing",
       "approvalNote": "核准",
-      "approvedAt": "2026-11-21 07:36"
+      "approvedAt": "2026-11-21 07:36",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-019",
@@ -359,7 +1448,8 @@ window.AGENT_DASHBOARD_DATA = {
       "reportUpdatedAt": "2026-11-21 06:54",
       "approval": "executing",
       "approvalNote": "核准",
-      "approvedAt": "2026-11-21 07:36"
+      "approvedAt": "2026-11-21 07:36",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-004",
@@ -381,6 +1471,7 @@ window.AGENT_DASHBOARD_DATA = {
       "approvalNote": "核准",
       "approvedAt": "2026-11-21 07:36",
       "dispatch": "manual",
+      "sprintId": "S-2026W47-48",
       "hasReport": false
     },
     {
@@ -403,7 +1494,8 @@ window.AGENT_DASHBOARD_DATA = {
       "reportUpdatedAt": "2026-11-21 06:45",
       "approval": "executing",
       "approvalNote": "核准",
-      "approvedAt": "2026-11-21 07:36"
+      "approvedAt": "2026-11-21 07:36",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-013",
@@ -422,7 +1514,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-19 22:55",
       "dispatch": "manual",
       "hasReport": true,
-      "reportUpdatedAt": "2026-11-21 06:45"
+      "reportUpdatedAt": "2026-11-21 06:45",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-014",
@@ -441,7 +1534,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-19 22:55",
       "dispatch": "manual",
       "hasReport": true,
-      "reportUpdatedAt": "2026-11-21 06:45"
+      "reportUpdatedAt": "2026-11-21 06:45",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-012",
@@ -460,7 +1554,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-19 22:55",
       "dispatch": "manual",
       "hasReport": true,
-      "reportUpdatedAt": "2026-11-21 06:45"
+      "reportUpdatedAt": "2026-11-21 06:45",
+      "sprintId": "S-2026W47-48"
     },
     {
       "id": "T-018",
@@ -479,6 +1574,7 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "createdAt": "2026-11-21 06:00",
       "updatedAt": "2026-11-21 06:00",
+      "sprintId": "S-2026W47-48",
       "hasReport": false
     },
     {
@@ -497,6 +1593,7 @@ window.AGENT_DASHBOARD_DATA = {
         "P0"
       ],
       "createdAt": "2026-11-20 06:54",
+      "sprintId": "S-2026W47-48",
       "hasReport": false
     },
     {
@@ -515,6 +1612,7 @@ window.AGENT_DASHBOARD_DATA = {
         "P0"
       ],
       "createdAt": "2026-11-20 06:54",
+      "sprintId": "S-2026W47-48",
       "hasReport": false
     },
     {
@@ -533,6 +1631,7 @@ window.AGENT_DASHBOARD_DATA = {
         "P0"
       ],
       "createdAt": "2026-11-20 06:54",
+      "sprintId": "S-2026W47-48",
       "hasReport": false
     },
     {
@@ -550,6 +1649,7 @@ window.AGENT_DASHBOARD_DATA = {
         "雙風格"
       ],
       "createdAt": "2026-11-19 22:56",
+      "sprintId": "S-2026W47-48",
       "hasReport": false
     },
     {
@@ -567,6 +1667,7 @@ window.AGENT_DASHBOARD_DATA = {
         "外掛"
       ],
       "createdAt": "2026-11-19 22:55",
+      "sprintId": "S-2026W47-48",
       "hasReport": false
     },
     {
@@ -584,809 +1685,810 @@ window.AGENT_DASHBOARD_DATA = {
         "編制"
       ],
       "createdAt": "2026-11-19 22:52",
+      "sprintId": "S-2026W47-48",
       "hasReport": false
     }
   ],
   "activityLog": [
     {
-      "time": "18:37",
-      "createdAt": "2026-11-21T18:37:23",
-      "agentId": "finlab-platform-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "idle",
-      "message": "平台總管 狀態更新為「待機」：T-005 & T-006 皆已結案，回後方休息區打街機 🎮"
-    },
-    {
-      "time": "18:37",
-      "createdAt": "2026-11-21T18:37:22",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-005",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-005「每日資料庫（md_*）上線後排程確認」：進行中 → 已完成（已設定首批白名單 [2330, 2317, 2454, 0050, 0056] 並實測 POST /api/v1/store/run 10 秒寫入 5,888 筆（0 錯誤），平日 15:00 trigger:schedule 紀錄確認正常。）"
-    },
-    {
-      "time": "18:32",
-      "createdAt": "2026-11-21T18:32:19",
-      "agentId": "foreman",
-      "taskId": "T-022",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-022「把工作儀表版佈署到線上」給 工頭"
-    },
-    {
-      "time": "18:32",
-      "createdAt": "2026-11-21T18:32:18",
-      "agentId": "foreman",
-      "taskId": "T-021",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-021「REVIEW所有網頁，並提出10個UI/UX的優化建議」給 工頭"
-    },
-    {
-      "time": "18:32",
-      "createdAt": "2026-11-21T18:32:17",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-005",
-      "action": "核准執行",
-      "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "工頭已接收核准指令，開始執行 T-005「每日資料庫（md_*）上線後排程確認」"
-    },
-    {
-      "time": "18:31",
-      "createdAt": "2026-11-21T18:31:14",
-      "agentId": "foreman",
-      "taskId": "T-022",
-      "action": "待派工",
-      "fromStatus": null,
-      "toStatus": "todo",
-      "message": "新增工作 T-022「把工作儀表版佈署到線上」（指派：工頭，狀態：待辦｜🚀 已加入工頭自動派工佇列）"
-    },
-    {
-      "time": "18:29",
-      "createdAt": "2026-11-21T18:29:00",
-      "agentId": "foreman",
-      "taskId": "T-021",
-      "action": "待派工",
-      "fromStatus": null,
-      "toStatus": "todo",
-      "message": "新增工作 T-021「REVIEW所有網頁，並提出10個UI/UX的優化建議」（指派：工頭，狀態：待辦｜🚀 已加入工頭自動派工佇列）"
-    },
-    {
-      "time": "18:27",
-      "createdAt": "2026-11-21T18:27:24",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-005",
-      "action": "已核准",
-      "fromStatus": "blocked",
-      "toStatus": "in_progress",
-      "message": "使用者已於儀表板核准 T-005「每日資料庫（md_*）上線後排程確認」，已排入工頭自動執行佇列"
-    },
-    {
-      "time": "15:48",
-      "createdAt": "2026-11-21T15:48:33",
-      "agentId": "finlab-platform-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "blocked",
-      "message": "平台總管 狀態更新為「卡關／待核准」：T-006 已上線！等待首批白名單代號完成 T-005"
-    },
-    {
-      "time": "15:48",
-      "createdAt": "2026-11-21T15:48:32",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-005",
-      "action": "待核准",
-      "fromStatus": "in_progress",
-      "toStatus": "blocked",
-      "message": "T-005「每日資料庫（md_*）上線後排程確認」：進行中 → 卡關／待核准（T-006 後台白名單介面已上線！請至 https://finlab.43-133-44-216.sslip.io/admin 切到「🗄️ 每日資料庫」填入首批追蹤股票並點「立即手動同步」（或直接告知工頭股票代號代為設定），週一 15:00 後即可結案。）"
-    },
-    {
-      "time": "15:48",
-      "createdAt": "2026-11-21T15:48:31",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-006",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-006「補建每日資料庫白名單管理網頁介面」：進行中 → 已完成（已通過 463/464 Playwright E2E（0 失敗）並依工頭授權部署正式站（b17cc11），同步修復 /api/v1/admin/logs 500 錯誤與主題切換分頁重置，已寫入 KB。）"
-    },
-    {
-      "time": "15:05",
-      "createdAt": "2026-11-21T15:05:05",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-005",
-      "action": "已核准",
-      "fromStatus": "blocked",
-      "toStatus": "in_progress",
-      "message": "使用者已於儀表板核准 T-005「每日資料庫（md_*）上線後排程確認」，已排入工頭自動執行佇列"
-    },
-    {
-      "time": "15:04",
-      "createdAt": "2026-11-21T15:04:49",
-      "agentId": "finlab-platform-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "working",
-      "message": "平台總管 狀態更新為「作業中」：T-006 開發中：後台白名單管理介面 + E2E"
-    },
-    {
-      "time": "15:04",
-      "createdAt": "2026-11-21T15:04:48",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-005",
-      "action": "待核准",
-      "fromStatus": "in_progress",
-      "toStatus": "blocked",
-      "message": "T-005「每日資料庫（md_*）上線後排程確認」：進行中 → 卡關／待核准（正式站 md_* 排程確認週一～週五 15:00 準時觸發（0 錯誤），od_* 已自動抓滿 15,664 筆；目前白名單為空，待 T-006 後台介面上線後（或提供首批股票代號）填入並手動同步即可結案。）"
-    },
-    {
-      "time": "15:02",
-      "createdAt": "2026-11-21T15:02:08",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-006",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-006「補建每日資料庫白名單管理網頁介面」給 平台總管（已開立獨立 worktree feat/store-whitelist-ui 派工給平台總管實作後台白名單介面）"
-    },
-    {
-      "time": "15:02",
-      "createdAt": "2026-11-21T15:02:07",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-005",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-005「每日資料庫（md_*）上線後排程確認」給 平台總管（開始實查正式站每日資料庫 md_* 與開放資料倉庫 od_* 排程執行紀錄）"
-    },
-    {
-      "time": "14:59",
-      "createdAt": "2026-11-21T14:59:15",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-006",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-006「補建每日資料庫白名單管理網頁介面」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "14:59",
-      "createdAt": "2026-11-21T14:59:12",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-005",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-005「每日資料庫（md_*）上線後排程確認」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "13:29",
-      "createdAt": "2026-11-21T13:29:56",
-      "agentId": "foreman",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "idle",
-      "message": "🎉 T-009（kb-web）與 T-010（/share/）皆已通過 461 項 E2E、正式上線驗證 200 並歸檔知識庫！"
-    },
-    {
-      "time": "13:29",
-      "createdAt": "2026-11-21T13:29:56",
-      "agentId": "share-agent",
-      "taskId": "T-010",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-010「修復 /share/ 目錄頁與數學課 3 處白字藍底對比」：進行中 → 已完成（已通過 461 項 pre-push E2E 推上 origin/master (ffe8be8)，執行 ship.sh config 上線並驗證 /share/share.css (#2B62B3)、/share/ 與數學課皆 HTTP 200！）"
-    },
-    {
-      "time": "13:29",
-      "createdAt": "2026-11-21T13:29:56",
-      "agentId": "kb-agent",
-      "taskId": "T-009",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-009「補齊知識庫 kb-web 自動化煙霧測試」：進行中 → 已完成（已通過 461 項 pre-push E2E 推上 origin/master (3a2d62e)，執行 ship.sh kb-web 上線並驗證 https://kb.43-133-44-216.sslip.io/ HTTP 200 且含 viewport meta！）"
-    },
-    {
-      "time": "13:22",
-      "createdAt": "2026-11-21T13:22:00",
-      "agentId": "foreman",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "blocked",
-      "toStatus": "working",
-      "message": "工頭 狀態更新為「作業中」：核准上線：合併 T-009+T-010 並跑 pre-push E2E"
-    },
-    {
-      "time": "13:21",
-      "createdAt": "2026-11-21T13:21:59",
-      "agentId": "share-agent",
-      "taskId": "T-010",
-      "action": "核准執行",
-      "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "工頭已接收核准指令，開始執行 T-010「修復 /share/ 目錄頁與數學課 3 處白字藍底對比」（已收到儀表板核准，合併推送 master 並部署 ship.sh config）"
-    },
-    {
-      "time": "13:21",
-      "createdAt": "2026-11-21T13:21:58",
-      "agentId": "kb-agent",
-      "taskId": "T-009",
-      "action": "核准執行",
-      "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "工頭已接收核准指令，開始執行 T-009「補齊知識庫 kb-web 自動化煙霧測試」（已收到儀表板核准，合併推送 master 並部署 ship.sh kb-web）"
-    },
-    {
-      "time": "13:20",
-      "createdAt": "2026-11-21T13:20:37",
-      "agentId": "kb-agent",
-      "taskId": "T-009",
-      "action": "已核准",
-      "fromStatus": "blocked",
-      "toStatus": "in_progress",
-      "message": "使用者已於儀表板核准 T-009「補齊知識庫 kb-web 自動化煙霧測試」，已排入工頭自動執行佇列"
-    },
-    {
-      "time": "13:20",
-      "createdAt": "2026-11-21T13:20:32",
-      "agentId": "share-agent",
-      "taskId": "T-010",
-      "action": "已核准",
-      "fromStatus": "blocked",
-      "toStatus": "in_progress",
-      "message": "使用者已於儀表板核准 T-010「修復 /share/ 目錄頁與數學課 3 處白字藍底對比」，已排入工頭自動執行佇列"
-    },
-    {
-      "time": "08:35",
-      "createdAt": "2026-11-21T08:35:29",
-      "agentId": "foreman",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "blocked",
-      "message": "工頭 狀態更新為「卡關／待核准」：T-009/T-010 已備妥・待核准上線"
-    },
-    {
-      "time": "08:35",
-      "createdAt": "2026-11-21T08:35:29",
-      "agentId": "share-agent",
-      "taskId": "T-010",
-      "action": "待核准",
-      "fromStatus": "in_progress",
-      "toStatus": "blocked",
-      "message": "T-010「修復 /share/ 目錄頁與數學課 3 處白字藍底對比」：進行中 → 卡關／待核准（已調整 share.css 並新增 share-contrast.spec.js（3/3 全過，6 主題下卡片標題、標籤、便利貼與 52 個 SVG 文字對比度皆達 4.69~9.75:1）；待您核准推上 master 並執行 ship.sh config 部署。）"
-    },
-    {
-      "time": "08:34",
-      "createdAt": "2026-11-21T08:34:56",
-      "agentId": "kb-agent",
-      "taskId": "T-009",
-      "action": "待核准",
-      "fromStatus": "in_progress",
-      "toStatus": "blocked",
-      "message": "T-009「補齊知識庫 kb-web 自動化煙霧測試」：進行中 → 卡關／待核准（已新增 e2e/tests/kb-web-smoke.spec.js（4/4 全過，冷啟動 10s / 熱啟動 6.6s），並揪出修復 kb-web 手機寬度導覽列溢位（505px→390px）與缺 viewport meta；待您核准推上 master 並執行 ship.sh kb-web。）"
-    },
-    {
-      "time": "08:29",
-      "createdAt": "2026-11-21T08:29:50",
+      "time": "12:40",
+      "createdAt": "2026-11-28T12:40:29+08:00",
       "agentId": "portal-agent",
-      "taskId": "T-008",
-      "action": "完工",
-      "fromStatus": "in_progress",
+      "taskId": "T-047",
+      "action": "新增工作",
+      "fromStatus": null,
       "toStatus": "done",
-      "message": "T-008「補齊入口頁與靜態子站 Playwright 煙霧測試」：進行中 → 已完成（已新增 e2e/tests/portal-static-smoke.spec.js（12 案覆蓋 /、/share/、/share/math-study-method/、/morning-revival/ 6主題與手機版面），通過全量 pre-push E2E（453 passed, 0 failed）推上 origin/master (bba51b6)。）"
+      "message": "新增工作 T-047「上傳 3 支宣傳短片至 /portfolio-promos/ 與入口頁，並依正職節奏移除 /portfolio/ 企業服務區塊」（指派：門面管家，狀態：已完成）"
     },
     {
-      "time": "08:27",
-      "createdAt": "2026-11-21T08:27:29",
-      "agentId": "share-agent",
-      "taskId": "T-010",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-010「修復 /share/ 目錄頁與數學課 3 處白字藍底對比」給 筆記助教（已開立獨立 worktree feat/share-contrast-fix 派工給筆記助教）"
-    },
-    {
-      "time": "08:27",
-      "createdAt": "2026-11-21T08:27:27",
-      "agentId": "kb-agent",
-      "taskId": "T-009",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-009「補齊知識庫 kb-web 自動化煙霧測試」給 圖書館員（已開立獨立 worktree feat/kb-smoke-e2e 派工給圖書館員）"
-    },
-    {
-      "time": "08:25",
-      "createdAt": "2026-11-21T08:25:01",
-      "agentId": "foreman",
+      "time": "12:15",
+      "createdAt": "2026-11-28T12:15:42+08:00",
+      "agentId": "portal",
       "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "working",
-      "message": "🎉 FinLab 主站（T-004 / T-007 / T-019 / T-020）已全數通過 E2E 並正式上線（e3d74dc），正式站全端點驗證 HTTP 200！"
-    },
-    {
-      "time": "08:25",
-      "createdAt": "2026-11-21T08:25:01",
-      "agentId": "finlab-market-agent",
-      "taskId": "T-020",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-020「AI 選股、關聯圖與類股輪動 P0/P1 省額度與防污染改造」：進行中 → 已完成（已通過 442 項 pre-push E2E 推上 origin/master (e3d74dc)，並執行 ship.sh finlab 部署正式站且驗證 /api/health (routes=148)、/api/v1/open-data/health、/api/v1/events/calendar 皆 HTTP 200！）"
-    },
-    {
-      "time": "08:25",
-      "createdAt": "2026-11-21T08:25:01",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-019",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-019「修復風控 & 紀律 6 頁圖表黑底、隱形 CSS 變數、對比度與語意反轉」：進行中 → 已完成（已通過 442 項 pre-push E2E 推上 origin/master (e3d74dc)，並執行 ship.sh finlab 部署正式站且驗證 /api/health (routes=148)、/api/v1/open-data/health、/api/v1/events/calendar 皆 HTTP 200！）"
-    },
-    {
-      "time": "08:25",
-      "createdAt": "2026-11-21T08:25:01",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-007「個股與評分卡頁面改為先讀資料庫（md_* / od_*）」：進行中 → 已完成（已通過 442 項 pre-push E2E 推上 origin/master (e3d74dc)，並執行 ship.sh finlab 部署正式站且驗證 /api/health (routes=148)、/api/v1/open-data/health、/api/v1/events/calendar 皆 HTTP 200！）"
-    },
-    {
-      "time": "08:25",
-      "createdAt": "2026-11-21T08:25:01",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-004",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-004「部署 FinLab 主站到正式站（ship.sh finlab）」：進行中 → 已完成（已通過 442 項 pre-push E2E 推上 origin/master (e3d74dc)，並執行 ship.sh finlab 部署正式站且驗證 /api/health (routes=148)、/api/v1/open-data/health、/api/v1/events/calendar 皆 HTTP 200！）"
-    },
-    {
-      "time": "08:21",
-      "createdAt": "2026-11-21T08:21:54",
-      "agentId": "portal-agent",
-      "taskId": "T-008",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-008「補齊入口頁與靜態子站 Playwright 煙霧測試」給 門面管家（已開立獨立 worktree feat/portal-smoke-e2e 派工給門面管家）"
-    },
-    {
-      "time": "08:21",
-      "createdAt": "2026-11-21T08:21:47",
-      "agentId": "revival-agent",
-      "taskId": "T-011",
-      "action": "移除",
-      "fromStatus": "todo",
+      "action": "ship",
+      "fromStatus": null,
       "toStatus": null,
-      "message": "移除工作 T-011「晨興聖言每週新課流程（待使用者手動觸發）」"
+      "message": "上傳 3 支 Lemo-Opuscar 企業顧問 30 秒宣傳短片至 /portfolio-promos/，並於入口頁 / 新增字卡連結與 5 秒合輯預覽（commit dfc6e53，Playwright 17/17 通過，線上 HTTPS 200/206 驗證完成）。"
     },
     {
-      "time": "08:21",
-      "createdAt": "2026-11-21T08:21:39",
-      "agentId": "share-agent",
-      "taskId": "T-010",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-010「修復 /share/ 目錄頁與數學課 3 處白字藍底對比」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "08:21",
-      "createdAt": "2026-11-21T08:21:35",
-      "agentId": "kb-agent",
-      "taskId": "T-009",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-009「補齊知識庫 kb-web 自動化煙霧測試」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "08:21",
-      "createdAt": "2026-11-21T08:21:34",
+      "time": "06:34",
+      "createdAt": "2026-11-28T06:34:59+08:00",
       "agentId": "portal-agent",
-      "taskId": "T-008",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-008「補齊入口頁與靜態子站 Playwright 煙霧測試」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "07:41",
-      "createdAt": "2026-11-21T07:41:45",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-019",
-      "action": "核准執行",
-      "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "工頭已接收核准指令，開始執行 T-019「修復風控 & 紀律 6 頁圖表黑底、隱形 CSS 變數、對比度與語意反轉」（隨整合分支一併排程於 08:16 FinMind 額度恢復後推上 master 與部署上線）"
-    },
-    {
-      "time": "07:41",
-      "createdAt": "2026-11-21T07:41:27",
-      "agentId": "foreman",
       "taskId": null,
       "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "working",
-      "message": "連跑 3 輪 442 項 E2E 觸及 FinMind 免費版 600 次/時上限（HTTP 403），依規範嚴禁 --no-verify，已排程於 08:16（35 分鐘後）自動重跑 pre-push 門檻推上 master 並執行 ship.sh finlab。"
+      "fromStatus": "idle",
+      "toStatus": "idle",
+      "message": "門面管家 狀態更新為「待機」：完成 /portfolio/ 企業內訓方案與洽談表單漏斗上線（6a1419d / 7f94993）"
     },
     {
-      "time": "07:37",
-      "createdAt": "2026-11-21T07:37:20",
+      "time": "06:34",
+      "createdAt": "2026-11-28T06:34:58+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-046",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "done",
+      "message": "新增工作 T-046「公開作品集 /portfolio/ 新增企業內訓方案與合作洽談漏斗」（指派：門面管家，狀態：已完成）"
+    },
+    {
+      "time": "06:33",
+      "createdAt": "2026-11-28T06:33:28+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "企業詢價",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "📩 收到新企業洽談 INQ-20261128-34F9｜企業工作坊｜Legacy AI 重構實戰（NT$3.6 萬起）（團隊 11～30 人）"
+    },
+    {
+      "time": "23:08",
+      "createdAt": "2026-11-27T23:08:27+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "idle",
+      "message": "門面管家 狀態更新為「待機」：完成 / 與 /portfolio/ 字卡 Google Flow 動畫升級並部署上線（7f69d49）"
+    },
+    {
+      "time": "23:08",
+      "createdAt": "2026-11-27T23:08:25+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-045",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "done",
+      "message": "新增工作 T-045「Portal / 與 /portfolio/ 字卡上半部改為 Google Flow 摘要動畫」（指派：門面管家，狀態：已完成）"
+    },
+    {
+      "time": "22:34",
+      "createdAt": "2026-11-27T22:34:58+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "idle",
+      "message": "門面管家 狀態更新為「待機」：完成 / 與 /portfolio/ 全站實景字卡改版（T-044）"
+    },
+    {
+      "time": "22:34",
+      "createdAt": "2026-11-27T22:34:56+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-044",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "done",
+      "message": "新增工作 T-044「公開入口與 Frank 入口全面改版為實景預覽字卡」（指派：門面管家，狀態：已完成）"
+    },
+    {
+      "time": "22:34",
+      "createdAt": "2026-11-27T22:34:56+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "idle",
+      "message": "平台總管 狀態更新為「待機」：完成 Sprint 駕駛艙 (/sprint) 上線（T-043）"
+    },
+    {
+      "time": "22:34",
+      "createdAt": "2026-11-27T22:34:55+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-043",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "done",
+      "message": "新增工作 T-043「新增 Sprint 駕駛艙儀表板（/sprint，活潑貼紙風）」（指派：平台總管，狀態：已完成）"
+    },
+    {
+      "time": "21:22",
+      "createdAt": "2026-11-27T21:22:58+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-042",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-042「Phase 2：/portfolio/ 作品集展示短片與 /share/ 統一視覺封面」：進行中 → 已完成（Phase 2 σ»ªµÖ»ΘáÉΦª╜Φêç 4 σ╝╡ WebP σ░üΘ¥óσ╖▓Σ╕èτ╖Ü∩╝îHTTP 200 Θ⌐ùΦ¡ëΘÇÜΘüÄ）"
+    },
+    {
+      "time": "21:22",
+      "createdAt": "2026-11-27T21:22:58+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-039",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-039「Phase 1：晨興聖言加入 Flow Music 配樂與 Google Flow 意象短片」：進行中 → 已完成（Phase 1 ΦªûΦª║ΦêçµÆ¡µö╛µ₧╢µºïσ╖▓Σ╕èτ╖Ü∩╝îHTTP 200 Θ⌐ùΦ¡ëΘÇÜΘüÄ）"
+    },
+    {
+      "time": "20:18",
+      "createdAt": "2026-11-26T20:18:15+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "門面管家 狀態更新為「作業中」：T-042：等待 Google 帳號登入後產製 /portfolio/ 與 /share/ 影音"
+    },
+    {
+      "time": "20:18",
+      "createdAt": "2026-11-26T20:18:14+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-042",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-042「Phase 2：/portfolio/ 作品集展示短片與 /share/ 統一視覺封面」（指派：門面管家，狀態：進行中）"
+    },
+    {
+      "time": "20:18",
+      "createdAt": "2026-11-26T20:18:13+08:00",
       "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
-      "action": "核准執行",
+      "taskId": "T-041",
+      "action": "完工",
       "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "工頭已接收核准指令，開始執行 T-007「個股與評分卡頁面改為先讀資料庫（md_* / od_*）」"
+      "toStatus": "done",
+      "message": "T-041「Phase 3：建立 Colab 回測／Whisper 範本與 Deep Research 研究模板」：進行中 → 已完成（已建立 notebooks/*.ipynb 與 docs/deep-research-templates.md）"
     },
     {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:57",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-019",
-      "action": "已核准",
-      "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "使用者已於儀表板核准 T-019「修復風控 & 紀律 6 頁圖表黑底、隱形 CSS 變數、對比度與語意反轉」，已排入工頭自動執行佇列（核准備註：核准）"
-    },
-    {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:56",
-      "agentId": "foreman",
+      "time": "20:17",
+      "createdAt": "2026-11-26T20:17:12+08:00",
+      "agentId": "finlab-stock-agent",
       "taskId": null,
       "action": "成員狀態",
-      "fromStatus": "blocked",
+      "fromStatus": "idle",
       "toStatus": "working",
-      "message": "工頭 狀態更新為「作業中」：執行核准上線：push master + ship.sh finlab"
+      "message": "個股分析 狀態更新為「作業中」：T-041：建置 Colab 範本與 Deep Research 模板"
     },
     {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:55",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-019",
+      "time": "20:17",
+      "createdAt": "2026-11-26T20:17:11+08:00",
+      "agentId": "finlab-stock-agent",
+      "taskId": "T-041",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-041「Phase 3：建立 Colab 回測／Whisper 範本與 Deep Research 研究模板」（指派：個股分析，狀態：進行中）"
+    },
+    {
+      "time": "20:17",
+      "createdAt": "2026-11-26T20:17:10+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-040",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-040「Phase 4：建立 Google Jules 非同步維護任務清單與 PR 驗收規範」：進行中 → 已完成（7 項低風險離線可測任務 + PR 強制驗收規範）"
+    },
+    {
+      "time": "20:16",
+      "createdAt": "2026-11-26T20:16:33+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "平台總管 狀態更新為「作業中」：T-040：盤點 Jules 低風險非同步維護任務"
+    },
+    {
+      "time": "20:16",
+      "createdAt": "2026-11-26T20:16:32+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-040",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-040「Phase 4：建立 Google Jules 非同步維護任務清單與 PR 驗收規範」（指派：平台總管，狀態：進行中）"
+    },
+    {
+      "time": "20:13",
+      "createdAt": "2026-11-26T20:13:31+08:00",
+      "agentId": "revival-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "晨興書記 狀態更新為「作業中」：T-039：晨興聖言靜心配樂與意象短片元件＋第六週示範"
+    },
+    {
+      "time": "20:13",
+      "createdAt": "2026-11-26T20:13:30+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-039",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-039「Phase 1：晨興聖言加入 Flow Music 配樂與 Google Flow 意象短片」（指派：晨興書記，狀態：進行中）"
+    },
+    {
+      "time": "19:19",
+      "createdAt": "2026-11-26T19:19:26+08:00",
+      "agentId": "foreman",
+      "taskId": "T-038",
+      "action": "核准上線",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "T-038 驗收通過並已推 master（09386a8）與部署 finlab 正式站（E2E 472 passed）"
+    },
+    {
+      "time": "19:19",
+      "createdAt": "2026-11-26T19:19:25+08:00",
+      "agentId": "finlab-stock-agent",
+      "taskId": "T-038",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-038「個股走勢急跌區間改為虛線框」：進行中 → 已完成（commit 09386a8, E2E 472 passed / 1 skipped (empty queue), ship.sh finlab 已上線）"
+    },
+    {
+      "time": "18:56",
+      "createdAt": "2026-11-26T18:56:21+08:00",
+      "agentId": "finlab-stock-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "個股分析 狀態更新為「作業中」：T-038：修正個股走勢急跌區間改為虛線框"
+    },
+    {
+      "time": "18:56",
+      "createdAt": "2026-11-26T18:56:21+08:00",
+      "agentId": "finlab-stock-agent",
+      "taskId": "T-038",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-038「個股走勢急跌區間改為虛線框」（指派：個股分析，狀態：進行中）"
+    },
+    {
+      "time": "00:02",
+      "createdAt": "2026-11-26T00:02:56+08:00",
+      "agentId": "foreman",
+      "taskId": "T-037",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-037「升級獨立 /spline 儀表板為真 3D WebGL Agent 實景工作室」：進行中 → 已完成（17cbd8e 上線完成，18/18 Playwright + 實機 WebGL 5 組截圖驗收通過）"
+    },
+    {
+      "time": "00:02",
+      "createdAt": "2026-11-26T00:02:55+08:00",
+      "agentId": "foreman",
+      "taskId": "T-037",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-037「升級獨立 /spline 儀表板為真 3D WebGL Agent 實景工作室」（指派：工頭，狀態：進行中）"
+    },
+    {
+      "time": "23:12",
+      "createdAt": "2026-11-25T23:12:12+08:00",
+      "agentId": "foreman",
+      "taskId": "T-036",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-036「公開入口頁 /portfolio/ 與獨立 Spline 3D 工作儀表板 /spline 上線」：進行中 → 已完成（dbaafcf 上線完成，18/18 Playwright 通過 + 實機 WebGL 截圖驗收通過）"
+    },
+    {
+      "time": "23:12",
+      "createdAt": "2026-11-25T23:12:11+08:00",
+      "agentId": "foreman",
+      "taskId": "T-036",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-036「公開入口頁 /portfolio/ 與獨立 Spline 3D 工作儀表板 /spline 上線」（指派：工頭，狀態：進行中）"
+    },
+    {
+      "time": "23:22",
+      "createdAt": "2026-11-24T23:22:51+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-035",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-035「製作晨興聖言第六週《伯特利的夢》(2026-09-w06)」：進行中 → 已完成（commit 179f6dc 部署上線並通過靜態檢查、16/16 煙霧測試與正式站 39 處經文實測）"
+    },
+    {
+      "time": "08:04",
+      "createdAt": "2026-11-24T08:04:46+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-035",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-035「製作晨興聖言第六週《伯特利的夢》(2026-09-w06)」（指派：晨興書記，狀態：進行中）"
+    },
+    {
+      "time": "23:27",
+      "createdAt": "2026-11-23T23:27:06+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-034",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-034「將學習中心與建站教學移出 FinLab 選單並改為獨立課程綱要側欄」：進行中 → 已完成（Commit 129a6db 已透過 ship.sh finlab 上線；正式站驗證主站與 Ctrl+K 已移除、/learn 與 /build-guide 獨立課程綱要與手機抽屜正常、回公開作品集連結正確 (0 errors, 0 404s)）"
+    },
+    {
+      "time": "23:15",
+      "createdAt": "2026-11-23T23:15:32+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-034",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-034「將學習中心與建站教學移出 FinLab 選單並改為獨立課程綱要側欄」（指派：平台總管，狀態：進行中）"
+    },
+    {
+      "time": "08:31",
+      "createdAt": "2026-11-23T08:31:02+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-033",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-033「在知識分享新增《用 Antigravity 製作晨興聖言》零基礎教學 (/share/morning-revival-guide/)」：進行中 → 已完成（Commit 5ccca5d 已上線；包含雙 Skill 分工圖解、Step 0~5 拆解、風格⑦+⑧說明與浮動閱讀列，Playwright 全數通過）"
+    },
+    {
+      "time": "08:31",
+      "createdAt": "2026-11-23T08:31:02+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-032",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-032「新增專業版對外個人作品集入口 (/portfolio/) 並連結至 Frank 主入口」：進行中 → 已完成（Commit 5ccca5d 已透過 ship.sh config 部署；Playwright 16/16 煙霧測試與正式站 /portfolio/ 全數通過 (0 errors, 0 404s)）"
+    },
+    {
+      "time": "08:23",
+      "createdAt": "2026-11-23T08:23:34+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-033",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-033「在知識分享新增《用 Antigravity 製作晨興聖言》零基礎教學 (/share/morning-revival-guide/)」（指派：筆記助教，狀態：進行中）"
+    },
+    {
+      "time": "08:19",
+      "createdAt": "2026-11-23T08:19:39+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-032",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-032「新增專業版對外個人作品集入口 (/portfolio/) 並連結至 Frank 主入口」（指派：門面管家，狀態：進行中）"
+    },
+    {
+      "time": "00:02",
+      "createdAt": "2026-11-23T00:02:24+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-031",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」：進行中 → 已完成（Commit 8a6cf99 已透過 ship.sh config 部署；Playwright L1~L12 全數通過 (0 errors, 0 404s)）"
+    },
+    {
+      "time": "22:59",
+      "createdAt": "2026-11-22T22:59:13+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-031",
       "action": "開工",
-      "fromStatus": "blocked",
+      "fromStatus": "done",
       "toStatus": "in_progress",
-      "message": "T-019「修復風控 & 紀律 6 頁圖表黑底、隱形 CSS 變數、對比度與語意反轉」：卡關／待核准 → 進行中（已收到儀表板核准，隨整合分支一併推送上線）"
+      "message": "T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」：已完成 → 進行中（Frank 核准第 1 課，啟動第 2～12 課多 Agent 平行編寫與自我審查）"
     },
     {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:54",
+      "time": "22:38",
+      "createdAt": "2026-11-22T22:38:32+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-031",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」：進行中 → 已完成（已部署至 https://43-133-44-216.sslip.io/telco-refactor/#L1）"
+    },
+    {
+      "time": "22:34",
+      "createdAt": "2026-11-22T22:34:22+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-031",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」（指派：筆記助教，狀態：進行中）"
+    },
+    {
+      "time": "15:31",
+      "createdAt": "2026-11-22T15:31:59+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-030",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-030「製作 18 堂 AI Agent 課程整理網頁 (/ai-agents/)」：進行中 → 已完成（已部署至 https://43-133-44-216.sslip.io/ai-agents/ 並於入口頁新增卡片）"
+    },
+    {
+      "time": "14:27",
+      "createdAt": "2026-11-22T14:27:26+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-030",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-030「製作 18 堂 AI Agent 課程整理網頁 (/ai-agents/)」（指派：筆記助教，狀態：進行中）"
+    },
+    {
+      "time": "09:39",
+      "createdAt": "2026-11-22T09:39:49+08:00",
+      "agentId": "intern-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "idle",
+      "message": "實習生 狀態更新為「待機」：🐶 汪！我是 Frank 的數位分身，獨立確保工作成果、彙整回報並提交每週工作報告"
+    },
+    {
+      "time": "23:16",
+      "createdAt": "2026-11-21T23:16:50+08:00",
+      "agentId": "intern-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "idle",
+      "message": "已上傳 2026-W47 每週總結報告至 T-029"
+    },
+    {
+      "time": "23:16",
+      "createdAt": "2026-11-21T23:16:50+08:00",
+      "agentId": "intern-agent",
+      "taskId": "T-029",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "done",
+      "message": "新增工作 T-029「【實習生週報】2026-W47 團隊每週工作總結與學習報告」（指派：實習生，狀態：已完成）"
+    },
+    {
+      "time": "23:16",
+      "createdAt": "2026-11-21T23:16:45+08:00",
+      "agentId": "foreman",
+      "taskId": "T-028",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-028「新增一個agent 實習生」：進行中 → 已完成（實習生 intern-agent 全套建置完成並正式上線（插件、3D 釣水球攤位、雲端自動登錄與每週日自動週報排程））"
+    },
+    {
+      "time": "23:16",
+      "createdAt": "2026-11-21T23:16:44+08:00",
       "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
+      "taskId": "T-027",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」：進行中 → 已完成（FinLab 個股橫向切換條、無重掛主題重繪、等寬金融數字與首頁動線優化已上線）"
+    },
+    {
+      "time": "23:16",
+      "createdAt": "2026-11-21T23:16:42+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-026",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」：進行中 → 已完成（FinLab 統一頂欄、側邊欄釘選手風琴、警示色解耦與決策／風控首屏分頁化已上線）"
+    },
+    {
+      "time": "23:16",
+      "createdAt": "2026-11-21T23:16:41+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-025",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」：進行中 → 已完成（入口頁狀態三重編碼＋單鍵重測、知識分享浮動目錄與卡片防壓字已上線）"
+    },
+    {
+      "time": "23:16",
+      "createdAt": "2026-11-21T23:16:39+08:00",
+      "agentId": "kb-agent",
+      "taskId": "T-024",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-024「【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串」：進行中 → 已完成（知識庫 kb-web UI/UX 優化已上線（寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串））"
+    },
+    {
+      "time": "23:16",
+      "createdAt": "2026-11-21T23:16:38+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-023",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-023「【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正」：進行中 → 已完成（晨興聖言 UI/UX 優化已上線（黏性工具列、精簡經文、上下週導覽與 Hash 修正））"
+    },
+    {
+      "time": "21:01",
+      "createdAt": "2026-11-21T21:01:50+08:00",
+      "agentId": "finlab-stock-agent",
+      "taskId": "T-027",
+      "action": "commit",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "feat/ux-finlab-stock (d681585) 已完工：共用Sticky StockContextBar嵌入9子頁、themeVersion原地重繪省額度、等寬數字與骨架屏、首頁連結與搜尋防錯字，Vite build過"
+    },
+    {
+      "time": "20:53",
+      "createdAt": "2026-11-21T20:53:27+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-025",
+      "action": "commit",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "feat/ux-portal-share (b62770d) 已完工：狀態三重編碼＋重測、長文浮動目錄與回上一處、卡片防壓字，6主題對比與16項E2E全過"
+    },
+    {
+      "time": "20:53",
+      "createdAt": "2026-11-21T20:53:16+08:00",
+      "agentId": "kb-agent",
+      "taskId": "T-024",
+      "action": "commit",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "feat/ux-kb (bbb56b0) 已完工：寬螢幕置中、回入口連結、專利選單、卡片直通與歷史對話串，build與4項E2E全過，待工頭統一整併上線"
+    },
+    {
+      "time": "20:53",
+      "createdAt": "2026-11-21T20:53:16+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-023",
+      "action": "commit",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "feat/ux-revival (d7115b4) 已完工：黏性工具列、精簡經文、上下週導覽、Hash修正與16項E2E全過，待工頭統一整併上線"
+    },
+    {
+      "time": "20:46",
+      "createdAt": "2026-11-21T20:46:53+08:00",
+      "agentId": "foreman",
+      "taskId": "T-028",
+      "action": "自動派工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "工頭自動巡檢已接單並派發 T-028「新增一個agent 實習生」給 工頭"
+    },
+    {
+      "time": "20:44",
+      "createdAt": "2026-11-21T20:44:33+08:00",
+      "agentId": "foreman",
+      "taskId": "T-028",
+      "action": "待派工",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-028「新增一個agent 實習生」（指派：工頭，狀態：待辦｜🚀 已加入工頭自動派工佇列）"
+    },
+    {
+      "time": "20:42",
+      "createdAt": "2026-11-21T20:42:14+08:00",
+      "agentId": "finlab-stock-agent",
+      "taskId": "T-027",
+      "action": "自動派工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "工頭自動巡檢已接單並派發 T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」給 個股分析"
+    },
+    {
+      "time": "20:42",
+      "createdAt": "2026-11-21T20:42:13+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-025",
+      "action": "自動派工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "工頭自動巡檢已接單並派發 T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」給 門面管家"
+    },
+    {
+      "time": "20:42",
+      "createdAt": "2026-11-21T20:42:11+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-026",
+      "action": "自動派工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "工頭自動巡檢已接單並派發 T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」給 決策掃描"
+    },
+    {
+      "time": "20:42",
+      "createdAt": "2026-11-21T20:42:10+08:00",
+      "agentId": "kb-agent",
+      "taskId": "T-024",
+      "action": "自動派工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "工頭自動巡檢已接單並派發 T-024「【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串」給 圖書館員"
+    },
+    {
+      "time": "20:42",
+      "createdAt": "2026-11-21T20:42:08+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-023",
+      "action": "自動派工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "工頭自動巡檢已接單並派發 T-023「【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正」給 晨興書記"
+    },
+    {
+      "time": "20:37",
+      "createdAt": "2026-11-21T20:37:44+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-023",
+      "action": "待派工",
+      "fromStatus": "todo",
+      "toStatus": "todo",
+      "message": "T-023「【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正」已標記為「🚀 等待工頭自動派工」"
+    },
+    {
+      "time": "20:37",
+      "createdAt": "2026-11-21T20:37:41+08:00",
+      "agentId": "kb-agent",
+      "taskId": "T-024",
+      "action": "待派工",
+      "fromStatus": "todo",
+      "toStatus": "todo",
+      "message": "T-024「【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串」已標記為「🚀 等待工頭自動派工」"
+    },
+    {
+      "time": "20:37",
+      "createdAt": "2026-11-21T20:37:39+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-025",
+      "action": "待派工",
+      "fromStatus": "todo",
+      "toStatus": "todo",
+      "message": "T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」已標記為「🚀 等待工頭自動派工」"
+    },
+    {
+      "time": "20:37",
+      "createdAt": "2026-11-21T20:37:36+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-026",
+      "action": "待派工",
+      "fromStatus": "todo",
+      "toStatus": "todo",
+      "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」已標記為「🚀 等待工頭自動派工」"
+    },
+    {
+      "time": "20:37",
+      "createdAt": "2026-11-21T20:37:31+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-026",
+      "action": "取消派工",
+      "fromStatus": "todo",
+      "toStatus": "todo",
+      "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」已取消自動派工排隊"
+    },
+    {
+      "time": "20:37",
+      "createdAt": "2026-11-21T20:37:30+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-026",
       "action": "更新",
-      "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "已收到儀表板核准，隨整合分支一併推送上線"
+      "fromStatus": "todo",
+      "toStatus": "todo",
+      "message": "已更新工作 T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」內容"
     },
     {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:53",
-      "agentId": "finlab-market-agent",
-      "taskId": "T-020",
-      "action": "核准執行",
-      "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "工頭已接收核准指令，開始執行 T-020「AI 選股、關聯圖與類股輪動 P0/P1 省額度與防污染改造」（隨 T-004 整合分支一併推送 master 與部署上線）"
+      "time": "20:37",
+      "createdAt": "2026-11-21T20:37:30+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-026",
+      "action": "待派工",
+      "fromStatus": "todo",
+      "toStatus": "todo",
+      "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」已標記為「🚀 等待工頭自動派工」"
     },
     {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:52",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-004",
-      "action": "核准執行",
-      "fromStatus": "in_progress",
-      "toStatus": "in_progress",
-      "message": "工頭已接收核准指令，開始執行 T-004「部署 FinLab 主站到正式站（ship.sh finlab）」（已收到儀表板核准，開始執行 pre-push E2E 推送 master 與 ship.sh finlab 部署）"
-    },
-    {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:47",
+      "time": "20:37",
+      "createdAt": "2026-11-21T20:37:23+08:00",
       "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
-      "action": "已核准",
-      "fromStatus": "blocked",
-      "toStatus": "in_progress",
-      "message": "使用者已於儀表板核准 T-007「個股與評分卡頁面改為先讀資料庫（md_* / od_*）」，已排入工頭自動執行佇列（核准備註：核准）"
+      "taskId": "T-027",
+      "action": "待派工",
+      "fromStatus": "todo",
+      "toStatus": "todo",
+      "message": "T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」已標記為「🚀 等待工頭自動派工」"
     },
     {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:22",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-004",
-      "action": "已核准",
-      "fromStatus": "blocked",
-      "toStatus": "in_progress",
-      "message": "使用者已於儀表板核准 T-004「部署 FinLab 主站到正式站（ship.sh finlab）」，已排入工頭自動執行佇列（核准備註：核准）"
+      "time": "20:12",
+      "createdAt": "2026-11-21T20:12:27+08:00",
+      "agentId": "finlab-stock-agent",
+      "taskId": "T-027",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」（指派：個股分析，狀態：待辦）"
     },
     {
-      "time": "07:36",
-      "createdAt": "2026-11-21T07:36:02",
-      "agentId": "finlab-market-agent",
-      "taskId": "T-020",
-      "action": "已核准",
-      "fromStatus": "blocked",
-      "toStatus": "in_progress",
-      "message": "使用者已於儀表板核准 T-020「AI 選股、關聯圖與類股輪動 P0/P1 省額度與防污染改造」，已排入工頭自動執行佇列（核准備註：核准）"
+      "time": "20:12",
+      "createdAt": "2026-11-21T20:12:26+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-026",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」（指派：決策掃描，狀態：待辦）"
     },
     {
-      "time": "07:13",
-      "createdAt": "2026-11-21T07:13:09",
+      "time": "20:12",
+      "createdAt": "2026-11-21T20:12:26+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-025",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」（指派：門面管家，狀態：待辦）"
+    },
+    {
+      "time": "20:12",
+      "createdAt": "2026-11-21T20:12:25+08:00",
+      "agentId": "kb-agent",
+      "taskId": "T-024",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-024「【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串」（指派：圖書館員，狀態：待辦）"
+    },
+    {
+      "time": "20:12",
+      "createdAt": "2026-11-21T20:12:24+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-023",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-023「【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正」（指派：晨興書記，狀態：待辦）"
+    },
+    {
+      "time": "19:23",
+      "createdAt": "2026-11-21T19:23:59+08:00",
       "agentId": "foreman",
       "taskId": null,
       "action": "成員狀態",
       "fromStatus": "working",
-      "toStatus": "blocked",
-      "message": "整合分支 feat/release-db-quota-risk (e3d74dc) 已通過後端 310 項 pytest 與本機 WSL Docker 全量 442/442 Playwright E2E，待您核准推上 origin/master 並執行 ship.sh finlab 正式上線！"
+      "toStatus": "idle",
+      "message": "工頭 狀態更新為「待機」：全數 21 項工作已結案，雲端儀表板即時待命中 🏮"
     },
     {
-      "time": "07:13",
-      "createdAt": "2026-11-21T07:13:09",
-      "agentId": "finlab-market-agent",
-      "taskId": "T-020",
-      "action": "待核准",
-      "fromStatus": "in_progress",
-      "toStatus": "blocked",
-      "message": "T-020「AI 選股、關聯圖與類股輪動 P0/P1 省額度與防污染改造」：進行中 → 卡關／待核准（整合分支 feat/release-db-quota-risk (e3d74dc) 已通過後端 310 項 pytest 與本機 WSL Docker 全量 442/442 Playwright E2E，待您核准推上 origin/master 並執行 ship.sh finlab 正式上線！）"
-    },
-    {
-      "time": "07:13",
-      "createdAt": "2026-11-21T07:13:09",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-019",
-      "action": "待核准",
-      "fromStatus": "in_progress",
-      "toStatus": "blocked",
-      "message": "T-019「修復風控 & 紀律 6 頁圖表黑底、隱形 CSS 變數、對比度與語意反轉」：進行中 → 卡關／待核准（整合分支 feat/release-db-quota-risk (e3d74dc) 已通過後端 310 項 pytest 與本機 WSL Docker 全量 442/442 Playwright E2E，待您核准推上 origin/master 並執行 ship.sh finlab 正式上線！）"
-    },
-    {
-      "time": "07:13",
-      "createdAt": "2026-11-21T07:13:09",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
-      "action": "更新",
-      "fromStatus": "blocked",
-      "toStatus": "blocked",
-      "message": "整合分支 feat/release-db-quota-risk (e3d74dc) 已通過後端 310 項 pytest 與本機 WSL Docker 全量 442/442 Playwright E2E，待您核准推上 origin/master 並執行 ship.sh finlab 正式上線！"
-    },
-    {
-      "time": "07:13",
-      "createdAt": "2026-11-21T07:13:09",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-004",
-      "action": "待核准",
-      "fromStatus": "todo",
-      "toStatus": "blocked",
-      "message": "T-004「部署 FinLab 主站到正式站（ship.sh finlab）」：待辦 → 卡關／待核准（整合分支 feat/release-db-quota-risk (e3d74dc) 已通過後端 310 項 pytest 與本機 WSL Docker 全量 442/442 Playwright E2E，待您核准推上 origin/master 並執行 ship.sh finlab 正式上線！）"
-    },
-    {
-      "time": "07:00",
-      "createdAt": "2026-11-21T07:00:29",
+      "time": "19:23",
+      "createdAt": "2026-11-21T19:23:58+08:00",
       "agentId": "foreman",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "working",
-      "message": "工頭 狀態更新為「作業中」：合併 T-007+T-019+T-020 跑統一 E2E"
-    },
-    {
-      "time": "07:00",
-      "createdAt": "2026-11-21T07:00:29",
-      "agentId": "finlab-market-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "done",
-      "message": "T-020 省額度與防污染改造完成並通過 310 項 pytest，開始合併 T-007+T-019+T-020 跑統一全套 E2E。"
-    },
-    {
-      "time": "06:54",
-      "createdAt": "2026-11-21T06:54:32",
-      "agentId": "finlab-risk-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "done",
-      "message": "T-019 修復 6 頁風控圖表與主題缺口並通過前端 build，待 T-020 完工後合併跑統一 E2E。"
-    },
-    {
-      "time": "06:50",
-      "createdAt": "2026-11-21T06:50:45",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
-      "action": "更新",
-      "fromStatus": "blocked",
-      "toStatus": "blocked",
-      "message": "已更新工作 T-007「個股與評分卡頁面改為先讀資料庫（md_* / od_*）」內容"
-    },
-    {
-      "time": "06:46",
-      "createdAt": "2026-11-21T06:46:45",
-      "agentId": "finlab-market-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "done",
-      "toStatus": "working",
-      "message": "關聯輪動 狀態更新為「作業中」：實作 AI 選股與關聯圖省額度改造 (T-020)"
-    },
-    {
-      "time": "06:46",
-      "createdAt": "2026-11-21T06:46:44",
-      "agentId": "finlab-market-agent",
-      "taskId": "T-020",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-020「AI 選股、關聯圖與類股輪動 P0/P1 省額度與防污染改造」（指派：關聯輪動，狀態：進行中）"
-    },
-    {
-      "time": "06:46",
-      "createdAt": "2026-11-21T06:46:43",
-      "agentId": "finlab-risk-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "done",
-      "toStatus": "working",
-      "message": "風控紀律 狀態更新為「作業中」：修復 6 頁圖表與主題缺口 (T-019)"
-    },
-    {
-      "time": "06:46",
-      "createdAt": "2026-11-21T06:46:42",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-019",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-019「修復風控 & 紀律 6 頁圖表黑底、隱形 CSS 變數、對比度與語意反轉」（指派：風控紀律，狀態：進行中）"
-    },
-    {
-      "time": "06:43",
-      "createdAt": "2026-11-21T06:43:49",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
-      "action": "待核准",
-      "fromStatus": "in_progress",
-      "toStatus": "blocked",
-      "message": "T-007「個股與評分卡頁面改為先讀資料庫（md_* / od_*）」：進行中 → 卡關／待核准（程式碼與單元測試已完成並 commit 於 feat/db-first-read (0357ed3)，298 passed (含新增 13 項 DB-first 測試)；待您指示是否立刻跑本機 WSL Docker 全套 E2E、推上 master 並連同 T-004 一起執行 ship.sh finlab 上線。）"
-    },
-    {
-      "time": "06:31",
-      "createdAt": "2026-11-21T06:31:55",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-014",
+      "taskId": "T-022",
       "action": "完工",
       "fromStatus": "in_progress",
       "toStatus": "done",
-      "message": "T-014「風控 & 紀律大類 6 組色彩主題與圖表巡檢」：進行中 → 已完成（巡檢完成：7 頁中僅 PriceAlertView 通過，其餘 6 頁揪出高優先問題（LW-Charts 寫死 #0d1117 黑底、JournalView 未定義 CSS 變數致折線與長條隱形、PortfolioHeat 相關矩陣 6 主題對比全不及格、RiskMonitor/TradeDashboard 熔斷與熱圖色彩反轉，且 E2E 漏測 6 頁）。）"
-    },
-    {
-      "time": "06:31",
-      "createdAt": "2026-11-21T06:31:26",
-      "agentId": "finlab-market-agent",
-      "taskId": "T-013",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-013「盤點關聯圖與類股輪動快取策略」：進行中 → 已完成（盤點完成：揪出 AI 選股單次耗 151~301 次 FinMind（含 30~60 次無用市值）、關聯圖滑桿觸發重抓與 0 邊污染風險、類股輪動 watchlist 多耗 66% 額度，已產出 P0/P1/P2 共 7 項銜接 od_*/md_* 具體改造方案。）"
-    },
-    {
-      "time": "06:29",
-      "createdAt": "2026-11-21T06:29:59",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-012",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-012「事件研究台日曆定期重查（FOMC / CPI / 休市日）」：進行中 → 已完成（檢核完成：event_calendar.json (verified 2026-11-14) 涵蓋未來120天視窗無缺口（FOMC至2027-11、CPI至2027-03、NFP至2027-04、台股休市至2027-12-31），格式與夏令時差皆正確；建議下次重查日 2026-12-15。）"
-    },
-    {
-      "time": "06:26",
-      "createdAt": "2026-11-21T06:26:53",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-014",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-014「風控 & 紀律大類 6 組色彩主題與圖表巡檢」給 風控紀律（已派工給風控紀律官巡檢 6 組主題與圖表）"
-    },
-    {
-      "time": "06:26",
-      "createdAt": "2026-11-21T06:26:52",
-      "agentId": "finlab-market-agent",
-      "taskId": "T-013",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-013「盤點關聯圖與類股輪動快取策略」給 關聯輪動（已派工給關聯輪動策略師盤點快取與額度消耗）"
-    },
-    {
-      "time": "06:26",
-      "createdAt": "2026-11-21T06:26:51",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-012",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-012「事件研究台日曆定期重查（FOMC / CPI / 休市日）」給 決策掃描（已派工給決策掃描專員檢核事件日曆）"
-    },
-    {
-      "time": "06:26",
-      "createdAt": "2026-11-21T06:26:50",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-007「個股與評分卡頁面改為先讀資料庫（md_* / od_*）」給 個股分析（已開立 worktree feat/db-first-read 派工給個股分析師）"
-    },
-    {
-      "time": "06:25",
-      "createdAt": "2026-11-21T06:25:06",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-007",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-007「個股與評分卡頁面改為先讀資料庫（md_* / od_*）」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "06:24",
-      "createdAt": "2026-11-21T06:24:10",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-012",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-012「事件研究台日曆定期重查（FOMC / CPI / 休市日）」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "06:24",
-      "createdAt": "2026-11-21T06:24:05",
-      "agentId": "finlab-market-agent",
-      "taskId": "T-013",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-013「盤點關聯圖與類股輪動快取策略」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "06:23",
-      "createdAt": "2026-11-21T06:23:48",
-      "agentId": "finlab-risk-agent",
-      "taskId": "T-014",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-014「風控 & 紀律大類 6 組色彩主題與圖表巡檢」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "06:13",
-      "createdAt": "2026-11-21T06:13:43",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-004",
-      "action": "退回待辦",
-      "fromStatus": "in_progress",
-      "toStatus": "todo",
-      "message": "T-004「部署 FinLab 主站到正式站（ship.sh finlab）」：進行中 → 待辦"
+      "message": "T-022「把工作儀表版佈署到線上」：進行中 → 已完成（已部署至 https://dashboard.43-133-44-216.sslip.io/ 並於 Frank 入口頁加上卡片連結；PC MongoDB 全量資料（10 成員、21 任務含所有報告、97 筆日誌）已無縫遷移至雲端主機 finlab-mongo-1，並啟用管理金鑰寫入保護與雲端 CLI 連線。）"
     }
   ]
 };
