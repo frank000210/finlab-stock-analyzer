@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-28 22:07",
-    "revision": 248,
+    "updatedAt": "2026-11-28 23:29",
+    "revision": 254,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W49-50",
       "message": "2 項 PO 目標 ⇄ 2 項具體成果（S-2026W49-50）",
-      "at": "2026-11-28 22:07",
-      "revision": 248
+      "at": "2026-11-28 23:29",
+      "revision": 254
     }
   },
   "sprint": {
@@ -339,7 +339,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習，並補齊跨廠牌與雲端 MongoDB 全課 5 張架構圖。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-28 22:07"
+          "at": "2026-11-28 23:29"
         },
         {
           "id": "G-02",
@@ -347,7 +347,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-28 22:07"
+          "at": "2026-11-28 23:29"
         }
       ],
       "retro": {
@@ -355,7 +355,7 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "good-01",
             "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，並由本機 frank-pc 實機領單驗收 T-054。",
-            "at": "2026-11-28 22:07"
+            "at": "2026-11-28 23:29"
           }
         ],
         "improve": [],
@@ -363,7 +363,7 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "tryNext-01",
             "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
-            "at": "2026-11-28 22:07"
+            "at": "2026-11-28 23:29"
           }
         ]
       },
@@ -371,11 +371,11 @@ window.AGENT_DASHBOARD_DATA = {
         {
           "id": "INC-01",
           "goalId": "G-01",
-          "title": "Antigravity 零基礎教學、現有看板實戰與 5 張互動圖表上線",
-          "summary": "完成 /share/antigravity-guide/ 7 章新手課與 5 張 SVG 圖表（含雲端 MongoDB＋看板＋多廠牌 AI Client 領單回報總架構圖）。",
+          "title": "Antigravity 零基礎教學、60s 置頂短片與 Google Flow 架構圖上線",
+          "summary": "完成 /share/antigravity-guide/ 60s 手繪筆記置頂導覽短片、7 章新手課、Google Flow 人物與元件系統架構圖（附燈箱）及 4 張互動 SVG。",
           "deliverables": [
-            "零基礎對照圖、三欄工作台圖、工頭＋Worktree 圖與跨機交接狀態機圖",
-            "雲端 MongoDB × 儀表板 × Antigravity / Claude Code / Copilot 總架構圖",
+            "60 秒 Sketchnote 宣導短片（7.50MB MP4 + 封面 + 繁中 VTT）置頂於目錄前",
+            "Google Flow（Nano Banana 2.1）人物與元件系統架構 WebP ＋ 放大燈箱",
             "現有看板 4 步 Lab 與文末 /api/onboarding.md 詳解（21 項 E2E 全過）"
           ],
           "links": [
@@ -384,17 +384,23 @@ window.AGENT_DASHBOARD_DATA = {
               "url": "https://43-133-44-216.sslip.io/share/antigravity-guide/"
             },
             {
-              "label": "知識分享目錄",
-              "url": "https://43-133-44-216.sslip.io/share/"
+              "label": "60 秒宣導短片 (MP4)",
+              "url": "https://43-133-44-216.sslip.io/share/media/antigravity-guide-promo.mp4"
+            },
+            {
+              "label": "Google Flow 架構圖",
+              "url": "https://43-133-44-216.sslip.io/share/media/antigravity-system-arch.webp"
             }
           ],
           "taskIds": [
             "T-052",
             "T-053",
-            "T-054"
+            "T-054",
+            "T-055",
+            "T-056"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 22:07"
+          "at": "2026-11-28 23:29"
         },
         {
           "id": "INC-02",
@@ -421,13 +427,13 @@ window.AGENT_DASHBOARD_DATA = {
             "T-051"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 22:07"
+          "at": "2026-11-28 23:29"
         }
       ],
       "goalCount": 2,
       "achievedGoalCount": 2,
       "incrementCount": 2,
-      "updatedAt": "2026-11-28 22:07"
+      "updatedAt": "2026-11-28 23:29"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -748,7 +754,7 @@ window.AGENT_DASHBOARD_DATA = {
       "hasToken": false,
       "tokenHint": "",
       "deviceCount": 1,
-      "onlineDeviceCount": 1,
+      "onlineDeviceCount": 0,
       "createdAt": "2026-11-28 17:09",
       "updatedAt": "2026-11-28 17:09"
     }
@@ -765,7 +771,7 @@ window.AGENT_DASHBOARD_DATA = {
       "lastSeenAt": "2026-11-28 22:01",
       "lastSeenIso": "2026-11-28T22:01:46+08:00",
       "createdAt": "2026-11-28 17:10",
-      "online": true
+      "online": false
     }
   ],
   "agents": [
@@ -807,7 +813,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "知識分享站",
       "zone": "portal",
       "status": "idle",
-      "statusText": "T-054 已補齊 5 張 SVG 架構圖並部署上線",
+      "statusText": "已完成 /share/antigravity-guide/ 60s 置頂短片與 Google Flow 人物架構圖上線",
       "siteLabel": "知識分享 /share/",
       "siteUrl": "https://43-133-44-216.sslip.io/share/",
       "paths": "deploy/portal/share/",
@@ -815,7 +821,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "尚未開立",
       "accentColor": "#2F855A",
       "spriteKey": "share",
-      "updatedAt": "2026-11-28 22:06"
+      "updatedAt": "2026-11-28 23:29"
     },
     {
       "id": "revival-agent",
@@ -947,6 +953,52 @@ window.AGENT_DASHBOARD_DATA = {
     }
   ],
   "tasks": [
+    {
+      "id": "T-056",
+      "title": "以 Google Flow 產製人物與元件示意版系統架構圖並取代第 5 章方塊圖",
+      "description": "透過 Google Flow 產生包含工程師人像、NB/PC、終端機金鑰、FastAPI 看板與雲端 MongoDB＋SSE 回流的架構示意圖，轉 WebP 並加上燈箱放大",
+      "agentId": "share-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "share",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "share",
+        "google-flow",
+        "diagram"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 23:14",
+      "updatedAt": "2026-11-28 23:29",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
+    {
+      "id": "T-055",
+      "title": "製作 /share/antigravity-guide/ 60 秒手繪筆記宣導短片並置頂上線",
+      "description": "使用 lemo-opuscar sketchnote 風格產製 60s 1080p MP4＋繁中紙條字幕與封面圖，壓縮 <=15MB 後置頂嵌入教學頁",
+      "agentId": "share-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "share",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "share",
+        "video",
+        "lemo-opuscar"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 23:14",
+      "updatedAt": "2026-11-28 23:29",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
     {
       "id": "T-054",
       "title": "Antigravity 零基礎實戰課程加架構圖",
@@ -2030,6 +2082,56 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "23:29",
+      "createdAt": "2026-11-28T23:29:36+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-056",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-056「以 Google Flow 產製人物與元件示意版系統架構圖並取代第 5 章方塊圖」：進行中 → 已完成（Google Flow (Nano Banana 2.1) 2K 人物與元件架構圖已轉 WebP (188KB) 取代第 5 章方塊圖並附燈箱放大，已驗證上線）"
+    },
+    {
+      "time": "23:29",
+      "createdAt": "2026-11-28T23:29:34+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-055",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-055「製作 /share/antigravity-guide/ 60 秒手繪筆記宣導短片並置頂上線」：進行中 → 已完成（60s Sketchnote 宣導短片 (7.50MB MP4 + Poster + 繁中 VTT) 已置頂上線並通過 Playwright 21/21 與線上 206 驗證）"
+    },
+    {
+      "time": "23:14",
+      "createdAt": "2026-11-28T23:14:56+08:00",
+      "agentId": "share-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "筆記助教 狀態更新為「作業中」：T-055 製作 60s 宣導短片 ＋ T-056 Google Flow 系統架構示意圖"
+    },
+    {
+      "time": "23:14",
+      "createdAt": "2026-11-28T23:14:55+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-056",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-056「以 Google Flow 產製人物與元件示意版系統架構圖並取代第 5 章方塊圖」（指派：筆記助教，狀態：進行中）"
+    },
+    {
+      "time": "23:14",
+      "createdAt": "2026-11-28T23:14:54+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-055",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-055「製作 /share/antigravity-guide/ 60 秒手繪筆記宣導短片並置頂上線」（指派：筆記助教，狀態：進行中）"
+    },
+    {
       "time": "22:06",
       "createdAt": "2026-11-28T22:06:59+08:00",
       "agentId": "share-agent",
@@ -2778,56 +2880,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": "idle",
       "toStatus": "idle",
       "message": "實習生 狀態更新為「待機」：🐶 汪！我是 Frank 的數位分身，獨立確保工作成果、彙整回報並提交每週工作報告"
-    },
-    {
-      "time": "23:16",
-      "createdAt": "2026-11-21T23:16:50+08:00",
-      "agentId": "intern-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "idle",
-      "message": "已上傳 2026-W47 每週總結報告至 T-029"
-    },
-    {
-      "time": "23:16",
-      "createdAt": "2026-11-21T23:16:50+08:00",
-      "agentId": "intern-agent",
-      "taskId": "T-029",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "done",
-      "message": "新增工作 T-029「【實習生週報】2026-W47 團隊每週工作總結與學習報告」（指派：實習生，狀態：已完成）"
-    },
-    {
-      "time": "23:16",
-      "createdAt": "2026-11-21T23:16:45+08:00",
-      "agentId": "foreman",
-      "taskId": "T-028",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-028「新增一個agent 實習生」：進行中 → 已完成（實習生 intern-agent 全套建置完成並正式上線（插件、3D 釣水球攤位、雲端自動登錄與每週日自動週報排程））"
-    },
-    {
-      "time": "23:16",
-      "createdAt": "2026-11-21T23:16:44+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-027",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」：進行中 → 已完成（FinLab 個股橫向切換條、無重掛主題重繪、等寬金融數字與首頁動線優化已上線）"
-    },
-    {
-      "time": "23:16",
-      "createdAt": "2026-11-21T23:16:42+08:00",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-026",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」：進行中 → 已完成（FinLab 統一頂欄、側邊欄釘選手風琴、警示色解耦與決策／風控首屏分頁化已上線）"
     }
   ]
 };
