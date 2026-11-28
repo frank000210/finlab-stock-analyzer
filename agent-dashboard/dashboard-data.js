@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-28 17:10",
-    "revision": 233,
+    "updatedAt": "2026-11-28 20:53",
+    "revision": 239,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W49-50",
       "message": "2 項 PO 目標 ⇄ 2 項具體成果（S-2026W49-50）",
-      "at": "2026-11-28 17:10",
-      "revision": 233
+      "at": "2026-11-28 20:53",
+      "revision": 239
     }
   },
   "sprint": {
@@ -331,15 +331,15 @@ window.AGENT_DASHBOARD_DATA = {
       "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
       "lengthDays": 14,
       "daysLeft": 16,
-      "goal": "上線 Antigravity 實戰教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
+      "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
       "goals": [
         {
           "id": "G-01",
-          "title": "新增 Antigravity 安裝、基礎操作與多代理儀表板教學頁",
-          "poRequest": "涵蓋安裝 SOP、基本用法，以及工頭＋子代理搭配工作儀表板實戰。",
+          "title": "新增 Antigravity 零基礎入門、現有看板實戰與入列指南教學頁",
+          "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習並詳解入列指南 Markdown。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-28 17:10"
+          "at": "2026-11-28 20:53"
         },
         {
           "id": "G-02",
@@ -347,7 +347,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-28 17:10"
+          "at": "2026-11-28 20:53"
         }
       ],
       "retro": {
@@ -355,7 +355,7 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "good-01",
             "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，有效避免多機互撞。",
-            "at": "2026-11-28 17:10"
+            "at": "2026-11-28 20:53"
           }
         ],
         "improve": [],
@@ -363,7 +363,7 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "tryNext-01",
             "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
-            "at": "2026-11-28 17:10"
+            "at": "2026-11-28 20:53"
           }
         ]
       },
@@ -371,16 +371,16 @@ window.AGENT_DASHBOARD_DATA = {
         {
           "id": "INC-01",
           "goalId": "G-01",
-          "title": "Antigravity 安裝與多代理工作儀表板教學頁上線",
-          "summary": "上線護眼筆記版 /share/antigravity-guide/，串通安裝 SOP、多代理架構圖與多人儀表板實戰。",
+          "title": "Antigravity 零基礎教學、現有看板實戰與入列指南專章上線",
+          "summary": "改版 /share/antigravity-guide/ 為 7 章新手課，拿現有儀表板練 4 步接力並詳解 /api/onboarding.md。",
           "deliverables": [
-            "安裝 SOP：涵蓋桌面端 App 2.0、IDE、CLI 與權限設定",
-            "工頭加子代理範本＋雙 SVG 資料流與一鍵複製提示詞",
-            "上架至 /share/ 與 /portfolio/ 且通過 23 項響應式測試"
+            "零基礎 4 大觀念（Project / Plan / Artifacts / Browser）＋ 5 分鐘番茄鐘熱身",
+            "改以現有 /sprint、/、/spline 當練習場，含 4 步 Lab 與雙 SVG 圖解",
+            "文末專章完整說明入列指南 Markdown 與網址個人化參數"
           ],
           "links": [
             {
-              "label": "Antigravity 實戰教學",
+              "label": "Antigravity 零基礎課程",
               "url": "https://43-133-44-216.sslip.io/share/antigravity-guide/"
             },
             {
@@ -389,10 +389,11 @@ window.AGENT_DASHBOARD_DATA = {
             }
           ],
           "taskIds": [
-            "T-052"
+            "T-052",
+            "T-053"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 17:10"
+          "at": "2026-11-28 20:53"
         },
         {
           "id": "INC-02",
@@ -419,13 +420,13 @@ window.AGENT_DASHBOARD_DATA = {
             "T-051"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 17:10"
+          "at": "2026-11-28 20:53"
         }
       ],
       "goalCount": 2,
       "achievedGoalCount": 2,
       "incrementCount": 2,
-      "updatedAt": "2026-11-28 17:10"
+      "updatedAt": "2026-11-28 20:53"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -746,7 +747,7 @@ window.AGENT_DASHBOARD_DATA = {
       "hasToken": false,
       "tokenHint": "",
       "deviceCount": 1,
-      "onlineDeviceCount": 1,
+      "onlineDeviceCount": 0,
       "createdAt": "2026-11-28 17:09",
       "updatedAt": "2026-11-28 17:09"
     }
@@ -763,7 +764,7 @@ window.AGENT_DASHBOARD_DATA = {
       "lastSeenAt": "2026-11-28 17:10",
       "lastSeenIso": "2026-11-28T17:10:45+08:00",
       "createdAt": "2026-11-28 17:10",
-      "online": true
+      "online": false
     }
   ],
   "agents": [
@@ -805,7 +806,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "知識分享站",
       "zone": "portal",
       "status": "idle",
-      "statusText": "T-052 已上線 /share/antigravity-guide/ 教學頁",
+      "statusText": "已完成零基礎課程、現有看板實戰與 /api/onboarding.md 說明",
       "siteLabel": "知識分享 /share/",
       "siteUrl": "https://43-133-44-216.sslip.io/share/",
       "paths": "deploy/portal/share/",
@@ -813,7 +814,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "尚未開立",
       "accentColor": "#2F855A",
       "spriteKey": "share",
-      "updatedAt": "2026-11-28 17:10"
+      "updatedAt": "2026-11-28 20:53"
     },
     {
       "id": "revival-agent",
@@ -946,6 +947,29 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "tasks": [
     {
+      "id": "T-053",
+      "title": "升級 /share/antigravity-guide/ 零基礎課程、現有看板實戰練習與入列指南說明",
+      "description": "補足零基礎新手觀念與 5 分鐘熱身練習，改用現有雲端儀表板設計 4 步實戰 Lab，並於文末詳解 /api/onboarding.md。",
+      "agentId": "share-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "share",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "share",
+        "antigravity",
+        "guide"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 20:49",
+      "updatedAt": "2026-11-28 20:53",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
+    {
       "id": "T-052",
       "title": "新增 /share/antigravity-guide/ 安裝、基礎與多代理實戰教學頁",
       "description": "撰寫安裝 SOP、基本使用、工頭＋子代理實戰與儀表板打造指南，並掛載於 /share/ 與 /portfolio/。",
@@ -961,7 +985,7 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "dispatch": "manual",
       "createdAt": "2026-11-28 16:56",
-      "updatedAt": "2026-11-28 17:10",
+      "updatedAt": "2026-11-28 20:50",
       "sprintId": "S-2026W49-50",
       "completedByMember": "frank",
       "leaseExpiresAt": null,
@@ -1981,6 +2005,56 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "20:53",
+      "createdAt": "2026-11-28T20:53:32+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-053",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-053「升級 /share/antigravity-guide/ 零基礎課程、現有看板實戰練習與入列指南說明」：進行中 → 已完成（升級 /share/antigravity-guide/ 並部署上線）"
+    },
+    {
+      "time": "20:50",
+      "createdAt": "2026-11-28T20:50:06+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-052",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-052「新增 /share/antigravity-guide/ 安裝、基礎與多代理實戰教學頁」：進行中 → 已完成"
+    },
+    {
+      "time": "20:50",
+      "createdAt": "2026-11-28T20:50:00+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-052",
+      "action": "開工",
+      "fromStatus": "done",
+      "toStatus": "in_progress",
+      "message": "T-052「新增 /share/antigravity-guide/ 安裝、基礎與多代理實戰教學頁」：已完成 → 進行中"
+    },
+    {
+      "time": "20:49",
+      "createdAt": "2026-11-28T20:49:13+08:00",
+      "agentId": "share-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "筆記助教 狀態更新為「作業中」：T-053 改版 /share/antigravity-guide/ 零基礎教學與實戰練習"
+    },
+    {
+      "time": "20:49",
+      "createdAt": "2026-11-28T20:49:12+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-053",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-053「升級 /share/antigravity-guide/ 零基礎課程、現有看板實戰練習與入列指南說明」（指派：筆記助教，狀態：進行中）"
+    },
+    {
       "time": "17:10",
       "createdAt": "2026-11-28T17:10:45+08:00",
       "agentId": "foreman",
@@ -2729,56 +2803,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": null,
       "toStatus": null,
       "message": "feat/ux-kb (bbb56b0) 已完工：寬螢幕置中、回入口連結、專利選單、卡片直通與歷史對話串，build與4項E2E全過，待工頭統一整併上線"
-    },
-    {
-      "time": "20:53",
-      "createdAt": "2026-11-21T20:53:16+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-023",
-      "action": "commit",
-      "fromStatus": null,
-      "toStatus": null,
-      "message": "feat/ux-revival (d7115b4) 已完工：黏性工具列、精簡經文、上下週導覽、Hash修正與16項E2E全過，待工頭統一整併上線"
-    },
-    {
-      "time": "20:46",
-      "createdAt": "2026-11-21T20:46:53+08:00",
-      "agentId": "foreman",
-      "taskId": "T-028",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-028「新增一個agent 實習生」給 工頭"
-    },
-    {
-      "time": "20:44",
-      "createdAt": "2026-11-21T20:44:33+08:00",
-      "agentId": "foreman",
-      "taskId": "T-028",
-      "action": "待派工",
-      "fromStatus": null,
-      "toStatus": "todo",
-      "message": "新增工作 T-028「新增一個agent 實習生」（指派：工頭，狀態：待辦｜🚀 已加入工頭自動派工佇列）"
-    },
-    {
-      "time": "20:42",
-      "createdAt": "2026-11-21T20:42:14+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-027",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」給 個股分析"
-    },
-    {
-      "time": "20:42",
-      "createdAt": "2026-11-21T20:42:13+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-025",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」給 門面管家"
     }
   ]
 };
