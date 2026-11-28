@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-28 12:59",
-    "revision": 220,
+    "updatedAt": "2026-11-28 17:10",
+    "revision": 233,
     "lastEvent": {
       "kind": "sprint_synced",
-      "title": "🚀 同步雙週 Sprint S-2026W47-48",
-      "message": "6 項 PO 目標 ⇄ 6 項具體成果（S-2026W47-48）",
-      "at": "2026-11-28 12:59",
-      "revision": 220
+      "title": "🚀 同步雙週 Sprint S-2026W49-50",
+      "message": "2 項 PO 目標 ⇄ 2 項具體成果（S-2026W49-50）",
+      "at": "2026-11-28 17:10",
+      "revision": 233
     }
   },
   "sprint": {
@@ -325,6 +325,109 @@ window.AGENT_DASHBOARD_DATA = {
   },
   "sprints": [
     {
+      "sprintId": "S-2026W49-50",
+      "startDate": "2026-11-30",
+      "endDate": "2026-12-13",
+      "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
+      "lengthDays": 14,
+      "daysLeft": 16,
+      "goal": "上線 Antigravity 實戰教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
+      "goals": [
+        {
+          "id": "G-01",
+          "title": "新增 Antigravity 安裝、基礎操作與多代理儀表板教學頁",
+          "poRequest": "涵蓋安裝 SOP、基本用法，以及工頭＋子代理搭配工作儀表板實戰。",
+          "status": "achieved",
+          "dateLabel": "11/28",
+          "at": "2026-11-28 17:10"
+        },
+        {
+          "id": "G-02",
+          "title": "升級 /sprint 為多人多裝置協作版並提供統一入列指引",
+          "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
+          "status": "achieved",
+          "dateLabel": "11/28",
+          "at": "2026-11-28 17:10"
+        }
+      ],
+      "retro": {
+        "good": [
+          {
+            "id": "good-01",
+            "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，有效避免多機互撞。",
+            "at": "2026-11-28 17:10"
+          }
+        ],
+        "improve": [],
+        "tryNext": [
+          {
+            "id": "tryNext-01",
+            "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
+            "at": "2026-11-28 17:10"
+          }
+        ]
+      },
+      "increments": [
+        {
+          "id": "INC-01",
+          "goalId": "G-01",
+          "title": "Antigravity 安裝與多代理工作儀表板教學頁上線",
+          "summary": "上線護眼筆記版 /share/antigravity-guide/，串通安裝 SOP、多代理架構圖與多人儀表板實戰。",
+          "deliverables": [
+            "安裝 SOP：涵蓋桌面端 App 2.0、IDE、CLI 與權限設定",
+            "工頭加子代理範本＋雙 SVG 資料流與一鍵複製提示詞",
+            "上架至 /share/ 與 /portfolio/ 且通過 23 項響應式測試"
+          ],
+          "links": [
+            {
+              "label": "Antigravity 實戰教學",
+              "url": "https://43-133-44-216.sslip.io/share/antigravity-guide/"
+            },
+            {
+              "label": "知識分享目錄",
+              "url": "https://43-133-44-216.sslip.io/share/"
+            }
+          ],
+          "taskIds": [
+            "T-052"
+          ],
+          "dateLabel": "11/28",
+          "at": "2026-11-28 17:10"
+        },
+        {
+          "id": "INC-02",
+          "goalId": "G-02",
+          "title": "/sprint 多人多裝置協作版與跨工具入列指南上線",
+          "summary": "支援本人 PC／NB 跨機接手與同事獨立金鑰領單，並提供三套 AI 工具統一入列指引。",
+          "deliverables": [
+            "MongoDB 成員個人金鑰雜湊認證、原子鎖單與 30 分鐘租約",
+            "PC／NB 跨機 takeover 接手、release 交接與零相依 CLI",
+            "統一入列指南含 Antigravity、Claude Code 與 Copilot 範本"
+          ],
+          "links": [
+            {
+              "label": "Sprint 協作駕駛艙",
+              "url": "https://dashboard.43-133-44-216.sslip.io/sprint"
+            },
+            {
+              "label": "入列指南 Markdown",
+              "url": "https://dashboard.43-133-44-216.sslip.io/api/onboarding.md"
+            }
+          ],
+          "taskIds": [
+            "T-050",
+            "T-051"
+          ],
+          "dateLabel": "11/28",
+          "at": "2026-11-28 17:10"
+        }
+      ],
+      "goalCount": 2,
+      "achievedGoalCount": 2,
+      "incrementCount": 2,
+      "updatedAt": "2026-11-28 17:10"
+    },
+    {
       "sprintId": "S-2026W47-48",
       "startDate": "2026-11-16",
       "endDate": "2026-11-29",
@@ -633,6 +736,36 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-28 12:59"
     }
   ],
+  "members": [
+    {
+      "id": "frank",
+      "name": "Frank",
+      "role": "PO / 工頭",
+      "color": "#0EA5E9",
+      "active": true,
+      "hasToken": false,
+      "tokenHint": "",
+      "deviceCount": 1,
+      "onlineDeviceCount": 1,
+      "createdAt": "2026-11-28 17:09",
+      "updatedAt": "2026-11-28 17:09"
+    }
+  ],
+  "devices": [
+    {
+      "id": "frank-pc",
+      "memberId": "frank",
+      "label": "Frank PC",
+      "clientType": "antigravity",
+      "osName": "Windows 11",
+      "hostname": "FRANK6F",
+      "workspace": "C:\\Users\\frank\\AppData\\Local\\Programs\\antigravity",
+      "lastSeenAt": "2026-11-28 17:10",
+      "lastSeenIso": "2026-11-28T17:10:45+08:00",
+      "createdAt": "2026-11-28 17:10",
+      "online": true
+    }
+  ],
   "agents": [
     {
       "id": "foreman",
@@ -672,7 +805,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "知識分享站",
       "zone": "portal",
       "status": "idle",
-      "statusText": "完成《用 Antigravity 製作晨興聖言》零基礎教學 (/share/morning-revival-guide/) 與目錄更新",
+      "statusText": "T-052 已上線 /share/antigravity-guide/ 教學頁",
       "siteLabel": "知識分享 /share/",
       "siteUrl": "https://43-133-44-216.sslip.io/share/",
       "paths": "deploy/portal/share/",
@@ -680,7 +813,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "尚未開立",
       "accentColor": "#2F855A",
       "spriteKey": "share",
-      "updatedAt": "2026-11-23 08:31"
+      "updatedAt": "2026-11-28 17:10"
     },
     {
       "id": "revival-agent",
@@ -784,7 +917,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "FinLab・其他 & 資料倉",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "已套用一句式精簡風格與 50+ 護眼字體",
+      "statusText": "已完成 T-050／T-051 多人多裝置看板升級",
       "siteLabel": "FinLab 其他 / od_* / md_*",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/admin",
       "paths": "Learn/BuildGuide/Admin/Settings/od_*/md_*",
@@ -792,7 +925,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "feat-google-ai-pro",
       "accentColor": "#0EA5E9",
       "spriteKey": "platform",
-      "updatedAt": "2026-11-28 12:59"
+      "updatedAt": "2026-11-28 17:10"
     },
     {
       "id": "intern-agent",
@@ -813,6 +946,71 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "tasks": [
     {
+      "id": "T-052",
+      "title": "新增 /share/antigravity-guide/ 安裝、基礎與多代理實戰教學頁",
+      "description": "撰寫安裝 SOP、基本使用、工頭＋子代理實戰與儀表板打造指南，並掛載於 /share/ 與 /portfolio/。",
+      "agentId": "share-agent",
+      "status": "done",
+      "priority": "P0",
+      "site": "share",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "share",
+        "antigravity",
+        "guide"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 16:56",
+      "updatedAt": "2026-11-28 17:10",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false,
+      "assigneeId": "frank"
+    },
+    {
+      "id": "T-051",
+      "title": "升級 /sprint 多人裝置管理介面與跨工具統一入列指南 MD",
+      "description": "於 /sprint 加入成員篩選、在線裝置列、金鑰發放彈窗、入列指引下載與 SCRUM-TEAM-ONBOARDING.md。",
+      "agentId": "finlab-platform-agent",
+      "status": "done",
+      "priority": "P0",
+      "site": "dashboard",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "sprint",
+        "ux",
+        "onboarding"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 16:56",
+      "updatedAt": "2026-11-28 17:05",
+      "sprintId": "S-2026W49-50",
+      "hasReport": false,
+      "assigneeId": "frank"
+    },
+    {
+      "id": "T-050",
+      "title": "實作多人多裝置成員金鑰、原子鎖單與跨機接手 API 及零相依 CLI",
+      "description": "新增 members 與 devices 集合、個人金鑰雜湊認證、原子領單租約、跨機 takeover／release 與 dashboard_client.py。",
+      "agentId": "finlab-platform-agent",
+      "status": "done",
+      "priority": "P0",
+      "site": "dashboard",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "multi-user",
+        "multi-device",
+        "sprint"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 16:56",
+      "updatedAt": "2026-11-28 17:01",
+      "sprintId": "S-2026W49-50",
+      "hasReport": false,
+      "assigneeId": "frank"
+    },
+    {
       "id": "T-049",
       "title": "套用 write_as_me 一句式精簡風格與 50+ 護眼閱讀改版",
       "description": "建立永久一句式風格規則、放大 /sprint 護眼字體與對比，並精簡全部目標與成果文案。",
@@ -830,7 +1028,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-28 12:53",
       "updatedAt": "2026-11-28 12:59",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-048",
@@ -850,7 +1049,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-28 12:44",
       "updatedAt": "2026-11-28 12:49",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-047",
@@ -870,7 +1070,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-28 12:40",
       "updatedAt": "2026-11-28 12:40",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-046",
@@ -887,7 +1088,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-28 06:34",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-28 06:34",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-045",
@@ -904,7 +1106,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-27 23:08",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-27 23:08",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-044",
@@ -921,7 +1124,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-27 22:34",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-27 22:34",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-043",
@@ -938,7 +1142,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-27 22:34",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-27 22:34",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-042",
@@ -955,7 +1160,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-27 21:22",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-27 21:22",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-039",
@@ -972,7 +1178,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-27 21:22",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-27 21:22",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-041",
@@ -989,7 +1196,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-26 20:18",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-26 20:18",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-040",
@@ -1006,7 +1214,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-26 20:17",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-26 20:17",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-038",
@@ -1026,7 +1235,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-26 19:19",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-26 19:19",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-037",
@@ -1048,7 +1258,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-26 00:02",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-26 00:02",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-036",
@@ -1069,7 +1280,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-25 23:12",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-25 23:12",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-035",
@@ -1085,7 +1297,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-24 08:04",
       "updatedAt": "2026-11-24 23:22",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-034",
@@ -1101,7 +1314,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-23 23:15",
       "updatedAt": "2026-11-23 23:27",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-033",
@@ -1117,7 +1331,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-23 08:23",
       "updatedAt": "2026-11-23 08:31",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-032",
@@ -1133,7 +1348,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-23 08:19",
       "updatedAt": "2026-11-23 08:31",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-031",
@@ -1149,7 +1365,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-22 22:34",
       "updatedAt": "2026-11-23 00:02",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-030",
@@ -1165,7 +1382,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-22 14:27",
       "updatedAt": "2026-11-22 15:31",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-029",
@@ -1185,7 +1403,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 23:16",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 23:16",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-028",
@@ -1202,7 +1421,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 23:16",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 23:16",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-027",
@@ -1222,7 +1442,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 23:16",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 23:16",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-026",
@@ -1242,7 +1463,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 23:16",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 23:16",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-025",
@@ -1262,7 +1484,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 23:16",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 23:16",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-024",
@@ -1282,7 +1505,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 23:16",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 23:16",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-023",
@@ -1302,7 +1526,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 23:16",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 23:16",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-022",
@@ -1319,7 +1544,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 19:23",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 19:23",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-021",
@@ -1336,7 +1562,8 @@ window.AGENT_DASHBOARD_DATA = {
       "updatedAt": "2026-11-21 18:39",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 18:39",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-005",
@@ -1359,7 +1586,8 @@ window.AGENT_DASHBOARD_DATA = {
       "approval": "executing",
       "approvalNote": "",
       "approvedAt": "2026-11-21 18:27",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-006",
@@ -1379,7 +1607,8 @@ window.AGENT_DASHBOARD_DATA = {
       "dispatch": "manual",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 15:48",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-009",
@@ -1402,7 +1631,8 @@ window.AGENT_DASHBOARD_DATA = {
       "approval": "executing",
       "approvalNote": "",
       "approvedAt": "2026-11-21 13:20",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-010",
@@ -1425,7 +1655,8 @@ window.AGENT_DASHBOARD_DATA = {
       "approval": "executing",
       "approvalNote": "",
       "approvedAt": "2026-11-21 13:20",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-008",
@@ -1445,7 +1676,8 @@ window.AGENT_DASHBOARD_DATA = {
       "dispatch": "manual",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 08:26",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-020",
@@ -1469,7 +1701,8 @@ window.AGENT_DASHBOARD_DATA = {
       "approval": "executing",
       "approvalNote": "核准",
       "approvedAt": "2026-11-21 07:36",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-019",
@@ -1493,7 +1726,8 @@ window.AGENT_DASHBOARD_DATA = {
       "approval": "executing",
       "approvalNote": "核准",
       "approvedAt": "2026-11-21 07:36",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-004",
@@ -1516,7 +1750,8 @@ window.AGENT_DASHBOARD_DATA = {
       "approvedAt": "2026-11-21 07:36",
       "dispatch": "manual",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-007",
@@ -1539,7 +1774,8 @@ window.AGENT_DASHBOARD_DATA = {
       "approval": "executing",
       "approvalNote": "核准",
       "approvedAt": "2026-11-21 07:36",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-013",
@@ -1559,7 +1795,8 @@ window.AGENT_DASHBOARD_DATA = {
       "dispatch": "manual",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 06:45",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-014",
@@ -1579,7 +1816,8 @@ window.AGENT_DASHBOARD_DATA = {
       "dispatch": "manual",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 06:45",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-012",
@@ -1599,7 +1837,8 @@ window.AGENT_DASHBOARD_DATA = {
       "dispatch": "manual",
       "hasReport": true,
       "reportUpdatedAt": "2026-11-21 06:45",
-      "sprintId": "S-2026W47-48"
+      "sprintId": "S-2026W47-48",
+      "assigneeId": "frank"
     },
     {
       "id": "T-018",
@@ -1619,7 +1858,8 @@ window.AGENT_DASHBOARD_DATA = {
       "createdAt": "2026-11-21 06:00",
       "updatedAt": "2026-11-21 06:00",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-016",
@@ -1638,7 +1878,8 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "createdAt": "2026-11-20 06:54",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-017",
@@ -1657,7 +1898,8 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "createdAt": "2026-11-20 06:54",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-015",
@@ -1676,7 +1918,8 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "createdAt": "2026-11-20 06:54",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-003",
@@ -1694,7 +1937,8 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "createdAt": "2026-11-19 22:56",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-002",
@@ -1712,7 +1956,8 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "createdAt": "2026-11-19 22:55",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     },
     {
       "id": "T-001",
@@ -1730,10 +1975,121 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "createdAt": "2026-11-19 22:52",
       "sprintId": "S-2026W47-48",
-      "hasReport": false
+      "hasReport": false,
+      "assigneeId": "frank"
     }
   ],
   "activityLog": [
+    {
+      "time": "17:10",
+      "createdAt": "2026-11-28T17:10:45+08:00",
+      "agentId": "foreman",
+      "taskId": null,
+      "action": "裝置報到",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "💻 Frank 裝置「Frank PC」（frank-pc · antigravity）上線"
+    },
+    {
+      "time": "17:10",
+      "createdAt": "2026-11-28T17:10:44+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "idle",
+      "message": "平台總管 狀態更新為「待機」：已完成 T-050／T-051 多人多裝置看板升級"
+    },
+    {
+      "time": "17:10",
+      "createdAt": "2026-11-28T17:10:43+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-052",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-052「新增 /share/antigravity-guide/ 安裝、基礎與多代理實戰教學頁」：進行中 → 已完成（完成 Antigravity 安裝、基礎用法與多代理儀表板教學頁並掛上雙入口）"
+    },
+    {
+      "time": "17:05",
+      "createdAt": "2026-11-28T17:05:11+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-052",
+      "action": "開工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "T-052「新增 /share/antigravity-guide/ 安裝、基礎與多代理實戰教學頁」：待辦 → 進行中（開始撰寫 Antigravity 安裝 SOP、基本使用與多代理儀表板教學頁）"
+    },
+    {
+      "time": "17:05",
+      "createdAt": "2026-11-28T17:05:10+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-051",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-051「升級 /sprint 多人裝置管理介面與跨工具統一入列指南 MD」：進行中 → 已完成（完成多人裝置列、成員金鑰彈窗、入列指南預覽下載與 Playwright 驗證）"
+    },
+    {
+      "time": "17:01",
+      "createdAt": "2026-11-28T17:01:40+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-051",
+      "action": "開工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "T-051「升級 /sprint 多人裝置管理介面與跨工具統一入列指南 MD」：待辦 → 進行中（開始升級 /sprint 前端與統一入列指南 MD）"
+    },
+    {
+      "time": "17:01",
+      "createdAt": "2026-11-28T17:01:40+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-050",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-050「實作多人多裝置成員金鑰、原子鎖單與跨機接手 API 及零相依 CLI」：進行中 → 已完成（完成 members/devices 集合、原子鎖單、takeover/release API 與 dashboard_client.py（TestClient 全過））"
+    },
+    {
+      "time": "16:56",
+      "createdAt": "2026-11-28T16:56:46+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "平台總管 狀態更新為「作業中」：T-050 多人多裝置成員認證與鎖單後端實作"
+    },
+    {
+      "time": "16:56",
+      "createdAt": "2026-11-28T16:56:45+08:00",
+      "agentId": "share-agent",
+      "taskId": "T-052",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-052「新增 /share/antigravity-guide/ 安裝、基礎與多代理實戰教學頁」（指派：筆記助教，狀態：待辦）"
+    },
+    {
+      "time": "16:56",
+      "createdAt": "2026-11-28T16:56:44+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-051",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-051「升級 /sprint 多人裝置管理介面與跨工具統一入列指南 MD」（指派：平台總管，狀態：待辦）"
+    },
+    {
+      "time": "16:56",
+      "createdAt": "2026-11-28T16:56:43+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-050",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-050「實作多人多裝置成員金鑰、原子鎖單與跨機接手 API 及零相依 CLI」（指派：平台總管，狀態：進行中）"
+    },
     {
       "time": "12:59",
       "createdAt": "2026-11-28T12:59:09+08:00",
@@ -2423,116 +2779,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": "todo",
       "toStatus": "in_progress",
       "message": "工頭自動巡檢已接單並派發 T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」給 門面管家"
-    },
-    {
-      "time": "20:42",
-      "createdAt": "2026-11-21T20:42:11+08:00",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-026",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」給 決策掃描"
-    },
-    {
-      "time": "20:42",
-      "createdAt": "2026-11-21T20:42:10+08:00",
-      "agentId": "kb-agent",
-      "taskId": "T-024",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-024「【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串」給 圖書館員"
-    },
-    {
-      "time": "20:42",
-      "createdAt": "2026-11-21T20:42:08+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-023",
-      "action": "自動派工",
-      "fromStatus": "todo",
-      "toStatus": "in_progress",
-      "message": "工頭自動巡檢已接單並派發 T-023「【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正」給 晨興書記"
-    },
-    {
-      "time": "20:37",
-      "createdAt": "2026-11-21T20:37:44+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-023",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-023「【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "20:37",
-      "createdAt": "2026-11-21T20:37:41+08:00",
-      "agentId": "kb-agent",
-      "taskId": "T-024",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-024「【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "20:37",
-      "createdAt": "2026-11-21T20:37:39+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-025",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "20:37",
-      "createdAt": "2026-11-21T20:37:36+08:00",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-026",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "20:37",
-      "createdAt": "2026-11-21T20:37:31+08:00",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-026",
-      "action": "取消派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」已取消自動派工排隊"
-    },
-    {
-      "time": "20:37",
-      "createdAt": "2026-11-21T20:37:30+08:00",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-026",
-      "action": "更新",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "已更新工作 T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」內容"
-    },
-    {
-      "time": "20:37",
-      "createdAt": "2026-11-21T20:37:30+08:00",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-026",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "20:37",
-      "createdAt": "2026-11-21T20:37:23+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-027",
-      "action": "待派工",
-      "fromStatus": "todo",
-      "toStatus": "todo",
-      "message": "T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」已標記為「🚀 等待工頭自動派工」"
     }
   ]
 };
