@@ -458,7 +458,7 @@
     if (!el) return;
 
     if (!backlog.length) {
-      el.innerHTML = '<div class="sp-task-item" style="cursor:default"><span>Backlog 目前淨空 ✨ 點上方「＋ 新增 Backlog」隨時記錄後續規劃。</span></div>';
+      el.innerHTML = '<div class="sp-task-item" style="cursor:default"><span>目前無待辦 Backlog，需要時點右上角新增。</span></div>';
       return;
     }
 
@@ -511,7 +511,7 @@
 
     if (!visibleIncs.length) {
       var emptyMsg = state.selectedGoalFilter
-        ? '此 PO 目標尚無綁定成果，可點右上「＋彙整成果」補上具體交付。'
+        ? '此目標尚無成果，按右上「＋彙整成果」補登。'
         : '尚未建立與 PO 目標綁定的成果卡，點右上「＋彙整成果」將已完成工作歸納為交付價值。';
       el.innerHTML = '<div class="sp-inc-card"><span class="sp-card-sub">' + esc(emptyMsg) + '</span></div>';
       return;
@@ -700,7 +700,7 @@
       listHtml +
       '<form class="sp-form" id="form-goal">' +
       '<strong style="font-size:0.86rem;">' + (editing ? ('編輯目標 ' + editing.id) : '＋ 新增 PO 交辦目標') + '</strong>' +
-      '<label>目標標題（由 PO 規劃方向決定）<input id="g-title" type="text" required value="' + esc(editing ? editing.title : '') + '" placeholder="例如：雙週 Sprint 駕駛艙改版並彙整歷史成果"></label>' +
+      '<label>目標標題（PO 一句話定方向）<input id="g-title" type="text" required value="' + esc(editing ? editing.title : '') + '" placeholder="一句話寫清楚本期要達成的事"></label>' +
       '<label>PO 交辦背景 / 規劃指令<textarea id="g-po-req" rows="2" placeholder="記錄交辦時的關鍵規劃要求…">' + esc(editing ? (editing.poRequest || '') : '') + '</textarea></label>' +
       '<div class="sp-form-row">' +
         '<label>達成狀態<select id="g-status">' +
@@ -895,7 +895,7 @@
               esc(t.id + ' · ' + t.title) + '</label>';
           }).join('') +
         '</div>'
-      : '<span class="sp-card-sub">目前無尚未歸納的已完成工單，仍可直接建立／調整目標成果。</span>';
+      : '<span class="sp-card-sub">已完成工單皆已歸納，可直接新增或修改成果。</span>';
 
     var linksText = existing && existing.links
       ? existing.links.map(function (lk) { return (lk.label || lk.url) + '|' + lk.url; }).join('\n')
