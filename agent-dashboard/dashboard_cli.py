@@ -96,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     p_add.add_argument("--id", dest="task_id", default=None)
     p_add.add_argument("--title", required=True)
     p_add.add_argument("--agent", default="foreman")
+    p_add.add_argument("--assignee", default="frank")
+    p_add.add_argument("--handoff-note", default="")
     p_add.add_argument("--desc", default="")
     p_add.add_argument("--status", default="todo", choices=sorted(db_store.VALID_TASK_STATUSES))
     p_add.add_argument("--priority", default="P1", choices=sorted(db_store.VALID_PRIORITIES))
@@ -128,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
     p_tstat.add_argument("--id", required=True)
     p_tstat.add_argument("--status", required=True, choices=sorted(db_store.VALID_TASK_STATUSES))
     p_tstat.add_argument("--note", default=None)
+    p_tstat.add_argument("--assignee", default=None)
+    p_tstat.add_argument("--handoff-note", default=None)
     p_tstat.add_argument("--agent", default=None)
     p_tstat.add_argument("--agent-status", default=None, choices=sorted(db_store.VALID_AGENT_STATUSES))
     p_tstat.add_argument("--agent-text", default=None)
@@ -240,7 +244,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "task-add":
             tags = [x.strip() for x in args.tags.split(",") if x.strip()] if args.tags else []
             res = _remote_call(remote_url, write_token, "POST", "/api/tasks", {
-                "title": args.title, "agentId": args.agent, "description": args.desc,
+                "title": args.title, "agentId": args.agent, "assigneeId": args.assignee,
+                "handoffNote": args.handoff_note, "description": args.desc,
                 "status": args.status, "priority": args.priority, "site": args.site,
                 "branch": args.branch, "tags": tags, "dispatch": args.dispatch,
                 "sprintId": args.sprint_id, "notify": False,
@@ -250,7 +255,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "task-status":
             res = _remote_call(remote_url, write_token, "PATCH", f"/api/tasks/{urllib.parse.quote(args.id)}", {
-                "status": args.status, "agentId": args.agent, "note": args.note,
+                "status": args.status, "agentId": args.agent, "assigneeId": args.assignee,
+                "handoffNote": args.handoff_note, "note": args.note,
                 "agentStatus": args.agent_status, "agentText": args.agent_text, "notify": False,
             })
             _maybe_toast(not args.no_notify, res.get("event"))
@@ -388,14 +394,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "task-add":
         tags = [x.strip() for x in args.tags.split(",") if x.strip()] if args.tags else []
         _print_json(db_store.add_task(
-            task_id=args.task_id, title=args.title, agent_id=args.agent, description=args.desc,
+            task_id=args.task_id, title=args.title, agent_id=args.agent, assignee_id=args.assignee,
+            handoff_note=args.handoff_note, description=args.desc,
             status=args.status, priority=args.priority, site=args.site, branch=args.branch,
             tags=tags, dispatch=args.dispatch, sprint_id=args.sprint_id, notify=not args.no_notify,
         ))
         return 0
     if args.cmd == "task-status":
         _print_json(db_store.update_task(
-            args.id, status=args.status, agent_id=args.agent, note=args.note,
+            args.id, status=args.status, agent_id=args.agent, assignee_id=args.assignee,
+            handoff_note=args.handoff_note, note=args.note,
             agent_status=args.agent_status, agent_text=args.agent_text, notify=not args.no_notify,
         ))
         return 0

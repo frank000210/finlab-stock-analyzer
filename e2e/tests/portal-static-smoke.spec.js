@@ -30,6 +30,7 @@ const MIME_TYPES = {
 const CORE_PAGES = [
   { name: '入口頁', path: '/' },
   { name: '知識分享目錄', path: '/share/' },
+  { name: 'Antigravity 實戰教學', path: '/share/antigravity-guide/' },
   { name: '數學讀書法課程頁', path: '/share/math-study-method/' },
   { name: '晨興聖言製作教學', path: '/share/morning-revival-guide/' },
   { name: '晨興聖言', path: '/morning-revival/' },
@@ -330,6 +331,10 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('h1')).toHaveText('知識分享')
     await expect(page.locator('nav.crumbs a[href="/"]')).toBeVisible()
 
+    const agyGuideCard = page.locator('a.card[href="/share/antigravity-guide/"]')
+    await expect(agyGuideCard).toBeVisible()
+    await expect(agyGuideCard).toContainText('Antigravity 安裝與多代理工作儀表板實戰')
+
     const guideCard = page.locator('a.card[href="/share/morning-revival-guide/"]')
     await expect(guideCard).toBeVisible()
     await expect(guideCard).toContainText('用 Antigravity 製作晨興聖言')
@@ -485,6 +490,39 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('#content h2.week-title')).toContainText(normalizeHeading(otherWeek.title))
     await expect(page.locator('#content')).not.toContainText('載入失敗')
     expect(await page.title()).toContain(otherWeek.title)
+
+    expect(errors).toEqual([])
+  })
+
+  test('Antigravity 實戰教學 /share/antigravity-guide/：目錄、雙 SVG 架構圖、複製按鈕與浮動閱讀列', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+
+    await page.goto(`${baseUrl}/share/antigravity-guide/`)
+    await waitPageReady(page, '/share/antigravity-guide/')
+
+    expect(await page.content()).not.toContain('{{')
+    await expect(page.locator('h1')).toHaveText('Antigravity 安裝、基礎用法與多代理工作儀表板')
+    await expect(page.locator('aside.sticky')).toBeVisible()
+    await expect(page.locator('nav.toc a')).toHaveCount(5)
+    expect(await page.locator('.mapwrap svg').count()).toBeGreaterThanOrEqual(2)
+    expect(await page.locator('[data-copy-prev]').count()).toBeGreaterThanOrEqual(3)
+
+    await expect(page.locator('#read-toc-btn')).toBeVisible()
+    await page.locator('#read-toc-btn').click()
+    await expect(page.locator('#read-toc')).toBeVisible()
+    await page.locator('#read-toc-list a[href="#multi-agent"]').click()
+    await expect(page.locator('#read-toc')).toBeHidden()
+    await expect(page.locator('#read-back')).toBeVisible()
+
+    // 驗證手機寬度不水平溢位
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }))
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth)
 
     expect(errors).toEqual([])
   })

@@ -93,14 +93,38 @@ function buildMockSprintFixture() {
   const todayStr = new Date(taipeiNowMs).toISOString().slice(0, 10)
   const yestStr = new Date(taipeiNowMs - 86400000).toISOString().slice(0, 10)
 
+  const members = [
+    { id: 'frank', name: 'Frank', role: 'PO / 工頭', color: '#0EA5E9', active: true, hasToken: true, tokenHint: 'agm_mock...1234', deviceCount: 2, onlineDeviceCount: 1 },
+    { id: 'alex', name: 'Alex', role: '後端協作夥伴', color: '#10B981', active: true, hasToken: true, tokenHint: 'agm_alex...9876', deviceCount: 1, onlineDeviceCount: 1 },
+  ]
+  const devices = [
+    { id: 'frank-nb', memberId: 'frank', label: 'Frank NB', clientType: 'antigravity', osName: 'Windows 11', lastSeenAt: `${todayStr} 10:00`, online: true },
+    { id: 'frank-pc', memberId: 'frank', label: 'Frank PC', clientType: 'antigravity', osName: 'Windows 11', lastSeenAt: `${yestStr} 23:00`, online: false },
+    { id: 'alex-nb', memberId: 'alex', label: 'Alex NB', clientType: 'claude-code', osName: 'macOS', lastSeenAt: `${todayStr} 09:45`, online: true },
+  ]
+
   const bundledSet = new Set(increments.flatMap((inc) => inc.taskIds))
   const mockTasks = raw.tasks
     .filter((t) => bundledSet.has(t.id))
     .map((t) => {
       let upd = `${yestStr} 22:00`
       if (t.id === 'T-046') upd = `${todayStr} 10:30`
-      return { ...t, status: 'done', sprintId: 'S-2026W47-48', updatedAt: upd }
+      return { ...t, assigneeId: 'frank', status: 'done', sprintId: 'S-2026W47-48', updatedAt: upd }
     })
+
+  mockTasks.push({
+    id: 'T-901',
+    title: 'Alex 測試跨裝置工單（NB 進行中）',
+    agentId: 'finlab-platform-agent',
+    assigneeId: 'alex',
+    claimedByMember: 'alex',
+    claimedByDevice: 'alex-nb',
+    handoffNote: '已開好 feature/alex 分支，交棒下一台裝置接續測試。',
+    status: 'in_progress',
+    priority: 'P0',
+    sprintId: 'S-2026W49-50',
+    updatedAt: `${todayStr} 10:15`,
+  })
 
   const sprintMain = {
     sprintId: 'S-2026W47-48',
@@ -138,6 +162,8 @@ function buildMockSprintFixture() {
     meta: raw.meta,
     sprint: sprintMain,
     sprints: [sprintNext, sprintMain],
+    members,
+    devices,
     agents: raw.agents,
     tasks: mockTasks,
     activityLog: raw.activityLog || [],
@@ -155,7 +181,21 @@ function createSprintServer() {
 
       if (pathname === '/api/auth/status') {
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' })
-        res.end(JSON.stringify({ writeProtected: false, unlocked: true, storage: 'local' }))
+        res.end(JSON.stringify({ writeProtected: false, unlocked: true, isAdmin: true, memberId: 'frank', memberName: 'Frank', storage: 'local' }))
+        return
+      }
+
+      if (pathname === '/api/onboarding.md') {
+        const mdPath = path.join(DASH_ROOT, 'SCRUM-TEAM-ONBOARDING.md')
+        const mid = (reqUrl.searchParams.get('memberId') || 'frank').replace(/[^a-z0-9._-]/gi, '') || 'frank'
+        const did = (reqUrl.searchParams.get('deviceId') || `${mid}-nb`).replace(/[^a-zA-Z0-9._-]/g, '') || `${mid}-nb`
+        const u = (reqUrl.searchParams.get('url') || 'http://127.0.0.1').replace(/[^a-zA-Z0-9:/._-]/g, '')
+        const txt = fs.readFileSync(mdPath, 'utf8')
+          .replaceAll('<DASHBOARD_URL>', u)
+          .replaceAll('<MEMBER_ID>', mid)
+          .replaceAll('<DEVICE_ID>', did)
+        res.writeHead(200, { 'Content-Type': 'text/markdown; charset=utf-8' })
+        res.end(txt)
         return
       }
 
@@ -316,10 +356,28 @@ test.describe('雙週制 Sprint 駕駛艙 (/sprint) 煙霧測試', () => {
     await expect(page.locator('.sp-hist-block')).toHaveCount(2)
     await page.locator('#sp-modal-close').click()
 
-    // 切換 Sprint 週期選單
+    // 切換 Sprint 週期選單並測試多人多裝置篩選、成員管理與入列指南彈窗
     await page.locator('#sp-sprint-select').selectOption('S-2026W49-50')
     await expect(page.locator('#sp-meta-sub')).toContainText('S-2026W49-50')
     await expect(page.locator('#sp-goals-grid .sp-goal-chip')).toHaveCount(1)
+    await expect(page.locator('#sp-team-strip')).toContainText('Frank NB')
+    await expect(page.locator('#sp-team-strip')).toContainText('Alex NB')
+    await expect(page.locator('#sp-active-list')).toContainText('T-901')
+    await page.locator('#sp-member-filter').selectOption('alex')
+    await expect(page.locator('#sp-active-list')).toContainText('Alex')
+    await expect(page.locator('#sp-active-list')).toContainText('alex-nb')
+    await page.locator('#sp-member-filter').selectOption('')
+
+    await page.locator('#btn-manage-team').click()
+    await expect(page.locator('#sp-modal-title')).toContainText('Scrum 團隊成員與多裝置管理')
+    await expect(page.locator('#sp-modal-body')).toContainText('Alex NB')
+    await page.locator('#sp-modal-close').click()
+
+    await page.locator('#btn-onboarding-md').click()
+    await expect(page.locator('#sp-modal-title')).toContainText('團隊入列指南')
+    await expect(page.locator('#ob-preview')).toContainText('dashboard_client.py')
+    await page.locator('#sp-modal-close').click()
+
     await page.locator('#sp-sprint-select').selectOption('S-2026W47-48')
     await expect(page.locator('#sp-goals-grid .sp-goal-chip')).toHaveCount(6)
 

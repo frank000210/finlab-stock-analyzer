@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 import db_store
@@ -50,7 +50,7 @@ def _check_inquiry_rate_limit(ip: str) -> bool:
     return True
 
 
-def _token_ok(provided: str) -> bool:
+def _is_admin_token(provided: str) -> bool:
     if not WRITE_TOKEN and not ALT_ADMIN_TOKEN:
         return True
     val = provided.strip()
@@ -63,12 +63,45 @@ def _token_ok(provided: str) -> bool:
     return False
 
 
-def require_write(request: Request) -> None:
+def resolve_actor(request: Request) -> Optional[dict[str, Any]]:
+    provided = request.headers.get("X-Dashboard-Token", "").strip()
     if not WRITE_TOKEN and not ALT_ADMIN_TOKEN:
-        return
-    provided = request.headers.get("X-Dashboard-Token", "")
-    if not _token_ok(provided):
-        raise HTTPException(status_code=401, detail="請先輸入管理金鑰解鎖編輯權限")
+        if provided:
+            member = db_store.verify_member_token(provided)
+            if member:
+                return {"isAdmin": False, "memberId": member["id"], "memberName": member["name"], "via": "member_token"}
+        return {"isAdmin": True, "memberId": "frank", "memberName": "Frank", "via": "open_local"}
+
+    if not provided:
+        return None
+    if _is_admin_token(provided):
+        return {"isAdmin": True, "memberId": "frank", "memberName": "Frank", "via": "admin_token"}
+    member = db_store.verify_member_token(provided)
+    if member:
+        return {"isAdmin": False, "memberId": member["id"], "memberName": member["name"], "via": "member_token"}
+    return None
+
+
+def _token_ok(provided: str) -> bool:
+    if not WRITE_TOKEN and not ALT_ADMIN_TOKEN:
+        return True
+    if _is_admin_token(provided):
+        return True
+    return db_store.verify_member_token(provided) is not None
+
+
+def require_write(request: Request) -> dict[str, Any]:
+    actor = resolve_actor(request)
+    if not actor:
+        raise HTTPException(status_code=401, detail="請先輸入管理金鑰或成員金鑰解鎖操作權限")
+    return actor
+
+
+def require_admin(request: Request) -> dict[str, Any]:
+    actor = require_write(request)
+    if not actor.get("isAdmin"):
+        raise HTTPException(status_code=403, detail="此操作僅限團隊管理員金鑰")
+    return actor
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_ALLOWLIST = {
@@ -150,6 +183,7 @@ async def lifespan(_app: FastAPI):
     global _last_known_revision, _watcher_task
     await asyncio.to_thread(db_store.ensure_indexes)
     await asyncio.to_thread(db_store.seed_from_json, False)
+    await asyncio.to_thread(db_store.ensure_default_members)
     await asyncio.to_thread(db_store.sync_default_agents)
     meta = await asyncio.to_thread(db_store.get_meta_brief)
     _last_known_revision = int(meta.get("revision", 0))
@@ -171,6 +205,8 @@ app = FastAPI(title="Frank Agent Dashboard (Local MongoDB)", lifespan=lifespan)
 class CreateTaskRequest(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     agentId: str = "foreman"
+    assigneeId: str = "frank"
+    handoffNote: str = ""
     description: str = ""
     status: str = "todo"
     priority: str = "P1"
@@ -188,6 +224,8 @@ class UpdateTaskRequest(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
     agentId: Optional[str] = None
+    assigneeId: Optional[str] = None
+    handoffNote: Optional[str] = None
     priority: Optional[str] = None
     site: Optional[str] = None
     branch: Optional[str] = None
@@ -287,7 +325,47 @@ class RejectTaskRequest(BaseModel):
 
 class ClaimTaskRequest(BaseModel):
     note: Optional[str] = None
+    memberId: Optional[str] = None
+    deviceId: Optional[str] = None
+    clientType: str = "antigravity"
+    leaseMinutes: int = 30
+    takeover: bool = False
     notify: bool = True
+
+
+class HeartbeatTaskRequest(BaseModel):
+    memberId: Optional[str] = None
+    deviceId: Optional[str] = None
+    leaseMinutes: int = 30
+    note: Optional[str] = None
+
+
+class ReleaseTaskRequest(BaseModel):
+    memberId: Optional[str] = None
+    deviceId: Optional[str] = None
+    handoffNote: str = ""
+    branch: Optional[str] = None
+    targetStatus: str = "todo"
+    notify: bool = False
+
+
+class UpsertMemberRequest(BaseModel):
+    id: str = Field(..., min_length=1, max_length=32)
+    name: str = Field(..., min_length=1, max_length=40)
+    role: str = Field(default="", max_length=60)
+    color: str = Field(default="#0EA5E9", max_length=24)
+    active: bool = True
+    generateToken: bool = False
+
+
+class RegisterDeviceRequest(BaseModel):
+    deviceId: str = Field(..., min_length=1, max_length=64)
+    memberId: Optional[str] = Field(default=None, max_length=32)
+    label: str = Field(default="", max_length=48)
+    clientType: str = Field(default="antigravity", max_length=32)
+    osName: str = Field(default="", max_length=40)
+    hostname: str = Field(default="", max_length=64)
+    workspace: str = Field(default="", max_length=200)
 
 
 class SaveReportRequest(BaseModel):
@@ -332,20 +410,31 @@ async def api_health(response: Response):
 
 @app.get("/api/auth/status")
 async def api_auth_status(request: Request):
-    provided = request.headers.get("X-Dashboard-Token", "")
+    actor = resolve_actor(request)
     return {
         "writeProtected": bool(WRITE_TOKEN),
-        "unlocked": _token_ok(provided),
+        "unlocked": actor is not None,
+        "isAdmin": bool(actor and actor.get("isAdmin")),
+        "memberId": actor.get("memberId") if actor else None,
+        "memberName": actor.get("memberName") if actor else None,
+        "via": actor.get("via") if actor else None,
         "storage": db_store.STORAGE_LABEL,
     }
 
 
 @app.post("/api/auth/verify")
 async def api_auth_verify(request: Request):
-    provided = request.headers.get("X-Dashboard-Token", "")
-    if not _token_ok(provided):
-        raise HTTPException(status_code=401, detail="管理金鑰錯誤")
-    return {"ok": True, "unlocked": True}
+    actor = resolve_actor(request)
+    if not actor:
+        raise HTTPException(status_code=401, detail="管理金鑰或成員金鑰錯誤")
+    return {
+        "ok": True,
+        "unlocked": True,
+        "isAdmin": bool(actor.get("isAdmin")),
+        "memberId": actor.get("memberId"),
+        "memberName": actor.get("memberName"),
+        "via": actor.get("via"),
+    }
 
 
 @app.get("/api/state")
@@ -403,8 +492,19 @@ async def api_events(request: Request):
 
 
 @app.get("/api/dispatch/queue")
-async def api_dispatch_queue():
-    tasks = await asyncio.to_thread(db_store.list_queued_tasks)
+async def api_dispatch_queue(
+    assignee: Optional[str] = None,
+    include_unassigned: bool = True,
+    include_handoff: bool = True,
+    device_id: Optional[str] = None,
+):
+    tasks = await asyncio.to_thread(
+        db_store.list_queued_tasks,
+        assignee_id=assignee,
+        include_unassigned=include_unassigned,
+        include_handoff=include_handoff,
+        device_id=device_id,
+    )
     return {"count": len(tasks), "tasks": tasks}
 
 
@@ -416,13 +516,15 @@ async def api_get_task_report(task_id: str):
         raise HTTPException(status_code=404, detail=str(exc))
 
 
-@app.post("/api/tasks", dependencies=[Depends(require_write)])
-async def api_create_task(payload: CreateTaskRequest):
+@app.post("/api/tasks")
+async def api_create_task(payload: CreateTaskRequest, actor: dict[str, Any] = Depends(require_write)):
     try:
         result = await asyncio.to_thread(
             db_store.add_task,
             title=payload.title,
             agent_id=payload.agentId,
+            assignee_id=payload.assigneeId,
+            handoff_note=payload.handoffNote,
             description=payload.description,
             status=payload.status,
             priority=payload.priority,
@@ -440,8 +542,12 @@ async def api_create_task(payload: CreateTaskRequest):
     return result
 
 
-@app.patch("/api/tasks/{task_id}", dependencies=[Depends(require_write)])
-async def api_update_task(task_id: str, payload: UpdateTaskRequest):
+@app.patch("/api/tasks/{task_id}")
+async def api_update_task(
+    task_id: str,
+    payload: UpdateTaskRequest,
+    actor: dict[str, Any] = Depends(require_write),
+):
     try:
         result = await asyncio.to_thread(
             db_store.update_task,
@@ -450,6 +556,9 @@ async def api_update_task(task_id: str, payload: UpdateTaskRequest):
             title=payload.title,
             description=payload.description,
             agent_id=payload.agentId,
+            assignee_id=payload.assigneeId,
+            handoff_note=payload.handoffNote,
+            completed_by_member=actor.get("memberId") if payload.status == "done" else None,
             priority=payload.priority,
             site=payload.site,
             branch=payload.branch,
@@ -470,15 +579,238 @@ async def api_update_task(task_id: str, payload: UpdateTaskRequest):
     return result
 
 
-@app.post("/api/tasks/{task_id}/claim", dependencies=[Depends(require_write)])
-async def api_claim_task(task_id: str, payload: Optional[ClaimTaskRequest] = None):
+@app.post("/api/tasks/{task_id}/claim")
+async def api_claim_task(
+    task_id: str,
+    payload: Optional[ClaimTaskRequest] = None,
+    actor: dict[str, Any] = Depends(require_write),
+):
     req = payload or ClaimTaskRequest()
+    eff_member = req.memberId
+    if not actor.get("isAdmin"):
+        eff_member = actor["memberId"]
+    elif req.deviceId and not eff_member:
+        eff_member = actor.get("memberId") or "frank"
     try:
-        result = await asyncio.to_thread(db_store.claim_task, task_id, note=req.note, notify=req.notify)
+        result = await asyncio.to_thread(
+            db_store.claim_task,
+            task_id,
+            note=req.note,
+            member_id=eff_member,
+            device_id=req.deviceId,
+            client_type=req.clientType,
+            lease_minutes=req.leaseMinutes,
+            takeover=req.takeover,
+            notify=req.notify,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.post("/api/tasks/{task_id}/heartbeat")
+async def api_heartbeat_task(
+    task_id: str,
+    payload: Optional[HeartbeatTaskRequest] = None,
+    actor: dict[str, Any] = Depends(require_write),
+):
+    req = payload or HeartbeatTaskRequest()
+    eff_member = req.memberId if actor.get("isAdmin") and req.memberId else actor["memberId"]
+    try:
+        result = await asyncio.to_thread(
+            db_store.heartbeat_task,
+            task_id,
+            member_id=eff_member,
+            device_id=req.deviceId,
+            lease_minutes=req.leaseMinutes,
+            note=req.note,
+            is_admin=bool(actor.get("isAdmin")),
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.post("/api/tasks/{task_id}/release")
+async def api_release_task(
+    task_id: str,
+    payload: Optional[ReleaseTaskRequest] = None,
+    actor: dict[str, Any] = Depends(require_write),
+):
+    req = payload or ReleaseTaskRequest()
+    eff_member = req.memberId if actor.get("isAdmin") and req.memberId else actor["memberId"]
+    try:
+        result = await asyncio.to_thread(
+            db_store.release_task,
+            task_id,
+            member_id=eff_member,
+            device_id=req.deviceId,
+            handoff_note=req.handoffNote,
+            branch=req.branch,
+            target_status=req.targetStatus,
+            is_admin=bool(actor.get("isAdmin")),
+            notify=req.notify,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.get("/api/members")
+async def api_list_members():
+    items = await asyncio.to_thread(db_store.list_members)
+    return {"count": len(items), "members": items}
+
+
+@app.post("/api/members", dependencies=[Depends(require_admin)])
+async def api_upsert_member(payload: UpsertMemberRequest):
+    try:
+        result = await asyncio.to_thread(
+            db_store.upsert_member,
+            payload.id,
+            name=payload.name,
+            role=payload.role,
+            color=payload.color,
+            active=payload.active,
+            generate_token=payload.generateToken,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.post("/api/members/{member_id}/token", dependencies=[Depends(require_admin)])
+async def api_rotate_member_token(member_id: str):
+    try:
+        result = await asyncio.to_thread(db_store.rotate_member_token, member_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     await _broadcast_state(force=True)
     return result
+
+
+@app.delete("/api/members/{member_id}/token", dependencies=[Depends(require_admin)])
+async def api_revoke_member_token(member_id: str):
+    try:
+        result = await asyncio.to_thread(db_store.revoke_member_token, member_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.delete("/api/members/{member_id}", dependencies=[Depends(require_admin)])
+async def api_delete_member(member_id: str):
+    try:
+        result = await asyncio.to_thread(db_store.delete_member, member_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.get("/api/devices")
+async def api_list_devices(memberId: Optional[str] = None):
+    items = await asyncio.to_thread(db_store.list_devices, member_id=memberId)
+    return {"count": len(items), "devices": items}
+
+
+@app.post("/api/devices/register")
+async def api_register_device(
+    payload: RegisterDeviceRequest,
+    actor: dict[str, Any] = Depends(require_write),
+):
+    eff_member = payload.memberId if actor.get("isAdmin") and payload.memberId else actor["memberId"]
+    try:
+        result = await asyncio.to_thread(
+            db_store.register_device,
+            payload.deviceId,
+            member_id=eff_member,
+            label=payload.label,
+            client_type=payload.clientType,
+            os_name=payload.osName,
+            hostname=payload.hostname,
+            workspace=payload.workspace,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.delete("/api/devices/{device_id}")
+async def api_delete_device(
+    device_id: str,
+    actor: dict[str, Any] = Depends(require_write),
+):
+    devices = await asyncio.to_thread(db_store.list_devices)
+    target = next((d for d in devices if d.get("id") == device_id), None)
+    if not target:
+        raise HTTPException(status_code=404, detail=f"Device not found: {device_id}")
+    if not actor.get("isAdmin") and target.get("memberId") != actor.get("memberId"):
+        raise HTTPException(status_code=403, detail="僅能刪除本人名下裝置或使用管理員金鑰")
+    result = await asyncio.to_thread(db_store.delete_device, device_id)
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.get("/api/onboarding.md")
+async def api_onboarding_markdown(
+    request: Request,
+    memberId: Optional[str] = None,
+    deviceId: Optional[str] = None,
+    url: Optional[str] = None,
+):
+    md_path = BASE_DIR / "SCRUM-TEAM-ONBOARDING.md"
+    if not md_path.exists():
+        raise HTTPException(status_code=404, detail="Onboarding guide not found")
+    text = md_path.read_text(encoding="utf-8")
+    clean_mid = re.sub(r"[^a-z0-9._-]", "", (memberId or "").strip().lower())[:32] or "frank"
+    clean_did = re.sub(r"[^a-zA-Z0-9._-]", "", (deviceId or "").strip())[:64] or f"{clean_mid}-nb"
+    raw_url = (url or "").strip()
+    if raw_url and (raw_url.startswith("https://") or raw_url.startswith("http://")):
+        clean_url = re.sub(r"[^a-zA-Z0-9:/._-]", "", raw_url).rstrip("/")
+    else:
+        clean_url = str(request.base_url).rstrip("/")
+    text = (
+        text.replace("<DASHBOARD_URL>", clean_url)
+        .replace("<MEMBER_ID>", clean_mid)
+        .replace("<DEVICE_ID>", clean_did)
+    )
+    return PlainTextResponse(text, media_type="text/markdown; charset=utf-8", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/client/dashboard_client.py")
+async def api_client_script():
+    cli_path = BASE_DIR / "dashboard_client.py"
+    if not cli_path.exists():
+        raise HTTPException(status_code=404, detail="Client script not found")
+    return PlainTextResponse(
+        cli_path.read_text(encoding="utf-8"),
+        media_type="text/x-python; charset=utf-8",
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": 'attachment; filename="dashboard_client.py"',
+        },
+    )
 
 
 @app.put("/api/tasks/{task_id}/report", dependencies=[Depends(require_write)])
@@ -491,7 +823,7 @@ async def api_save_task_report(task_id: str, payload: SaveReportRequest):
     return result
 
 
-@app.post("/api/tasks/{task_id}/approve", dependencies=[Depends(require_write)])
+@app.post("/api/tasks/{task_id}/approve", dependencies=[Depends(require_admin)])
 async def api_approve_task(task_id: str, payload: Optional[ApproveTaskRequest] = None):
     req = payload or ApproveTaskRequest()
     try:
@@ -507,7 +839,7 @@ async def api_approve_task(task_id: str, payload: Optional[ApproveTaskRequest] =
     return result
 
 
-@app.post("/api/tasks/{task_id}/reject", dependencies=[Depends(require_write)])
+@app.post("/api/tasks/{task_id}/reject", dependencies=[Depends(require_admin)])
 async def api_reject_task(task_id: str, payload: Optional[RejectTaskRequest] = None):
     req = payload or RejectTaskRequest()
     try:
@@ -524,7 +856,7 @@ async def api_reject_task(task_id: str, payload: Optional[RejectTaskRequest] = N
     return result
 
 
-@app.delete("/api/tasks/{task_id}", dependencies=[Depends(require_write)])
+@app.delete("/api/tasks/{task_id}", dependencies=[Depends(require_admin)])
 async def api_delete_task(task_id: str):
     try:
         result = await asyncio.to_thread(db_store.delete_task, task_id, notify=False)
@@ -579,7 +911,7 @@ async def api_create_log(payload: CreateLogRequest):
     return result
 
 
-@app.post("/api/import-snapshot", dependencies=[Depends(require_write)])
+@app.post("/api/import-snapshot", dependencies=[Depends(require_admin)])
 async def api_import_snapshot(request: Request):
     snapshot = await request.json()
     result = await asyncio.to_thread(db_store.import_full_snapshot, snapshot)

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
 import re
+import secrets
 import subprocess
 import urllib.error
 import urllib.request
@@ -42,6 +45,14 @@ VALID_PRIORITIES = {"P0", "P1", "P2"}
 VALID_DISPATCH_STATES = {"manual", "queued", "dispatched"}
 VALID_RETRO_CATEGORIES = {"good", "improve", "tryNext"}
 VALID_TASK_SIZES = {"S", "M", "L"}
+VALID_CLIENT_TYPES = {"antigravity", "claude-code", "github-copilot", "cli", "web"}
+DEFAULT_LEASE_MINUTES = 30
+DEVICE_ONLINE_MINUTES = 15
+DEFAULT_MEMBERS = [
+    {"id": "frank", "name": "Frank", "role": "PO / 工頭", "color": "#0EA5E9", "active": True},
+]
+_MEMBER_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}$")
+_DEVICE_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$")
 PRIORITY_RANK = {"P0": 0, "P1": 1, "P2": 2}
 SPRINT_ANCHOR_DATE = datetime(2026, 11, 16, tzinfo=TAIPEI_TZ).date()
 SPRINT_LENGTH_DAYS = 14
@@ -84,6 +95,50 @@ def now_iso() -> str:
     return datetime.now(TAIPEI_TZ).isoformat(timespec="seconds")
 
 
+def now_iso_plus(minutes: int) -> str:
+    return (datetime.now(TAIPEI_TZ) + timedelta(minutes=minutes)).isoformat(timespec="seconds")
+
+
+def _hash_token(plain: str) -> str:
+    salt = secrets.token_hex(16)
+    digest = hashlib.sha256(f"{salt}:{plain}".encode("utf-8")).hexdigest()
+    return f"{salt}${digest}"
+
+
+def _verify_token_hash(plain: str, stored: str) -> bool:
+    if not plain or not stored or "$" not in stored:
+        return False
+    salt, expected = stored.split("$", 1)
+    computed = hashlib.sha256(f"{salt}:{plain}".encode("utf-8")).hexdigest()
+    return hmac.compare_digest(computed, expected)
+
+
+def _is_device_online(last_seen_iso: Optional[str], ref_dt: Optional[datetime] = None) -> bool:
+    if not last_seen_iso:
+        return False
+    try:
+        dt = datetime.fromisoformat(str(last_seen_iso))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=TAIPEI_TZ)
+        now_dt = ref_dt or datetime.now(TAIPEI_TZ)
+        return (now_dt - dt) <= timedelta(minutes=DEVICE_ONLINE_MINUTES)
+    except Exception:
+        return False
+
+
+def _is_lease_expired(lease_iso: Optional[str], ref_dt: Optional[datetime] = None) -> bool:
+    if not lease_iso:
+        return False
+    try:
+        dt = datetime.fromisoformat(str(lease_iso))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=TAIPEI_TZ)
+        now_dt = ref_dt or datetime.now(TAIPEI_TZ)
+        return dt <= now_dt
+    except Exception:
+        return False
+
+
 def get_client() -> MongoClient:
     global _client
     if _client is None:
@@ -100,7 +155,10 @@ def ensure_indexes() -> None:
     db.agents.create_index([("order", ASCENDING)])
     db.tasks.create_index([("status", ASCENDING), ("order", ASCENDING)])
     db.tasks.create_index([("agentId", ASCENDING)])
+    db.tasks.create_index([("assigneeId", ASCENDING)])
     db.tasks.create_index([("updatedAt", DESCENDING)])
+    db.members.create_index([("order", ASCENDING)])
+    db.devices.create_index([("memberId", ASCENDING), ("lastSeenIso", DESCENDING)])
     db.activity_logs.create_index([("seq", DESCENDING)])
     db.sprint_meta.create_index([("updatedAt", DESCENDING)])
     db.portfolio_inquiries.create_index([("createdAt", DESCENDING)])
@@ -371,6 +429,7 @@ def send_windows_toast(title: str, message: str) -> bool:
 def seed_from_json(force: bool = False) -> dict[str, Any]:
     """Import initial agents/tasks/activityLog from local dashboard-data.json into MongoDB."""
     ensure_indexes()
+    ensure_default_members()
     db = get_db()
     if not force and db.agents.count_documents({}) > 0:
         return {"seeded": False, "reason": "already_populated", "counts": ping_mongo()["counts"]}
@@ -507,6 +566,357 @@ def upsert_agent(agent: dict[str, Any]) -> dict[str, Any]:
     return {"agent": doc, "revision": rev}
 
 
+def ensure_default_members(db=None) -> list[str]:
+    """Ensure built-in team members (e.g. Frank) exist without overwriting tokens."""
+    db = db if db is not None else get_db()
+    ts = now_display()
+    added: list[str] = []
+    for idx, item in enumerate(DEFAULT_MEMBERS):
+        mid = item["id"]
+        if db.members.find_one({"_id": mid}, {"_id": 1}) is None:
+            doc = dict(item)
+            doc["_id"] = mid
+            doc["order"] = idx
+            doc["createdAt"] = ts
+            doc["updatedAt"] = ts
+            db.members.insert_one(doc)
+            added.append(mid)
+    return added
+
+
+def list_devices(db=None, *, member_id: Optional[str] = None) -> list[dict[str, Any]]:
+    db = db if db is not None else get_db()
+    query: dict[str, Any] = {}
+    if member_id and member_id.strip():
+        query["memberId"] = member_id.strip()
+    now_dt = datetime.now(TAIPEI_TZ)
+    docs = list(db.devices.find(query, {"_id": 0}))
+    out: list[dict[str, Any]] = []
+    for d in docs:
+        item = dict(d)
+        item["online"] = _is_device_online(item.get("lastSeenIso"), now_dt)
+        out.append(item)
+    out.sort(key=lambda x: (0 if x["online"] else 1, x.get("memberId", ""), x.get("id", "")))
+    return out
+
+
+def list_members(db=None) -> list[dict[str, Any]]:
+    db = db if db is not None else get_db()
+    ensure_default_members(db)
+    devices = list_devices(db)
+    dev_by_member: dict[str, list[dict[str, Any]]] = {}
+    for d in devices:
+        dev_by_member.setdefault(d.get("memberId", ""), []).append(d)
+    docs = list(db.members.find({}, {"_id": 0, "order": 0}).sort("order", ASCENDING))
+    out: list[dict[str, Any]] = []
+    for m in docs:
+        mid = m["id"]
+        m_devs = dev_by_member.get(mid, [])
+        token_hash = str(m.get("tokenHash") or "")
+        out.append({
+            "id": mid,
+            "name": m.get("name", mid),
+            "role": m.get("role", ""),
+            "color": m.get("color", "#0EA5E9"),
+            "active": bool(m.get("active", True)),
+            "hasToken": bool(token_hash),
+            "tokenHint": m.get("tokenHint", ""),
+            "deviceCount": len(m_devs),
+            "onlineDeviceCount": sum(1 for d in m_devs if d.get("online")),
+            "createdAt": m.get("createdAt", ""),
+            "updatedAt": m.get("updatedAt", ""),
+        })
+    return out
+
+
+def upsert_member(
+    member_id: str,
+    *,
+    name: str,
+    role: str = "",
+    color: str = "#0EA5E9",
+    active: bool = True,
+    generate_token: bool = False,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    mid = member_id.strip().lower()
+    if not _MEMBER_ID_RE.match(mid):
+        raise ValueError("成員 ID 限 1–32 字元，僅可用小寫英文、數字與 . _ -")
+    clean_name = name.strip()[:40]
+    if not clean_name:
+        raise ValueError("成員名稱不可為空")
+    ensure_indexes()
+    db = get_db()
+    ensure_default_members(db)
+    existing = db.members.find_one({"_id": mid})
+    ts = now_display()
+    doc = dict(existing or {})
+    doc["_id"] = mid
+    doc["id"] = mid
+    doc["name"] = clean_name
+    doc["role"] = role.strip()[:60]
+    doc["color"] = (color.strip() or "#0EA5E9")[:24]
+    doc["active"] = bool(active)
+    doc.setdefault("order", db.members.count_documents({}))
+    doc.setdefault("createdAt", ts)
+    doc["updatedAt"] = ts
+
+    issued_token: Optional[str] = None
+    if generate_token:
+        issued_token = f"agm_{secrets.token_hex(16)}"
+        doc["tokenHash"] = _hash_token(issued_token)
+        doc["tokenHint"] = f"{issued_token[:8]}...{issued_token[-4:]}"
+
+    db.members.replace_one({"_id": mid}, doc, upsert=True)
+    db.activity_logs.insert_one({
+        "seq": _next_log_seq(db),
+        "time": now_hhmm(),
+        "createdAt": now_iso(),
+        "agentId": "foreman",
+        "taskId": None,
+        "action": "成員管理",
+        "fromStatus": None,
+        "toStatus": None,
+        "message": f"{'新增' if not existing else '更新'} Scrum 成員：{clean_name}（{mid}）"
+        + ("｜已核發個人金鑰" if issued_token else ""),
+    })
+    rev = _bump_meta(db, {
+        "kind": "member_updated",
+        "memberId": mid,
+        "title": f"👤 成員更新：{clean_name}",
+        "message": doc["role"] or mid,
+        "at": ts,
+    })
+    if sync_cache:
+        export_local_cache()
+    member_view = next((m for m in list_members(db) if m["id"] == mid), None)
+    res: dict[str, Any] = {"member": member_view, "revision": rev}
+    if issued_token:
+        res["issuedToken"] = issued_token
+    return res
+
+
+def rotate_member_token(member_id: str, *, sync_cache: bool = True) -> dict[str, Any]:
+    mid = member_id.strip().lower()
+    ensure_indexes()
+    db = get_db()
+    ensure_default_members(db)
+    existing = db.members.find_one({"_id": mid})
+    if not existing:
+        raise KeyError(f"Member not found: {mid}")
+    issued = f"agm_{secrets.token_hex(16)}"
+    ts = now_display()
+    db.members.update_one(
+        {"_id": mid},
+        {"$set": {
+            "tokenHash": _hash_token(issued),
+            "tokenHint": f"{issued[:8]}...{issued[-4:]}",
+            "updatedAt": ts,
+        }},
+    )
+    db.activity_logs.insert_one({
+        "seq": _next_log_seq(db),
+        "time": now_hhmm(),
+        "createdAt": now_iso(),
+        "agentId": "foreman",
+        "taskId": None,
+        "action": "核發金鑰",
+        "fromStatus": None,
+        "toStatus": None,
+        "message": f"重設成員個人金鑰：{existing.get('name', mid)}（{mid}）",
+    })
+    rev = _bump_meta(db, {
+        "kind": "member_token_rotated",
+        "memberId": mid,
+        "title": f"🔑 重設金鑰：{existing.get('name', mid)}",
+        "message": mid,
+        "at": ts,
+    })
+    if sync_cache:
+        export_local_cache()
+    member_view = next((m for m in list_members(db) if m["id"] == mid), None)
+    return {"member": member_view, "issuedToken": issued, "revision": rev}
+
+
+def revoke_member_token(member_id: str, *, sync_cache: bool = True) -> dict[str, Any]:
+    mid = member_id.strip().lower()
+    ensure_indexes()
+    db = get_db()
+    existing = db.members.find_one({"_id": mid})
+    if not existing:
+        raise KeyError(f"Member not found: {mid}")
+    ts = now_display()
+    db.members.update_one(
+        {"_id": mid},
+        {"$unset": {"tokenHash": "", "tokenHint": ""}, "$set": {"updatedAt": ts}},
+    )
+    db.activity_logs.insert_one({
+        "seq": _next_log_seq(db),
+        "time": now_hhmm(),
+        "createdAt": now_iso(),
+        "agentId": "foreman",
+        "taskId": None,
+        "action": "撤銷金鑰",
+        "fromStatus": None,
+        "toStatus": None,
+        "message": f"撤銷成員金鑰：{existing.get('name', mid)}（{mid}）",
+    })
+    rev = _bump_meta(db, {
+        "kind": "member_token_revoked",
+        "memberId": mid,
+        "title": f"🔒 已撤銷金鑰：{existing.get('name', mid)}",
+        "message": mid,
+        "at": ts,
+    })
+    if sync_cache:
+        export_local_cache()
+    member_view = next((m for m in list_members(db) if m["id"] == mid), None)
+    return {"member": member_view, "revision": rev}
+
+
+def delete_member(member_id: str, *, sync_cache: bool = True) -> dict[str, Any]:
+    mid = member_id.strip().lower()
+    if mid == "frank":
+        raise ValueError("預設 PO 成員 frank 不可刪除")
+    ensure_indexes()
+    db = get_db()
+    existing = db.members.find_one({"_id": mid})
+    if not existing:
+        raise KeyError(f"Member not found: {mid}")
+    db.members.delete_one({"_id": mid})
+    db.devices.delete_many({"memberId": mid})
+    db.tasks.update_many(
+        {"assigneeId": mid, "status": {"$ne": "done"}},
+        {"$set": {"assigneeId": "frank", "updatedAt": now_display()}},
+    )
+    rev = _bump_meta(db, {
+        "kind": "member_deleted",
+        "memberId": mid,
+        "title": f"移除成員：{existing.get('name', mid)}",
+        "message": mid,
+        "at": now_display(),
+    })
+    if sync_cache:
+        export_local_cache()
+    return {"deleted": mid, "revision": rev}
+
+
+def verify_member_token(plain: str) -> Optional[dict[str, Any]]:
+    tok = (plain or "").strip()
+    if not tok:
+        return None
+    db = get_db()
+    for doc in db.members.find({"active": {"$ne": False}, "tokenHash": {"$exists": True, "$ne": ""}}):
+        if _verify_token_hash(tok, str(doc.get("tokenHash") or "")):
+            return {
+                "id": doc["id"],
+                "name": doc.get("name", doc["id"]),
+                "role": doc.get("role", ""),
+                "color": doc.get("color", "#0EA5E9"),
+            }
+    return None
+
+
+def register_device(
+    device_id: str,
+    *,
+    member_id: str = "frank",
+    label: str = "",
+    client_type: str = "antigravity",
+    os_name: str = "",
+    hostname: str = "",
+    workspace: str = "",
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    did = device_id.strip()
+    if not _DEVICE_ID_RE.match(did):
+        raise ValueError("裝置代號限 1–64 字元，僅可用英數字與 . _ -")
+    mid = (member_id or "frank").strip().lower()
+    ensure_indexes()
+    db = get_db()
+    ensure_default_members(db)
+    member = db.members.find_one({"_id": mid})
+    if not member:
+        raise KeyError(f"Member not found: {mid}")
+    ctype = (client_type or "antigravity").strip().lower()
+    if ctype not in VALID_CLIENT_TYPES:
+        raise ValueError(f"不支援的 AI Client 類型：{ctype}")
+
+    existing = db.devices.find_one({"_id": did})
+    ts = now_display()
+    iso_ts = now_iso()
+    clean_label = (label or did).strip()[:48]
+    doc = {
+        "_id": did,
+        "id": did,
+        "memberId": mid,
+        "label": clean_label,
+        "clientType": ctype,
+        "osName": os_name.strip()[:40],
+        "hostname": hostname.strip()[:64],
+        "workspace": workspace.strip()[:200],
+        "lastSeenAt": ts,
+        "lastSeenIso": iso_ts,
+        "createdAt": existing.get("createdAt", ts) if existing else ts,
+    }
+    db.devices.replace_one({"_id": did}, doc, upsert=True)
+    is_new_or_changed = (
+        existing is None
+        or existing.get("memberId") != mid
+        or existing.get("clientType") != ctype
+    )
+    if is_new_or_changed:
+        db.activity_logs.insert_one({
+            "seq": _next_log_seq(db),
+            "time": now_hhmm(),
+            "createdAt": iso_ts,
+            "agentId": "foreman",
+            "taskId": None,
+            "action": "裝置報到",
+            "fromStatus": None,
+            "toStatus": None,
+            "message": f"💻 {member.get('name', mid)} 裝置「{clean_label}」（{did} · {ctype}）上線",
+        })
+    rev = _bump_meta(
+        db,
+        {
+            "kind": "device_registered",
+            "memberId": mid,
+            "deviceId": did,
+            "title": f"💻 裝置上線：{clean_label}",
+            "message": f"{member.get('name', mid)} · {ctype}",
+            "at": ts,
+        }
+        if is_new_or_changed
+        else None,
+    )
+    if sync_cache:
+        export_local_cache()
+    dev_view = {k: v for k, v in doc.items() if k != "_id"}
+    dev_view["online"] = True
+    return {"device": dev_view, "revision": rev}
+
+
+def delete_device(device_id: str, *, sync_cache: bool = True) -> dict[str, Any]:
+    did = device_id.strip()
+    ensure_indexes()
+    db = get_db()
+    existing = db.devices.find_one({"_id": did})
+    if not existing:
+        raise KeyError(f"Device not found: {did}")
+    db.devices.delete_one({"_id": did})
+    rev = _bump_meta(db, {
+        "kind": "device_deleted",
+        "deviceId": did,
+        "title": f"移除裝置：{existing.get('label', did)}",
+        "message": did,
+        "at": now_display(),
+    })
+    if sync_cache:
+        export_local_cache()
+    return {"deleted": did, "revision": rev}
+
+
 def get_meta_brief() -> dict[str, Any]:
     db = get_db()
     meta = db.meta.find_one({"_id": "singleton"}, {"_id": 0})
@@ -519,6 +929,7 @@ def get_state(auto_seed: bool = True, sprint_id: Optional[str] = None) -> dict[s
     db = get_db()
     if auto_seed and db.agents.count_documents({}) == 0 and JSON_CACHE_PATH.exists():
         seed_from_json(force=False)
+    ensure_default_members(db)
 
     meta = db.meta.find_one({"_id": "singleton"}, {"_id": 0}) or {
         "title": "Frank 入口網站 — Agent 工作儀表板",
@@ -535,6 +946,8 @@ def get_state(auto_seed: bool = True, sprint_id: Optional[str] = None) -> dict[s
     for t in tasks:
         if not t.get("hasReport"):
             t["hasReport"] = (REPORTS_DIR / f"{t.get('id', '')}.md").exists()
+        if not t.get("assigneeId"):
+            t["assigneeId"] = "frank"
     logs = list(
         db.activity_logs.find({}, {"_id": 0, "seq": 0})
         .sort("seq", DESCENDING)
@@ -544,6 +957,8 @@ def get_state(auto_seed: bool = True, sprint_id: Optional[str] = None) -> dict[s
         "meta": meta,
         "sprint": get_sprint_state(db, sprint_id),
         "sprints": list_sprints(db),
+        "members": list_members(db),
+        "devices": list_devices(db),
         "agents": agents,
         "tasks": tasks,
         "activityLog": logs,
@@ -572,6 +987,8 @@ def export_full_snapshot() -> dict[str, Any]:
     return {
         "meta": db.meta.find_one({"_id": "singleton"}, {"_id": 0}) or {},
         "sprint_meta": list(db.sprint_meta.find({}, {"_id": 0})),
+        "members": list(db.members.find({}, {"_id": 0}).sort("order", ASCENDING)),
+        "devices": list(db.devices.find({}, {"_id": 0})),
         "agents": list(db.agents.find({}, {"_id": 0}).sort("order", ASCENDING)),
         "tasks": list(db.tasks.find({}, {"_id": 0}).sort("order", ASCENDING)),
         "activity_logs": list(db.activity_logs.find({}, {"_id": 0}).sort("seq", ASCENDING)),
@@ -586,6 +1003,8 @@ def import_full_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
     tasks = snapshot.get("tasks") or []
     logs = snapshot.get("activity_logs") or []
     sprints = snapshot.get("sprint_meta") or []
+    members = snapshot.get("members") or []
+    devices = snapshot.get("devices") or []
     meta = dict(snapshot.get("meta") or {})
     meta["_id"] = "singleton"
     meta["updatedAt"] = now_display()
@@ -599,6 +1018,26 @@ def import_full_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
             if sid:
                 sitem["_id"] = sid
                 db.sprint_meta.replace_one({"_id": sid}, sitem, upsert=True)
+
+    if members:
+        db.members.delete_many({})
+        for idx, mdoc in enumerate(members):
+            mitem = dict(mdoc)
+            mid = mitem.get("id")
+            if mid:
+                mitem["_id"] = mid
+                mitem.setdefault("order", idx)
+                db.members.replace_one({"_id": mid}, mitem, upsert=True)
+    ensure_default_members(db)
+
+    if "devices" in snapshot:
+        db.devices.delete_many({})
+        for ddoc in devices:
+            ditem = dict(ddoc)
+            did = ditem.get("id")
+            if did:
+                ditem["_id"] = did
+                db.devices.replace_one({"_id": did}, ditem, upsert=True)
 
     db.agents.delete_many({})
     for idx, doc in enumerate(agents):
@@ -639,6 +1078,8 @@ def add_task(
     *,
     title: str,
     agent_id: str = "foreman",
+    assignee_id: str = "frank",
+    handoff_note: Optional[str] = None,
     description: str = "",
     status: str = "todo",
     priority: str = "P1",
@@ -665,6 +1106,11 @@ def add_task(
     db = get_db()
     if db.agents.count_documents({}) == 0 and JSON_CACHE_PATH.exists():
         seed_from_json(force=False)
+    ensure_default_members(db)
+
+    clean_assignee = (assignee_id or "frank").strip().lower() or "frank"
+    if clean_assignee != "unassigned" and db.members.find_one({"_id": clean_assignee}, {"_id": 1}) is None:
+        raise ValueError(f"未知的負責成員：{clean_assignee}")
 
     tid = task_id.strip() if task_id else _next_task_id(db)
     if db.tasks.find_one({"_id": tid}):
@@ -680,6 +1126,7 @@ def add_task(
         "title": title.strip(),
         "description": description.strip(),
         "agentId": agent_id,
+        "assigneeId": clean_assignee,
         "status": status,
         "priority": priority,
         "site": site.strip() or "全局",
@@ -690,6 +1137,8 @@ def add_task(
         "updatedAt": ts,
         "order": new_order,
     }
+    if handoff_note is not None and handoff_note.strip():
+        task_doc["handoffNote"] = handoff_note.strip()[:500]
     if sprint_id is not None and sprint_id.strip():
         task_doc["sprintId"] = sprint_id.strip()
     elif status in ("in_progress", "blocked"):
@@ -745,6 +1194,10 @@ def update_task(
     title: Optional[str] = None,
     description: Optional[str] = None,
     agent_id: Optional[str] = None,
+    assignee_id: Optional[str] = None,
+    handoff_note: Optional[str] = None,
+    completed_by_member: Optional[str] = None,
+    completed_by_device: Optional[str] = None,
     priority: Optional[str] = None,
     site: Optional[str] = None,
     branch: Optional[str] = None,
@@ -760,6 +1213,7 @@ def update_task(
 ) -> dict[str, Any]:
     ensure_indexes()
     db = get_db()
+    ensure_default_members(db)
     existing = db.tasks.find_one({"_id": task_id})
     if not existing:
         raise KeyError(f"Task not found: {task_id}")
@@ -769,14 +1223,33 @@ def update_task(
         if status not in VALID_TASK_STATUSES:
             raise ValueError(f"Invalid task status: {status}")
         updates["status"] = status
-        if status == "done" and dispatch is None:
-            updates["dispatch"] = "manual"
+        if status == "done":
+            if dispatch is None:
+                updates["dispatch"] = "manual"
+            updates["leaseExpiresAt"] = None
+            if completed_by_member:
+                updates["completedByMember"] = completed_by_member.strip()
+            if completed_by_device:
+                updates["completedByDevice"] = completed_by_device.strip()
+        elif status == "todo":
+            updates["claimedByMember"] = None
+            updates["claimedByDevice"] = None
+            updates["claimedClient"] = None
+            updates["claimedAt"] = None
+            updates["leaseExpiresAt"] = None
     if title is not None:
         updates["title"] = title.strip()
     if description is not None:
         updates["description"] = description.strip()
     if agent_id is not None:
         updates["agentId"] = agent_id
+    if assignee_id is not None:
+        clean_assignee = assignee_id.strip().lower() or "frank"
+        if clean_assignee != "unassigned" and db.members.find_one({"_id": clean_assignee}, {"_id": 1}) is None:
+            raise ValueError(f"未知的負責成員：{clean_assignee}")
+        updates["assigneeId"] = clean_assignee
+    if handoff_note is not None:
+        updates["handoffNote"] = handoff_note.strip()[:500]
     if priority is not None:
         if priority not in VALID_PRIORITIES:
             raise ValueError(f"Invalid priority: {priority}")
@@ -1051,27 +1524,106 @@ def add_log(
     return {"revision": rev, "event": event}
 
 
-def list_queued_tasks() -> list[dict[str, Any]]:
-    """Return tasks waiting for foreman pickup: new todo queued tasks OR user-approved blocked tasks."""
+def list_queued_tasks(
+    *,
+    assignee_id: Optional[str] = None,
+    include_unassigned: bool = True,
+    include_handoff: bool = True,
+    device_id: Optional[str] = None,
+) -> list[dict[str, Any]]:
+    """Return actionable tasks: legacy dispatch=queued OR member/device-scoped pending/handoff tasks."""
     ensure_indexes()
     db = get_db()
-    docs = list(
+
+    if not assignee_id or not assignee_id.strip():
+        docs = list(
+            db.tasks.find(
+                {
+                    "dispatch": "queued",
+                    "$or": [
+                        {"status": "todo"},
+                        {"approval": "approved"},
+                    ],
+                },
+                {"_id": 0, "order": 0, "report": 0},
+            )
+        )
+        for d in docs:
+            d.setdefault("assigneeId", "frank")
+            d["queueReason"] = "approved_continue" if d.get("approval") == "approved" else "new_dispatch"
+        docs.sort(
+            key=lambda t: (
+                0 if t.get("approval") == "approved" else 1,
+                PRIORITY_RANK.get(t.get("priority", "P2"), 9),
+                t.get("createdAt", ""),
+            )
+        )
+        return docs
+
+    clean_assignee = assignee_id.strip().lower()
+    clean_device = (device_id or "").strip()
+    now_dt = datetime.now(TAIPEI_TZ)
+
+    assignee_clauses: list[dict[str, Any]] = [
+        {"assigneeId": clean_assignee},
+        {"claimedByMember": clean_assignee},
+    ]
+    if include_unassigned:
+        assignee_clauses.append({"assigneeId": {"$in": [None, "", "unassigned"]}})
+        if clean_assignee == "frank":
+            assignee_clauses.append({"assigneeId": {"$exists": False}})
+
+    raw_docs = list(
         db.tasks.find(
-            {
-                "dispatch": "queued",
-                "$or": [
-                    {"status": "todo"},
-                    {"approval": "approved"},
-                ],
-            },
+            {"status": {"$ne": "done"}, "$or": assignee_clauses},
             {"_id": 0, "order": 0, "report": 0},
         )
     )
-    for d in docs:
-        d["queueReason"] = "approved_continue" if d.get("approval") == "approved" else "new_dispatch"
+
+    reason_rank = {
+        "approved_continue": 0,
+        "same_device_resume": 1,
+        "assigned_todo": 2,
+        "lease_expired": 3,
+        "same_member_handoff": 4,
+        "unassigned_pool": 5,
+    }
+    docs: list[dict[str, Any]] = []
+    for d in raw_docs:
+        d.setdefault("assigneeId", "frank")
+        st = d.get("status", "todo")
+        eff_assignee = (d.get("assigneeId") or "frank").strip().lower()
+        is_unassigned = eff_assignee in ("", "unassigned")
+        belongs_to_member = (eff_assignee == clean_assignee) or (is_unassigned and include_unassigned)
+
+        reason: Optional[str] = None
+        if st == "blocked":
+            if d.get("approval") == "approved" and d.get("dispatch") == "queued" and belongs_to_member:
+                reason = "approved_continue"
+        elif st == "todo":
+            if belongs_to_member:
+                reason = "unassigned_pool" if is_unassigned else "assigned_todo"
+        elif st == "in_progress":
+            lease_expired = _is_lease_expired(d.get("leaseExpiresAt"), now_dt)
+            owner_member = (d.get("claimedByMember") or "").strip().lower()
+            owner_device = (d.get("claimedByDevice") or "").strip()
+            if lease_expired and belongs_to_member:
+                reason = "lease_expired"
+            elif owner_member == clean_assignee and include_handoff:
+                if clean_device and owner_device == clean_device:
+                    reason = "same_device_resume"
+                else:
+                    reason = "same_member_handoff"
+            elif not owner_member and belongs_to_member:
+                reason = "assigned_todo" if not is_unassigned else "unassigned_pool"
+
+        if reason:
+            d["queueReason"] = reason
+            docs.append(d)
+
     docs.sort(
         key=lambda t: (
-            0 if t.get("approval") == "approved" else 1,
+            reason_rank.get(t.get("queueReason", ""), 9),
             PRIORITY_RANK.get(t.get("priority", "P2"), 9),
             t.get("createdAt", ""),
         )
@@ -1228,72 +1780,242 @@ def claim_task(
     note: Optional[str] = None,
     notify: bool = True,
     sync_cache: bool = True,
+    member_id: Optional[str] = None,
+    device_id: Optional[str] = None,
+    client_type: str = "antigravity",
+    lease_minutes: int = DEFAULT_LEASE_MINUTES,
+    takeover: bool = False,
 ) -> dict[str, Any]:
-    """Atomically claim a queued task (new todo OR user-approved task) and mark agent working."""
+    """Atomically claim a queued task or multi-device lease (supports same-member cross-device takeover)."""
     ensure_indexes()
     db = get_db()
+    ensure_default_members(db)
     ts = now_display()
-    existing = db.tasks.find_one({"_id": task_id, "dispatch": "queued"})
+
+    # Legacy single-agent dispatch queue mode (preserves existing dashboard_cli behavior)
+    if not member_id and not device_id:
+        existing = db.tasks.find_one({"_id": task_id, "dispatch": "queued"})
+        if not existing:
+            return {"claimed": False, "taskId": task_id, "reason": "not_queued_or_already_claimed"}
+
+        was_approved = existing.get("approval") == "approved"
+        set_fields: dict[str, Any] = {
+            "dispatch": "dispatched",
+            "status": "in_progress",
+            "updatedAt": ts,
+        }
+        if was_approved:
+            set_fields["approval"] = "executing"
+
+        claimed = db.tasks.find_one_and_update(
+            {"_id": task_id, "dispatch": "queued"},
+            {"$set": set_fields},
+            return_document=True,
+        )
+        if not claimed:
+            return {"claimed": False, "taskId": task_id, "reason": "not_queued_or_already_claimed"}
+
+        eff_agent_id = claimed.get("agentId", "foreman")
+        agent_label = _agent_name(db, eff_agent_id)
+        short_title = claimed.get("title", "")[:24]
+        db.agents.update_one(
+            {"_id": eff_agent_id},
+            {"$set": {"status": "working", "statusText": f"{'核准執行' if was_approved else '執行'} {task_id}：{short_title}", "updatedAt": ts}},
+        )
+
+        action_label = "核准執行" if was_approved else "自動派工"
+        msg = (
+            f"工頭已接收核准指令，開始執行 {task_id}「{claimed.get('title', '')}」"
+            if was_approved
+            else f"工頭自動巡檢已接單並派發 {task_id}「{claimed.get('title', '')}」給 {agent_label}"
+        )
+        if note:
+            msg += f"（{note.strip()}）"
+        db.activity_logs.insert_one(
+            {
+                "seq": _next_log_seq(db),
+                "time": now_hhmm(),
+                "createdAt": now_iso(),
+                "agentId": eff_agent_id,
+                "taskId": task_id,
+                "action": action_label,
+                "fromStatus": existing.get("status", "todo"),
+                "toStatus": "in_progress",
+                "message": msg,
+            }
+        )
+
+        event = {
+            "kind": "task_claimed",
+            "taskId": task_id,
+            "agentId": eff_agent_id,
+            "fromStatus": existing.get("status", "todo"),
+            "toStatus": "in_progress",
+            "dispatch": "dispatched",
+            "approval": claimed.get("approval"),
+            "title": f"{'🚀 執行已核准工作' if was_approved else '🤖 工頭自動派工'} {task_id}",
+            "message": f"{agent_label}：{claimed.get('title', '')}",
+            "at": ts,
+        }
+        rev = _bump_meta(db, event)
+        event["revision"] = rev
+
+        if sync_cache:
+            export_local_cache()
+        if notify:
+            send_windows_toast(event["title"], event["message"])
+
+        clean = {k: v for k, v in claimed.items() if k not in ("_id", "order", "report")}
+        return {"claimed": True, "wasApproved": was_approved, "task": clean, "revision": rev, "event": event}
+
+    # Multi-member / Multi-device atomic lease claiming
+    existing = db.tasks.find_one({"_id": task_id})
     if not existing:
-        return {"claimed": False, "taskId": task_id, "reason": "not_queued_or_already_claimed"}
+        raise KeyError(f"Task not found: {task_id}")
+
+    eff_member = (member_id or "frank").strip().lower()
+    if db.members.find_one({"_id": eff_member}, {"_id": 1}) is None:
+        raise KeyError(f"Member not found: {eff_member}")
+    eff_device = (device_id or f"{eff_member}-cli").strip()
+    if not _DEVICE_ID_RE.match(eff_device):
+        raise ValueError("裝置代號格式無效")
+    eff_client = (client_type or "antigravity").strip().lower()
+    if eff_client not in VALID_CLIENT_TYPES:
+        eff_client = "cli"
+    safe_lease = max(5, min(int(lease_minutes or DEFAULT_LEASE_MINUTES), 240))
+
+    cur_status = existing.get("status", "todo")
+    if cur_status == "done":
+        return {"claimed": False, "taskId": task_id, "reason": "already_done"}
+    if cur_status == "blocked" and not (existing.get("approval") == "approved" and existing.get("dispatch") == "queued"):
+        return {"claimed": False, "taskId": task_id, "reason": "blocked_pending_approval"}
+
+    now_iso_val = now_iso()
+    old_member = (existing.get("claimedByMember") or "").strip().lower()
+    old_device = (existing.get("claimedByDevice") or "").strip()
+    old_lease = existing.get("leaseExpiresAt")
+    lease_active = bool(old_member and old_lease and not _is_lease_expired(old_lease))
+
+    if cur_status == "in_progress" and lease_active:
+        if old_member != eff_member:
+            return {
+                "claimed": False,
+                "taskId": task_id,
+                "reason": "locked_by_other",
+                "claimedByMember": old_member,
+                "claimedByDevice": old_device,
+                "leaseExpiresAt": old_lease,
+            }
+        if old_device and old_device != eff_device and not takeover:
+            return {
+                "claimed": False,
+                "taskId": task_id,
+                "reason": "locked_by_same_member_other_device",
+                "claimedByMember": old_member,
+                "claimedByDevice": old_device,
+                "leaseExpiresAt": old_lease,
+            }
+
+    allowed_conditions: list[dict[str, Any]] = [
+        {"status": "todo"},
+        {"status": "blocked", "approval": "approved", "dispatch": "queued"},
+        {"status": "in_progress", "leaseExpiresAt": {"$lte": now_iso_val}},
+        {"status": "in_progress", "claimedByMember": {"$in": [None, ""]}},
+        {"status": "in_progress", "claimedByMember": eff_member, "claimedByDevice": eff_device},
+    ]
+    if takeover:
+        allowed_conditions.append({"status": "in_progress", "claimedByMember": eff_member})
 
     was_approved = existing.get("approval") == "approved"
-    set_fields: dict[str, Any] = {
-        "dispatch": "dispatched",
+    was_takeover = bool(
+        cur_status == "in_progress"
+        and old_member == eff_member
+        and old_device
+        and old_device != eff_device
+    )
+
+    lease_until = now_iso_plus(safe_lease)
+    set_fields = {
         "status": "in_progress",
+        "dispatch": "dispatched",
+        "claimedByMember": eff_member,
+        "claimedByDevice": eff_device,
+        "claimedClient": eff_client,
+        "claimedAt": ts,
+        "leaseExpiresAt": lease_until,
         "updatedAt": ts,
     }
     if was_approved:
         set_fields["approval"] = "executing"
+    if existing.get("assigneeId") in (None, "", "unassigned"):
+        set_fields["assigneeId"] = eff_member
 
     claimed = db.tasks.find_one_and_update(
-        {"_id": task_id, "dispatch": "queued"},
+        {"_id": task_id, "$or": allowed_conditions},
         {"$set": set_fields},
         return_document=True,
     )
     if not claimed:
-        return {"claimed": False, "taskId": task_id, "reason": "not_queued_or_already_claimed"}
+        latest = db.tasks.find_one({"_id": task_id}, {"_id": 0}) or {}
+        return {
+            "claimed": False,
+            "taskId": task_id,
+            "reason": "locked_by_other",
+            "claimedByMember": latest.get("claimedByMember"),
+            "claimedByDevice": latest.get("claimedByDevice"),
+            "leaseExpiresAt": latest.get("leaseExpiresAt"),
+        }
+
+    # Touch / auto-register device heartbeat alongside claim
+    register_device(
+        eff_device,
+        member_id=eff_member,
+        label=eff_device,
+        client_type=eff_client,
+        sync_cache=False,
+    )
 
     eff_agent_id = claimed.get("agentId", "foreman")
-    agent_label = _agent_name(db, eff_agent_id)
-    short_title = claimed.get("title", "")[:24]
-    db.agents.update_one(
-        {"_id": eff_agent_id},
-        {"$set": {"status": "working", "statusText": f"{'核准執行' if was_approved else '執行'} {task_id}：{short_title}", "updatedAt": ts}},
-    )
-
-    action_label = "核准執行" if was_approved else "自動派工"
-    msg = (
-        f"工頭已接收核准指令，開始執行 {task_id}「{claimed.get('title', '')}」"
-        if was_approved
-        else f"工頭自動巡檢已接單並派發 {task_id}「{claimed.get('title', '')}」給 {agent_label}"
-    )
-    if note:
+    member_doc = db.members.find_one({"_id": eff_member}, {"name": 1})
+    member_label = str(member_doc.get("name", eff_member)) if member_doc else eff_member
+    if was_takeover:
+        action_label = "跨機接手"
+        msg = f"🔄 {member_label} 跨機接手 {task_id}（{old_device} → {eff_device}）"
+        event_title = f"🔄 跨機接手 {task_id}"
+    elif was_approved:
+        action_label = "核准領單"
+        msg = f"✅ {member_label}（{eff_device}）接手已核准工作 {task_id}「{claimed.get('title', '')}」"
+        event_title = f"✅ 領單 {task_id}"
+    else:
+        action_label = "裝置領單"
+        msg = f"💻 {member_label}（{eff_device} · {eff_client}）領取 {task_id}「{claimed.get('title', '')}」"
+        event_title = f"💻 領單 {task_id}"
+    if note and note.strip():
         msg += f"（{note.strip()}）"
-    db.activity_logs.insert_one(
-        {
-            "seq": _next_log_seq(db),
-            "time": now_hhmm(),
-            "createdAt": now_iso(),
-            "agentId": eff_agent_id,
-            "taskId": task_id,
-            "action": action_label,
-            "fromStatus": existing.get("status", "todo"),
-            "toStatus": "in_progress",
-            "message": msg,
-        }
-    )
+
+    db.activity_logs.insert_one({
+        "seq": _next_log_seq(db),
+        "time": now_hhmm(),
+        "createdAt": now_iso(),
+        "agentId": eff_agent_id,
+        "taskId": task_id,
+        "action": action_label,
+        "fromStatus": cur_status,
+        "toStatus": "in_progress",
+        "message": msg,
+    })
 
     event = {
         "kind": "task_claimed",
         "taskId": task_id,
         "agentId": eff_agent_id,
-        "fromStatus": existing.get("status", "todo"),
+        "memberId": eff_member,
+        "deviceId": eff_device,
+        "fromStatus": cur_status,
         "toStatus": "in_progress",
         "dispatch": "dispatched",
-        "approval": claimed.get("approval"),
-        "title": f"{'🚀 執行已核准工作' if was_approved else '🤖 工頭自動派工'} {task_id}",
-        "message": f"{agent_label}：{claimed.get('title', '')}",
+        "title": event_title,
+        "message": f"{member_label} @ {eff_device}：{claimed.get('title', '')}",
         "at": ts,
     }
     rev = _bump_meta(db, event)
@@ -1305,7 +2027,151 @@ def claim_task(
         send_windows_toast(event["title"], event["message"])
 
     clean = {k: v for k, v in claimed.items() if k not in ("_id", "order", "report")}
-    return {"claimed": True, "wasApproved": was_approved, "task": clean, "revision": rev, "event": event}
+    return {
+        "claimed": True,
+        "wasApproved": was_approved,
+        "wasTakeover": was_takeover,
+        "task": clean,
+        "revision": rev,
+        "event": event,
+    }
+
+
+def heartbeat_task(
+    task_id: str,
+    *,
+    member_id: Optional[str] = None,
+    device_id: Optional[str] = None,
+    lease_minutes: int = DEFAULT_LEASE_MINUTES,
+    note: Optional[str] = None,
+    is_admin: bool = False,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    """Renew an active task lease and update the claiming device heartbeat."""
+    ensure_indexes()
+    db = get_db()
+    existing = db.tasks.find_one({"_id": task_id})
+    if not existing:
+        raise KeyError(f"Task not found: {task_id}")
+    if existing.get("status") != "in_progress":
+        raise ValueError(f"工作 {task_id} 非進行中狀態，無法續約")
+
+    cur_owner = (existing.get("claimedByMember") or "").strip().lower()
+    req_member = (member_id or cur_owner or "frank").strip().lower()
+    if not is_admin and cur_owner and cur_owner != req_member:
+        raise PermissionError(f"工作 {task_id} 目前由 {cur_owner} 鎖定中")
+
+    safe_lease = max(5, min(int(lease_minutes or DEFAULT_LEASE_MINUTES), 240))
+    ts = now_display()
+    lease_until = now_iso_plus(safe_lease)
+    updates: dict[str, Any] = {
+        "leaseExpiresAt": lease_until,
+        "updatedAt": ts,
+    }
+    if device_id and device_id.strip():
+        updates["claimedByDevice"] = device_id.strip()
+        register_device(device_id.strip(), member_id=req_member, label=device_id.strip(), sync_cache=False)
+
+    db.tasks.update_one({"_id": task_id}, {"$set": updates})
+    if note and note.strip():
+        db.activity_logs.insert_one({
+            "seq": _next_log_seq(db),
+            "time": now_hhmm(),
+            "createdAt": now_iso(),
+            "agentId": existing.get("agentId", "foreman"),
+            "taskId": task_id,
+            "action": "進度續約",
+            "fromStatus": "in_progress",
+            "toStatus": "in_progress",
+            "message": f"{req_member}（{updates.get('claimedByDevice') or existing.get('claimedByDevice') or 'cli'}）：{note.strip()}",
+        })
+    rev = _bump_meta(db)
+    if sync_cache:
+        export_local_cache()
+    updated = db.tasks.find_one({"_id": task_id}, {"_id": 0, "order": 0, "report": 0})
+    return {"ok": True, "task": updated, "leaseExpiresAt": lease_until, "revision": rev}
+
+
+def release_task(
+    task_id: str,
+    *,
+    member_id: Optional[str] = None,
+    device_id: Optional[str] = None,
+    handoff_note: str = "",
+    branch: Optional[str] = None,
+    target_status: str = "todo",
+    is_admin: bool = False,
+    notify: bool = False,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    """Release a locked task cleanly so another PC/NB or teammate can resume it."""
+    if target_status not in ("todo", "blocked"):
+        raise ValueError("釋放狀態僅支援 todo 或 blocked")
+    ensure_indexes()
+    db = get_db()
+    existing = db.tasks.find_one({"_id": task_id})
+    if not existing:
+        raise KeyError(f"Task not found: {task_id}")
+
+    cur_owner = (existing.get("claimedByMember") or "").strip().lower()
+    req_member = (member_id or "").strip().lower()
+    if not is_admin and cur_owner and req_member and cur_owner != req_member:
+        raise PermissionError(f"工作 {task_id} 目前由 {cur_owner} 鎖定中，無法由 {req_member} 釋放")
+
+    ts = now_display()
+    old_device = existing.get("claimedByDevice") or device_id or "未標記裝置"
+    clean_note = (handoff_note or "").strip()[:500]
+    updates: dict[str, Any] = {
+        "status": target_status,
+        "dispatch": "queued" if target_status == "todo" else "manual",
+        "claimedByMember": None,
+        "claimedByDevice": None,
+        "claimedClient": None,
+        "claimedAt": None,
+        "leaseExpiresAt": None,
+        "updatedAt": ts,
+    }
+    if clean_note:
+        updates["handoffNote"] = clean_note
+    if branch is not None and branch.strip():
+        updates["branch"] = branch.strip()
+
+    db.tasks.update_one({"_id": task_id}, {"$set": updates})
+    updated = db.tasks.find_one({"_id": task_id}, {"_id": 0, "order": 0, "report": 0})
+
+    eff_agent_id = existing.get("agentId", "foreman")
+    msg = f"🔄 已從 {old_device} 釋放 {task_id} 待他機接手"
+    if clean_note:
+        msg += f"（交接備註：{clean_note}）"
+    db.activity_logs.insert_one({
+        "seq": _next_log_seq(db),
+        "time": now_hhmm(),
+        "createdAt": now_iso(),
+        "agentId": eff_agent_id,
+        "taskId": task_id,
+        "action": "交接釋放",
+        "fromStatus": existing.get("status"),
+        "toStatus": target_status,
+        "message": msg,
+    })
+
+    event = {
+        "kind": "task_released",
+        "taskId": task_id,
+        "agentId": eff_agent_id,
+        "fromStatus": existing.get("status"),
+        "toStatus": target_status,
+        "title": f"🔄 交接釋放 {task_id}",
+        "message": clean_note or updated.get("title", ""),
+        "at": ts,
+    }
+    rev = _bump_meta(db, event)
+    event["revision"] = rev
+    if sync_cache:
+        export_local_cache()
+    if notify:
+        send_windows_toast(event["title"], event["message"])
+    return {"released": True, "task": updated, "revision": rev, "event": event}
 
 
 def save_task_report(task_id: str, markdown: str, *, sync_cache: bool = True) -> dict[str, Any]:

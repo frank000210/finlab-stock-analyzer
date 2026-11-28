@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Antigravity 工頭與多子代理協作工作儀表板筆記插畫">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0v28" fill="none" stroke="#DDE7F1" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="#FFFDF7"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <path d="M56 0v360" stroke="#EFA3A3" stroke-width="2.5"/>
+
+  <!-- Top Orchestrator Node -->
+  <g transform="translate(200,32)">
+    <rect width="240" height="66" rx="14" fill="#F2EDFC" stroke="#7454C2" stroke-width="3"/>
+    <text x="120" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#7454C2">ORCHESTRATOR</text>
+    <text x="120" y="50" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="800" fill="#2B2B33">主工頭 Agent（派工總控）</text>
+  </g>
+
+  <!-- Connector arrows -->
+  <path d="M320 98v24M145 122h350M145 122v24M320 122v24M495 122v24" fill="none" stroke="#12706C" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- 3 Sub-Agents -->
+  <g transform="translate(75,146)">
+    <rect width="140" height="68" rx="12" fill="#EAF2FC" stroke="#2B62B3" stroke-width="2.6"/>
+    <text x="70" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#2B62B3">Sub-Agent A</text>
+    <text x="70" y="50" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#2B2B33">前端 + 測試</text>
+  </g>
+  <g transform="translate(250,146)">
+    <rect width="140" height="68" rx="12" fill="#FFF1E2" stroke="#A55106" stroke-width="2.6"/>
+    <text x="70" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#A55106">Sub-Agent B</text>
+    <text x="70" y="50" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#2B2B33">後端 API</text>
+  </g>
+  <g transform="translate(425,146)">
+    <rect width="140" height="68" rx="12" fill="#E8F6EC" stroke="#1F7443" stroke-width="2.6"/>
+    <text x="70" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#1F7443">Sub-Agent C</text>
+    <text x="70" y="50" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#2B2B33">部署驗收</text>
+  </g>
+
+  <!-- Sync arrows down to Cloud Dashboard -->
+  <path d="M145 214v22M320 214v22M495 214v22M145 236h350M320 236v18" fill="none" stroke="#C03330" stroke-width="2.4" stroke-dasharray="6 4"/>
+
+  <!-- Dashboard Bar -->
+  <g transform="translate(95,254)">
+    <rect width="450" height="72" rx="14" fill="#FFE679" stroke="#2B2B33" stroke-width="3"/>
+    <text x="225" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#2B2B33">工作儀表板（MongoDB + SSE + Sprint）</text>
+    <text x="225" y="54" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#5A4A10">PC / NB 接力領單 ・ 多成員即時同步狀態</text>
+  </g>
+</svg>

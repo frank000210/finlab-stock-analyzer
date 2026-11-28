@@ -38,6 +38,11 @@
     sseConnected: false,
     selectedSprintId: null,
     selectedGoalFilter: null,
+    selectedMemberFilter: '',
+    isAdmin: true,
+    currentMemberId: null,
+    currentMemberName: null,
+    lastIssuedToken: null,
     expandedProvIds: {},
     showRawHistoryTasks: false
   };
@@ -166,11 +171,68 @@
     return String(dtStr || '').slice(0, 10);
   }
 
+  function getMembersList() {
+    if (state.data && Array.isArray(state.data.members) && state.data.members.length) {
+      return state.data.members;
+    }
+    return [{ id: 'frank', name: 'Frank', role: 'PO / 工頭', color: '#0EA5E9', active: true, hasToken: false, deviceCount: 0, onlineDeviceCount: 0 }];
+  }
+
+  function getDevicesList() {
+    return (state.data && Array.isArray(state.data.devices)) ? state.data.devices : [];
+  }
+
+  function memberNameById(mid) {
+    if (!mid || mid === 'unassigned') return '未指派公池';
+    var list = getMembersList();
+    var found = list.find(function (m) { return m.id === mid; });
+    return found ? found.name : mid;
+  }
+
+  function matchesMemberFilter(t) {
+    var f = state.selectedMemberFilter;
+    if (!f) return true;
+    var assignee = (t.assigneeId || 'frank').toLowerCase();
+    if (f === 'unassigned') return assignee === 'unassigned';
+    return assignee === f || String(t.claimedByMember || '').toLowerCase() === f;
+  }
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast(successMsg || '📋 已複製到剪貼簿');
+      }).catch(function () {
+        showToast('❌ 複製失敗，請手動選取複製');
+      });
+      return;
+    }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg || '📋 已複製到剪貼簿');
+    } catch (e) {
+      showToast('❌ 複製失敗，請手動選取複製');
+    }
+  }
+
+  function taskMetaHtml(t) {
+    var assigneeHtml = '<span class="sp-assignee-badge">👤 ' + esc(memberNameById(t.assigneeId || 'frank')) + '</span>';
+    var lockHtml = t.claimedByDevice
+      ? '<span class="sp-lock-badge">💻 ' + esc(t.claimedByDevice) + '</span>'
+      : '';
+    return assigneeHtml + lockHtml;
+  }
+
   function classifySprintTasks() {
     var sprint = getActiveSprintMeta();
     var currentSid = (state.data && state.data.sprint) ? state.data.sprint.sprintId : sprint.sprintId;
     var isCurrentSprint = sprint.sprintId === currentSid;
-    var all = (state.data && state.data.tasks) ? state.data.tasks : [];
+    var rawAll = (state.data && state.data.tasks) ? state.data.tasks : [];
+    var all = state.selectedMemberFilter ? rawAll.filter(matchesMemberFilter) : rawAll;
     var sprintActive = [];
     var sprintDone = [];
     var backlog = [];
@@ -218,7 +280,54 @@
       return;
     }
     btn.style.display = 'inline-flex';
-    btn.textContent = state.writeUnlocked ? '🔓 已解鎖編輯' : '🔒 解鎖編輯';
+    if (!state.writeUnlocked) {
+      btn.textContent = '🔒 解鎖編輯';
+    } else if (!state.isAdmin && state.currentMemberName) {
+      btn.textContent = '🔑 ' + state.currentMemberName;
+    } else {
+      btn.textContent = '🔓 管理員已解鎖';
+    }
+  }
+
+  function renderMemberControls() {
+    var members = getMembersList();
+    var devices = getDevicesList();
+
+    var sel = document.getElementById('sp-member-filter');
+    if (sel) {
+      var opts = '<option value="">👥 全部成員</option>' +
+        members.map(function (m) {
+          return '<option value="' + esc(m.id) + '">👤 ' + esc(m.name) + '（' + (m.onlineDeviceCount || 0) + ' 線上）</option>';
+        }).join('') +
+        '<option value="unassigned">📦 未指派公池</option>';
+      sel.innerHTML = opts;
+      sel.value = state.selectedMemberFilter || '';
+    }
+
+    var cntEl = document.getElementById('sp-device-count');
+    var pillsEl = document.getElementById('sp-team-pills');
+    if (cntEl) cntEl.textContent = String(devices.length);
+    if (!pillsEl) return;
+
+    var memberHtml = members.map(function (m) {
+      var isSel = state.selectedMemberFilter === m.id;
+      var mDevs = devices.filter(function (d) { return d.memberId === m.id; });
+      var onlineCnt = mDevs.filter(function (d) { return d.online; }).length;
+      return '<button type="button" class="sp-member-chip' + (isSel ? ' is-selected' : '') + '" data-filter-member="' + esc(m.id) + '">' +
+        '<span>👤 ' + esc(m.name) + '</span>' +
+        '<span class="sp-card-sub">' + onlineCnt + '/' + mDevs.length + ' 台</span>' +
+      '</button>';
+    }).join('');
+
+    var devHtml = devices.map(function (d) {
+      var onlineCls = d.online ? ' is-online' : '';
+      return '<span class="sp-device-pill' + onlineCls + '" title="' + esc((d.clientType || '') + ' · 最後上線：' + (d.lastSeenAt || '—')) + '">' +
+        '<i class="sp-dev-dot" aria-hidden="true"></i>' +
+        '<span>' + esc(memberNameById(d.memberId) + ' · ' + (d.label || d.id)) + '</span>' +
+      '</span>';
+    }).join('');
+
+    pillsEl.innerHTML = memberHtml + (devHtml || '<span class="sp-card-sub">尚無 PC／NB 報到，點「📄 入列指南」完成連線。</span>');
   }
 
   function updateNotifyUi() {
@@ -443,8 +552,10 @@
           '<div class="sp-task-title-row"><span class="sp-id-badge">' + esc(t.id) + '</span><span>' + esc(t.title) + '</span></div>' +
           '<div class="sp-task-foot">' +
             '<span class="sp-team-badge">' + esc(tm.badge) + '</span>' +
+            taskMetaHtml(t) +
             '<span class="sp-size-badge">' + esc(taskSize(t)) + '</span>' +
           '</div>' +
+          (t.handoffNote ? '<div class="sp-handoff-note">🔄 交接：' + esc(t.handoffNote) + '</div>' : '') +
         '</div>';
       });
     });
@@ -473,11 +584,13 @@
         '<div class="sp-task-title-row"><span class="sp-id-badge">' + esc(t.id) + '</span><span>' + esc(t.title) + '</span></div>' +
         '<div class="sp-task-foot">' +
           '<span class="sp-team-badge">' + esc(tm.badge) + '</span>' +
+          taskMetaHtml(t) +
           '<div class="sp-task-actions">' +
             '<button class="sp-promote-btn" data-promote="' + esc(t.id) + '" type="button">排進 Sprint</button>' +
             '<span class="sp-size-badge">' + esc(taskSize(t)) + '</span>' +
           '</div>' +
         '</div>' +
+        (t.handoffNote ? '<div class="sp-handoff-note">🔄 交接：' + esc(t.handoffNote) + '</div>' : '') +
       '</div>';
     }).join('');
   }
@@ -606,6 +719,7 @@
     var done = info.done;
 
     renderSprintSelect(sprint);
+    renderMemberControls();
 
     var total = active.length + done.length;
     var queuedCount = active.filter(function (t) { return t.status === 'todo' && t.dispatch === 'queued'; }).length;
@@ -653,21 +767,24 @@
   function openUnlockModal() {
     openModal('🔓 解鎖線上編輯權限',
       '<form class="sp-form" id="form-unlock">' +
-      '<label>管理金鑰 (Dashboard Token / Admin Secret)<input id="f-token" type="password" autocomplete="current-password" required></label>' +
+      '<label>管理金鑰或個人成員金鑰（Dashboard / Member Token）<input id="f-token" type="password" autocomplete="current-password" required></label>' +
       '<div class="sp-form-actions"><button class="sp-pill sp-btn sp-btn-pink" type="submit">驗證並解鎖</button></div>' +
       '</form>');
     document.getElementById('form-unlock').addEventListener('submit', function (e) {
       e.preventDefault();
       var val = document.getElementById('f-token').value.trim();
       fetch('/api/auth/verify', { method: 'POST', headers: { 'X-Dashboard-Token': val } })
-        .then(function (r) { if (!r.ok) throw new Error('管理金鑰錯誤'); return r.json(); })
-        .then(function () {
+        .then(function (r) { if (!r.ok) throw new Error('管理金鑰或成員金鑰錯誤'); return r.json(); })
+        .then(function (res) {
           state.writeToken = val;
           state.writeUnlocked = true;
+          state.isAdmin = res.isAdmin !== false;
+          state.currentMemberId = res.memberId || null;
+          state.currentMemberName = res.memberName || null;
           localStorage.setItem(LS_WRITE_TOKEN, val);
           updateUnlockUi();
           closeModal();
-          showToast('🔓 已解鎖線上編輯權限');
+          showToast(state.isAdmin ? '🔓 已以管理員身分開鎖' : ('🔑 已以成員「' + (state.currentMemberName || state.currentMemberId) + '」身分登入'));
         })
         .catch(function (ex) { showToast('❌ ' + ex.message); });
     });
@@ -763,15 +880,24 @@
     var agentOpts = agents.map(function (a) {
       return '<option value="' + esc(a.id) + '">' + esc(a.name) + '（' + esc(a.roleTitle) + '）</option>';
     }).join('');
+    var defaultAssignee = state.selectedMemberFilter && state.selectedMemberFilter !== 'unassigned'
+      ? state.selectedMemberFilter
+      : (state.currentMemberId || 'frank');
+    var memberOpts = getMembersList().map(function (m) {
+      return '<option value="' + esc(m.id) + '"' + (m.id === defaultAssignee ? ' selected' : '') + '>' + esc(m.name) + '（' + esc(m.id) + '）</option>';
+    }).join('') + '<option value="unassigned"' + (state.selectedMemberFilter === 'unassigned' ? ' selected' : '') + '>未指派公池</option>';
     var isBacklog = defaultMode === 'backlog';
     openModal(isBacklog ? '📥 新增 Product Backlog 工作' : '＋ 新增本期 Sprint 工作',
       '<form class="sp-form" id="form-task">' +
       '<label>工作標題<input id="t-title" type="text" required placeholder="例如：補強成交量異常檢測單元測試"></label>' +
       '<div class="sp-form-row">' +
-        '<label>指派負責人<select id="t-agent">' + agentOpts + '</select></label>' +
-        '<label>規模 / 優先度<select id="t-size"><option value="M">M（中，P1）</option><option value="S">S（小，P2）</option><option value="L">L（大，P0）</option></select></label>' +
+        '<label>負責成員（PC／NB 收單人）<select id="t-assignee">' + memberOpts + '</select></label>' +
+        '<label>專責 Agent<select id="t-agent">' + agentOpts + '</select></label>' +
       '</div>' +
-      '<label>目標網站 / 模組<input id="t-site" type="text" value="portal"></label>' +
+      '<div class="sp-form-row">' +
+        '<label>規模 / 優先度<select id="t-size"><option value="M">M（中，P1）</option><option value="S">S（小，P2）</option><option value="L">L（大，P0）</option></select></label>' +
+        '<label>目標網站 / 模組<input id="t-site" type="text" value="portal"></label>' +
+      '</div>' +
       '<label>補充說明<textarea id="t-desc" rows="3"></textarea></label>' +
       '<div class="sp-form-actions"><button class="sp-pill sp-btn sp-btn-pink" type="submit">' + (isBacklog ? '加入 Backlog' : '加入本期 Sprint') + '</button></div>' +
       '</form>');
@@ -783,6 +909,7 @@
         method: 'POST',
         body: JSON.stringify({
           title: document.getElementById('t-title').value.trim(),
+          assigneeId: document.getElementById('t-assignee').value,
           agentId: document.getElementById('t-agent').value,
           priority: prio,
           size: sz,
@@ -805,17 +932,68 @@
     if (!t) return;
     var tm = teamOf(t);
     var sprint = getActiveSprintMeta();
+    var assigneeOpts = getMembersList().map(function (m) {
+      return '<option value="' + esc(m.id) + '"' + ((t.assigneeId || 'frank') === m.id ? ' selected' : '') + '>' + esc(m.name) + '</option>';
+    }).join('') + '<option value="unassigned"' + (t.assigneeId === 'unassigned' ? ' selected' : '') + '>未指派公池</option>';
+
+    var lockInfo = t.claimedByDevice
+      ? ('💻 鎖定裝置：<strong>' + esc(memberNameById(t.claimedByMember) + ' @ ' + t.claimedByDevice) + '</strong>' + (t.leaseExpiresAt ? ('（租約至 ' + esc(t.leaseExpiresAt.slice(11, 16)) + '）') : ''))
+      : '🔓 目前未被任何電腦鎖定';
+
     openModal(t.id + ' · ' + t.title,
       '<div class="sp-form">' +
-        '<div><span class="sp-team-badge">' + esc(tm.badge) + '</span> · 狀態：<strong>' + esc(STATUS_LABEL[t.status] || t.status) + '</strong> · 更新：' + esc(t.updatedAt || '—') + '</div>' +
+        '<div><span class="sp-team-badge">' + esc(tm.badge) + '</span> ' + taskMetaHtml(t) + ' · 狀態：<strong>' + esc(STATUS_LABEL[t.status] || t.status) + '</strong> · 更新：' + esc(t.updatedAt || '—') + '</div>' +
+        '<div class="sp-card-sub">' + lockInfo + ' · 分支：<code>' + esc(t.branch || '—') + '</code></div>' +
+        (t.handoffNote ? '<div class="sp-handoff-note">🔄 交接備註：' + esc(t.handoffNote) + '</div>' : '') +
         (t.description ? '<p style="margin:4px 0">' + esc(t.description) + '</p>' : '') +
+        '<div class="sp-form-row">' +
+          '<label>指派負責成員<select id="t-detail-assignee">' + assigneeOpts + '</select></label>' +
+          '<div style="display:flex;align-items:flex-end;"><button class="sp-mini-btn" id="btn-save-assignee" type="button">更新負責人</button></div>' +
+        '</div>' +
         '<div class="sp-form-actions" style="justify-content:flex-start">' +
           '<button class="sp-mini-btn" data-set-st="in_progress" type="button">⚡ 進行中</button>' +
           '<button class="sp-mini-btn" data-set-st="blocked" type="button">⛔ 卡關</button>' +
           '<button class="sp-mini-btn" data-set-st="done" type="button">✅ 已完成</button>' +
         '</div>' +
+        (t.status !== 'done'
+          ? ('<details style="border:1.5px solid var(--sp-border);border-radius:10px;padding:8px 10px;">' +
+              '<summary style="cursor:pointer;font-weight:800;font-size:0.86rem;">🔄 換電腦繼續做：釋放鎖定並寫下交接備註</summary>' +
+              '<div class="sp-form" style="margin-top:8px;">' +
+                '<label>交接進度說明<input id="rel-note" type="text" value="' + esc(t.handoffNote || '') + '" placeholder="例如：後端已過測試，切至 PC 補前端與截圖"></label>' +
+                '<label>Git 分支名稱<input id="rel-branch" type="text" value="' + esc(t.branch || '') + '"></label>' +
+                '<div class="sp-form-actions"><button class="sp-mini-btn" id="btn-release-handoff" type="button">釋放鎖定供另一台 PC／NB 接手</button></div>' +
+              '</div>' +
+            '</details>')
+          : '') +
         '<div id="t-report-box"><span class="sp-card-sub">載入詳細成果報告中…</span></div>' +
       '</div>');
+
+    document.getElementById('btn-save-assignee').addEventListener('click', function () {
+      var nextAssignee = document.getElementById('t-detail-assignee').value;
+      apiFetch('/api/tasks/' + encodeURIComponent(t.id), {
+        method: 'PATCH',
+        body: JSON.stringify({ assigneeId: nextAssignee, sprintId: sprint.sprintId })
+      }).then(function () {
+        fetchApiState(sprint.sprintId).then(function () { openTaskDetailModal(t.id); });
+        showToast('✅ 已改派給 ' + memberNameById(nextAssignee));
+      }).catch(function (ex) { showToast('❌ ' + ex.message); });
+    });
+
+    var relBtn = document.getElementById('btn-release-handoff');
+    if (relBtn) {
+      relBtn.addEventListener('click', function () {
+        var note = document.getElementById('rel-note').value.trim();
+        var branch = document.getElementById('rel-branch').value.trim();
+        apiFetch('/api/tasks/' + encodeURIComponent(t.id) + '/release', {
+          method: 'POST',
+          body: JSON.stringify({ handoffNote: note, branch: branch || null, targetStatus: 'todo' })
+        }).then(function () {
+          closeModal();
+          fetchApiState(sprint.sprintId);
+          showToast('🔄 已釋放 ' + t.id + '，可在另一台電腦直接接手');
+        }).catch(function (ex) { showToast('❌ ' + ex.message); });
+      });
+    }
 
     document.querySelectorAll('[data-set-st]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -841,6 +1019,222 @@
           : '<span class="sp-card-sub">此工作尚未儲存 Markdown 報告。</span>';
       })
       .catch(function () {});
+  }
+
+  function openTeamModal() {
+    var members = getMembersList();
+    var devices = getDevicesList();
+    var canAdmin = !state.writeProtected || (state.writeUnlocked && state.isAdmin);
+    var origin = location.protocol === 'http:' || location.protocol === 'https:' ? location.origin : 'https://your-dashboard.example';
+
+    var issuedHtml = state.lastIssuedToken
+      ? ('<div class="sp-token-box">' +
+          '<strong>🔑 新金鑰已核發（僅顯示這一次，請立刻複製交給「' + esc(state.lastIssuedToken.memberId) + '」）</strong>' +
+          '<code class="sp-token-code">' + esc(state.lastIssuedToken.token) + '</code>' +
+          '<div class="sp-form-actions" style="justify-content:flex-start;margin-top:0;">' +
+            '<button type="button" class="sp-mini-btn" id="btn-copy-issued-token">📋 複製個人金鑰</button>' +
+            '<button type="button" class="sp-mini-btn" id="btn-copy-issued-init">📋 複製電腦初始化指令</button>' +
+            '<button type="button" class="sp-mini-btn" id="btn-dismiss-issued">隱藏金鑰</button>' +
+          '</div>' +
+        '</div>')
+      : '';
+
+    var memberRows = members.map(function (m) {
+      var btns = canAdmin
+        ? ('<div style="display:flex;gap:4px;flex-wrap:wrap;flex-shrink:0;">' +
+            '<button type="button" class="sp-mini-btn" data-rotate-token="' + esc(m.id) + '">' + (m.hasToken ? '🔄 重設金鑰' : '🔑 核發金鑰') + '</button>' +
+            (m.hasToken ? '<button type="button" class="sp-mini-btn" data-revoke-token="' + esc(m.id) + '">撤銷</button>' : '') +
+            (m.id !== 'frank' ? '<button type="button" class="sp-mini-btn" data-del-member="' + esc(m.id) + '">刪除</button>' : '') +
+          '</div>')
+        : '';
+      return '<div class="sp-goal-manage-row">' +
+        '<div style="min-width:0;flex:1;">' +
+          '<div style="font-weight:800;">👤 ' + esc(m.name) + ' <span class="sp-card-sub">(' + esc(m.id) + (m.role ? ' · ' + m.role : '') + ')</span></div>' +
+          '<div class="sp-card-sub">金鑰：' + (m.hasToken ? esc(m.tokenHint || '已設定') : '未核發') + ' · 裝置：' + (m.onlineDeviceCount || 0) + ' 線上 / 共 ' + (m.deviceCount || 0) + ' 台</div>' +
+        '</div>' +
+        btns +
+      '</div>';
+    }).join('');
+
+    var deviceRows = devices.length
+      ? devices.map(function (d) {
+          return '<div class="sp-goal-manage-row">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div style="font-weight:800;">' + (d.online ? '🟢' : '⚪') + ' ' + esc(d.label || d.id) + ' <span class="sp-card-sub">(' + esc(d.id) + ' · ' + esc(memberNameById(d.memberId)) + ')</span></div>' +
+              '<div class="sp-card-sub">AI Client：' + esc(d.clientType || '—') + ' · OS：' + esc(d.osName || '—') + ' · 最後上線：' + esc(d.lastSeenAt || '—') + '</div>' +
+            '</div>' +
+            '<button type="button" class="sp-mini-btn" data-del-device="' + esc(d.id) + '">移除</button>' +
+          '</div>';
+        }).join('')
+      : '<span class="sp-card-sub">尚無任何 PC 或 NB 報到。請在電腦下載 dashboard_client.py 執行 register。</span>';
+
+    var addMemberHtml = canAdmin
+      ? ('<form class="sp-form" id="form-add-member" style="border-top:1.5px solid var(--sp-line);padding-top:10px;">' +
+          '<strong>＋ 新增 Scrum 成員</strong>' +
+          '<div class="sp-form-row">' +
+            '<label>成員 ID（小寫英數，供 CLI 用）<input id="m-id" type="text" required placeholder="例如：alex" pattern="[a-z0-9][a-z0-9._-]{0,31}"></label>' +
+            '<label>顯示名稱<input id="m-name" type="text" required placeholder="例如：Alex"></label>' +
+          '</div>' +
+          '<div class="sp-form-row">' +
+            '<label>角色分工<input id="m-role" type="text" placeholder="例如：後端 / API 開發"></label>' +
+            '<label style="flex-direction:row;align-items:center;gap:8px;padding-top:22px;"><input id="m-gen-tok" type="checkbox" checked style="width:auto"> 建立後立刻核發個人金鑰</label>' +
+          '</div>' +
+          '<div class="sp-form-actions"><button class="sp-pill sp-btn sp-btn-pink" type="submit">新增成員並核發金鑰</button></div>' +
+        '</form>')
+      : '<div class="sp-card-sub">🔒 若要新增同事或核發／撤銷金鑰，請先用「管理員金鑰」解鎖編輯權限。</div>';
+
+    openModal('👥 Scrum 團隊成員與多裝置管理',
+      '<div class="sp-form">' +
+        issuedHtml +
+        '<div><strong>團隊成員（' + members.length + ' 人）</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">' + memberRows + '</div></div>' +
+        addMemberHtml +
+        '<div style="border-top:1.5px solid var(--sp-line);padding-top:10px;"><strong>已註冊 PC／NB 裝置（' + devices.length + ' 台）</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">' + deviceRows + '</div></div>' +
+      '</div>');
+
+    var cpTok = document.getElementById('btn-copy-issued-token');
+    if (cpTok && state.lastIssuedToken) {
+      cpTok.addEventListener('click', function () { copyText(state.lastIssuedToken.token, '🔑 已複製個人金鑰'); });
+    }
+    var cpInit = document.getElementById('btn-copy-issued-init');
+    if (cpInit && state.lastIssuedToken) {
+      cpInit.addEventListener('click', function () {
+        var mid = state.lastIssuedToken.memberId;
+        var cmd = 'python dashboard_client.py init --url "' + origin + '" --member "' + mid + '" --device "' + mid + '-nb" --client antigravity --token "' + state.lastIssuedToken.token + '"';
+        copyText(cmd, '📋 已複製初始化指令');
+      });
+    }
+    var disBtn = document.getElementById('btn-dismiss-issued');
+    if (disBtn) {
+      disBtn.addEventListener('click', function () {
+        state.lastIssuedToken = null;
+        openTeamModal();
+      });
+    }
+
+    document.querySelectorAll('[data-rotate-token]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var mid = b.getAttribute('data-rotate-token');
+        apiFetch('/api/members/' + encodeURIComponent(mid) + '/token', { method: 'POST' })
+          .then(function (res) {
+            state.lastIssuedToken = { memberId: mid, token: res.issuedToken };
+            return fetchApiState();
+          })
+          .then(function () { openTeamModal(); })
+          .catch(function (ex) { showToast('❌ ' + ex.message); });
+      });
+    });
+
+    document.querySelectorAll('[data-revoke-token]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var mid = b.getAttribute('data-revoke-token');
+        apiFetch('/api/members/' + encodeURIComponent(mid) + '/token', { method: 'DELETE' })
+          .then(function () { state.lastIssuedToken = null; return fetchApiState(); })
+          .then(function () { openTeamModal(); showToast('🔒 已撤銷 ' + mid + ' 金鑰'); })
+          .catch(function (ex) { showToast('❌ ' + ex.message); });
+      });
+    });
+
+    document.querySelectorAll('[data-del-member]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var mid = b.getAttribute('data-del-member');
+        apiFetch('/api/members/' + encodeURIComponent(mid), { method: 'DELETE' })
+          .then(function () { return fetchApiState(); })
+          .then(function () { openTeamModal(); showToast('🗑️ 已移除成員 ' + mid); })
+          .catch(function (ex) { showToast('❌ ' + ex.message); });
+      });
+    });
+
+    document.querySelectorAll('[data-del-device]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var did = b.getAttribute('data-del-device');
+        apiFetch('/api/devices/' + encodeURIComponent(did), { method: 'DELETE' })
+          .then(function () { return fetchApiState(); })
+          .then(function () { openTeamModal(); showToast('🗑️ 已移除裝置 ' + did); })
+          .catch(function (ex) { showToast('❌ ' + ex.message); });
+      });
+    });
+
+    var addForm = document.getElementById('form-add-member');
+    if (addForm) {
+      addForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var mid = document.getElementById('m-id').value.trim().toLowerCase();
+        var gen = document.getElementById('m-gen-tok').checked;
+        apiFetch('/api/members', {
+          method: 'POST',
+          body: JSON.stringify({
+            id: mid,
+            name: document.getElementById('m-name').value.trim(),
+            role: document.getElementById('m-role').value.trim(),
+            generateToken: gen
+          })
+        }).then(function (res) {
+          if (res.issuedToken) {
+            state.lastIssuedToken = { memberId: mid, token: res.issuedToken };
+          }
+          return fetchApiState();
+        }).then(function () {
+          openTeamModal();
+          showToast('✅ 已新增成員 ' + mid);
+        }).catch(function (ex) { showToast('❌ ' + ex.message); });
+      });
+    }
+  }
+
+  function openOnboardingModal() {
+    var members = getMembersList();
+    var defaultMid = state.selectedMemberFilter && state.selectedMemberFilter !== 'unassigned' ? state.selectedMemberFilter : 'frank';
+    var memberOpts = members.map(function (m) {
+      return '<option value="' + esc(m.id) + '"' + (m.id === defaultMid ? ' selected' : '') + '>' + esc(m.name) + '（' + esc(m.id) + '）</option>';
+    }).join('');
+    var baseOrigin = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin : 'https://your-dashboard.example';
+    var currentMd = '';
+
+    openModal('📄 團隊入列指南（適用 Antigravity / Claude Code / GitHub Copilot）',
+      '<div class="sp-form">' +
+        '<div class="sp-card-sub">選擇成員與本機代號後，可直接複製或下載成 .md，交給同事電腦上的 AI 讀一次就完成連線與多代理設定。</div>' +
+        '<div class="sp-form-row">' +
+          '<label>成員 ID<select id="ob-member">' + memberOpts + '</select></label>' +
+          '<label>本機代號（PC／NB）<input id="ob-device" type="text" value="' + esc(defaultMid + '-nb') + '" placeholder="例如：frank-nb 或 frank-pc"></label>' +
+        '</div>' +
+        '<div class="sp-form-actions" style="justify-content:flex-start">' +
+          '<button type="button" class="sp-pill sp-btn sp-btn-pink" id="btn-copy-ob-md">📋 複製入列指南 (.md)</button>' +
+          '<a class="sp-mini-btn" id="btn-dl-ob-md" href="/api/onboarding.md" download="SCRUM-TEAM-ONBOARDING.md" style="text-decoration:none;display:inline-flex;align-items:center;">⬇ 下載 .md</a>' +
+          '<a class="sp-mini-btn" href="/api/client/dashboard_client.py" download="dashboard_client.py" style="text-decoration:none;display:inline-flex;align-items:center;">⬇ 下載 dashboard_client.py</a>' +
+        '</div>' +
+        '<pre class="sp-onboard-pre" id="ob-preview">載入入列指南中…</pre>' +
+      '</div>');
+
+    function refreshPreview() {
+      var mid = document.getElementById('ob-member').value || 'frank';
+      var did = (document.getElementById('ob-device').value || (mid + '-nb')).trim();
+      var mdUrl = '/api/onboarding.md?memberId=' + encodeURIComponent(mid) + '&deviceId=' + encodeURIComponent(did) + '&url=' + encodeURIComponent(baseOrigin);
+      var dlBtn = document.getElementById('btn-dl-ob-md');
+      if (dlBtn) dlBtn.href = mdUrl;
+      fetch(mdUrl, { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (txt) {
+          currentMd = txt;
+          var pre = document.getElementById('ob-preview');
+          if (pre) pre.textContent = txt;
+        })
+        .catch(function () {
+          currentMd = '# Scrum 入列指南 (' + mid + ' / ' + did + ')\n\n請連線至看板下載 /api/onboarding.md 與 /api/client/dashboard_client.py。';
+          var pre = document.getElementById('ob-preview');
+          if (pre) pre.textContent = currentMd;
+        });
+    }
+
+    document.getElementById('ob-member').addEventListener('change', function () {
+      var mid = document.getElementById('ob-member').value || 'frank';
+      document.getElementById('ob-device').value = mid + '-nb';
+      refreshPreview();
+    });
+    document.getElementById('ob-device').addEventListener('input', refreshPreview);
+    document.getElementById('btn-copy-ob-md').addEventListener('click', function () {
+      copyText(currentMd || (document.getElementById('ob-preview') || {}).textContent || '', '📋 已複製 SCRUM-TEAM-ONBOARDING.md');
+    });
+    refreshPreview();
   }
 
   function openRetroModal(cat) {
@@ -1088,6 +1482,9 @@
       .then(function (st) {
         state.writeProtected = !!st.writeProtected;
         state.writeUnlocked = !!st.unlocked;
+        state.isAdmin = st.isAdmin !== false;
+        state.currentMemberId = st.memberId || null;
+        state.currentMemberName = st.memberName || null;
         state.storageLabel = st.storage || 'local';
         updateUnlockUi();
       })
@@ -1117,6 +1514,12 @@
         fetchApiState(state.selectedSprintId);
       }
     });
+    document.getElementById('sp-member-filter').addEventListener('change', function (e) {
+      state.selectedMemberFilter = e.target.value || '';
+      renderAll();
+    });
+    document.getElementById('btn-manage-team').addEventListener('click', openTeamModal);
+    document.getElementById('btn-onboarding-md').addEventListener('click', openOnboardingModal);
     document.getElementById('btn-edit-goal').addEventListener('click', function () { openGoalModal(); });
     document.getElementById('btn-add-goal').addEventListener('click', function () { openGoalModal(); });
     document.getElementById('btn-clear-goal-filter').addEventListener('click', function () {
@@ -1216,6 +1619,14 @@
       var openBtn = e.target.closest('[data-open-task]');
       if (openBtn) {
         openTaskDetailModal(openBtn.getAttribute('data-open-task'));
+        return;
+      }
+
+      var filterMem = e.target.closest('[data-filter-member]');
+      if (filterMem) {
+        var mid = filterMem.getAttribute('data-filter-member');
+        state.selectedMemberFilter = (state.selectedMemberFilter === mid) ? '' : mid;
+        renderAll();
         return;
       }
 

@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antigravity 安裝、基礎用法與多代理工作儀表板實戰指南</title>
+<meta name="description" content="一次學會 Google Antigravity 安裝 SOP、基礎操作與客製化系統，並用一個工頭 Agent 搭配多個 Sub-Agent 打造多人多裝置工作儀表板。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/share/share.css">
+<link rel="stylesheet" href="/theme/theme.css">
+<script src="/theme/theme.js"></script>
+<style>
+  .code-block {
+    position: relative;
+    margin: 0 0 14px;
+  }
+  .code-block pre {
+    background: var(--paper);
+    border: 2px dashed var(--box-line);
+    border-radius: 12px;
+    padding: 34px 14px 12px;
+    margin: 0;
+    font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    font-size: .88rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    border: 1.8px solid var(--def);
+    background: var(--def-bg);
+    color: var(--def);
+    border-radius: 8px;
+    padding: 2px 10px;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--def); color: var(--paper); }
+  .kbd {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1.5px solid var(--box-line);
+    background: var(--paper);
+    font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+    font-size: .86em;
+    font-weight: 700;
+  }
+  .one-line-list li {
+    margin-bottom: 8px;
+    line-height: 1.65;
+  }
+</style>
+</head>
+<body class="has-read-bar">
+<main>
+  <nav class="crumbs"><a href="/">服務入口</a> › <a href="/share/">知識分享</a> › Antigravity 安裝與多代理實戰</nav>
+
+  <header class="head">
+    <h1>Antigravity 安裝、基礎用法與多代理工作儀表板</h1>
+    <p class="meta">Frank · 2026-11-28 · 從裝機到多人多裝置協作</p>
+  </header>
+
+  <aside class="sticky" aria-label="本頁重點摘要">
+    <p>從零到上線</p>
+    <p class="big hand">3 階段</p>
+    <small>安裝 SOP → 基本操作<br>→ 工頭＋工作儀表板</small>
+  </aside>
+
+  <p class="sum"><span class="sumtag">一句話</span>先照 SOP 裝好 <strong>Antigravity</strong>，熟用 <span class="key">@／斜線與雙模式</span>，再用「1 位工頭＋多個子代理」打造雲端工作儀表板，實現多人跨 PC／NB 協作。</p>
+
+  <p class="lede">這篇教學專為想把 AI 從「聊天視窗」升級成「工程團隊」的開發者撰寫：重點全用短句拆解，照著步驟做就能完成裝機、設定子代理與串接工作看板。</p>
+
+  <nav class="toc" aria-label="本頁目錄">
+    <ol>
+      <li><a href="#install">安裝 Antigravity SOP（桌面版 / IDE / CLI）</a></li>
+      <li><a href="#basics">Antigravity 基本使用教學與客製化四件套</a></li>
+      <li><a href="#multi-agent">一個 Orchestrator + 多個 Sub-Agent 協作架構</a></li>
+      <li><a href="#dashboard">用 Antigravity 打造多人多裝置工作儀表板</a></li>
+      <li><a href="#checklist">實戰避坑與 5 項交卷自檢清單</a></li>
+    </ol>
+  </nav>
+
+  <!-- Section 1 -->
+  <h2 id="install">1. 安裝 Antigravity SOP（桌面版 / IDE / CLI）</h2>
+  <p>Google Antigravity 提供三種操作入口，共用同一套帳號設定與客製化規則：</p>
+
+  <div class="tablewrap">
+    <table>
+      <tr><th>操作介面</th><th>定位與外觀</th><th>最適合的情境</th></tr>
+      <tr><td><b>Antigravity App (2.0)</b></td><td>獨立平行桌面工作台</td><td>同時監看多個背景代理、任務排程與側欄輔助視窗。</td></tr>
+      <tr><td><b>Antigravity IDE</b></td><td>AI-First 編輯器（基於 VS Code）</td><td>一邊寫程式一邊做 Tab 補全、<code>Ctrl+I</code> 行內修改與即時 Diff。</td></tr>
+      <tr><td><b>Antigravity CLI (<code>agy</code>)</b></td><td>輕量終端機互動介面</td><td>純鍵盤操作、遠端主機開發或整合自動腳本。</td></tr>
+    </table>
+  </div>
+
+  <h3>1.1 安裝前先確認 3 項基礎工具</h3>
+  <ol class="one-line-list">
+    <li><b>Git</b>：用 <code>git --version</code> 確認，多代理隔離全靠 Git Worktree 才不會互相覆蓋檔案。</li>
+    <li><b>Python 3.11+</b> 與 <b>Node.js 20+</b>：用來執行看板後端、本機客戶端與 Playwright 測試。</li>
+    <li><b>Google 帳號</b>：準備好登入 Antigravity 桌面端與 CLI 進行授權驗證。</li>
+  </ol>
+
+  <h3>1.2 桌面版與 CLI 五步安裝 SOP</h3>
+  <ol class="one-line-list">
+    <li><b>下載主程式</b>：前往官網 <a href="https://antigravity.google/download" target="_blank" rel="noopener">antigravity.google/download</a> 下載 Windows（<code>.exe</code>）或 macOS（<code>.dmg</code>）安裝檔執行。</li>
+    <li><b>macOS 升級注意</b>：將 Antigravity 拖進 Applications 時選「取代（Replace）」，不要選保留兩份。</li>
+    <li><b>安裝命令列工具 <code>agy</code></b>：開啟終端機貼上對應指令完成安裝：</li>
+  </ol>
+
+  <div class="code-block">
+    <button type="button" class="copy-btn" data-copy-prev>複製</button>
+    <pre># Windows PowerShell
+irm https://antigravity.google/cli/install.ps1 | iex
+
+# macOS / Linux
+curl -fsSL https://antigravity.google/cli/install.sh | bash</pre>
+  </div>
+
+  <ol class="one-line-list" start="4">
+    <li><b>驗收版本與登入</b>：新開終端機執行 <code>agy --version</code> 確認成功，再輸入 <code>agy</code> 依提示完成登入與外觀設定。</li>
+    <li><b>開啟安全與通知設定</b>：進 Settings → Global Settings，將 <b>Tool Execution Policy</b> 設為合適層級、打開 <b>Notifications</b> 任務完成通知，並限定 <b>Browser Allowlist</b>。</li>
+  </ol>
+
+  <div class="note">
+    <strong>換第二台電腦（PC／NB）SOP：</strong>在新電腦裝好 Antigravity 後，只要把個人設定目錄 <code>~/.gemini/config/plugins/</code> 與團隊規範複製過來，就能直接擁有完全一樣的記憶與能力。
+  </div>
+
+  <!-- Section 2 -->
+  <h2 id="basics">2. Antigravity 基本使用教學與客製化四件套</h2>
+  <p>剛打開工作台只要先熟悉三大操作技巧，就能讓 AI 精準看懂你的專案，不瞎猜上下文。</p>
+
+  <article class="item def" id="canvas-core">
+    <span class="tag">核心互動</span>
+    <div class="head"><span class="name">Chat Canvas 與左側欄三招</span><span class="en">App &amp; Sidebar Workflow</span></div>
+    <ul class="one-line-list" style="margin:0">
+      <li><b>用 <code>@</code> 精準餵資料</b>：輸入 <code>@</code> 直接選取專案資料夾、特定程式碼檔案、終端機輸出或 MCP 工具當上下文。</li>
+      <li><b>用 <code>/</code> 呼叫斜線流程</b>：例如 <code>/plan</code> 先出規劃再動手、<code>/browser</code> 委派瀏覽器驗證網頁、<code>/compact</code> 壓縮過長對話。</li>
+      <li><b>拖曳截圖直接除錯</b>：畫面跑版或報錯時，把截圖直接拖進對話框，AI 會直接對照圖片定位 CSS 與排版問題。</li>
+    </ul>
+  </article>
+
+  <article class="item cor" id="ide-modes">
+    <span class="tag">編輯器三模式</span>
+    <div class="head"><span class="name">Antigravity IDE 三種寫碼節奏</span><span class="en">Passive / Instructive / Collaborative</span></div>
+    <ul class="one-line-list" style="margin:0">
+      <li><b>被動預測（Tab）</b>：按 <span class="kbd">Tab</span> 接受補全或跳到下一個修改點，按 <span class="kbd">Esc</span> 隨時取消。</li>
+      <li><b>行內指令（<span class="kbd">Ctrl</span>+<span class="kbd">I</span> / <span class="kbd">⌘</span>+<span class="kbd">I</span>）</b>：框選一段函式按快捷鍵，只重構或加註解於該區塊。</li>
+      <li><b>右側欄協作 + Planning Mode</b>：跨多檔案開發時切換成規劃模式，先核對步驟清單，點同意再讓代理動手。</li>
+    </ul>
+  </article>
+
+  <h3>2.1 Rules / Skills / Subagents / MCP 怎麼分？</h3>
+  <div class="tablewrap">
+    <table>
+      <tr><th>擴充機制</th><th>白話定位</th><th>什麼時候一定要寫？</th></tr>
+      <tr><td><b>Rules（<code>rules/*.md</code>）</b></td><td>全場一律遵守的「家規」</td><td>回覆語言、字體要求、第一時間先寫入看板這類不可漏掉的鐵則。</td></tr>
+      <tr><td><b>Skills（<code>SKILL.md</code>）</b></td><td>需要時才翻開的「作業手冊」</td><td>流程固定、有很多步驟檢查點的工作（例如週報產出、投影片排版）。</td></tr>
+      <tr><td><b>Subagents（<code>agents/*.md</code>）</b></td><td>術業有專攻的「分身同工」</td><td>前後端分區開發、獨立唯讀審查、或需要開獨立 Worktree 平行處理時。</td></tr>
+      <tr><td><b>Plugins &amp; MCP</b></td><td>把規則與外接工具打包成一套</td><td>團隊跨 PC／NB 共享同一組設定，或需連接資料庫與外部服務。</td></tr>
+    </table>
+  </div>
+
+  <!-- Section 3 -->
+  <h2 id="multi-agent">3. 一個 Orchestrator + 多個 Sub-Agent 協作架構</h2>
+  <p>把大任務交給單一 AI 容易塞爆記憶、修改範圍失控；正確作法是由<strong>主對話當工頭（Orchestrator）</strong>，拆分給專責 Sub-Agent 平行施工。</p>
+
+  <div class="map-shell">
+    <div class="map-hint" aria-hidden="true">← 左右滑動看完整架構圖 →</div>
+    <div class="map-frame"><div class="mapwrap" tabindex="0">
+      <svg class="map" viewBox="0 0 860 250" role="img" aria-label="Orchestrator 工頭分派多 Sub-Agent 搭配 Worktree 平行作業架構圖">
+        <defs>
+          <marker id="arr-ag1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrow" d="M0 0L10 5L0 10z"/>
+          </marker>
+        </defs>
+        <path class="edge" d="M180 62 L255 62" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M475 62 C520 62 510 38 555 38" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M475 62 L555 118" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M475 62 C520 62 510 198 555 198" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M775 118 L795 118" marker-end="url(#arr-ag1)"/>
+
+        <a href="#install" class="axm">
+          <rect x="20" y="32" width="160" height="60" rx="10"/>
+          <text class="code" x="100" y="54" text-anchor="middle">PO 交辦工作</text>
+          <text class="label" x="100" y="75" text-anchor="middle">定目標與驗收標準</text>
+        </a>
+        <a href="#multi-agent" class="thm">
+          <rect x="255" y="26" width="220" height="72" rx="10"/>
+          <text class="code" x="365" y="52" text-anchor="middle">Orchestrator（工頭）</text>
+          <text class="label" x="365" y="74" text-anchor="middle">上看板 → 拆子任務 → 整合驗收</text>
+        </a>
+        <a href="#multi-agent" class="def">
+          <rect x="555" y="10" width="220" height="56" rx="10"/>
+          <text class="code" x="665" y="32" text-anchor="middle">frontend-agent</text>
+          <text class="label" x="665" y="52" text-anchor="middle">Workspace: share · 畫面與 RWD</text>
+        </a>
+        <a href="#multi-agent" class="lem">
+          <rect x="555" y="90" width="220" height="56" rx="10"/>
+          <text class="code" x="665" y="112" text-anchor="middle">backend-agent</text>
+          <text class="label" x="665" y="132" text-anchor="middle">Workspace: branch · API 與 DB</text>
+        </a>
+        <a href="#dashboard" class="cor">
+          <rect x="555" y="170" width="220" height="56" rx="10"/>
+          <text class="code" x="665" y="192" text-anchor="middle">qa-agent（驗證回報）</text>
+          <text class="label" x="665" y="212" text-anchor="middle">Playwright 實測 → 更新看板</text>
+        </a>
+      </svg>
+    </div></div>
+  </div>
+
+  <h3>3.1 最小可運行 Plugin 結構（可直接照抄）</h3>
+  <ol class="one-line-list">
+    <li><b>在 Plugin 目錄建三個檔案</b>：<code>plugin.json</code>、<code>rules/foreman-rules.md</code>、<code>agents/backend-agent.md</code>。</li>
+    <li><b>寫任務一定要開隔離工作區</b>：呼叫 <code>invoke_subagent</code> 時指定 <code>Workspace: "share"</code> 或 <code>"branch"</code>，雙開開發才不會覆蓋彼此修改。</li>
+    <li><b>工頭負責收口不直接亂改</b>：子代理完成後只回傳變更與實測結果，再由工頭合併、跑全套測試、更新看板狀態。</li>
+  </ol>
+
+  <div class="code-block">
+    <button type="button" class="copy-btn" data-copy-prev>複製</button>
+    <pre># agents/backend-agent.md 範例
+---
+name: backend-agent
+description: 後端與資料庫專員：負責 FastAPI、MongoDB 與整合測試。
+---
+1. 僅編輯後端模組與測試檔，不得更動無關頁面。
+2. 實作完成後必跑 TestClient 驗證並附上實際退出碼與摘要。
+3. 回報前更新對應工單筆記。</pre>
+  </div>
+
+  <!-- Section 4 -->
+  <h2 id="dashboard">4. 用 Antigravity 打造多人多裝置工作儀表板</h2>
+  <p>對話結束後歷史紀錄很難查「現在做到哪」；把 Antigravity 接上雲端工作儀表板，就能讓<strong>本人換 PC／NB</strong> 與 <strong>Scrum 同事</strong> 共用同一張即時真相看板。</p>
+
+  <div class="map-shell">
+    <div class="map-hint" aria-hidden="true">← 左右滑動看多人多裝置資料流 →</div>
+    <div class="map-frame"><div class="mapwrap" tabindex="0">
+      <svg class="map" viewBox="0 0 860 220" role="img" aria-label="多台 PC 與 NB 透過零相依 CLI 與 FastAPI MongoDB 工作儀表板同步資料流">
+        <defs>
+          <marker id="arr-db1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrow" d="M0 0L10 5L0 10z"/>
+          </marker>
+        </defs>
+        <path class="edge" d="M210 48 L295 88" marker-end="url(#arr-db1)"/>
+        <path class="edge" d="M210 165 L295 125" marker-end="url(#arr-db1)"/>
+        <path class="edge" d="M475 106 L545 106" marker-end="url(#arr-db1)"/>
+        <path class="edge" d="M715 106 L745 106" marker-end="url(#arr-db1)"/>
+
+        <a href="#dashboard" class="def">
+          <rect x="20" y="18" width="190" height="60" rx="10"/>
+          <text class="code" x="115" y="40" text-anchor="middle">白天 NB / 同事筆電</text>
+          <text class="label" x="115" y="61" text-anchor="middle">claim 領單 → release 交接</text>
+        </a>
+        <a href="#dashboard" class="axm">
+          <rect x="20" y="135" width="190" height="60" rx="10"/>
+          <text class="code" x="115" y="157" text-anchor="middle">晚上 PC / 其他 AI 工具</text>
+          <text class="label" x="115" y="178" text-anchor="middle">--takeover 無縫接手續作</text>
+        </a>
+        <a href="#dashboard" class="lem">
+          <rect x="295" y="68" width="180" height="76" rx="10"/>
+          <text class="code" x="385" y="96" text-anchor="middle">FastAPI + MongoDB</text>
+          <text class="label" x="385" y="118" text-anchor="middle">成員 Token・原子鎖・30m 租約</text>
+        </a>
+        <a href="#dashboard" class="cor">
+          <rect x="545" y="68" width="170" height="76" rx="10"/>
+          <text class="code" x="630" y="96" text-anchor="middle">Sprint 駕駛艙 + SSE</text>
+          <text class="label" x="630" y="118" text-anchor="middle">成員篩選・裝置燈號即時跳動</text>
+        </a>
+        <a href="#checklist" class="thm">
+          <rect x="745" y="68" width="95" height="76" rx="10"/>
+          <text class="code" x="792" y="98" text-anchor="middle">驗收結案</text>
+          <text class="label" x="792" y="120" text-anchor="middle">綁定成果卡</text>
+        </a>
+      </svg>
+    </div></div>
+  </div>
+
+  <h3>4.1 儀表板從 0 到 1 的 4 個步驟</h3>
+  <ol class="one-line-list">
+    <li><b>定資料與狀態</b>：在 MongoDB 建好 <code>tasks</code>（含負責成員與裝置租約）、<code>members</code>（個人金鑰雜湊）與 <code>devices</code>（PC／NB 在線心跳）。</li>
+    <li><b>開 API 與即時推播</b>：用 FastAPI 提供 <code>GET /api/dispatch/queue</code>、原子 <code>POST /claim</code>、換機 <code>POST /release</code> 與 <code>/api/events</code> SSE 串流。</li>
+    <li><b>做視覺化前端</b>：在 <code>/sprint</code> 放上雙週目標卡、每日站會、在線裝置列與目標綁定成果，手機與桌機都維持大字高對比。</li>
+    <li><b>發統一入列指南 <code>.md</code></b>：讓團隊不管是 Antigravity、Claude Code 還是 GitHub Copilot，下載 <code>dashboard_client.py</code> 後 3 分鐘就能收單、續約與回報。</li>
+  </ol>
+
+  <h3>4.2 直接對 Antigravity 貼上的 Starter Prompt</h3>
+  <div class="code-block">
+    <button type="button" class="copy-btn" data-copy-prev>複製</button>
+    <pre>請幫我規劃並建立一個「多人多裝置 Agent 工作儀表板」：
+1. 後端用 FastAPI + MongoDB + SSE，資料模型包含 members（獨立金鑰）、devices（PC/NB 心跳）與 tasks（原子領單租約＋跨機 takeover／release）。
+2. 提供零相依 Python CLI 客戶端，可在不同電腦執行 register、queue、claim、release、done。
+3. 產出一份跨 Antigravity / Claude Code / GitHub Copilot 的入列指南 .md，並附上後端 FastAPI TestClient 與 Playwright 響應式測試。</pre>
+  </div>
+
+  <div class="note">
+    <strong>團隊成員怎麼拿入列指南與網址？</strong> 為保護團隊隱私，公開教學文件一律以佔位網址 <code>https://your-dashboard.example</code> 示意；隊員請直接登入自家團隊看板，點頂部的「📄 入列指南」一鍵複製專屬指令並從管理員處領取個人金鑰。
+  </div>
+
+  <!-- Section 5 -->
+  <h2 id="checklist">5. 實戰避坑與 5 項交卷自檢清單</h2>
+  <div class="tablewrap">
+    <table>
+      <tr><th>#</th><th>檢查項目</th><th>通過標準</th></tr>
+      <tr><td>1</td><td>交辦先上看板再動手</td><td>工頭已建立目標與 <code>in_progress</code> 工單，隊友與 PO 隨時看得到進度。</td></tr>
+      <tr><td>2</td><td>子代理與分支隔離</td><td>平行派工使用獨立 Git Worktree，不會直接弄髒主開發目錄。</td></tr>
+      <tr><td>3</td><td>金鑰絕不進入版控</td><td>所有 Token 只寫入本機 <code>~/.gemini/agent-dashboard.env</code>，不進 Git。</td></tr>
+      <tr><td>4</td><td>PC／NB 換機有交接</td><td>離開電腦前已 <code>git push</code> 並執行 <code>release</code> 留下一句接手說明。</td></tr>
+      <tr><td>5</td><td>測試過了才標記完成</td><td>實測指令與瀏覽器手機版（<code>390×844</code>）皆無報錯與水平捲動溢位。</td></tr>
+    </table>
+  </div>
+
+  <footer><a href="/share/">← 回知識分享</a> · <a href="/portfolio/">前往公開作品集 →</a></footer>
+</main>
+
+<aside class="read-bar" aria-label="快速閱讀工具">
+  <div class="read-toc" id="read-toc" role="dialog" aria-label="章節目錄" hidden>
+    <div class="read-toc-head">
+      <strong>章節目錄</strong>
+      <button type="button" class="read-toc-close" id="read-toc-close" aria-label="關閉目錄">✕</button>
+    </div>
+    <ol class="read-toc-list" id="read-toc-list"></ol>
+  </div>
+  <div class="read-actions">
+    <button type="button" class="read-btn read-btn-back" id="read-back" hidden>↩ 回上一處</button>
+    <button type="button" class="read-btn" id="read-font-down" aria-label="縮小字體">A-</button>
+    <button type="button" class="read-btn" id="read-font-up" aria-label="放大字體">A+</button>
+    <button type="button" class="read-btn" id="read-toc-btn" aria-expanded="false" aria-controls="read-toc">📑 目錄</button>
+    <button type="button" class="read-btn" id="read-top" aria-label="回到頁面頂部">↑ 回頂部</button>
+  </div>
+</aside>
+
+<script>
+  (function () {
+    // 複製程式碼按鈕
+    document.querySelectorAll('[data-copy-prev]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pre = btn.nextElementSibling;
+        var text = pre ? pre.textContent : '';
+        if (!text) return;
+        function done() {
+          var old = btn.textContent;
+          btn.textContent = '已複製 ✓';
+          setTimeout(function () { btn.textContent = old; }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {});
+        } else {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch (e) {}
+        }
+      });
+    });
+
+    // 護眼字體大小調整
+    var LS_FONT = 'frank.shareGuide.fontSize.v1';
+    var fontSize = parseFloat(localStorage.getItem(LS_FONT) || '18');
+    if (isNaN(fontSize) || fontSize < 15 || fontSize > 24) fontSize = 18;
+    function applyFont() {
+      document.body.style.fontSize = fontSize + 'px';
+      localStorage.setItem(LS_FONT, String(fontSize));
+    }
+    applyFont();
+    var upBtn = document.getElementById('read-font-up');
+    var downBtn = document.getElementById('read-font-down');
+    if (upBtn) upBtn.addEventListener('click', function () { fontSize = Math.min(24, fontSize + 1); applyFont(); });
+    if (downBtn) downBtn.addEventListener('click', function () { fontSize = Math.max(15, fontSize - 1); applyFont(); });
+
+    // 目錄與浮動閱讀列
+    var tocPanel = document.getElementById('read-toc');
+    var tocList = document.getElementById('read-toc-list');
+    var tocBtn = document.getElementById('read-toc-btn');
+    var tocClose = document.getElementById('read-toc-close');
+    var topBtn = document.getElementById('read-top');
+    var backBtn = document.getElementById('read-back');
+    var prefersReduced = function () { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+    var returnScrollY = null;
+
+    var sections = [];
+    document.querySelectorAll('main h2[id]').forEach(function (el) {
+      sections.push({ id: el.id, title: el.textContent.trim(), el: el });
+    });
+
+    if (tocList) {
+      sections.forEach(function (sec) {
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + sec.id;
+        a.textContent = sec.title;
+        a.addEventListener('click', function () { setTocOpen(false); });
+        li.appendChild(a);
+        tocList.appendChild(li);
+      });
+    }
+
+    function setTocOpen(open) {
+      if (!tocPanel || !tocBtn) return;
+      tocPanel.hidden = !open;
+      tocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (tocBtn) tocBtn.addEventListener('click', function () { setTocOpen(tocPanel.hidden); });
+    if (tocClose) tocClose.addEventListener('click', function () { setTocOpen(false); tocBtn.focus(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && tocPanel && !tocPanel.hidden) { setTocOpen(false); if (tocBtn) tocBtn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!tocPanel || tocPanel.hidden) return;
+      if (!tocPanel.contains(e.target) && tocBtn && !tocBtn.contains(e.target)) setTocOpen(false);
+    });
+    if (topBtn) topBtn.addEventListener('click', function () {
+      setTocOpen(false);
+      window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
+    });
+    document.addEventListener('click', function (e) {
+      var link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      var href = link.getAttribute('href');
+      if (!href || href.length <= 1) return;
+      if (!document.getElementById(href.slice(1))) return;
+      returnScrollY = window.scrollY;
+      if (backBtn) backBtn.hidden = false;
+    });
+    if (backBtn) backBtn.addEventListener('click', function () {
+      if (returnScrollY === null) return;
+      var y = returnScrollY;
+      returnScrollY = null;
+      backBtn.hidden = true;
+      setTocOpen(false);
+      window.scrollTo({ top: y, behavior: prefersReduced() ? 'auto' : 'smooth' });
+    });
+
+    var mapShells = Array.from(document.querySelectorAll('.map-shell'));
+    function syncMapShell(shell) {
+      var wrap = shell.querySelector('.mapwrap');
+      if (!wrap) return;
+      var scrollable = wrap.scrollWidth > wrap.clientWidth + 4;
+      shell.classList.toggle('is-scrollable', scrollable);
+      var atEnd = !scrollable || (wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4);
+      shell.classList.toggle('is-scrolled-end', atEnd);
+      if (wrap.scrollLeft > 12) shell.classList.add('is-scrolled');
+    }
+    mapShells.forEach(function (shell) {
+      var wrap = shell.querySelector('.mapwrap');
+      if (!wrap) return;
+      wrap.addEventListener('scroll', function () { syncMapShell(shell); }, { passive: true });
+      syncMapShell(shell);
+    });
+    window.addEventListener('resize', function () { mapShells.forEach(syncMapShell); }, { passive: true });
+  })();
+</script>
+</body>
+</html>
