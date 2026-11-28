@@ -4,14 +4,14 @@
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-28 12:49",
-    "revision": 216,
+    "updatedAt": "2026-11-28 12:59",
+    "revision": 220,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W47-48",
       "message": "6 項 PO 目標 ⇄ 6 項具體成果（S-2026W47-48）",
-      "at": "2026-11-28 12:49",
-      "revision": 216
+      "at": "2026-11-28 12:59",
+      "revision": 220
     }
   },
   "sprint": {
@@ -21,87 +21,87 @@
     "rangeLabel": "11/16 (一) - 11/29 (日) · 2週",
     "lengthDays": 14,
     "daysLeft": 2,
-    "goal": "PO 交辦驅動 6 大雙週目標：Agent 三儀表板、FinLab 穩定與全站 UX、晨興第 1–6 週影音重製、雙旗艦課程＋Skill、公開作品集動畫字卡與正職對齊交流流程",
+    "goal": "依 PO 交辦完成六大雙週目標，交付三套雲端看板、核心體驗優化與對外教學作品。",
     "goals": [
       {
         "id": "G-01",
-        "title": "建立 11 人 Agent 協作與三套雲端即時儀表板",
-        "poRequest": "PO 交辦（11/19–11/28）：建立 1 工頭＋9 專員＋實習生 TONG 編制，並自雙風格本機看板一路升級至雲端 MongoDB＋SSE、3D 夜市、Spline 3D 工作室與雙週制 Sprint 駕駛艙（含交辦即時上看板與每日站會今日進度）。",
+        "title": "建立 11 人 Agent 團隊與三套即時看板",
+        "poRequest": "建立工頭加專員編制，讓交辦工作第一時間上雲端看板，並改版一句式護眼閱讀。",
         "status": "achieved",
         "dateLabel": "11/19–11/28",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "G-02",
-        "title": "強化 FinLab 主站穩定度、省額度與全站 T-021 UI/UX 優化",
-        "poRequest": "PO 交辦（11/19–11/26）：確認 md_*/od_* 讀庫優先省 FinMind 額度與白名單管理頁，全域審查提出 10 項 UI/UX 建議並一次排期修繕風控圖表與急跌虛線框。",
+        "title": "FinLab 讀庫省額度與全站體驗優化",
+        "poRequest": "改為讀庫優先節省 FinMind 額度，修掉風控圖表黑底，並跑通全站體驗測試。",
         "status": "achieved",
         "dateLabel": "11/19–11/26",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "G-03",
-        "title": "重製晨興聖言第 1–6 週並升級 Flow Music／Google Flow 影音閱讀",
-        "poRequest": "PO 交辦（11/19–11/27）：重做 2026-09 第 1–3 週並加入指定參考來源，完成第 6 週《伯特利的夢》脈絡樹狀對齊，再導入 Flow Music 配樂與 Google Flow 主題動畫。",
+        "title": "晨興聖言第 1–6 週重製與影音升級",
+        "poRequest": "重製第 1–3 週並補齊參考來源，完成第 6 週上線後加入配樂與動畫閱讀。",
         "status": "achieved",
         "dateLabel": "11/19–11/27",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "G-04",
-        "title": "打造雙旗艦實戰課程並提煉自動化製課 Skill",
-        "poRequest": "PO 交辦（11/22–11/23）：編撰並經審查優化《AI Agent 18 堂課》與《200 萬行電信訂單系統 AI 重構 12 堂課》，產出 course-digest-builder Skill，補齊零基礎製作晨興教學與獨立課綱側欄。",
+        "title": "完成雙旗艦實戰課與自動化製課 Skill",
+        "poRequest": "產出 AI Agent 18 堂與電信重構 12 堂課程，並整理成自動化製課 Skill。",
         "status": "achieved",
         "dateLabel": "11/22–11/23",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "G-05",
-        "title": "建置公開作品集 /portfolio/、雙入口 Google Flow 動畫字卡與 AI 工具流",
-        "poRequest": "PO 交辦（11/23–11/27）：建立對外公開且隔離內部系統的 /portfolio/（含 Spline 3D），將入口頁與 /portfolio/ 改為摘要驅動 Google Flow 動畫字卡，並整備 Colab／Deep Research／Jules 工作流。",
+        "title": "上線對外作品集 /portfolio/ 與動畫字卡",
+        "poRequest": "建立公開教學作品集並隔離內部連結，同時將雙入口字卡升級為五秒動畫。",
         "status": "achieved",
         "dateLabel": "11/23–11/27",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "G-06",
-        "title": "落地非同步技術交流表單、3 風格宣傳短片上網並依正職調整 /portfolio/",
-        "poRequest": "PO 交辦（11/27–11/28）：建立公開作品集交流表單、以 lemo-opuscar 試作 3 支 30 秒宣傳短片上傳主機並於入口頁放上連結；考量仍有正職工作，先移除 /portfolio/ 企業服務區塊。",
+        "title": "上線交流表單、宣傳短片與正職節奏調整",
+        "poRequest": "上線非同步技術交流表單與三支宣傳短片，再依正職時間移除企業顧問服務。",
         "status": "achieved",
         "dateLabel": "11/27–11/28",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       }
     ],
     "retro": {
       "good": [
         {
           "id": "good-01",
-          "text": "1 工頭＋專員分區平行開發配合 worktree 與離線 Playwright 煙霧測試，兩週高密度交付 6 大目標 zero regression。",
-          "at": "2026-11-28 12:49"
+          "text": "專員分區平行開發加上冒煙測試，兩週零回歸交付六大目標。",
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "good-02",
-          "text": "Google Flow、Flow Music 與 lemo-opuscar 程式碼動畫管線打通，靜態文字頁全面升級為可視化多媒體作品體驗。",
-          "at": "2026-11-28 12:49"
+          "text": "打通 Google Flow 與程式碼動畫流程，靜態頁面順利升級成動態展示。",
+          "at": "2026-11-28 12:59"
         }
       ],
       "improve": [
         {
           "id": "improve-01",
-          "text": "Caddy 單檔 bind-mount（Caddyfile）曾因 tar 替換 inode 導致 404，已透過 ship.sh config 強制重建 caddy 容器根治。",
-          "at": "2026-11-28 12:49"
+          "text": "Caddy 單檔掛載曾因 inode 替換 404，已用重建容器機制根治。",
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "improve-02",
-          "text": "Sprint 駕駛艙初版僅呈現原始工單清單，且對外作品集誤放正職期間不適用的企業顧問報價，本輪已全面修正。",
-          "at": "2026-11-28 12:49"
+          "text": "早期看板只秀工單與冗長字句，現已改為一句式成果與護眼字體。",
+          "at": "2026-11-28 12:59"
         }
       ],
       "tryNext": [
         {
           "id": "tryNext-01",
-          "text": "下期雙週 Sprint (S-2026W49-50) 自 11/30 起，PO 一交辦規劃方向即立刻建置目標卡，完工時直接產出目標綁定成果卡與可驗證連結。",
-          "at": "2026-11-28 12:49"
+          "text": "11/30 新雙週一開始，交辦第一時間即建一句式目標卡並於完工直連成果。",
+          "at": "2026-11-28 12:59"
         }
       ]
     },
@@ -109,12 +109,12 @@
       {
         "id": "INC-01",
         "goalId": "G-01",
-        "title": "11 人團隊外掛與三套雲端即時工作儀表板上線",
-        "summary": "將架構規劃轉為永久化 frank-portal-team 外掛與實習生週報機制，並完成雲端 MongoDB＋SSE＋Windows Toast 同步，同時上線 3D 夜市、Spline 3D 工作室與目標導向雙週 Sprint 駕駛艙。",
+        "title": "11 人團隊與三套雲端即時看板上線",
+        "summary": "完成工頭專員團隊與雲端 MongoDB 即時同步，並定案一句式護眼駕駛艙。",
         "deliverables": [
-          "1 工頭＋9 專員＋實習生 TONG 編制與 frank-portal-team 規範落地",
-          "雲端 FastAPI + MongoDB + SSE 即時同步與表單金鑰解鎖／桌面通知機制",
-          "三套儀表板上線：3D 夜市 (/)、獨立 /spline 3D 工作室、/sprint 雙週駕駛艙"
+          "11 人團隊規範寫入永久外掛與週報流程",
+          "雲端 FastAPI、MongoDB 與通知機制即時同步",
+          "上線 3D 夜市、Spline 3D 與一句式護眼 /sprint"
         ],
         "links": [
           {
@@ -141,20 +141,21 @@
           "T-036",
           "T-037",
           "T-043",
-          "T-048"
+          "T-048",
+          "T-049"
         ],
         "dateLabel": "11/28",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "INC-02",
         "goalId": "G-02",
-        "title": "FinLab 讀庫省額度、風控圖表修復與全站 UI/UX 優化",
-        "summary": "徹底打通 md_*/od_* 先讀庫後備援與白名單管理頁，消除風控 6 頁圖表黑底／對比與急跌藍塊問題，並完成跨 FinLab、kb-web、入口頁與知識分享之 T-021 全面體驗升級及 Playwright 煙霧測試。",
+        "title": "FinLab 省額度讀庫與全站體驗修復",
+        "summary": "個股分析改讀資料庫並上線白名單管理，同步修好風控圖表與全站體驗測試。",
         "deliverables": [
-          "FinLab 個股／評分卡改為讀庫優先，並補上 /admin 每日資料庫白名單管理",
-          "修復風控 & 紀律 6 頁圖表黑底與對比，ETF 比較改為虛線急跌提示框",
-          "全站 T-021 UI/UX 改造（入口狀態三重編碼＋重測、kb-web 歷史對話串、FinLab 手機頂欄）與 E2E 防護網"
+          "個股與評分改讀 md_*/od_* 並補齊後台白名單管理",
+          "修復風控 6 頁黑底圖表，ETF 急跌改虛線框提示",
+          "完成跨站體驗優化並通過 Playwright 冒煙測試"
         ],
         "links": [
           {
@@ -192,17 +193,17 @@
           "T-038"
         ],
         "dateLabel": "11/26",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "INC-03",
         "goalId": "G-03",
-        "title": "晨興聖言第 1–6 週重製上線與影音閱讀升級",
-        "summary": "依最新筆記本＋手繪樹狀圖結構重製第 1–3 週並補齊參考來源連結，完成第 6 週《伯特利的夢》並整合 Flow Music 背景配樂、Google Flow 主題短片與媒體規格檢查器。",
+        "title": "晨興第 1–6 週重製與影音升級上線",
+        "summary": "完成第 1–3 週重製與第 6 週《伯特利的夢》，並加上原創配樂與主題動畫。",
         "deliverables": [
-          "完成 2026-09 第 1、2、3 週重製與第 6 週《伯特利的夢》（四層樹狀圖對齊＋恢復本經文即時對照）",
-          "左側參考來源補入 Notion 信息綱要與生命讀經網站",
-          "導入 Flow Music 原創配樂播放器、Google Flow 主題短片與 check-morning-revival 媒體檢查"
+          "第 1–3 週重製與第 6 週四層樹狀圖上線並對齊恢復本經文",
+          "補入 Notion 信息綱要與生命讀經參考連結",
+          "整合 Flow Music 配樂與 Google Flow 動畫閱讀"
         ],
         "links": [
           {
@@ -218,17 +219,17 @@
           "T-039"
         ],
         "dateLabel": "11/27",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "INC-04",
         "goalId": "G-04",
-        "title": "兩門旗艦系統實戰課與自動化製課 Skill 上線",
-        "summary": "透過雙 Agent 審查與反覆優化完成 AI Agent 18 堂與 200 萬行電信重構 12 堂深度中文課程，沉澱出可複用 course-digest-builder Skill，並將 /learn、/build-guide 獨立為課程綱要側欄與補齊晨興製作教學。",
+        "title": "雙旗艦實戰課與製課 Skill 上線",
+        "summary": "經雙 Agent 審查完成 AI Agent 18 堂與電信重構 12 堂，並產出複用製課 Skill。",
         "deliverables": [
-          "上線《AI Agent 18 堂課筆記》(/ai-agents/)：雙軌實作、互動追蹤與隨堂自檢",
-          "上線《電信系統 AI 重構實戰》(/telco-refactor/)：5G 門號新申裝貫穿 OpenSpec / Strangler Fig",
-          "沉澱 course-digest-builder 全域 Skill、新增《Antigravity 製作晨興教學》及獨立課程側欄"
+          "上線《AI Agent 18 堂課》，含互動追蹤與隨堂自檢",
+          "上線《電信系統重構 12 堂》，用 5G 新申裝貫穿全課",
+          "產出 course-digest-builder Skill 與晨興製作指南"
         ],
         "links": [
           {
@@ -251,17 +252,17 @@
           "T-034"
         ],
         "dateLabel": "11/23",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "INC-05",
         "goalId": "G-05",
-        "title": "公開作品集、雙入口 Google Flow 動畫字卡與 AI Pro 工具鏈",
-        "summary": "上線對外公開且嚴格隔離內部系統的 /portfolio/，並將服務入口 (14+張) 與作品集 (6張) 全面升級為摘要驅動 Google Flow 5 秒動態預覽字卡，同步整備 Colab／Deep Research／Jules 自動化開發模板。",
+        "title": "公開作品集與雙入口 Google Flow 字卡上線",
+        "summary": "上線嚴格隔離內網的 /portfolio/，並將入口頁與作品集全面升級為動畫字卡。",
         "deliverables": [
-          "上線對外作品集 /portfolio/（Swiss Editorial × Spline 3D），E2E 嚴格驗證零內部連結外洩",
-          "服務入口與 /portfolio/ 全面升級為上圖下文實景字卡並替換為 Google Flow 摘要動畫",
-          "完成 Colab 回測／Whisper 範本、Deep Research 研究模板與 Google Jules PR 驗收 SOP"
+          "公開作品集 /portfolio/ 上線且零內部連結外洩",
+          "雙入口服務卡全部升級為 Google Flow 動畫預覽",
+          "建好 Colab 回測、Deep Research 與 Jules 工作樣板"
         ],
         "links": [
           {
@@ -282,17 +283,17 @@
           "T-045"
         ],
         "dateLabel": "11/27",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       },
       {
         "id": "INC-06",
         "goalId": "G-06",
-        "title": "非同步交流表單與 3 風格宣傳短片上線（正職對齊版）",
-        "summary": "完成公開留言表單後端入庫、限流與防機器人驗證，並使用 lemo-opuscar 產出 Dark Keynote、Blueprint、Swiss Motion 3 支 30 秒宣傳短片上架至 /portfolio-promos/ 與入口頁；同時依正職節奏移除 /portfolio/ 企業服務區塊，維持純粹公開教學與非同步技術交流。",
+        "title": "交流表單、3 支宣傳短片與正職對齊版上線",
+        "summary": "上線技術交流表單與三支 30 秒宣傳短片，並移除企業服務區塊貼合正職節奏。",
         "deliverables": [
-          "/portfolio-promos/ 上線 3 支 1080p 宣傳短片與三欄並排試看頁，入口頁新增 5 秒合輯動畫字卡",
-          "/portfolio/ 移除 03 / ENTERPRISE SERVICES，改為 03 / CONTACT & EXCHANGE 非同步技術交流表單",
-          "後端 MongoDB 持久化交流留言與限流防濫用（Playwright 17/17 + 20/20 驗證通過）"
+          "/portfolio-promos/ 上線三支宣傳短片與試看頁",
+          "入口頁新增宣傳短片預覽字卡與直達連結",
+          "/portfolio/ 改為非同步技術交流表單且完成入庫測試"
         ],
         "links": [
           {
@@ -313,13 +314,13 @@
           "T-047"
         ],
         "dateLabel": "11/28",
-        "at": "2026-11-28 12:49"
+        "at": "2026-11-28 12:59"
       }
     ],
     "goalCount": 6,
     "achievedGoalCount": 6,
     "incrementCount": 6,
-    "updatedAt": "2026-11-28 12:49"
+    "updatedAt": "2026-11-28 12:59"
   },
   "sprints": [
     {
@@ -329,87 +330,87 @@
       "rangeLabel": "11/16 (一) - 11/29 (日) · 2週",
       "lengthDays": 14,
       "daysLeft": 2,
-      "goal": "PO 交辦驅動 6 大雙週目標：Agent 三儀表板、FinLab 穩定與全站 UX、晨興第 1–6 週影音重製、雙旗艦課程＋Skill、公開作品集動畫字卡與正職對齊交流流程",
+      "goal": "依 PO 交辦完成六大雙週目標，交付三套雲端看板、核心體驗優化與對外教學作品。",
       "goals": [
         {
           "id": "G-01",
-          "title": "建立 11 人 Agent 協作與三套雲端即時儀表板",
-          "poRequest": "PO 交辦（11/19–11/28）：建立 1 工頭＋9 專員＋實習生 TONG 編制，並自雙風格本機看板一路升級至雲端 MongoDB＋SSE、3D 夜市、Spline 3D 工作室與雙週制 Sprint 駕駛艙（含交辦即時上看板與每日站會今日進度）。",
+          "title": "建立 11 人 Agent 團隊與三套即時看板",
+          "poRequest": "建立工頭加專員編制，讓交辦工作第一時間上雲端看板，並改版一句式護眼閱讀。",
           "status": "achieved",
           "dateLabel": "11/19–11/28",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "G-02",
-          "title": "強化 FinLab 主站穩定度、省額度與全站 T-021 UI/UX 優化",
-          "poRequest": "PO 交辦（11/19–11/26）：確認 md_*/od_* 讀庫優先省 FinMind 額度與白名單管理頁，全域審查提出 10 項 UI/UX 建議並一次排期修繕風控圖表與急跌虛線框。",
+          "title": "FinLab 讀庫省額度與全站體驗優化",
+          "poRequest": "改為讀庫優先節省 FinMind 額度，修掉風控圖表黑底，並跑通全站體驗測試。",
           "status": "achieved",
           "dateLabel": "11/19–11/26",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "G-03",
-          "title": "重製晨興聖言第 1–6 週並升級 Flow Music／Google Flow 影音閱讀",
-          "poRequest": "PO 交辦（11/19–11/27）：重做 2026-09 第 1–3 週並加入指定參考來源，完成第 6 週《伯特利的夢》脈絡樹狀對齊，再導入 Flow Music 配樂與 Google Flow 主題動畫。",
+          "title": "晨興聖言第 1–6 週重製與影音升級",
+          "poRequest": "重製第 1–3 週並補齊參考來源，完成第 6 週上線後加入配樂與動畫閱讀。",
           "status": "achieved",
           "dateLabel": "11/19–11/27",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "G-04",
-          "title": "打造雙旗艦實戰課程並提煉自動化製課 Skill",
-          "poRequest": "PO 交辦（11/22–11/23）：編撰並經審查優化《AI Agent 18 堂課》與《200 萬行電信訂單系統 AI 重構 12 堂課》，產出 course-digest-builder Skill，補齊零基礎製作晨興教學與獨立課綱側欄。",
+          "title": "完成雙旗艦實戰課與自動化製課 Skill",
+          "poRequest": "產出 AI Agent 18 堂與電信重構 12 堂課程，並整理成自動化製課 Skill。",
           "status": "achieved",
           "dateLabel": "11/22–11/23",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "G-05",
-          "title": "建置公開作品集 /portfolio/、雙入口 Google Flow 動畫字卡與 AI 工具流",
-          "poRequest": "PO 交辦（11/23–11/27）：建立對外公開且隔離內部系統的 /portfolio/（含 Spline 3D），將入口頁與 /portfolio/ 改為摘要驅動 Google Flow 動畫字卡，並整備 Colab／Deep Research／Jules 工作流。",
+          "title": "上線對外作品集 /portfolio/ 與動畫字卡",
+          "poRequest": "建立公開教學作品集並隔離內部連結，同時將雙入口字卡升級為五秒動畫。",
           "status": "achieved",
           "dateLabel": "11/23–11/27",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "G-06",
-          "title": "落地非同步技術交流表單、3 風格宣傳短片上網並依正職調整 /portfolio/",
-          "poRequest": "PO 交辦（11/27–11/28）：建立公開作品集交流表單、以 lemo-opuscar 試作 3 支 30 秒宣傳短片上傳主機並於入口頁放上連結；考量仍有正職工作，先移除 /portfolio/ 企業服務區塊。",
+          "title": "上線交流表單、宣傳短片與正職節奏調整",
+          "poRequest": "上線非同步技術交流表單與三支宣傳短片，再依正職時間移除企業顧問服務。",
           "status": "achieved",
           "dateLabel": "11/27–11/28",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         }
       ],
       "retro": {
         "good": [
           {
             "id": "good-01",
-            "text": "1 工頭＋專員分區平行開發配合 worktree 與離線 Playwright 煙霧測試，兩週高密度交付 6 大目標 zero regression。",
-            "at": "2026-11-28 12:49"
+            "text": "專員分區平行開發加上冒煙測試，兩週零回歸交付六大目標。",
+            "at": "2026-11-28 12:59"
           },
           {
             "id": "good-02",
-            "text": "Google Flow、Flow Music 與 lemo-opuscar 程式碼動畫管線打通，靜態文字頁全面升級為可視化多媒體作品體驗。",
-            "at": "2026-11-28 12:49"
+            "text": "打通 Google Flow 與程式碼動畫流程，靜態頁面順利升級成動態展示。",
+            "at": "2026-11-28 12:59"
           }
         ],
         "improve": [
           {
             "id": "improve-01",
-            "text": "Caddy 單檔 bind-mount（Caddyfile）曾因 tar 替換 inode 導致 404，已透過 ship.sh config 強制重建 caddy 容器根治。",
-            "at": "2026-11-28 12:49"
+            "text": "Caddy 單檔掛載曾因 inode 替換 404，已用重建容器機制根治。",
+            "at": "2026-11-28 12:59"
           },
           {
             "id": "improve-02",
-            "text": "Sprint 駕駛艙初版僅呈現原始工單清單，且對外作品集誤放正職期間不適用的企業顧問報價，本輪已全面修正。",
-            "at": "2026-11-28 12:49"
+            "text": "早期看板只秀工單與冗長字句，現已改為一句式成果與護眼字體。",
+            "at": "2026-11-28 12:59"
           }
         ],
         "tryNext": [
           {
             "id": "tryNext-01",
-            "text": "下期雙週 Sprint (S-2026W49-50) 自 11/30 起，PO 一交辦規劃方向即立刻建置目標卡，完工時直接產出目標綁定成果卡與可驗證連結。",
-            "at": "2026-11-28 12:49"
+            "text": "11/30 新雙週一開始，交辦第一時間即建一句式目標卡並於完工直連成果。",
+            "at": "2026-11-28 12:59"
           }
         ]
       },
@@ -417,12 +418,12 @@
         {
           "id": "INC-01",
           "goalId": "G-01",
-          "title": "11 人團隊外掛與三套雲端即時工作儀表板上線",
-          "summary": "將架構規劃轉為永久化 frank-portal-team 外掛與實習生週報機制，並完成雲端 MongoDB＋SSE＋Windows Toast 同步，同時上線 3D 夜市、Spline 3D 工作室與目標導向雙週 Sprint 駕駛艙。",
+          "title": "11 人團隊與三套雲端即時看板上線",
+          "summary": "完成工頭專員團隊與雲端 MongoDB 即時同步，並定案一句式護眼駕駛艙。",
           "deliverables": [
-            "1 工頭＋9 專員＋實習生 TONG 編制與 frank-portal-team 規範落地",
-            "雲端 FastAPI + MongoDB + SSE 即時同步與表單金鑰解鎖／桌面通知機制",
-            "三套儀表板上線：3D 夜市 (/)、獨立 /spline 3D 工作室、/sprint 雙週駕駛艙"
+            "11 人團隊規範寫入永久外掛與週報流程",
+            "雲端 FastAPI、MongoDB 與通知機制即時同步",
+            "上線 3D 夜市、Spline 3D 與一句式護眼 /sprint"
           ],
           "links": [
             {
@@ -449,20 +450,21 @@
             "T-036",
             "T-037",
             "T-043",
-            "T-048"
+            "T-048",
+            "T-049"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "INC-02",
           "goalId": "G-02",
-          "title": "FinLab 讀庫省額度、風控圖表修復與全站 UI/UX 優化",
-          "summary": "徹底打通 md_*/od_* 先讀庫後備援與白名單管理頁，消除風控 6 頁圖表黑底／對比與急跌藍塊問題，並完成跨 FinLab、kb-web、入口頁與知識分享之 T-021 全面體驗升級及 Playwright 煙霧測試。",
+          "title": "FinLab 省額度讀庫與全站體驗修復",
+          "summary": "個股分析改讀資料庫並上線白名單管理，同步修好風控圖表與全站體驗測試。",
           "deliverables": [
-            "FinLab 個股／評分卡改為讀庫優先，並補上 /admin 每日資料庫白名單管理",
-            "修復風控 & 紀律 6 頁圖表黑底與對比，ETF 比較改為虛線急跌提示框",
-            "全站 T-021 UI/UX 改造（入口狀態三重編碼＋重測、kb-web 歷史對話串、FinLab 手機頂欄）與 E2E 防護網"
+            "個股與評分改讀 md_*/od_* 並補齊後台白名單管理",
+            "修復風控 6 頁黑底圖表，ETF 急跌改虛線框提示",
+            "完成跨站體驗優化並通過 Playwright 冒煙測試"
           ],
           "links": [
             {
@@ -500,17 +502,17 @@
             "T-038"
           ],
           "dateLabel": "11/26",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "INC-03",
           "goalId": "G-03",
-          "title": "晨興聖言第 1–6 週重製上線與影音閱讀升級",
-          "summary": "依最新筆記本＋手繪樹狀圖結構重製第 1–3 週並補齊參考來源連結，完成第 6 週《伯特利的夢》並整合 Flow Music 背景配樂、Google Flow 主題短片與媒體規格檢查器。",
+          "title": "晨興第 1–6 週重製與影音升級上線",
+          "summary": "完成第 1–3 週重製與第 6 週《伯特利的夢》，並加上原創配樂與主題動畫。",
           "deliverables": [
-            "完成 2026-09 第 1、2、3 週重製與第 6 週《伯特利的夢》（四層樹狀圖對齊＋恢復本經文即時對照）",
-            "左側參考來源補入 Notion 信息綱要與生命讀經網站",
-            "導入 Flow Music 原創配樂播放器、Google Flow 主題短片與 check-morning-revival 媒體檢查"
+            "第 1–3 週重製與第 6 週四層樹狀圖上線並對齊恢復本經文",
+            "補入 Notion 信息綱要與生命讀經參考連結",
+            "整合 Flow Music 配樂與 Google Flow 動畫閱讀"
           ],
           "links": [
             {
@@ -526,17 +528,17 @@
             "T-039"
           ],
           "dateLabel": "11/27",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "INC-04",
           "goalId": "G-04",
-          "title": "兩門旗艦系統實戰課與自動化製課 Skill 上線",
-          "summary": "透過雙 Agent 審查與反覆優化完成 AI Agent 18 堂與 200 萬行電信重構 12 堂深度中文課程，沉澱出可複用 course-digest-builder Skill，並將 /learn、/build-guide 獨立為課程綱要側欄與補齊晨興製作教學。",
+          "title": "雙旗艦實戰課與製課 Skill 上線",
+          "summary": "經雙 Agent 審查完成 AI Agent 18 堂與電信重構 12 堂，並產出複用製課 Skill。",
           "deliverables": [
-            "上線《AI Agent 18 堂課筆記》(/ai-agents/)：雙軌實作、互動追蹤與隨堂自檢",
-            "上線《電信系統 AI 重構實戰》(/telco-refactor/)：5G 門號新申裝貫穿 OpenSpec / Strangler Fig",
-            "沉澱 course-digest-builder 全域 Skill、新增《Antigravity 製作晨興教學》及獨立課程側欄"
+            "上線《AI Agent 18 堂課》，含互動追蹤與隨堂自檢",
+            "上線《電信系統重構 12 堂》，用 5G 新申裝貫穿全課",
+            "產出 course-digest-builder Skill 與晨興製作指南"
           ],
           "links": [
             {
@@ -559,17 +561,17 @@
             "T-034"
           ],
           "dateLabel": "11/23",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "INC-05",
           "goalId": "G-05",
-          "title": "公開作品集、雙入口 Google Flow 動畫字卡與 AI Pro 工具鏈",
-          "summary": "上線對外公開且嚴格隔離內部系統的 /portfolio/，並將服務入口 (14+張) 與作品集 (6張) 全面升級為摘要驅動 Google Flow 5 秒動態預覽字卡，同步整備 Colab／Deep Research／Jules 自動化開發模板。",
+          "title": "公開作品集與雙入口 Google Flow 字卡上線",
+          "summary": "上線嚴格隔離內網的 /portfolio/，並將入口頁與作品集全面升級為動畫字卡。",
           "deliverables": [
-            "上線對外作品集 /portfolio/（Swiss Editorial × Spline 3D），E2E 嚴格驗證零內部連結外洩",
-            "服務入口與 /portfolio/ 全面升級為上圖下文實景字卡並替換為 Google Flow 摘要動畫",
-            "完成 Colab 回測／Whisper 範本、Deep Research 研究模板與 Google Jules PR 驗收 SOP"
+            "公開作品集 /portfolio/ 上線且零內部連結外洩",
+            "雙入口服務卡全部升級為 Google Flow 動畫預覽",
+            "建好 Colab 回測、Deep Research 與 Jules 工作樣板"
           ],
           "links": [
             {
@@ -590,17 +592,17 @@
             "T-045"
           ],
           "dateLabel": "11/27",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         },
         {
           "id": "INC-06",
           "goalId": "G-06",
-          "title": "非同步交流表單與 3 風格宣傳短片上線（正職對齊版）",
-          "summary": "完成公開留言表單後端入庫、限流與防機器人驗證，並使用 lemo-opuscar 產出 Dark Keynote、Blueprint、Swiss Motion 3 支 30 秒宣傳短片上架至 /portfolio-promos/ 與入口頁；同時依正職節奏移除 /portfolio/ 企業服務區塊，維持純粹公開教學與非同步技術交流。",
+          "title": "交流表單、3 支宣傳短片與正職對齊版上線",
+          "summary": "上線技術交流表單與三支 30 秒宣傳短片，並移除企業服務區塊貼合正職節奏。",
           "deliverables": [
-            "/portfolio-promos/ 上線 3 支 1080p 宣傳短片與三欄並排試看頁，入口頁新增 5 秒合輯動畫字卡",
-            "/portfolio/ 移除 03 / ENTERPRISE SERVICES，改為 03 / CONTACT & EXCHANGE 非同步技術交流表單",
-            "後端 MongoDB 持久化交流留言與限流防濫用（Playwright 17/17 + 20/20 驗證通過）"
+            "/portfolio-promos/ 上線三支宣傳短片與試看頁",
+            "入口頁新增宣傳短片預覽字卡與直達連結",
+            "/portfolio/ 改為非同步技術交流表單且完成入庫測試"
           ],
           "links": [
             {
@@ -621,13 +623,13 @@
             "T-047"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 12:49"
+          "at": "2026-11-28 12:59"
         }
       ],
       "goalCount": 6,
       "achievedGoalCount": 6,
       "incrementCount": 6,
-      "updatedAt": "2026-11-28 12:49"
+      "updatedAt": "2026-11-28 12:59"
     }
   ],
   "agents": [
@@ -781,7 +783,7 @@
       "roleTitle": "FinLab・其他 & 資料倉",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "已上線雙週制 /sprint 與每日站會今日進度修復",
+      "statusText": "已套用一句式精簡風格與 50+ 護眼字體",
       "siteLabel": "FinLab 其他 / od_* / md_*",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/admin",
       "paths": "Learn/BuildGuide/Admin/Settings/od_*/md_*",
@@ -789,7 +791,7 @@
       "worktree": "feat-google-ai-pro",
       "accentColor": "#0EA5E9",
       "spriteKey": "platform",
-      "updatedAt": "2026-11-28 12:49"
+      "updatedAt": "2026-11-28 12:59"
     },
     {
       "id": "intern-agent",
@@ -809,6 +811,26 @@
     }
   ],
   "tasks": [
+    {
+      "id": "T-049",
+      "title": "套用 write_as_me 一句式精簡風格與 50+ 護眼閱讀改版",
+      "description": "建立永久一句式風格規則、放大 /sprint 護眼字體與對比，並精簡全部目標與成果文案。",
+      "agentId": "finlab-platform-agent",
+      "status": "done",
+      "priority": "P0",
+      "site": "dashboard",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "write_as_me",
+        "ux",
+        "sprint"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 12:53",
+      "updatedAt": "2026-11-28 12:59",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
     {
       "id": "T-048",
       "title": "升級 /sprint 雙週駕駛艙並修復每日站會『今天進度』與即時建單流程",
@@ -1712,6 +1734,36 @@
   ],
   "activityLog": [
     {
+      "time": "12:59",
+      "createdAt": "2026-11-28T12:59:09+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-049",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-049「套用 write_as_me 一句式精簡風格與 50+ 護眼閱讀改版」：進行中 → 已完成（完成 /sprint 一句式文案與護眼閱讀改版）"
+    },
+    {
+      "time": "12:53",
+      "createdAt": "2026-11-28T12:53:37+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "平台總管 狀態更新為「作業中」：套用 write_as_me 一句式風格與 50+ 護眼字體"
+    },
+    {
+      "time": "12:53",
+      "createdAt": "2026-11-28T12:53:36+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-049",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-049「套用 write_as_me 一句式精簡風格與 50+ 護眼閱讀改版」（指派：平台總管，狀態：進行中）"
+    },
+    {
       "time": "12:49",
       "createdAt": "2026-11-28T12:49:37+08:00",
       "agentId": "finlab-platform-agent",
@@ -2480,36 +2532,6 @@
       "fromStatus": "todo",
       "toStatus": "todo",
       "message": "T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」已標記為「🚀 等待工頭自動派工」"
-    },
-    {
-      "time": "20:12",
-      "createdAt": "2026-11-21T20:12:27+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-027",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "todo",
-      "message": "新增工作 T-027「【T-021 UI/UX】FinLab 個股橫向切換條、無重掛主題切換與首頁動線優化」（指派：個股分析，狀態：待辦）"
-    },
-    {
-      "time": "20:12",
-      "createdAt": "2026-11-21T20:12:26+08:00",
-      "agentId": "finlab-decision-agent",
-      "taskId": "T-026",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "todo",
-      "message": "新增工作 T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」（指派：決策掃描，狀態：待辦）"
-    },
-    {
-      "time": "20:12",
-      "createdAt": "2026-11-21T20:12:26+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-025",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "todo",
-      "message": "新增工作 T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」（指派：門面管家，狀態：待辦）"
     }
   ]
 }
