@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-28 12:40",
-    "revision": 211,
+    "updatedAt": "2026-11-28 12:49",
+    "revision": 216,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W47-48",
       "message": "6 項 PO 目標 ⇄ 6 項具體成果（S-2026W47-48）",
-      "at": "2026-11-28 12:40",
-      "revision": 211
+      "at": "2026-11-28 12:49",
+      "revision": 216
     }
   },
   "sprint": {
@@ -27,10 +27,10 @@ window.AGENT_DASHBOARD_DATA = {
       {
         "id": "G-01",
         "title": "建立 11 人 Agent 協作與三套雲端即時儀表板",
-        "poRequest": "PO 交辦（11/19–11/27）：建立 1 工頭＋9 專員＋實習生 TONG 編制，並自雙風格本機看板一路升級至雲端 MongoDB＋SSE、3D 夜市、Spline 3D 工作室與雙週制 Sprint 駕駛艙。",
+        "poRequest": "PO 交辦（11/19–11/28）：建立 1 工頭＋9 專員＋實習生 TONG 編制，並自雙風格本機看板一路升級至雲端 MongoDB＋SSE、3D 夜市、Spline 3D 工作室與雙週制 Sprint 駕駛艙（含交辦即時上看板與每日站會今日進度）。",
         "status": "achieved",
-        "dateLabel": "11/19–11/27",
-        "at": "2026-11-28 12:40"
+        "dateLabel": "11/19–11/28",
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "G-02",
@@ -38,7 +38,7 @@ window.AGENT_DASHBOARD_DATA = {
         "poRequest": "PO 交辦（11/19–11/26）：確認 md_*/od_* 讀庫優先省 FinMind 額度與白名單管理頁，全域審查提出 10 項 UI/UX 建議並一次排期修繕風控圖表與急跌虛線框。",
         "status": "achieved",
         "dateLabel": "11/19–11/26",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "G-03",
@@ -46,7 +46,7 @@ window.AGENT_DASHBOARD_DATA = {
         "poRequest": "PO 交辦（11/19–11/27）：重做 2026-09 第 1–3 週並加入指定參考來源，完成第 6 週《伯特利的夢》脈絡樹狀對齊，再導入 Flow Music 配樂與 Google Flow 主題動畫。",
         "status": "achieved",
         "dateLabel": "11/19–11/27",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "G-04",
@@ -54,7 +54,7 @@ window.AGENT_DASHBOARD_DATA = {
         "poRequest": "PO 交辦（11/22–11/23）：編撰並經審查優化《AI Agent 18 堂課》與《200 萬行電信訂單系統 AI 重構 12 堂課》，產出 course-digest-builder Skill，補齊零基礎製作晨興教學與獨立課綱側欄。",
         "status": "achieved",
         "dateLabel": "11/22–11/23",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "G-05",
@@ -62,7 +62,7 @@ window.AGENT_DASHBOARD_DATA = {
         "poRequest": "PO 交辦（11/23–11/27）：建立對外公開且隔離內部系統的 /portfolio/（含 Spline 3D），將入口頁與 /portfolio/ 改為摘要驅動 Google Flow 動畫字卡，並整備 Colab／Deep Research／Jules 工作流。",
         "status": "achieved",
         "dateLabel": "11/23–11/27",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "G-06",
@@ -70,7 +70,7 @@ window.AGENT_DASHBOARD_DATA = {
         "poRequest": "PO 交辦（11/27–11/28）：建立公開作品集交流表單、以 lemo-opuscar 試作 3 支 30 秒宣傳短片上傳主機並於入口頁放上連結；考量仍有正職工作，先移除 /portfolio/ 企業服務區塊。",
         "status": "achieved",
         "dateLabel": "11/27–11/28",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       }
     ],
     "retro": {
@@ -78,31 +78,31 @@ window.AGENT_DASHBOARD_DATA = {
         {
           "id": "good-01",
           "text": "1 工頭＋專員分區平行開發配合 worktree 與離線 Playwright 煙霧測試，兩週高密度交付 6 大目標 zero regression。",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "good-02",
           "text": "Google Flow、Flow Music 與 lemo-opuscar 程式碼動畫管線打通，靜態文字頁全面升級為可視化多媒體作品體驗。",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         }
       ],
       "improve": [
         {
           "id": "improve-01",
           "text": "Caddy 單檔 bind-mount（Caddyfile）曾因 tar 替換 inode 導致 404，已透過 ship.sh config 強制重建 caddy 容器根治。",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "improve-02",
           "text": "Sprint 駕駛艙初版僅呈現原始工單清單，且對外作品集誤放正職期間不適用的企業顧問報價，本輪已全面修正。",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         }
       ],
       "tryNext": [
         {
           "id": "tryNext-01",
           "text": "下期雙週 Sprint (S-2026W49-50) 自 11/30 起，PO 一交辦規劃方向即立刻建置目標卡，完工時直接產出目標綁定成果卡與可驗證連結。",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         }
       ]
     },
@@ -141,10 +141,11 @@ window.AGENT_DASHBOARD_DATA = {
           "T-029",
           "T-036",
           "T-037",
-          "T-043"
+          "T-043",
+          "T-048"
         ],
         "dateLabel": "11/28",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "INC-02",
@@ -192,7 +193,7 @@ window.AGENT_DASHBOARD_DATA = {
           "T-038"
         ],
         "dateLabel": "11/26",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "INC-03",
@@ -218,7 +219,7 @@ window.AGENT_DASHBOARD_DATA = {
           "T-039"
         ],
         "dateLabel": "11/27",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "INC-04",
@@ -251,7 +252,7 @@ window.AGENT_DASHBOARD_DATA = {
           "T-034"
         ],
         "dateLabel": "11/23",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "INC-05",
@@ -282,7 +283,7 @@ window.AGENT_DASHBOARD_DATA = {
           "T-045"
         ],
         "dateLabel": "11/27",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       },
       {
         "id": "INC-06",
@@ -313,13 +314,13 @@ window.AGENT_DASHBOARD_DATA = {
           "T-047"
         ],
         "dateLabel": "11/28",
-        "at": "2026-11-28 12:40"
+        "at": "2026-11-28 12:49"
       }
     ],
     "goalCount": 6,
     "achievedGoalCount": 6,
     "incrementCount": 6,
-    "updatedAt": "2026-11-28 12:40"
+    "updatedAt": "2026-11-28 12:49"
   },
   "sprints": [
     {
@@ -334,10 +335,10 @@ window.AGENT_DASHBOARD_DATA = {
         {
           "id": "G-01",
           "title": "建立 11 人 Agent 協作與三套雲端即時儀表板",
-          "poRequest": "PO 交辦（11/19–11/27）：建立 1 工頭＋9 專員＋實習生 TONG 編制，並自雙風格本機看板一路升級至雲端 MongoDB＋SSE、3D 夜市、Spline 3D 工作室與雙週制 Sprint 駕駛艙。",
+          "poRequest": "PO 交辦（11/19–11/28）：建立 1 工頭＋9 專員＋實習生 TONG 編制，並自雙風格本機看板一路升級至雲端 MongoDB＋SSE、3D 夜市、Spline 3D 工作室與雙週制 Sprint 駕駛艙（含交辦即時上看板與每日站會今日進度）。",
           "status": "achieved",
-          "dateLabel": "11/19–11/27",
-          "at": "2026-11-28 12:40"
+          "dateLabel": "11/19–11/28",
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "G-02",
@@ -345,7 +346,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "PO 交辦（11/19–11/26）：確認 md_*/od_* 讀庫優先省 FinMind 額度與白名單管理頁，全域審查提出 10 項 UI/UX 建議並一次排期修繕風控圖表與急跌虛線框。",
           "status": "achieved",
           "dateLabel": "11/19–11/26",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "G-03",
@@ -353,7 +354,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "PO 交辦（11/19–11/27）：重做 2026-09 第 1–3 週並加入指定參考來源，完成第 6 週《伯特利的夢》脈絡樹狀對齊，再導入 Flow Music 配樂與 Google Flow 主題動畫。",
           "status": "achieved",
           "dateLabel": "11/19–11/27",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "G-04",
@@ -361,7 +362,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "PO 交辦（11/22–11/23）：編撰並經審查優化《AI Agent 18 堂課》與《200 萬行電信訂單系統 AI 重構 12 堂課》，產出 course-digest-builder Skill，補齊零基礎製作晨興教學與獨立課綱側欄。",
           "status": "achieved",
           "dateLabel": "11/22–11/23",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "G-05",
@@ -369,7 +370,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "PO 交辦（11/23–11/27）：建立對外公開且隔離內部系統的 /portfolio/（含 Spline 3D），將入口頁與 /portfolio/ 改為摘要驅動 Google Flow 動畫字卡，並整備 Colab／Deep Research／Jules 工作流。",
           "status": "achieved",
           "dateLabel": "11/23–11/27",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "G-06",
@@ -377,7 +378,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "PO 交辦（11/27–11/28）：建立公開作品集交流表單、以 lemo-opuscar 試作 3 支 30 秒宣傳短片上傳主機並於入口頁放上連結；考量仍有正職工作，先移除 /portfolio/ 企業服務區塊。",
           "status": "achieved",
           "dateLabel": "11/27–11/28",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         }
       ],
       "retro": {
@@ -385,31 +386,31 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "good-01",
             "text": "1 工頭＋專員分區平行開發配合 worktree 與離線 Playwright 煙霧測試，兩週高密度交付 6 大目標 zero regression。",
-            "at": "2026-11-28 12:40"
+            "at": "2026-11-28 12:49"
           },
           {
             "id": "good-02",
             "text": "Google Flow、Flow Music 與 lemo-opuscar 程式碼動畫管線打通，靜態文字頁全面升級為可視化多媒體作品體驗。",
-            "at": "2026-11-28 12:40"
+            "at": "2026-11-28 12:49"
           }
         ],
         "improve": [
           {
             "id": "improve-01",
             "text": "Caddy 單檔 bind-mount（Caddyfile）曾因 tar 替換 inode 導致 404，已透過 ship.sh config 強制重建 caddy 容器根治。",
-            "at": "2026-11-28 12:40"
+            "at": "2026-11-28 12:49"
           },
           {
             "id": "improve-02",
             "text": "Sprint 駕駛艙初版僅呈現原始工單清單，且對外作品集誤放正職期間不適用的企業顧問報價，本輪已全面修正。",
-            "at": "2026-11-28 12:40"
+            "at": "2026-11-28 12:49"
           }
         ],
         "tryNext": [
           {
             "id": "tryNext-01",
             "text": "下期雙週 Sprint (S-2026W49-50) 自 11/30 起，PO 一交辦規劃方向即立刻建置目標卡，完工時直接產出目標綁定成果卡與可驗證連結。",
-            "at": "2026-11-28 12:40"
+            "at": "2026-11-28 12:49"
           }
         ]
       },
@@ -448,10 +449,11 @@ window.AGENT_DASHBOARD_DATA = {
             "T-029",
             "T-036",
             "T-037",
-            "T-043"
+            "T-043",
+            "T-048"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "INC-02",
@@ -499,7 +501,7 @@ window.AGENT_DASHBOARD_DATA = {
             "T-038"
           ],
           "dateLabel": "11/26",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "INC-03",
@@ -525,7 +527,7 @@ window.AGENT_DASHBOARD_DATA = {
             "T-039"
           ],
           "dateLabel": "11/27",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "INC-04",
@@ -558,7 +560,7 @@ window.AGENT_DASHBOARD_DATA = {
             "T-034"
           ],
           "dateLabel": "11/23",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "INC-05",
@@ -589,7 +591,7 @@ window.AGENT_DASHBOARD_DATA = {
             "T-045"
           ],
           "dateLabel": "11/27",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         },
         {
           "id": "INC-06",
@@ -620,13 +622,13 @@ window.AGENT_DASHBOARD_DATA = {
             "T-047"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 12:40"
+          "at": "2026-11-28 12:49"
         }
       ],
       "goalCount": 6,
       "achievedGoalCount": 6,
       "incrementCount": 6,
-      "updatedAt": "2026-11-28 12:40"
+      "updatedAt": "2026-11-28 12:49"
     }
   ],
   "agents": [
@@ -780,7 +782,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "FinLab・其他 & 資料倉",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "完成 Sprint 駕駛艙 (/sprint) 上線（T-043）",
+      "statusText": "已上線雙週制 /sprint 與每日站會今日進度修復",
       "siteLabel": "FinLab 其他 / od_* / md_*",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/admin",
       "paths": "Learn/BuildGuide/Admin/Settings/od_*/md_*",
@@ -788,7 +790,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "feat-google-ai-pro",
       "accentColor": "#0EA5E9",
       "spriteKey": "platform",
-      "updatedAt": "2026-11-27 22:34"
+      "updatedAt": "2026-11-28 12:49"
     },
     {
       "id": "intern-agent",
@@ -808,6 +810,26 @@ window.AGENT_DASHBOARD_DATA = {
     }
   ],
   "tasks": [
+    {
+      "id": "T-048",
+      "title": "升級 /sprint 雙週駕駛艙並修復每日站會『今天進度』與即時建單流程",
+      "description": "實作 2 週制 Sprint、PO 目標綁定成果與歷史彙整；修復每日站會今天完成任務誤歸昨天完成導致『今天要做』空白問題，並落實交辦第一時間上看板規範。",
+      "agentId": "finlab-platform-agent",
+      "status": "done",
+      "priority": "P0",
+      "site": "dashboard",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [
+        "sprint",
+        "standup",
+        "dashboard"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 12:44",
+      "updatedAt": "2026-11-28 12:49",
+      "sprintId": "S-2026W47-48",
+      "hasReport": false
+    },
     {
       "id": "T-047",
       "title": "上傳 3 支宣傳短片至 /portfolio-promos/ 與入口頁，並依正職節奏移除 /portfolio/ 企業服務區塊",
@@ -1691,6 +1713,46 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "12:49",
+      "createdAt": "2026-11-28T12:49:37+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-048",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-048「升級 /sprint 雙週駕駛艙並修復每日站會『今天進度』與即時建單流程」：進行中 → 已完成（完成雙週 Sprint 改版、每日站會今日進度修復並驗證上線）"
+    },
+    {
+      "time": "12:44",
+      "createdAt": "2026-11-28T12:44:31+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "平台總管 狀態更新為「作業中」：修復 /sprint 每日站會今日進度邏輯與自動建單規則"
+    },
+    {
+      "time": "12:44",
+      "createdAt": "2026-11-28T12:44:30+08:00",
+      "agentId": "finlab-platform-agent",
+      "taskId": "T-048",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-048「升級 /sprint 雙週駕駛艙並修復每日站會『今天進度』與即時建單流程」（指派：平台總管，狀態：進行中）"
+    },
+    {
+      "time": "12:40",
+      "createdAt": "2026-11-28T12:40:57+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "企業詢價",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "📩 收到新企業洽談 INQ-20261128-1093｜AI Agent／系統重構技術交流"
+    },
+    {
       "time": "12:40",
       "createdAt": "2026-11-28T12:40:29+08:00",
       "agentId": "portal-agent",
@@ -2449,46 +2511,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": null,
       "toStatus": "todo",
       "message": "新增工作 T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」（指派：門面管家，狀態：待辦）"
-    },
-    {
-      "time": "20:12",
-      "createdAt": "2026-11-21T20:12:25+08:00",
-      "agentId": "kb-agent",
-      "taskId": "T-024",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "todo",
-      "message": "新增工作 T-024「【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串」（指派：圖書館員，狀態：待辦）"
-    },
-    {
-      "time": "20:12",
-      "createdAt": "2026-11-21T20:12:24+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-023",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "todo",
-      "message": "新增工作 T-023「【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正」（指派：晨興書記，狀態：待辦）"
-    },
-    {
-      "time": "19:23",
-      "createdAt": "2026-11-21T19:23:59+08:00",
-      "agentId": "foreman",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "working",
-      "toStatus": "idle",
-      "message": "工頭 狀態更新為「待機」：全數 21 項工作已結案，雲端儀表板即時待命中 🏮"
-    },
-    {
-      "time": "19:23",
-      "createdAt": "2026-11-21T19:23:58+08:00",
-      "agentId": "foreman",
-      "taskId": "T-022",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-022「把工作儀表版佈署到線上」：進行中 → 已完成（已部署至 https://dashboard.43-133-44-216.sslip.io/ 並於 Frank 入口頁加上卡片連結；PC MongoDB 全量資料（10 成員、21 任務含所有報告、97 筆日誌）已無縫遷移至雲端主機 finlab-mongo-1，並啟用管理金鑰寫入保護與雲端 CLI 連線。）"
     }
   ]
 };
