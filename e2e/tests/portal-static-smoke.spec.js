@@ -25,6 +25,7 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/plain; charset=utf-8',
   '.srt': 'text/plain; charset=utf-8',
+  '.vtt': 'text/vtt; charset=utf-8',
 }
 
 const CORE_PAGES = [
@@ -494,7 +495,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     expect(errors).toEqual([])
   })
 
-  test('Antigravity 實戰教學 /share/antigravity-guide/：零基礎 7 章、跨廠牌總架構圖與 5 張互動 SVG', async ({ page }) => {
+  test('Antigravity 實戰教學 /share/antigravity-guide/：置頂 60s 短片、Google Flow 架構圖與 4 張互動 SVG', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(String(e)))
     await setupOfflineRoutes(page)
@@ -509,9 +510,35 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('#what-is')).toBeVisible()
     await expect(page.locator('#dashboard')).toBeVisible()
     await expect(page.locator('#onboarding')).toBeVisible()
+
+    // 置頂 60s 短片應位於目錄 nav.toc 上方，且 poster / MP4 Range 206 / VTT 皆可載入
+    const promoBox = await page.locator('#promo-video-card').boundingBox()
+    const tocBox = await page.locator('nav.toc').boundingBox()
+    expect(promoBox && tocBox && promoBox.y < tocBox.y).toBeTruthy()
+    await expect(page.locator('#guide-promo-video')).toBeVisible()
+    const posterResp = await page.request.get(`${baseUrl}/share/media/antigravity-guide-promo-poster.jpg`)
+    expect(posterResp.status()).toBe(200)
+    const mp4Resp = await page.request.get(`${baseUrl}/share/media/antigravity-guide-promo.mp4`, {
+      headers: { Range: 'bytes=0-1023' },
+    })
+    expect(mp4Resp.status()).toBe(206)
+    const vttResp = await page.request.get(`${baseUrl}/share/media/antigravity-guide-promo.vtt`)
+    expect(vttResp.status()).toBe(200)
+    expect(await vttResp.text()).toContain('WEBVTT')
+
+    // 第 5 章 Google Flow 人物與元件架構圖 + 燈箱放大檢查
+    const archImg = page.locator('#google-flow-arch img')
+    await archImg.scrollIntoViewIfNeeded()
+    await expect(archImg).toBeVisible()
+    await expect.poll(() => archImg.evaluate((el) => el.complete && el.naturalWidth > 600)).toBeTruthy()
+    await page.locator('[data-arch-open]').first().click()
+    await expect(page.locator('#arch-lightbox')).toBeVisible()
+    await page.locator('#arch-lightbox-close').click()
+    await expect(page.locator('#arch-lightbox')).toBeHidden()
+
     expect(await page.locator('a[href="https://dashboard.43-133-44-216.sslip.io/sprint"]').count()).toBeGreaterThanOrEqual(2)
     expect(await page.locator('a[href="https://dashboard.43-133-44-216.sslip.io/api/onboarding.md"]').count()).toBeGreaterThanOrEqual(2)
-    expect(await page.locator('.mapwrap svg').count()).toBe(5)
+    expect(await page.locator('.mapwrap svg').count()).toBe(4)
     expect(await page.locator('[data-copy-prev]').count()).toBeGreaterThanOrEqual(4)
     const bodyText = await page.locator('main').innerText()
     for (const kw of ['雲端 MongoDB', 'Google Antigravity', 'Claude Code', 'GitHub Copilot', 'SSE 即時推播']) {
