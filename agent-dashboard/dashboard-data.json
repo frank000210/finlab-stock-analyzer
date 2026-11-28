@@ -4,14 +4,14 @@
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-28 20:53",
-    "revision": 239,
+    "updatedAt": "2026-11-28 22:07",
+    "revision": 248,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W49-50",
       "message": "2 項 PO 目標 ⇄ 2 項具體成果（S-2026W49-50）",
-      "at": "2026-11-28 20:53",
-      "revision": 239
+      "at": "2026-11-28 22:07",
+      "revision": 248
     }
   },
   "sprint": {
@@ -335,10 +335,10 @@
         {
           "id": "G-01",
           "title": "新增 Antigravity 零基礎入門、現有看板實戰與入列指南教學頁",
-          "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習並詳解入列指南 Markdown。",
+          "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習，並補齊跨廠牌與雲端 MongoDB 全課 5 張架構圖。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-28 20:53"
+          "at": "2026-11-28 22:07"
         },
         {
           "id": "G-02",
@@ -346,15 +346,15 @@
           "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-28 20:53"
+          "at": "2026-11-28 22:07"
         }
       ],
       "retro": {
         "good": [
           {
             "id": "good-01",
-            "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，有效避免多機互撞。",
-            "at": "2026-11-28 20:53"
+            "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，並由本機 frank-pc 實機領單驗收 T-054。",
+            "at": "2026-11-28 22:07"
           }
         ],
         "improve": [],
@@ -362,7 +362,7 @@
           {
             "id": "tryNext-01",
             "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
-            "at": "2026-11-28 20:53"
+            "at": "2026-11-28 22:07"
           }
         ]
       },
@@ -370,12 +370,12 @@
         {
           "id": "INC-01",
           "goalId": "G-01",
-          "title": "Antigravity 零基礎教學、現有看板實戰與入列指南專章上線",
-          "summary": "改版 /share/antigravity-guide/ 為 7 章新手課，拿現有儀表板練 4 步接力並詳解 /api/onboarding.md。",
+          "title": "Antigravity 零基礎教學、現有看板實戰與 5 張互動圖表上線",
+          "summary": "完成 /share/antigravity-guide/ 7 章新手課與 5 張 SVG 圖表（含雲端 MongoDB＋看板＋多廠牌 AI Client 領單回報總架構圖）。",
           "deliverables": [
-            "零基礎 4 大觀念（Project / Plan / Artifacts / Browser）＋ 5 分鐘番茄鐘熱身",
-            "改以現有 /sprint、/、/spline 當練習場，含 4 步 Lab 與雙 SVG 圖解",
-            "文末專章完整說明入列指南 Markdown 與網址個人化參數"
+            "零基礎對照圖、三欄工作台圖、工頭＋Worktree 圖與跨機交接狀態機圖",
+            "雲端 MongoDB × 儀表板 × Antigravity / Claude Code / Copilot 總架構圖",
+            "現有看板 4 步 Lab 與文末 /api/onboarding.md 詳解（21 項 E2E 全過）"
           ],
           "links": [
             {
@@ -389,10 +389,11 @@
           ],
           "taskIds": [
             "T-052",
-            "T-053"
+            "T-053",
+            "T-054"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 20:53"
+          "at": "2026-11-28 22:07"
         },
         {
           "id": "INC-02",
@@ -419,13 +420,13 @@
             "T-051"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 20:53"
+          "at": "2026-11-28 22:07"
         }
       ],
       "goalCount": 2,
       "achievedGoalCount": 2,
       "incrementCount": 2,
-      "updatedAt": "2026-11-28 20:53"
+      "updatedAt": "2026-11-28 22:07"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -746,7 +747,7 @@
       "hasToken": false,
       "tokenHint": "",
       "deviceCount": 1,
-      "onlineDeviceCount": 0,
+      "onlineDeviceCount": 1,
       "createdAt": "2026-11-28 17:09",
       "updatedAt": "2026-11-28 17:09"
     }
@@ -755,15 +756,15 @@
     {
       "id": "frank-pc",
       "memberId": "frank",
-      "label": "Frank PC",
+      "label": "frank-pc",
       "clientType": "antigravity",
-      "osName": "Windows 11",
-      "hostname": "FRANK6F",
-      "workspace": "C:\\Users\\frank\\AppData\\Local\\Programs\\antigravity",
-      "lastSeenAt": "2026-11-28 17:10",
-      "lastSeenIso": "2026-11-28T17:10:45+08:00",
+      "osName": "",
+      "hostname": "",
+      "workspace": "",
+      "lastSeenAt": "2026-11-28 22:01",
+      "lastSeenIso": "2026-11-28T22:01:46+08:00",
       "createdAt": "2026-11-28 17:10",
-      "online": false
+      "online": true
     }
   ],
   "agents": [
@@ -781,7 +782,7 @@
       "worktree": ".claude/worktrees/release-unified-e2e (feat/release-db-quota-risk)",
       "accentColor": "#E5A00D",
       "spriteKey": "foreman",
-      "updatedAt": "2026-11-26 00:02"
+      "updatedAt": "2026-11-28 22:06"
     },
     {
       "id": "portal-agent",
@@ -805,7 +806,7 @@
       "roleTitle": "知識分享站",
       "zone": "portal",
       "status": "idle",
-      "statusText": "已完成零基礎課程、現有看板實戰與 /api/onboarding.md 說明",
+      "statusText": "T-054 已補齊 5 張 SVG 架構圖並部署上線",
       "siteLabel": "知識分享 /share/",
       "siteUrl": "https://43-133-44-216.sslip.io/share/",
       "paths": "deploy/portal/share/",
@@ -813,7 +814,7 @@
       "worktree": "尚未開立",
       "accentColor": "#2F855A",
       "spriteKey": "share",
-      "updatedAt": "2026-11-28 20:53"
+      "updatedAt": "2026-11-28 22:06"
     },
     {
       "id": "revival-agent",
@@ -945,6 +946,30 @@
     }
   ],
   "tasks": [
+    {
+      "id": "T-054",
+      "title": "Antigravity 零基礎實戰課程加架構圖",
+      "description": "1. Antigravity 零基礎實戰課程加架構圖，內容包含 雲端MONDGODB、工作儀表版、多個工作人員使用不同廠牌的AGENT CLIENT領取工作，回報進度。\n2. REVIEW整個課程，依需要自行插入圖表",
+      "agentId": "foreman",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "portal",
+      "branch": "feat/google-ai-pro-suite",
+      "tags": [],
+      "dispatch": "manual",
+      "createdAt": "2026-11-28 21:57",
+      "updatedAt": "2026-11-28 22:06",
+      "size": "L",
+      "sprintId": "S-2026W49-50",
+      "claimedAt": "2026-11-28 22:01",
+      "claimedByDevice": "frank-pc",
+      "claimedByMember": "frank",
+      "claimedClient": "antigravity",
+      "leaseExpiresAt": null,
+      "completedByMember": "frank",
+      "hasReport": false
+    },
     {
       "id": "T-053",
       "title": "升級 /share/antigravity-guide/ 零基礎課程、現有看板實戰練習與入列指南說明",
@@ -2004,6 +2029,66 @@
   ],
   "activityLog": [
     {
+      "time": "22:06",
+      "createdAt": "2026-11-28T22:06:59+08:00",
+      "agentId": "share-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "working",
+      "toStatus": "idle",
+      "message": "筆記助教 狀態更新為「待機」：T-054 已補齊 5 張 SVG 架構圖並部署上線"
+    },
+    {
+      "time": "22:06",
+      "createdAt": "2026-11-28T22:06:59+08:00",
+      "agentId": "foreman",
+      "taskId": "T-054",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-054「Antigravity 零基礎實戰課程加架構圖」：進行中 → 已完成（[frank-pc] 完成跨廠牌雲端 MongoDB 總架構圖與全課 5 張互動圖表上線）"
+    },
+    {
+      "time": "22:01",
+      "createdAt": "2026-11-28T22:01:47+08:00",
+      "agentId": "share-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "筆記助教 狀態更新為「作業中」：T-054 補齊跨廠牌總架構圖與全課 5 張圖解"
+    },
+    {
+      "time": "22:01",
+      "createdAt": "2026-11-28T22:01:46+08:00",
+      "agentId": "foreman",
+      "taskId": "T-054",
+      "action": "裝置領單",
+      "fromStatus": "in_progress",
+      "toStatus": "in_progress",
+      "message": "💻 Frank（frank-pc · antigravity）領取 T-054「Antigravity 零基礎實戰課程加架構圖」（於 frank-pc 領單：繪製跨廠牌架構圖與全課程圖表 Review）"
+    },
+    {
+      "time": "21:57",
+      "createdAt": "2026-11-28T21:57:53+08:00",
+      "agentId": "foreman",
+      "taskId": "T-054",
+      "action": "開工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "T-054「Antigravity 零基礎實戰課程加架構圖」：待辦 → 進行中"
+    },
+    {
+      "time": "21:57",
+      "createdAt": "2026-11-28T21:57:47+08:00",
+      "agentId": "foreman",
+      "taskId": "T-054",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-054「Antigravity 零基礎實戰課程加架構圖」（指派：工頭，狀態：待辦）"
+    },
+    {
       "time": "20:53",
       "createdAt": "2026-11-28T20:53:32+08:00",
       "agentId": "share-agent",
@@ -2742,66 +2827,6 @@
       "fromStatus": "in_progress",
       "toStatus": "done",
       "message": "T-026「【T-021 UI/UX】FinLab 導覽收斂、統一手機頂欄、決策／風控首屏減重與警示色解耦」：進行中 → 已完成（FinLab 統一頂欄、側邊欄釘選手風琴、警示色解耦與決策／風控首屏分頁化已上線）"
-    },
-    {
-      "time": "23:16",
-      "createdAt": "2026-11-21T23:16:41+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-025",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-025「【T-021 UI/UX】入口頁狀態三重編碼＋重測、知識分享浮動目錄與返回」：進行中 → 已完成（入口頁狀態三重編碼＋單鍵重測、知識分享浮動目錄與卡片防壓字已上線）"
-    },
-    {
-      "time": "23:16",
-      "createdAt": "2026-11-21T23:16:39+08:00",
-      "agentId": "kb-agent",
-      "taskId": "T-024",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-024「【T-021 UI/UX】知識庫寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串」：進行中 → 已完成（知識庫 kb-web UI/UX 優化已上線（寬螢幕置中、回入口導覽、卡片直通問答與歷史對話串））"
-    },
-    {
-      "time": "23:16",
-      "createdAt": "2026-11-21T23:16:38+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-023",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-023「【T-021 UI/UX】晨興聖言防跳動、黏性工具列、上下週導覽與 Hash 修正」：進行中 → 已完成（晨興聖言 UI/UX 優化已上線（黏性工具列、精簡經文、上下週導覽與 Hash 修正））"
-    },
-    {
-      "time": "21:01",
-      "createdAt": "2026-11-21T21:01:50+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-027",
-      "action": "commit",
-      "fromStatus": null,
-      "toStatus": null,
-      "message": "feat/ux-finlab-stock (d681585) 已完工：共用Sticky StockContextBar嵌入9子頁、themeVersion原地重繪省額度、等寬數字與骨架屏、首頁連結與搜尋防錯字，Vite build過"
-    },
-    {
-      "time": "20:53",
-      "createdAt": "2026-11-21T20:53:27+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-025",
-      "action": "commit",
-      "fromStatus": null,
-      "toStatus": null,
-      "message": "feat/ux-portal-share (b62770d) 已完工：狀態三重編碼＋重測、長文浮動目錄與回上一處、卡片防壓字，6主題對比與16項E2E全過"
-    },
-    {
-      "time": "20:53",
-      "createdAt": "2026-11-21T20:53:16+08:00",
-      "agentId": "kb-agent",
-      "taskId": "T-024",
-      "action": "commit",
-      "fromStatus": null,
-      "toStatus": null,
-      "message": "feat/ux-kb (bbb56b0) 已完工：寬螢幕置中、回入口連結、專利選單、卡片直通與歷史對話串，build與4項E2E全過，待工頭統一整併上線"
     }
   ]
 }
