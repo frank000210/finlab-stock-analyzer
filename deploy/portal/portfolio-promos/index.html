@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>企業顧問 30 秒宣傳短片試看（3 種風格）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M12 10l10 6-10 6V10z' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b0d12;
+    --surface: #131722;
+    --surface-2: #191f2e;
+    --border: rgba(255, 255, 255, 0.1);
+    --border-hover: rgba(96, 165, 250, 0.45);
+    --text: #f3f6fc;
+    --muted: #98a2b3;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.14);
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --sans: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(1200px 600px at 15% -10%, rgba(59, 130, 246, 0.12), transparent 60%), var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 20px 20px 56px;
+  }
+
+  .top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: #dbeafe;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+
+  .nav-link:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #fff;
+  }
+
+  .nav-link:focus-visible,
+  .layout-btn:focus-visible,
+  .link-chip:focus-visible {
+    outline: 2px solid #93c5fd;
+    outline-offset: 2px;
+  }
+
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-main { min-width: 0; flex: 1 1 520px; }
+
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    background: var(--accent-soft);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    max-width: 100%;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(21px, 3vw, 31px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 780px;
+  }
+
+  .subtitle code,
+  .note-banner code,
+  footer code {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #dbeafe;
+    background: rgba(255, 255, 255, 0.07);
+    padding: 2px 6px;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+  }
+
+  .toolbar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px;
+    border-radius: 10px;
+    max-width: 100%;
+  }
+
+  .layout-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .layout-btn.is-active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .note-banner {
+    background: rgba(245, 158, 11, 0.09);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    color: #fde68a;
+    border-radius: 10px;
+    padding: 11px 15px;
+    font-size: 13px;
+    margin-bottom: 22px;
+  }
+
+  .note-banner strong { color: #fef3c7; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .grid.is-single {
+    grid-template-columns: minmax(0, 960px);
+    justify-content: center;
+  }
+
+  @media (max-width: 1140px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 16px 14px 44px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: var(--border-hover);
+  }
+
+  .card-head {
+    padding: 16px 18px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .style-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 17.5px;
+    font-weight: 700;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: #cbd5e1;
+  }
+
+  .badge.is-blue { color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); background: rgba(59, 130, 246, 0.12); }
+  .badge.is-teal { color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.12); }
+  .badge.is-red  { color: #fca5a5; border-color: rgba(239, 68, 68, 0.35);  background: rgba(239, 68, 68, 0.12); }
+
+  .video-box {
+    position: relative;
+    background: #000;
+    aspect-ratio: 16 / 9;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    background: #000;
+  }
+
+  .card-body {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .spec-pill {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .desc {
+    margin: 0;
+    font-size: 13.5px;
+    color: #cbd5e1;
+  }
+
+  .script-list {
+    margin: 0;
+    padding: 10px 12px 10px 26px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .card-links {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .link-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: #dbeafe;
+    text-decoration: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: all 0.16s ease;
+  }
+
+  .link-chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: #fff;
+  }
+
+  footer {
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12.5px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="頁面導覽">
+    <a class="nav-link" href="/">← 回到服務入口</a>
+    <a class="nav-link" href="/portfolio/">前往公開作品集 /portfolio/ →</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-main">
+      <span class="kicker">LEMO-OPUSCAR · 30S PROMO SCREENING ROOM</span>
+      <h1><code>/portfolio/</code> 企業顧問 30 秒宣傳短片試看（3 種風格）</h1>
+      <p class="subtitle">
+        三支皆為 <code>1920×1080</code> · <code>24fps</code> · <code>30.0s</code> 含 TTS 語音旁白與混音成片。播放任一支影片時，其餘兩支會自動暫停。
+      </p>
+    </div>
+
+    <div class="toolbar" role="group" aria-label="版面檢視切換">
+      <button type="button" class="layout-btn is-active" data-layout="grid">並排比較（3 欄）</button>
+      <button type="button" class="layout-btn" data-layout="single">大畫面專注（1 欄）</button>
+    </div>
+  </header>
+
+  <div class="note-banner">
+    <strong>提醒：</strong>目前公開作品集 <code>/portfolio/</code> 的企業服務費用已先遮罩為 <code>xxxxx</code>；以下三支試作樣片為先前渲染版本，畫面與旁白仍包含原參考起價數字，待選定風格後可再重錄旁白並重新輸出。
+  </div>
+
+  <main id="video-grid" class="grid">
+    <!-- 1. Dark Keynote -->
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <span class="style-num">STYLE 01 / DARK-KEYNOTE</span>
+          <h2 class="card-title">Dark Keynote 科技發表會風</h2>
+        </div>
+        <span class="badge is-blue">沉穩男聲 · 5.53 MB</span>
+      </div>
+
+      <div class="video-box">
+        <video controls playsinline preload="metadata" poster="./dark-keynote/poster.jpg">
+          <source src="./dark-keynote/dark-keynote.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="card-body">
+        <div class="specs">
+          <span class="spec-pill">1920×1080 · 24fps</span>
+          <span class="spec-pill">zh-CN-YunyangNeural</span>
+          <span class="spec-pill">-15.1 LUFS</span>
+        </div>
+        <p class="desc">
+          深色 Keynote 簡報節奏搭配聚光數據標語，適合放在作品集主視覺或技術社群推廣，對企業技術主管最具說服力。
+        </p>
+        <ol class="script-list">
+          <li>AI 寫碼更快，但失控變更正在拖垮系統。</li>
+          <li>200 萬行核心電信系統重構實戰，先看教材再驗貨。</li>
+          <li>從 OpenSpec、Strangler Fig 到 4 道專家簽核。</li>
+        </ol>
+        <div class="card-links">
+          <a class="link-chip" href="./dark-keynote/dark-keynote.mp4" target="_blank" rel="noopener">單獨播放 MP4</a>
+          <a class="link-chip" href="./dark-keynote/dark-keynote.mp4" download>下載 MP4</a>
+          <a class="link-chip" href="./dark-keynote/contact_sheet.jpg" target="_blank" rel="noopener">九宮格截圖</a>
+          <a class="link-chip" href="./dark-keynote/TREATMENT.md" target="_blank" rel="noopener">腳本與分鏡</a>
+          <a class="link-chip" href="./dark-keynote/subtitles_zh-TW.srt" target="_blank" rel="noopener">SRT 字幕</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. Blueprint -->
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <span class="style-num">STYLE 02 / BLUEPRINT</span>
+          <h2 class="card-title">Architectural Blueprint 建築藍圖風</h2>
+        </div>
+        <span class="badge is-teal">台灣女聲 · 8.95 MB</span>
+      </div>
+
+      <div class="video-box">
+        <video controls playsinline preload="metadata" poster="./blueprint/poster.jpg">
+          <source src="./blueprint/blueprint.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="card-body">
+        <div class="specs">
+          <span class="spec-pill">1920×1080 · 24fps</span>
+          <span class="spec-pill">zh-TW-HsiaoYuNeural</span>
+          <span class="spec-pill">-14.1 LUFS</span>
+        </div>
+        <p class="desc">
+          工程藍圖格線與漸進拆解線條美學，強調系統邊界切割、Strangler Fig 漸進遷移與多關卡架構可控性。
+        </p>
+        <ol class="script-list">
+          <li>面對 200 萬行老系統，多數團隊不敢動刀。</li>
+          <li>換用藍圖思維：畫出遷移邊界，逐條拆分核心業務。</li>
+          <li>相依盤點、OpenSpec 規格與 4 道專家簽核，產碼可驗證。</li>
+        </ol>
+        <div class="card-links">
+          <a class="link-chip" href="./blueprint/blueprint.mp4" target="_blank" rel="noopener">單獨播放 MP4</a>
+          <a class="link-chip" href="./blueprint/blueprint.mp4" download>下載 MP4</a>
+          <a class="link-chip" href="./blueprint/contact_sheet.jpg" target="_blank" rel="noopener">九宮格截圖</a>
+          <a class="link-chip" href="./blueprint/TREATMENT.md" target="_blank" rel="noopener">腳本與分鏡</a>
+          <a class="link-chip" href="./blueprint/subtitles_zh-TW.srt" target="_blank" rel="noopener">SRT 字幕</a>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. Swiss Motion -->
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <span class="style-num">STYLE 03 / SWISS-MOTION</span>
+          <h2 class="card-title">Swiss Motion 瑞士動態平面風</h2>
+        </div>
+        <span class="badge is-red">台灣女聲 · 1.66 MB</span>
+      </div>
+
+      <div class="video-box">
+        <video controls playsinline preload="metadata" poster="./swiss-motion/poster.jpg">
+          <source src="./swiss-motion/swiss-motion.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="card-body">
+        <div class="specs">
+          <span class="spec-pill">1920×1080 · 24fps</span>
+          <span class="spec-pill">zh-TW-HsiaoChenNeural</span>
+          <span class="spec-pill">-13.9 LUFS</span>
+        </div>
+        <p class="desc">
+          高對比雜誌網格與極簡色塊切換（體積最輕巧、僅 1.66 MB），主打「先看 4 門公開實戰課驗貨，再決定企業導入合作」。
+        </p>
+        <ol class="script-list">
+          <li>先看 4 門公開實戰課驗貨，再決定企業導入合作。</li>
+          <li>不教空泛玩具範例，只聚焦 200 萬行系統重構與 Agent 工程。</li>
+          <li>把 OpenSpec 規格與 4 道簽核規則寫進工具鏈，產出自然可審計。</li>
+        </ol>
+        <div class="card-links">
+          <a class="link-chip" href="./swiss-motion/swiss-motion.mp4" target="_blank" rel="noopener">單獨播放 MP4</a>
+          <a class="link-chip" href="./swiss-motion/swiss-motion.mp4" download>下載 MP4</a>
+          <a class="link-chip" href="./swiss-motion/contact_sheet.jpg" target="_blank" rel="noopener">九宮格截圖</a>
+          <a class="link-chip" href="./swiss-motion/TREATMENT.md" target="_blank" rel="noopener">腳本與分鏡</a>
+          <a class="link-chip" href="./swiss-motion/subtitles_zh-TW.srt" target="_blank" rel="noopener">SRT 字幕</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <span>線上路徑：<code>/portfolio-promos/</code>（限由服務入口前往，未列入公開作品集）</span>
+    <span>由 Lemo-Opuscar 程式碼生成動畫＋Edge TTS＋FFmpeg 混音輸出</span>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var grid = document.getElementById('video-grid');
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.layout-btn'));
+    var videos = Array.prototype.slice.call(document.querySelectorAll('video'));
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-layout');
+        grid.classList.toggle('is-single', mode === 'single');
+        buttons.forEach(function (b) {
+          b.classList.toggle('is-active', b === btn);
+        });
+      });
+    });
+
+    videos.forEach(function (vid) {
+      vid.addEventListener('play', function () {
+        videos.forEach(function (other) {
+          if (other !== vid && !other.paused) {
+            other.pause();
+          }
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>

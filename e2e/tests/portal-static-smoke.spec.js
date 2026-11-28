@@ -23,6 +23,8 @@ const MIME_TYPES = {
   '.mp4': 'video/mp4',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
+  '.md': 'text/plain; charset=utf-8',
+  '.srt': 'text/plain; charset=utf-8',
 }
 
 const CORE_PAGES = [
@@ -223,11 +225,12 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     const html = await page.content()
     expect(html).not.toContain('{{')
 
-    // 驗證全部 14 張字卡存在、連結已正確替換 BASE_HOST、且均含實景預覽圖與關鍵字標籤
+    // 驗證全部 15 張字卡存在、連結已正確替換 BASE_HOST、且均含實景預覽圖與關鍵字標籤
     const expectedCards = [
       { title: 'FinLab 選股分析', href: `https://finlab.${BASE_HOST}/` },
       { title: 'FinLab 後台', href: `https://finlab.${BASE_HOST}/admin` },
       { title: 'Frank 個人作品集（公開版）', href: '/portfolio/' },
+      { title: '企業顧問宣傳短片（3 風格試看）', href: '/portfolio-promos/' },
       { title: '電信系統 AI 重構實戰', href: '/telco-refactor/' },
       { title: 'AI Agent 18 堂課筆記', href: '/ai-agents/' },
       { title: '學習中心', href: `https://finlab.${BASE_HOST}/learn` },
@@ -251,7 +254,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       await expect(card.locator('.kw-pill').first()).toBeVisible()
     }
 
-    // 驗證全部 14 支 Google Flow 動畫與海報均可存取、且視訊盒尺寸正常
+    // 驗證全部 15 支預覽動畫與海報均可存取、且視訊盒尺寸正常
     const previewChecks = await page.evaluate(async () => {
       const vids = Array.from(document.querySelectorAll('a.card video.card-preview'))
       const results = []
@@ -640,6 +643,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       const badHrefs = hrefs.filter((h) => (
         h === '/' ||
         h.includes('/admin') ||
+        h.includes('/portfolio-promos') ||
         h === `https://finlab.${host}/` ||
         h.includes(`kb.${host}`) ||
         h.includes(`dashboard.${host}`) ||
@@ -724,6 +728,56 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await page.reload()
     await expect(page.locator('#theme-toggle')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(toggledTheme)
+
+    // 手機寬度 390×844 無水平捲動溢位
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }))
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth)
+
+    expect(errors).toEqual([])
+  })
+
+  test('宣傳短片試看頁 /portfolio-promos/：3 支影片與海報可存取、版面切換與手機無溢位', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+
+    await page.goto(`${baseUrl}/portfolio-promos/`)
+    await expect(page.locator('#video-grid .card')).toHaveCount(3)
+
+    const html = await page.content()
+    expect(html).not.toContain('{{')
+    expect(html).not.toContain('C:\\Users')
+    await expect(page.locator('meta[name="robots"][content="noindex, nofollow"]')).toHaveCount(1)
+
+    await expect(page.locator('nav.top-nav a[href="/"]')).toBeVisible()
+    await expect(page.locator('nav.top-nav a[href="/portfolio/"]')).toBeVisible()
+
+    // 驗證 3 支影片海報與 MP4（含 Range 206）均可存取
+    const videoChecks = await page.evaluate(async () => {
+      const vids = Array.from(document.querySelectorAll('#video-grid video'))
+      const results = []
+      for (const v of vids) {
+        const poster = v.getAttribute('poster') || ''
+        const src = v.querySelector('source')?.getAttribute('src') || ''
+        const pOk = poster ? (await fetch(poster)).ok : false
+        const rResp = src ? await fetch(src, { headers: { Range: 'bytes=0-1023' } }) : null
+        results.push({ poster, src, pOk, rStatus: rResp ? rResp.status : 0 })
+      }
+      return results
+    })
+    expect(videoChecks).toHaveLength(3)
+    expect(videoChecks.every((x) => x.pOk && x.rStatus === 206)).toBe(true)
+
+    // 切換單欄／三欄檢視模式
+    const grid = page.locator('#video-grid')
+    await page.locator('.layout-btn[data-layout="single"]').click()
+    await expect(grid).toHaveClass(/is-single/)
+    await page.locator('.layout-btn[data-layout="grid"]').click()
+    await expect(grid).not.toHaveClass(/is-single/)
 
     // 手機寬度 390×844 無水平捲動溢位
     await page.setViewportSize(MOBILE_VIEWPORT)
