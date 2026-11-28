@@ -686,12 +686,15 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('#empty-state')).toBeHidden()
     await expect(page.locator('.work-card:not([hidden])')).toHaveCount(6)
 
-    // 驗證企業服務方案、參考報價區間與直接聯絡信箱
+    // 驗證企業服務方案（未正式開放階段費用以 xxxxx 遮罩）與直接聯絡信箱
     await expect(page.locator('.service-card')).toHaveCount(3)
-    const servicesText = await page.locator('#services').innerText()
-    expect(servicesText).toContain('NT$36,000 起')
-    expect(servicesText).toContain('NT$120,000 起')
-    expect(servicesText).toContain('NT$30,000 起')
+    const priceTexts = await page.locator('#services .service-price strong').allInnerTexts()
+    expect(priceTexts).toEqual(['xxxxx', 'xxxxx', 'xxxxx'])
+    const pagePricingText = await page.locator('#services, #contact').allInnerTexts()
+    const combinedPricingText = pagePricingText.join('\n')
+    for (const oldPrice of ['NT$36,000', 'NT$120,000', 'NT$30,000', 'NT$3.6萬', 'NT$12萬', 'NT$3萬']) {
+      expect(combinedPricingText).not.toContain(oldPrice)
+    }
     await expect(page.locator('#contact a[href="mailto:frank210@gmail.com"]')).toBeVisible()
 
     // 點選方案 CTA 自動帶入合作主題，並驗證表單前端檢核與送出成功狀態
