@@ -454,6 +454,31 @@ body {
   cursor: pointer;
 }
 .sp-chip-link:hover { background: var(--sp-yellow); color: #18181B; }
+.sp-chip-link.is-done-today {
+  background: #DCFCE7;
+  border-color: #16A34A;
+  color: #14532D;
+}
+.sp-chip-link.is-active-today {
+  background: #DBEAFE;
+  border-color: #2563EB;
+  color: #1E3A8A;
+}
+[data-theme="dark"] .sp-chip-link.is-done-today {
+  background: #064E3B;
+  border-color: #10B981;
+  color: #A7F3D0;
+}
+[data-theme="dark"] .sp-chip-link.is-active-today {
+  background: #1E3A8A;
+  border-color: #60A5FA;
+  color: #DBEAFE;
+}
+.sp-chip-link.is-done-today:hover,
+.sp-chip-link.is-active-today:hover {
+  background: var(--sp-yellow);
+  color: #18181B;
+}
 .sp-chip-id {
   font-family: "JetBrains Mono", Consolas, monospace;
   font-weight: 800;

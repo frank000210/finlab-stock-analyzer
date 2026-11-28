@@ -103,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     p_add.add_argument("--branch", default="待開 worktree")
     p_add.add_argument("--tags", default="")
     p_add.add_argument("--dispatch", default="manual", choices=sorted(db_store.VALID_DISPATCH_STATES))
+    p_add.add_argument("--sprint-id", default=None)
     p_add.add_argument("--no-notify", action="store_true")
 
     sub.add_parser("queue", help="列出等待工頭自動派工（dispatch=queued）的待辦任務")
@@ -241,7 +242,8 @@ def main(argv: list[str] | None = None) -> int:
             res = _remote_call(remote_url, write_token, "POST", "/api/tasks", {
                 "title": args.title, "agentId": args.agent, "description": args.desc,
                 "status": args.status, "priority": args.priority, "site": args.site,
-                "branch": args.branch, "tags": tags, "dispatch": args.dispatch, "notify": False,
+                "branch": args.branch, "tags": tags, "dispatch": args.dispatch,
+                "sprintId": args.sprint_id, "notify": False,
             })
             _maybe_toast(not args.no_notify, res.get("event"))
             _print_json(res)
@@ -388,7 +390,7 @@ def main(argv: list[str] | None = None) -> int:
         _print_json(db_store.add_task(
             task_id=args.task_id, title=args.title, agent_id=args.agent, description=args.desc,
             status=args.status, priority=args.priority, site=args.site, branch=args.branch,
-            tags=tags, dispatch=args.dispatch, notify=not args.no_notify,
+            tags=tags, dispatch=args.dispatch, sprint_id=args.sprint_id, notify=not args.no_notify,
         ))
         return 0
     if args.cmd == "task-status":

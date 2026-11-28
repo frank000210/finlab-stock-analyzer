@@ -692,6 +692,8 @@ def add_task(
     }
     if sprint_id is not None and sprint_id.strip():
         task_doc["sprintId"] = sprint_id.strip()
+    elif status in ("in_progress", "blocked"):
+        task_doc["sprintId"] = current_sprint_info()["sprintId"]
     if size is not None and size.strip():
         task_doc["size"] = size.strip()
     db.tasks.insert_one(task_doc)

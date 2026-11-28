@@ -89,10 +89,18 @@ function buildMockSprintFixture() {
     },
   ]
 
+  const taipeiNowMs = Date.now() + 8 * 3600000
+  const todayStr = new Date(taipeiNowMs).toISOString().slice(0, 10)
+  const yestStr = new Date(taipeiNowMs - 86400000).toISOString().slice(0, 10)
+
   const bundledSet = new Set(increments.flatMap((inc) => inc.taskIds))
   const mockTasks = raw.tasks
     .filter((t) => bundledSet.has(t.id))
-    .map((t) => ({ ...t, status: 'done', sprintId: 'S-2026W47-48' }))
+    .map((t) => {
+      let upd = `${yestStr} 22:00`
+      if (t.id === 'T-046') upd = `${todayStr} 10:30`
+      return { ...t, status: 'done', sprintId: 'S-2026W47-48', updatedAt: upd }
+    })
 
   const sprintMain = {
     sprintId: 'S-2026W47-48',
@@ -265,6 +273,12 @@ test.describe('雙週制 Sprint 駕駛艙 (/sprint) 煙霧測試', () => {
     await expect(page.locator('#sp-goals-grid .sp-goal-chip')).toHaveCount(6)
     await expect(page.locator('#sp-burndown-wrap svg')).toBeVisible()
     await expect(page.locator('#sp-burndown-legend')).toContainText('14 天制')
+
+    // 驗證每日站會「今天要做／已完成」包含今日完工工單 T-046（綠框 .is-done-today），且昨天完成僅顯示昨天（T-045）
+    const teamBRow = page.locator('#sp-standup-body tr').filter({ hasText: 'B 入口門面' })
+    await expect(teamBRow.locator('td:nth-child(2)')).toContainText('T-045')
+    await expect(teamBRow.locator('td:nth-child(2)')).not.toContainText('T-046')
+    await expect(teamBRow.locator('td:nth-child(3) button.sp-chip-link.is-done-today')).toContainText('T-046')
 
     // 驗證「成果 Increment」僅顯示目標綁定成果卡，不直接傾倒原始工作清單
     const incCards = page.locator('#sp-increment-list .sp-inc-card')

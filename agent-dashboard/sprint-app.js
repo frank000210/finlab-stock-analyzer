@@ -364,32 +364,53 @@
     var tbody = document.getElementById('sp-standup-body');
     if (!tbody) return;
 
-    var now = new Date();
-    var todayStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-    var yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-    var yestStr = yest.getFullYear() + '-' + String(yest.getMonth() + 1).padStart(2, '0') + '-' + String(yest.getDate()).padStart(2, '0');
+    // 依台北時區 (UTC+8) 對齊後端 updatedAt 日期，避免今天完成的任務誤列入昨天完成
+    var taipeiNowMs = Date.now() + 8 * 3600000;
+    var todayStr = new Date(taipeiNowMs).toISOString().slice(0, 10);
+    var yestStr = new Date(taipeiNowMs - DAY_MS).toISOString().slice(0, 10);
 
-    function chipList(tasks) {
+    function chipList(tasks, mode) {
       if (!tasks.length) return '<span class="sp-dash-empty">—</span>';
-      return tasks.slice(0, 3).map(function (t) {
-        return '<button class="sp-chip-link" data-open-task="' + esc(t.id) + '" type="button"><span class="sp-chip-id">' + esc(t.id) + '</span><span>' + esc(t.title) + '</span></button>';
+      var shown = tasks.slice(0, 4);
+      var html = shown.map(function (t) {
+        var extraCls = '';
+        var icon = '';
+        if (mode === 'today') {
+          if (t.status === 'done') {
+            extraCls = ' is-done-today';
+            icon = '<span aria-hidden="true">✅</span>';
+          } else {
+            extraCls = ' is-active-today';
+            icon = '<span aria-hidden="true">' + (t.status === 'in_progress' ? '⚡' : '📌') + '</span>';
+          }
+        }
+        return '<button class="sp-chip-link' + extraCls + '" data-open-task="' + esc(t.id) + '" type="button">' +
+          icon + '<span class="sp-chip-id">' + esc(t.id) + '</span><span>' + esc(t.title) + '</span></button>';
       }).join('<br>');
+      if (tasks.length > 4) {
+        html += '<br><span class="sp-card-sub">＋ 另有 ' + (tasks.length - 4) + ' 項</span>';
+      }
+      return html;
     }
 
     tbody.innerHTML = TEAMS.map(function (tm) {
       var tmDone = done.filter(function (t) { return tm.agents.indexOf(t.agentId) !== -1; });
-      var recentDone = tmDone.filter(function (t) {
+      var doneToday = tmDone.filter(function (t) { return taskDateOnly(t.updatedAt) === todayStr; });
+      var doneBeforeToday = tmDone.filter(function (t) {
         var d = taskDateOnly(t.updatedAt);
-        return d === todayStr || d === yestStr;
+        return d && d < todayStr;
       });
-      var displayDone = recentDone.length ? recentDone : tmDone.slice(0, 2);
+      var doneYesterday = doneBeforeToday.filter(function (t) { return taskDateOnly(t.updatedAt) === yestStr; });
+      var prevDone = doneYesterday.length ? doneYesterday : doneBeforeToday.slice(0, 2);
+
       var todoTm = active.filter(function (t) { return tm.agents.indexOf(t.agentId) !== -1 && t.status !== 'blocked'; });
+      var todayWork = todoTm.concat(doneToday);
       var blkTm = active.filter(function (t) { return tm.agents.indexOf(t.agentId) !== -1 && t.status === 'blocked'; });
       return '<tr>' +
         '<td class="sp-team-col">' + esc(tm.label) + '</td>' +
-        '<td>' + chipList(displayDone) + '</td>' +
-        '<td>' + chipList(todoTm) + '</td>' +
-        '<td>' + chipList(blkTm) + '</td>' +
+        '<td>' + chipList(prevDone, 'prev') + '</td>' +
+        '<td>' + chipList(todayWork, 'today') + '</td>' +
+        '<td>' + chipList(blkTm, 'blocked') + '</td>' +
         '</tr>';
     }).join('');
   }
