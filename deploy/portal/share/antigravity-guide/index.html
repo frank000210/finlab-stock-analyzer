@@ -57,17 +57,7 @@
     margin-bottom: 8px;
     line-height: 1.65;
   }
-  .lab-pill {
-    display: inline-block;
-    padding: 1px 10px;
-    border-radius: 999px;
-    font-size: .78rem;
-    font-weight: 700;
-    border: 1.8px solid var(--cor);
-    color: var(--cor);
-    background: var(--paper);
-    margin-right: 6px;
-  }
+  .map .sub { font-size: 11.5px; fill: var(--muted); font-weight: 600; }
   .warn-box {
     background: var(--thm-bg);
     border: 2px solid var(--thm);
@@ -109,7 +99,7 @@
   <aside class="sticky" aria-label="本頁重點摘要">
     <p>新手全攻略</p>
     <p class="big hand">7 堂課</p>
-    <small>零基礎安裝與熱身<br>＋現有儀表板 4 步練習<br>＋團隊入列指南詳解</small>
+    <small>附 5 張完整架構圖<br>＋現有儀表板 4 步練習<br>＋團隊入列指南詳解</small>
   </aside>
 
   <p class="sum"><span class="sumtag">一句話</span>先看懂 <strong>Antigravity</strong> 與一般聊天機器人的差異，完成安裝與 5 分鐘番茄鐘熱身，再直接拿本站<span class="key">現有雲端工作儀表板</span>練會多代理與跨機領單。</p>
@@ -131,6 +121,81 @@
   <!-- Chapter 1 -->
   <h2 id="what-is">1. 零基礎必懂：Antigravity 跟一般 AI 聊天差在哪？</h2>
   <p>傳統 AI 聊天只會給你一段文字要你自己複製貼上；<strong>Google Antigravity</strong> 是 Agent-First（代理優先）開發平台，你像導演定目標，AI 自己規劃、改檔案、跑測試與開瀏覽器驗收。</p>
+
+  <div class="map-shell">
+    <div class="map-hint" aria-hidden="true">← 左右滑動看傳統聊天與 Antigravity 差異圖 →</div>
+    <div class="map-frame"><div class="mapwrap" tabindex="0">
+      <svg class="map" viewBox="0 0 900 245" role="img" aria-label="傳統 AI 聊天模式與 Google Antigravity 代理迴圈對照圖">
+        <defs>
+          <marker id="arr-diff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrow" d="M0 0L10 5L0 10z"/>
+          </marker>
+        </defs>
+        <!-- Top row: Traditional AI chat -->
+        <path class="edge" stroke-dasharray="5 4" d="M195 57 L238 57" marker-end="url(#arr-diff)"/>
+        <path class="edge" stroke-dasharray="5 4" d="M420 57 L463 57" marker-end="url(#arr-diff)"/>
+        <path class="edge" stroke-dasharray="5 4" d="M650 57 L693 57" marker-end="url(#arr-diff)"/>
+        <g>
+          <rect x="20" y="26" width="175" height="62" rx="10" fill="var(--box)" stroke="var(--muted)" stroke-dasharray="5 4"/>
+          <text class="code" x="107" y="49" text-anchor="middle" fill="var(--muted)">傳統聊天模式</text>
+          <text class="label" x="107" y="72" text-anchor="middle">1. 人類問答提示</text>
+        </g>
+        <g>
+          <rect x="240" y="26" width="180" height="62" rx="10" fill="var(--box)" stroke="var(--muted)" stroke-dasharray="5 4"/>
+          <text class="code" x="330" y="49" text-anchor="middle" fill="var(--muted)">純文字回覆</text>
+          <text class="label" x="330" y="72" text-anchor="middle">2. 吐出整段程式碼</text>
+        </g>
+        <g>
+          <rect x="465" y="26" width="185" height="62" rx="10" fill="var(--box)" stroke="var(--muted)" stroke-dasharray="5 4"/>
+          <text class="code" x="557" y="49" text-anchor="middle" fill="var(--muted)">人工手貼執行</text>
+          <text class="label" x="557" y="72" text-anchor="middle">3. 自己存檔踩雷</text>
+        </g>
+        <g>
+          <rect x="695" y="26" width="185" height="62" rx="10" fill="var(--box)" stroke="var(--muted)" stroke-dasharray="5 4"/>
+          <text class="code" x="787" y="49" text-anchor="middle" fill="var(--muted)">反覆來回重貼</text>
+          <text class="label" x="787" y="72" text-anchor="middle">4. 出錯再人工貼回</text>
+        </g>
+
+        <line x1="20" y1="108" x2="880" y2="108" stroke="var(--box-line)" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+        <!-- Bottom row: Antigravity agentic loop -->
+        <path class="edge" d="M170 172 L198 172" marker-end="url(#arr-diff)"/>
+        <path class="edge" d="M355 172 L383 172" marker-end="url(#arr-diff)"/>
+        <path class="edge" d="M540 172 L568 172" marker-end="url(#arr-diff)"/>
+        <path class="edge" d="M725 172 L753 172" marker-end="url(#arr-diff)"/>
+        <a href="#install" class="axm">
+          <rect x="20" y="132" width="150" height="80" rx="10"/>
+          <text class="code" x="95" y="155" text-anchor="middle">Antigravity</text>
+          <text class="label" x="95" y="177" text-anchor="middle">1. 下達目標</text>
+          <text class="sub" x="95" y="198" text-anchor="middle">Project 權限劃界</text>
+        </a>
+        <a href="#basics" class="def">
+          <rect x="200" y="132" width="155" height="80" rx="10"/>
+          <text class="code" x="277" y="155" text-anchor="middle">Planning</text>
+          <text class="label" x="277" y="177" text-anchor="middle">2. 交計畫核准</text>
+          <text class="sub" x="277" y="198" text-anchor="middle">同意後才開始改檔</text>
+        </a>
+        <a href="#basics" class="lem">
+          <rect x="385" y="132" width="155" height="80" rx="10"/>
+          <text class="code" x="462" y="155" text-anchor="middle">Execute</text>
+          <text class="label" x="462" y="177" text-anchor="middle">3. 改碼跑測試</text>
+          <text class="sub" x="462" y="198" text-anchor="middle">紅綠 Diff 逐行留痕</text>
+        </a>
+        <a href="#basics" class="thm">
+          <rect x="570" y="132" width="155" height="80" rx="10"/>
+          <text class="code" x="647" y="155" text-anchor="middle">Browser</text>
+          <text class="label" x="647" y="177" text-anchor="middle">4. 開網頁驗收</text>
+          <text class="sub" x="647" y="198" text-anchor="middle">截圖自修跑版錯字</text>
+        </a>
+        <a href="#checklist" class="cor">
+          <rect x="755" y="132" width="125" height="80" rx="10"/>
+          <text class="code" x="817" y="155" text-anchor="middle">Walkthrough</text>
+          <text class="label" x="817" y="177" text-anchor="middle">5. 交付報告</text>
+          <text class="sub" x="817" y="198" text-anchor="middle">結果證據一次看</text>
+        </a>
+      </svg>
+    </div></div>
+  </div>
 
   <h3>1.1 Antigravity 四種使用入口比較</h3>
   <div class="tablewrap">
@@ -208,6 +273,43 @@ curl -fsSL https://antigravity.google/cli/install.sh | bash</pre>
   <h2 id="basics">3. Antigravity 介面導覽與日常必學操作</h2>
   <p>打開畫面分成左、中、右三區：<strong>左側管專案與工具，中間看檔案與紅綠 Diff，右側則是你下指令的對話總控</strong>。</p>
 
+  <div class="map-shell">
+    <div class="map-hint" aria-hidden="true">← 左右滑動看 Antigravity 三欄工作台示意圖 →</div>
+    <div class="map-frame"><div class="mapwrap" tabindex="0">
+      <svg class="map" viewBox="0 0 880 250" role="img" aria-label="Antigravity 三欄工作台畫面分區示意圖：左側專案設定、中間程式與 Diff、右側代理對話面板">
+        <rect x="16" y="16" width="848" height="218" rx="14" fill="var(--box)" stroke="var(--box-line)" stroke-width="2.2"/>
+        <line x1="16" y1="48" x2="864" y2="48" stroke="var(--box-line)" stroke-width="1.8"/>
+        <circle cx="38" cy="32" r="5" fill="#EF4444"/><circle cx="56" cy="32" r="5" fill="#F59E0B"/><circle cx="74" cy="32" r="5" fill="#10B981"/>
+        <text class="code" x="450" y="36" text-anchor="middle" fill="var(--ink)">Antigravity 工作台三欄配置（左側設邊界 ・ 中間審修改 ・ 右側派工作）</text>
+
+        <a href="#basics" class="axm">
+          <rect x="32" y="62" width="230" height="154" rx="10"/>
+          <text class="code" x="147" y="88" text-anchor="middle">左側欄：專案與規則</text>
+          <text class="label" x="50" y="114">• Projects 權限邊界</text>
+          <text class="label" x="50" y="138">• Rules / Skills 家規</text>
+          <text class="label" x="50" y="162">• Scheduled Tasks</text>
+          <text class="label" x="50" y="186">• Agent Manager 總覽</text>
+        </a>
+        <a href="#basics" class="def">
+          <rect x="282" y="62" width="280" height="154" rx="10"/>
+          <text class="code" x="422" y="88" text-anchor="middle">中間區：程式與 Diff 審查</text>
+          <text class="label" x="300" y="114">• 紅綠 Diff 逐行確認變更</text>
+          <text class="label" x="300" y="138">• Tab 預測補全與跳點</text>
+          <text class="label" x="300" y="162">• Ctrl+I / ⌘+I 行內改寫</text>
+          <text class="label" x="300" y="186">• 內建 Browser 即時預覽</text>
+        </a>
+        <a href="#basics" class="cor">
+          <rect x="582" y="62" width="266" height="154" rx="10"/>
+          <text class="code" x="715" y="88" text-anchor="middle">右側欄：對話指揮總控</text>
+          <text class="label" x="600" y="114">• @ 引用檔案與終端輸出</text>
+          <text class="label" x="600" y="138">• /plan /browser 斜線</text>
+          <text class="label" x="600" y="162">• 拖曳截圖直接定位報修</text>
+          <text class="label" x="600" y="186">• Artifacts 計畫與憑證</text>
+        </a>
+      </svg>
+    </div></div>
+  </div>
+
   <article class="item def" id="canvas-core">
     <span class="tag">溝通三招</span>
     <div class="head"><span class="name">讓 AI 一次聽懂不瞎猜的 3 個快捷符號</span><span class="en">@ Mention / Slash / Screenshot</span></div>
@@ -246,41 +348,51 @@ curl -fsSL https://antigravity.google/cli/install.sh | bash</pre>
   <div class="map-shell">
     <div class="map-hint" aria-hidden="true">← 左右滑動看完整架構圖 →</div>
     <div class="map-frame"><div class="mapwrap" tabindex="0">
-      <svg class="map" viewBox="0 0 860 250" role="img" aria-label="Orchestrator 工頭分派多 Sub-Agent 搭配 Git Worktree 平行作業架構圖">
+      <svg class="map" viewBox="0 0 920 260" role="img" aria-label="Orchestrator 工頭分派多 Sub-Agent 搭配 Git Worktree 平行作業與彙整結案圖">
         <defs>
           <marker id="arr-ag1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path class="arrow" d="M0 0L10 5L0 10z"/>
           </marker>
         </defs>
-        <path class="edge" d="M180 62 L255 62" marker-end="url(#arr-ag1)"/>
-        <path class="edge" d="M475 62 C520 62 510 38 555 38" marker-end="url(#arr-ag1)"/>
-        <path class="edge" d="M475 62 L555 118" marker-end="url(#arr-ag1)"/>
-        <path class="edge" d="M475 62 C520 62 510 198 555 198" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M156 130 L186 130" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M383 130 C408 130 402 44 428 44" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M383 130 L428 130" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M383 130 C408 130 402 216 428 216" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M665 44 C690 44 685 130 713 130" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M665 130 L713 130" marker-end="url(#arr-ag1)"/>
+        <path class="edge" d="M665 216 C690 216 685 130 713 130" marker-end="url(#arr-ag1)"/>
 
         <a href="#what-is" class="axm">
-          <rect x="20" y="32" width="160" height="60" rx="10"/>
-          <text class="code" x="100" y="54" text-anchor="middle">PO 交辦工作</text>
-          <text class="label" x="100" y="75" text-anchor="middle">一句話定目標與標準</text>
+          <rect x="16" y="94" width="140" height="72" rx="10"/>
+          <text class="code" x="86" y="120" text-anchor="middle">PO 交辦</text>
+          <text class="label" x="86" y="144" text-anchor="middle">一句話定目標</text>
         </a>
         <a href="#multi-agent" class="thm">
-          <rect x="255" y="26" width="220" height="72" rx="10"/>
-          <text class="code" x="365" y="52" text-anchor="middle">Orchestrator（工頭）</text>
-          <text class="label" x="365" y="74" text-anchor="middle">開工單 → 派子代理 → 合併驗收</text>
+          <rect x="188" y="82" width="195" height="96" rx="10"/>
+          <text class="code" x="285" y="110" text-anchor="middle">Orchestrator（工頭）</text>
+          <text class="label" x="285" y="134" text-anchor="middle">1. 先登錄看板工單</text>
+          <text class="sub" x="285" y="156" text-anchor="middle">2. 拆派多代理平行做</text>
         </a>
         <a href="#multi-agent" class="def">
-          <rect x="555" y="10" width="220" height="56" rx="10"/>
-          <text class="code" x="665" y="32" text-anchor="middle">share-agent（教學／前端）</text>
-          <text class="label" x="665" y="52" text-anchor="middle">Worktree: share · 畫面與 RWD</text>
+          <rect x="430" y="14" width="235" height="60" rx="10"/>
+          <text class="code" x="547" y="36" text-anchor="middle">share-agent（教學／前端）</text>
+          <text class="label" x="547" y="57" text-anchor="middle">Worktree: share · 畫面與 RWD</text>
         </a>
         <a href="#dashboard" class="lem">
-          <rect x="555" y="90" width="220" height="56" rx="10"/>
-          <text class="code" x="665" y="112" text-anchor="middle">platform-agent（後端）</text>
-          <text class="label" x="665" y="132" text-anchor="middle">Worktree: branch · API 與 DB</text>
+          <rect x="430" y="100" width="235" height="60" rx="10"/>
+          <text class="code" x="547" y="122" text-anchor="middle">platform-agent（後端）</text>
+          <text class="label" x="547" y="143" text-anchor="middle">Worktree: branch · API 與 DB</text>
         </a>
         <a href="#onboarding" class="cor">
-          <rect x="555" y="170" width="220" height="56" rx="10"/>
-          <text class="code" x="665" y="192" text-anchor="middle">qa / browser 驗收</text>
-          <text class="label" x="665" y="212" text-anchor="middle">Playwright 實測 → 回寫看板</text>
+          <rect x="430" y="186" width="235" height="60" rx="10"/>
+          <text class="code" x="547" y="208" text-anchor="middle">qa / browser（測試驗收）</text>
+          <text class="label" x="547" y="229" text-anchor="middle">Playwright 實測 zero-error</text>
+        </a>
+        <a href="#dashboard" class="cor">
+          <rect x="715" y="88" width="185" height="84" rx="10"/>
+          <text class="code" x="807" y="114" text-anchor="middle">合併驗收結案</text>
+          <text class="label" x="807" y="137" text-anchor="middle">工頭過全套測試</text>
+          <text class="sub" x="807" y="157" text-anchor="middle">更新看板與成果卡</text>
         </a>
       </svg>
     </div></div>
@@ -313,48 +425,106 @@ description: 後端與資料庫專員：負責 FastAPI、MongoDB 與自動化測
     <a class="link-pill" href="https://dashboard.43-133-44-216.sslip.io/spline" target="_blank" rel="noopener">🧊 Spline 3D 工作室（/spline）</a>
   </div>
 
-  <h3>5.1 現有儀表板的真實運作資料流</h3>
+  <h3>5.1 整體系統架構圖（雲端 MongoDB × 工作儀表板 × 多人跨廠牌 AI Client）</h3>
+  <p>下圖完整呈現<strong>多位工作人員</strong>如何在不同 PC／NB 上，使用 <b>Google Antigravity</b>、<b>Claude Code</b> 或 <b>GitHub Copilot</b>，經由統一 API 向<b>工作儀表板</b>與<b>雲端 MongoDB</b>領取工作、跨機交接並即時回報進度。</p>
+
   <div class="map-shell">
-    <div class="map-hint" aria-hidden="true">← 左右滑動看現有儀表板資料流 →</div>
+    <div class="map-hint" aria-hidden="true">← 左右滑動看跨廠牌雲端 MongoDB 系統總架構圖 →</div>
     <div class="map-frame"><div class="mapwrap" tabindex="0">
-      <svg class="map" viewBox="0 0 860 220" role="img" aria-label="多台 PC 與 NB 透過 dashboard_client.py 與 FastAPI MongoDB 現有儀表板同步資料流">
+      <svg class="map" viewBox="0 0 1000 410" role="img" aria-label="雲端 MongoDB、工作儀表板、與多位工作人員跨 Antigravity、Claude Code、GitHub Copilot 領單與進度回報總架構圖">
         <defs>
-          <marker id="arr-db1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <marker id="arr-sys" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path class="arrow" d="M0 0L10 5L0 10z"/>
           </marker>
         </defs>
-        <path class="edge" d="M210 48 L295 88" marker-end="url(#arr-db1)"/>
-        <path class="edge" d="M210 165 L295 125" marker-end="url(#arr-db1)"/>
-        <path class="edge" d="M475 106 L545 106" marker-end="url(#arr-db1)"/>
-        <path class="edge" d="M715 106 L745 106" marker-end="url(#arr-db1)"/>
 
+        <!-- Client -> Unified CLI arrows -->
+        <path class="edge" d="M250 61 L286 120" marker-end="url(#arr-sys)"/>
+        <path class="edge" d="M250 165 L286 165" marker-end="url(#arr-sys)"/>
+        <path class="edge" d="M250 269 L286 210" marker-end="url(#arr-sys)"/>
+        <!-- CLI -> Dashboard -> Cloud MongoDB -->
+        <path class="edge" d="M518 166 L552 166" marker-end="url(#arr-sys)"/>
+        <path class="edge" d="M770 166 L802 166" marker-end="url(#arr-sys)"/>
+        <path class="edge" d="M804 188 L772 188" marker-end="url(#arr-sys)"/>
+        <!-- SSE live feedback loop -->
+        <path class="edge" stroke-dasharray="6 4" d="M662 276 L662 332" marker-end="url(#arr-sys)"/>
+        <path class="edge" stroke-dasharray="6 4" d="M288 360 L132 360 L132 314" marker-end="url(#arr-sys)"/>
+
+        <!-- Column 1: Multi-Member / Multi-Vendor AI Clients -->
         <a href="#lab-3" class="def">
-          <rect x="20" y="18" width="190" height="60" rx="10"/>
-          <text class="code" x="115" y="40" text-anchor="middle">白天 NB（如 frank-nb）</text>
-          <text class="label" x="115" y="61" text-anchor="middle">claim 領單 → release 交接</text>
+          <rect x="16" y="20" width="234" height="82" rx="10"/>
+          <text class="code" x="133" y="43" text-anchor="middle">Frank（白天 NB ⇄ 晚上 PC）</text>
+          <text class="label" x="133" y="65" text-anchor="middle">Google Antigravity</text>
+          <text class="sub" x="133" y="86" text-anchor="middle">plugins/ ・ 工頭＋Worktree</text>
         </a>
-        <a href="#lab-3" class="axm">
-          <rect x="20" y="135" width="190" height="60" rx="10"/>
-          <text class="code" x="115" y="157" text-anchor="middle">晚上 PC / 同事電腦</text>
-          <text class="label" x="115" y="178" text-anchor="middle">--takeover 無縫接手續作</text>
+        <a href="#onboarding" class="axm">
+          <rect x="16" y="124" width="234" height="82" rx="10"/>
+          <text class="code" x="133" y="147" text-anchor="middle">同事 A（PC / NB）</text>
+          <text class="label" x="133" y="169" text-anchor="middle">Claude Code CLI</text>
+          <text class="sub" x="133" y="190" text-anchor="middle">CLAUDE.md ・ 終端 Sub-agent</text>
         </a>
-        <a href="#dashboard" class="lem">
-          <rect x="295" y="68" width="180" height="76" rx="10"/>
-          <text class="code" x="385" y="96" text-anchor="middle">FastAPI + MongoDB</text>
-          <text class="label" x="385" y="118" text-anchor="middle">個人金鑰・原子鎖・30m 租約</text>
+        <a href="#onboarding" class="lem">
+          <rect x="16" y="228" width="234" height="82" rx="10"/>
+          <text class="code" x="133" y="251" text-anchor="middle">同事 B（PC / NB）</text>
+          <text class="label" x="133" y="273" text-anchor="middle">GitHub Copilot Agent</text>
+          <text class="sub" x="133" y="294" text-anchor="middle">.github/agents/ ・ IDE 協作</text>
         </a>
+
+        <!-- Column 2: Unified Zero-Dep Client Layer -->
+        <a href="#lab-2" class="cor">
+          <rect x="288" y="56" width="230" height="220" rx="10"/>
+          <text class="code" x="403" y="82" text-anchor="middle">統一接單與回報客戶端</text>
+          <text class="sub" x="403" y="101" text-anchor="middle">dashboard_client.py (零相依)</text>
+          <text class="label" x="304" y="128">1. register 裝置報到上線</text>
+          <text class="label" x="304" y="153">2. queue 查詢本人待辦單</text>
+          <text class="label" x="304" y="178">3. claim 原子鎖 / takeover</text>
+          <text class="label" x="304" y="203">4. heartbeat / release</text>
+          <text class="label" x="304" y="228">5. done + report 回報結果</text>
+          <text class="sub" x="403" y="258" text-anchor="middle">帶個人金鑰 agm_... 認證</text>
+        </a>
+
+        <!-- Column 3: Cloud Dashboard Server -->
+        <a href="#lab-1" class="thm">
+          <rect x="554" y="56" width="216" height="220" rx="10"/>
+          <text class="code" x="662" y="82" text-anchor="middle">雲端工作儀表板系統</text>
+          <text class="sub" x="662" y="101" text-anchor="middle">FastAPI ＋ 前端實時駕駛艙</text>
+          <text class="label" x="570" y="128">• 管理員 / 個人金鑰分權</text>
+          <text class="label" x="570" y="153">• 30 分鐘防撞原子租約</text>
+          <text class="label" x="570" y="178">• /sprint 雙週目標與站會</text>
+          <text class="label" x="570" y="203">• / 3D夜市・/spline 視圖</text>
+          <text class="label" x="570" y="228">• /api/onboarding.md 指南</text>
+          <text class="sub" x="662" y="258" text-anchor="middle">SSE 即時推播所有狀態變更</text>
+        </a>
+
+        <!-- Column 4: Cloud MongoDB -->
+        <a href="#dashboard" class="def">
+          <rect x="804" y="56" width="180" height="220" rx="10"/>
+          <text class="code" x="894" y="82" text-anchor="middle">雲端 MongoDB</text>
+          <text class="sub" x="894" y="101" text-anchor="middle">agent_dashboard 真相庫</text>
+          <text class="label" x="818" y="128">• tasks 工單與鎖定</text>
+          <text class="label" x="818" y="153">• members 金鑰雜湊</text>
+          <text class="label" x="818" y="178">• devices PC/NB心跳</text>
+          <text class="label" x="818" y="203">• sprint_meta 目標</text>
+          <text class="label" x="818" y="228">• activity_logs 稽核</text>
+          <text class="sub" x="894" y="258" text-anchor="middle">revision 樂觀遞增版本</text>
+        </a>
+
+        <!-- Bottom SSE Feedback Loop -->
         <a href="#lab-1" class="cor">
-          <rect x="545" y="68" width="170" height="76" rx="10"/>
-          <text class="code" x="630" y="96" text-anchor="middle">/sprint + SSE 推播</text>
-          <text class="label" x="630" y="118" text-anchor="middle">成員篩選・PC／NB 線上燈號</text>
-        </a>
-        <a href="#lab-4" class="thm">
-          <rect x="745" y="68" width="95" height="76" rx="10"/>
-          <text class="code" x="792" y="98" text-anchor="middle">結案交付</text>
-          <text class="label" x="792" y="120" text-anchor="middle">綁定成果卡</text>
+          <rect x="288" y="334" width="696" height="54" rx="10"/>
+          <text class="code" x="636" y="356" text-anchor="middle">SSE 即時推播與結果回流（EventSource /api/events）</text>
+          <text class="label" x="636" y="376" text-anchor="middle">任一成員領單、release 換機或回報 done → 雲端看板自動亮起裝置綠燈、更新進度並產出成果卡</text>
         </a>
       </svg>
     </div></div>
+  </div>
+
+  <div class="legend" aria-label="架構圖顏色圖例">
+    <span class="def"><i></i>Antigravity 與 MongoDB 核心儲存</span>
+    <span class="axm"><i></i>Claude Code 團隊成員</span>
+    <span class="lem"><i></i>GitHub Copilot 團隊成員</span>
+    <span class="cor"><i></i>統一 CLI 客戶端與 SSE 回流</span>
+    <span class="thm"><i></i>FastAPI＋看板權限核心</span>
   </div>
 
   <div class="tablewrap">
@@ -448,7 +618,54 @@ python dashboard_client.py --device "你的ID-pc" done --id T-xxx --note "已完
     <li><b>URL 絕不夾帶敏感金鑰</b>：下載來的 <code>.md</code> 只寫進你的代號與看板網址，安全通行於聊天室傳送；真正的個人金鑰（<code>agm_...</code>）才單獨由管理員從「👥 成員與裝置」私訊給你。</li>
   </ol>
 
-  <h3>6.2 入列指南 5 大內容章節一覽</h3>
+  <h3>6.2 工單生命週期與 PC ⇄ NB 跨機交接流程圖</h3>
+  <div class="map-shell">
+    <div class="map-hint" aria-hidden="true">← 左右滑動看跨 PC 與 NB 交接狀態流 →</div>
+    <div class="map-frame"><div class="mapwrap" tabindex="0">
+      <svg class="map" viewBox="0 0 900 245" role="img" aria-label="工單從待辦 todo 經白天 NB 原子鎖定、跨機交接 release 或 takeover 到完成 done 結案的狀態流程圖">
+        <defs>
+          <marker id="arr-ho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrow" d="M0 0L10 5L0 10z"/>
+          </marker>
+        </defs>
+        <path class="edge" d="M166 120 L206 120" marker-end="url(#arr-ho)"/>
+        <path class="edge" d="M413 120 L713 120" marker-end="url(#arr-ho)"/>
+        <path class="edge" stroke-dasharray="5 4" d="M385 78 C400 47 422 47 446 47" marker-end="url(#arr-ho)"/>
+        <path class="edge" stroke-dasharray="5 4" d="M695 47 C714 47 724 68 734 80" marker-end="url(#arr-ho)"/>
+        <path class="edge" stroke-dasharray="4 3" d="M275 162 L275 180" marker-end="url(#arr-ho)"/>
+        <path class="edge" stroke-dasharray="4 3" d="M350 182 L350 164" marker-end="url(#arr-ho)"/>
+
+        <a href="#lab-1" class="def">
+          <rect x="16" y="84" width="150" height="72" rx="10"/>
+          <text class="code" x="91" y="109" text-anchor="middle">todo 待辦</text>
+          <text class="label" x="91" y="133" text-anchor="middle">指派成員或公池</text>
+        </a>
+        <a href="#lab-3" class="lem">
+          <rect x="208" y="78" width="205" height="84" rx="10"/>
+          <text class="code" x="310" y="102" text-anchor="middle">in_progress 鎖定執行</text>
+          <text class="label" x="310" y="125" text-anchor="middle">NB 執行 claim 領單</text>
+          <text class="sub" x="310" y="146" text-anchor="middle">綁定裝置＋30 分鐘租約</text>
+        </a>
+        <a href="#lab-3" class="axm">
+          <rect x="448" y="14" width="247" height="66" rx="10"/>
+          <text class="code" x="571" y="37" text-anchor="middle">跨機接手 release / takeover</text>
+          <text class="label" x="571" y="57" text-anchor="middle">git push → 換到 PC 接續做</text>
+        </a>
+        <a href="#lab-3" class="cor">
+          <rect x="218" y="182" width="185" height="44" rx="10"/>
+          <text class="code" x="310" y="209" text-anchor="middle">heartbeat 延長 30m 租約</text>
+        </a>
+        <a href="#checklist" class="cor">
+          <rect x="715" y="82" width="165" height="76" rx="10"/>
+          <text class="code" x="797" y="105" text-anchor="middle">done 完工結案</text>
+          <text class="label" x="797" y="128" text-anchor="middle">清租約＋寫報告</text>
+          <text class="sub" x="797" y="148" text-anchor="middle">歸納進成果卡</text>
+        </a>
+      </svg>
+    </div></div>
+  </div>
+
+  <h3>6.3 入列指南 5 大內容章節一覽</h3>
   <div class="tablewrap">
     <table>
       <tr><th>章節編號</th><th>指南內容重點</th><th>解決團隊什麼問題？</th></tr>
@@ -460,7 +677,7 @@ python dashboard_client.py --device "你的ID-pc" done --id T-xxx --note "已完
     </table>
   </div>
 
-  <h3>6.3 實戰作法：直接把連結餵給新電腦上的 AI 讀</h3>
+  <h3>6.4 實戰作法：直接把連結餵給新電腦上的 AI 讀</h3>
   <div class="code-block">
     <button type="button" class="copy-btn" data-copy-prev>複製</button>
     <pre>請先讀取團隊的入列指南 Markdown：
@@ -471,7 +688,7 @@ https://dashboard.43-133-44-216.sslip.io/api/onboarding.md?memberId=你的ID&dev
   </div>
 
   <div class="warn-box">
-    <strong>⚠️ 個人金鑰安全紅線：</strong>成員金鑰（<code>agm_...</code>）只能放在本機 <code>~/.gemini/agent-dashboard.env</code>，<strong>絕對不要寫進任何 <code>.md</code>、程式註解或 <code>git push</code> 上去</strong>；如果不小心外洩或同仁離隊，管理員可在 `/sprint` 的「👥 成員與裝置」一鍵重設或撤銷該員金鑰。
+    <strong>⚠️ 個人金鑰安全紅線：</strong>成員金鑰（<code>agm_...</code>）只能放在本機 <code>~/.gemini/agent-dashboard.env</code>，<strong>絕對不要寫進任何 <code>.md</code>、程式註解或 <code>git push</code> 上去</strong>；如果不小心外洩或同仁離隊，管理員可在 <code>/sprint</code> 的「👥 成員與裝置」一鍵重設或撤銷該員金鑰。
   </div>
 
   <!-- Chapter 7 -->

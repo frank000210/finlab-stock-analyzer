@@ -494,7 +494,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     expect(errors).toEqual([])
   })
 
-  test('Antigravity 實戰教學 /share/antigravity-guide/：零基礎 7 章、現有看板實戰、入列指南與雙 SVG', async ({ page }) => {
+  test('Antigravity 實戰教學 /share/antigravity-guide/：零基礎 7 章、跨廠牌總架構圖與 5 張互動 SVG', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(String(e)))
     await setupOfflineRoutes(page)
@@ -511,8 +511,13 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('#onboarding')).toBeVisible()
     expect(await page.locator('a[href="https://dashboard.43-133-44-216.sslip.io/sprint"]').count()).toBeGreaterThanOrEqual(2)
     expect(await page.locator('a[href="https://dashboard.43-133-44-216.sslip.io/api/onboarding.md"]').count()).toBeGreaterThanOrEqual(2)
-    expect(await page.locator('.mapwrap svg').count()).toBeGreaterThanOrEqual(2)
+    expect(await page.locator('.mapwrap svg').count()).toBe(5)
     expect(await page.locator('[data-copy-prev]').count()).toBeGreaterThanOrEqual(4)
+    const bodyText = await page.locator('main').innerText()
+    for (const kw of ['雲端 MongoDB', 'Google Antigravity', 'Claude Code', 'GitHub Copilot', 'SSE 即時推播']) {
+      expect(bodyText).toContain(kw)
+    }
+    expect(bodyText).not.toContain('`/sprint`')
 
     await expect(page.locator('#read-toc-btn')).toBeVisible()
     await page.locator('#read-toc-btn').click()
