@@ -210,7 +210,7 @@
   }
 
   if ('IntersectionObserver' in window && navLinks.length > 0) {
-    var observed = ['teaching', 'sharing', 'services', 'contact', 'principles']
+    var observed = ['teaching', 'sharing', 'contact', 'principles']
       .map(function (id) { return document.getElementById(id); })
       .filter(Boolean);
 
@@ -559,8 +559,7 @@
     });
   }
 
-  /* Enterprise Services & Public Inquiry Form */
-  var serviceSelectButtons = Array.from(document.querySelectorAll('.service-select-btn[data-inquiry-topic]'));
+  /* Public Contact & Exchange Form */
   var copyEmailBtn = document.getElementById('btn-copy-email');
   var inquiryForm = document.getElementById('inquiry-form');
   var inqNameInput = document.getElementById('inq-name');
@@ -590,26 +589,6 @@
       inqStatusEl.appendChild(document.createTextNode('。'));
     }
   }
-
-  serviceSelectButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var topic = btn.getAttribute('data-inquiry-topic');
-      if (inqTopicSelect && topic) {
-        inqTopicSelect.value = topic;
-        inqTopicSelect.classList.add('is-highlighted');
-        setTimeout(function () {
-          inqTopicSelect.classList.remove('is-highlighted');
-        }, 1600);
-      }
-      var contactSection = document.getElementById('contact');
-      if (contactSection && contactSection.scrollIntoView) {
-        contactSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-      }
-      if (inqNameInput) {
-        setTimeout(function () { inqNameInput.focus({ preventScroll: true }); }, 280);
-      }
-    });
-  });
 
   if (copyEmailBtn) {
     var emailCopyTimer = null;
@@ -644,7 +623,7 @@
       var companyVal = inqCompanyInput ? inqCompanyInput.value.trim() : '';
       var emailVal = inqEmailInput ? inqEmailInput.value.trim() : '';
       var teamVal = inqTeamInput ? inqTeamInput.value : '';
-      var topicVal = inqTopicSelect ? inqTopicSelect.value : 'workshop-refactor';
+      var topicVal = inqTopicSelect ? inqTopicSelect.value : 'tech-exchange';
       var timelineVal = inqTimelineSelect ? inqTimelineSelect.value : '';
       var messageVal = inqMessageInput ? inqMessageInput.value.trim() : '';
       var hpVal = inqWebsiteInput ? inqWebsiteInput.value.trim() : '';
@@ -699,7 +678,7 @@
         showInquiryStatus('error', '目前連線不穩定或送出逾時。', true);
       }).finally(function () {
         if (inqSubmitBtn) inqSubmitBtn.disabled = false;
-        if (submitLabel) submitLabel.textContent = '送出合作洽談';
+        if (submitLabel) submitLabel.textContent = '送出交流留言';
       });
     });
   }

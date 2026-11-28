@@ -206,6 +206,23 @@ class UpdateSprintMetaRequest(BaseModel):
     sprintId: Optional[str] = None
 
 
+class AddSprintGoalRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=160)
+    poRequest: str = Field(default="", max_length=300)
+    status: str = Field(default="in_progress", max_length=24)
+    dateLabel: Optional[str] = Field(default=None, max_length=40)
+    goalId: Optional[str] = Field(default=None, max_length=24)
+    sprintId: Optional[str] = None
+
+
+class UpdateSprintGoalRequest(BaseModel):
+    title: Optional[str] = Field(default=None, max_length=160)
+    poRequest: Optional[str] = Field(default=None, max_length=300)
+    status: Optional[str] = Field(default=None, max_length=24)
+    dateLabel: Optional[str] = Field(default=None, max_length=40)
+    sprintId: Optional[str] = None
+
+
 class AddRetroRequest(BaseModel):
     category: str
     text: str = Field(..., min_length=1, max_length=300)
@@ -215,9 +232,38 @@ class AddRetroRequest(BaseModel):
 class AddIncrementRequest(BaseModel):
     title: str = Field(..., min_length=1, max_length=160)
     summary: str = Field(default="", max_length=600)
+    goalId: Optional[str] = Field(default=None, max_length=24)
+    deliverables: list[str] = Field(default_factory=list)
+    links: list[dict[str, str]] = Field(default_factory=list)
     taskIds: list[str] = Field(default_factory=list)
+    id: Optional[str] = Field(default=None, max_length=32)
     dateLabel: Optional[str] = None
     sprintId: Optional[str] = None
+
+
+class UpdateIncrementRequest(BaseModel):
+    title: Optional[str] = Field(default=None, max_length=160)
+    summary: Optional[str] = Field(default=None, max_length=600)
+    goalId: Optional[str] = Field(default=None, max_length=24)
+    deliverables: Optional[list[str]] = None
+    links: Optional[list[dict[str, str]]] = None
+    taskIds: Optional[list[str]] = None
+    dateLabel: Optional[str] = None
+    sprintId: Optional[str] = None
+
+
+class SyncSprintBundleRequest(BaseModel):
+    sprintId: str = Field(..., min_length=1, max_length=40)
+    startDate: str = Field(..., min_length=8, max_length=10)
+    endDate: str = Field(..., min_length=8, max_length=10)
+    rangeLabel: str = Field(..., min_length=1, max_length=80)
+    lengthDays: int = Field(default=14, ge=1, le=31)
+    goal: str = Field(default="", max_length=300)
+    goals: list[dict[str, Any]] = Field(default_factory=list)
+    increments: list[dict[str, Any]] = Field(default_factory=list)
+    retro: dict[str, Any] = Field(default_factory=dict)
+    assignTaskIds: list[str] = Field(default_factory=list)
+    deleteSprintIds: list[str] = Field(default_factory=list)
 
 
 class UpdateAgentRequest(BaseModel):
@@ -261,7 +307,7 @@ class CreateInquiryRequest(BaseModel):
     company: str = Field(default="", max_length=120)
     email: str = Field(..., min_length=5, max_length=160)
     teamSize: str = Field(default="", max_length=40)
-    topic: str = Field(default="workshop-refactor", max_length=40)
+    topic: str = Field(default="tech-exchange", max_length=40)
     timeline: str = Field(default="", max_length=60)
     message: str = Field(..., min_length=5, max_length=2000)
     website: str = Field(default="", max_length=200)
@@ -303,11 +349,20 @@ async def api_auth_verify(request: Request):
 
 
 @app.get("/api/state")
-async def api_state():
+async def api_state(sprintId: Optional[str] = None):
     try:
-        return await asyncio.to_thread(db_store.get_state, True)
+        return await asyncio.to_thread(db_store.get_state, True, sprintId)
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Failed to read MongoDB: {exc}")
+
+
+@app.get("/api/sprints")
+async def api_list_sprints():
+    try:
+        items = await asyncio.to_thread(db_store.list_sprints)
+        return {"count": len(items), "sprints": items}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Failed to list sprints: {exc}")
 
 
 @app.get("/api/events")
@@ -543,6 +598,55 @@ async def api_update_sprint_meta(payload: UpdateSprintMetaRequest):
     return result
 
 
+@app.post("/api/sprint/goals", dependencies=[Depends(require_write)])
+async def api_add_sprint_goal(payload: AddSprintGoalRequest):
+    try:
+        result = await asyncio.to_thread(
+            db_store.add_sprint_goal,
+            payload.title,
+            po_request=payload.poRequest,
+            status=payload.status,
+            date_label=payload.dateLabel,
+            goal_id=payload.goalId,
+            sprint_id=payload.sprintId,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.patch("/api/sprint/goals/{goal_id}", dependencies=[Depends(require_write)])
+async def api_update_sprint_goal(goal_id: str, payload: UpdateSprintGoalRequest):
+    try:
+        result = await asyncio.to_thread(
+            db_store.update_sprint_goal,
+            goal_id,
+            title=payload.title,
+            po_request=payload.poRequest,
+            status=payload.status,
+            date_label=payload.dateLabel,
+            sprint_id=payload.sprintId,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.delete("/api/sprint/goals/{goal_id}", dependencies=[Depends(require_write)])
+async def api_delete_sprint_goal(goal_id: str, sprintId: Optional[str] = None):
+    result = await asyncio.to_thread(
+        db_store.delete_sprint_goal,
+        goal_id,
+        sprint_id=sprintId,
+    )
+    await _broadcast_state(force=True)
+    return result
+
+
 @app.post("/api/sprint/retro", dependencies=[Depends(require_write)])
 async def api_add_sprint_retro(payload: AddRetroRequest):
     try:
@@ -581,9 +685,36 @@ async def api_add_sprint_increment(payload: AddIncrementRequest):
             payload.title,
             payload.summary,
             payload.taskIds,
+            goal_id=payload.goalId,
+            deliverables=payload.deliverables,
+            links=payload.links,
+            inc_id=payload.id,
             date_label=payload.dateLabel,
             sprint_id=payload.sprintId,
         )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.patch("/api/sprint/increments/{inc_id}", dependencies=[Depends(require_write)])
+async def api_update_sprint_increment(inc_id: str, payload: UpdateIncrementRequest):
+    try:
+        result = await asyncio.to_thread(
+            db_store.update_increment,
+            inc_id,
+            title=payload.title,
+            summary=payload.summary,
+            goal_id=payload.goalId,
+            deliverables=payload.deliverables,
+            links=payload.links,
+            task_ids=payload.taskIds,
+            date_label=payload.dateLabel,
+            sprint_id=payload.sprintId,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     await _broadcast_state(force=True)
@@ -597,6 +728,29 @@ async def api_delete_sprint_increment(inc_id: str, sprintId: Optional[str] = Non
         inc_id,
         sprint_id=sprintId,
     )
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.put("/api/sprint/sync", dependencies=[Depends(require_write)])
+async def api_sync_sprint_bundle(payload: SyncSprintBundleRequest):
+    try:
+        result = await asyncio.to_thread(
+            db_store.sync_sprint_bundle,
+            sprint_id=payload.sprintId,
+            start_date=payload.startDate,
+            end_date=payload.endDate,
+            range_label=payload.rangeLabel,
+            goal=payload.goal,
+            goals=payload.goals,
+            increments=payload.increments,
+            retro=payload.retro,
+            length_days=payload.lengthDays,
+            assign_task_ids=payload.assignTaskIds,
+            delete_sprint_ids=payload.deleteSprintIds,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     await _broadcast_state(force=True)
     return result
 

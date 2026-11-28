@@ -34,9 +34,10 @@
       </div>
 
       <div class="sp-toolbar">
-        <button class="sp-pill sp-goal-pill" id="btn-edit-goal" type="button" title="點擊編輯本週 Sprint 目標">
+        <select class="sp-select" id="sp-sprint-select" aria-label="切換 Sprint 週期"></select>
+        <button class="sp-pill sp-goal-pill" id="btn-edit-goal" type="button" title="管理 PO 定義的 Sprint 目標">
           <span aria-hidden="true">🎯</span>
-          <span id="sp-goal-text">Sprint 目標：（點這裡寫本週目標）</span>
+          <span id="sp-goal-text">PO 目標：載入中…</span>
         </button>
         <span class="sp-pill sp-stat-pill" id="sp-days-left">剩 — 天</span>
         <span class="sp-pill sp-stat-pill" id="sp-done-pill">完成 —/—</span>
@@ -84,8 +85,24 @@
       </article>
     </section>
 
-    <!-- Row 2: Daily Standup Matrix + Current Week Active Tasks -->
-    <section class="sp-mid-row" aria-label="每日站會與本週進行中工作">
+    <!-- Row 1.5: PO-Driven Sprint Goals Ribbon -->
+    <section class="sp-card sp-goals-strip" id="sp-goals-strip" aria-label="PO 交辦 Sprint 目標">
+      <div class="sp-card-head">
+        <div class="sp-head-left">
+          <h2>🎯 本期 Sprint 目標</h2>
+          <span class="sp-count-badge" id="sp-goals-count">0</span>
+          <span class="sp-card-sub">由 PO 依交辦工作規劃，點選目標可聚焦對應成果</span>
+        </div>
+        <div class="sp-head-actions">
+          <button class="sp-text-link" id="btn-clear-goal-filter" type="button" style="display:none;">顯示全部成果</button>
+          <button class="sp-mini-btn" id="btn-add-goal" type="button">＋ 新增 PO 目標</button>
+        </div>
+      </div>
+      <div class="sp-goals-grid" id="sp-goals-grid"></div>
+    </section>
+
+    <!-- Row 2: Daily Standup Matrix + Current Sprint Active Tasks -->
+    <section class="sp-mid-row" aria-label="每日站會與本期進行中工作">
       <article class="sp-card sp-standup-card">
         <div class="sp-card-head">
           <h2>🗣️ 每日站會</h2>
@@ -109,7 +126,7 @@
       <article class="sp-card sp-week-card">
         <div class="sp-card-head">
           <div class="sp-head-left">
-            <h2>📌 本週工作</h2>
+            <h2>📌 本期工作</h2>
             <span class="sp-count-badge" id="sp-active-count">0</span>
           </div>
           <span class="sp-card-sub">審核、卡關排最前面</span>
@@ -118,8 +135,8 @@
       </article>
     </section>
 
-    <!-- Row 3: Product Backlog + Increment + Retro -->
-    <section class="sp-bottom-row" aria-label="Backlog、成果與週五回顧">
+    <!-- Row 3: Product Backlog + Goal-Bound Outcomes + Retro -->
+    <section class="sp-bottom-row" aria-label="Backlog、目標成果與雙週回顧">
       <article class="sp-card is-yellow-bg sp-backlog-card">
         <div class="sp-card-head">
           <div class="sp-head-left">
@@ -136,11 +153,12 @@
         <div class="sp-card-head">
           <div class="sp-head-left">
             <h2>🏆 成果 Increment</h2>
-            <span class="sp-card-sub">本 Sprint</span>
+            <span class="sp-count-badge" id="sp-increment-count">0</span>
+            <span class="sp-card-sub" id="sp-inc-sub">與 PO 目標綁定之具體成果</span>
           </div>
           <div class="sp-head-actions">
-            <button class="sp-text-link" id="btn-add-increment" type="button">＋彙整</button>
-            <button class="sp-text-link" id="btn-show-history" type="button">看歷史</button>
+            <button class="sp-text-link" id="btn-add-increment" type="button">＋彙整成果</button>
+            <button class="sp-text-link" id="btn-show-history" type="button">歷期 Sprint</button>
           </div>
         </div>
         <div class="sp-scroll-list sp-increment-list" id="sp-increment-list"></div>
@@ -149,7 +167,7 @@
       <article class="sp-card is-pink-bg sp-retro-card">
         <div class="sp-card-head">
           <h2>🔄 回顧 Retro</h2>
-          <span class="sp-card-sub">週五寫，下週照著改</span>
+          <span class="sp-card-sub">雙週結尾寫，下期照著改</span>
         </div>
         <div class="sp-retro-stack">
           <div class="sp-retro-box">
@@ -168,8 +186,8 @@
           </div>
           <div class="sp-retro-box">
             <div class="sp-retro-box-head">
-              <strong>🧪 下週試試</strong>
-              <button class="sp-plus-circle" data-retro-add="tryNext" type="button" aria-label="新增下週試試的項目">＋</button>
+              <strong>🧪 下期試試</strong>
+              <button class="sp-plus-circle" data-retro-add="tryNext" type="button" aria-label="新增下期試試的項目">＋</button>
             </div>
             <div class="sp-retro-items" id="retro-tryNext"></div>
           </div>

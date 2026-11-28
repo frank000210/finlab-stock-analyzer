@@ -166,6 +166,34 @@ def main(argv: list[str] | None = None) -> int:
     p_inqdel = sub.add_parser("inquiry-delete", help="刪除指定企業洽談紀錄")
     p_inqdel.add_argument("--id", required=True)
 
+    p_gadd = sub.add_parser("sprint-goal-add", help="新增 PO 定義之 Sprint 目標")
+    p_gadd.add_argument("--title", required=True)
+    p_gadd.add_argument("--po-request", default="")
+    p_gadd.add_argument("--status", default="in_progress", choices=sorted(db_store.VALID_GOAL_STATUSES))
+    p_gadd.add_argument("--date-label", default=None)
+    p_gadd.add_argument("--id", dest="goal_id", default=None)
+    p_gadd.add_argument("--sprint-id", default=None)
+
+    p_gupd = sub.add_parser("sprint-goal-update", help="更新 PO 目標狀態或內容")
+    p_gupd.add_argument("--id", required=True)
+    p_gupd.add_argument("--title", default=None)
+    p_gupd.add_argument("--po-request", default=None)
+    p_gupd.add_argument("--status", default=None, choices=sorted(db_store.VALID_GOAL_STATUSES))
+    p_gupd.add_argument("--date-label", default=None)
+    p_gupd.add_argument("--sprint-id", default=None)
+
+    p_iadd = sub.add_parser("sprint-increment-add", help="新增與 PO 目標綁定之具體成果 Increment")
+    p_iadd.add_argument("--title", required=True)
+    p_iadd.add_argument("--goal-id", required=True)
+    p_iadd.add_argument("--summary", default="")
+    p_iadd.add_argument("--deliverables", default="", help="以 | 分隔多項具體交付物")
+    p_iadd.add_argument("--tasks", default="", help="以逗號分隔關聯工單編號")
+    p_iadd.add_argument("--date-label", default=None)
+    p_iadd.add_argument("--sprint-id", default=None)
+
+    p_ssync = sub.add_parser("sprint-sync", help="由 JSON 檔整包同步雙週 Sprint 目標、成果、回顧與工單歸屬")
+    p_ssync.add_argument("--file", required=True)
+
     args = parser.parse_args(argv)
     remote_url, write_token = ("", "") if args.local else _load_cloud_env()
 
@@ -278,6 +306,42 @@ def main(argv: list[str] | None = None) -> int:
         if args.cmd == "inquiry-delete":
             _print_json(_remote_call(remote_url, write_token, "DELETE", f"/api/inquiries/{urllib.parse.quote(args.id)}"))
             return 0
+        if args.cmd == "sprint-goal-add":
+            _print_json(_remote_call(remote_url, write_token, "POST", "/api/sprint/goals", {
+                "title": args.title,
+                "poRequest": args.po_request,
+                "status": args.status,
+                "dateLabel": args.date_label,
+                "goalId": args.goal_id,
+                "sprintId": args.sprint_id,
+            }))
+            return 0
+        if args.cmd == "sprint-goal-update":
+            _print_json(_remote_call(remote_url, write_token, "PATCH", f"/api/sprint/goals/{urllib.parse.quote(args.id)}", {
+                "title": args.title,
+                "poRequest": args.po_request,
+                "status": args.status,
+                "dateLabel": args.date_label,
+                "sprintId": args.sprint_id,
+            }))
+            return 0
+        if args.cmd == "sprint-increment-add":
+            deliverables = [x.strip() for x in args.deliverables.split("|") if x.strip()] if args.deliverables else []
+            task_ids = [x.strip() for x in args.tasks.split(",") if x.strip()] if args.tasks else []
+            _print_json(_remote_call(remote_url, write_token, "POST", "/api/sprint/increments", {
+                "title": args.title,
+                "goalId": args.goal_id,
+                "summary": args.summary,
+                "deliverables": deliverables,
+                "taskIds": task_ids,
+                "dateLabel": args.date_label,
+                "sprintId": args.sprint_id,
+            }))
+            return 0
+        if args.cmd == "sprint-sync":
+            bundle = json.loads(Path(args.file).read_text(encoding="utf-8"))
+            _print_json(_remote_call(remote_url, write_token, "PUT", "/api/sprint/sync", bundle))
+            return 0
 
     # --- Local MongoDB Fallback Mode ---
     if args.cmd == "seed":
@@ -357,6 +421,55 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "inquiry-delete":
         _print_json(db_store.delete_portfolio_inquiry(args.id))
+        return 0
+    if args.cmd == "sprint-goal-add":
+        _print_json(db_store.add_sprint_goal(
+            args.title,
+            po_request=args.po_request,
+            status=args.status,
+            date_label=args.date_label,
+            goal_id=args.goal_id,
+            sprint_id=args.sprint_id,
+        ))
+        return 0
+    if args.cmd == "sprint-goal-update":
+        _print_json(db_store.update_sprint_goal(
+            args.id,
+            title=args.title,
+            po_request=args.po_request,
+            status=args.status,
+            date_label=args.date_label,
+            sprint_id=args.sprint_id,
+        ))
+        return 0
+    if args.cmd == "sprint-increment-add":
+        deliverables = [x.strip() for x in args.deliverables.split("|") if x.strip()] if args.deliverables else []
+        task_ids = [x.strip() for x in args.tasks.split(",") if x.strip()] if args.tasks else []
+        _print_json(db_store.add_increment(
+            args.title,
+            args.summary,
+            task_ids,
+            goal_id=args.goal_id,
+            deliverables=deliverables,
+            date_label=args.date_label,
+            sprint_id=args.sprint_id,
+        ))
+        return 0
+    if args.cmd == "sprint-sync":
+        bundle = json.loads(Path(args.file).read_text(encoding="utf-8"))
+        _print_json(db_store.sync_sprint_bundle(
+            sprint_id=bundle["sprintId"],
+            start_date=bundle["startDate"],
+            end_date=bundle["endDate"],
+            range_label=bundle["rangeLabel"],
+            goal=bundle.get("goal", ""),
+            goals=bundle.get("goals"),
+            increments=bundle.get("increments"),
+            retro=bundle.get("retro"),
+            length_days=int(bundle.get("lengthDays") or 14),
+            assign_task_ids=bundle.get("assignTaskIds"),
+            delete_sprint_ids=bundle.get("deleteSprintIds"),
+        ))
         return 0
     return 1
 

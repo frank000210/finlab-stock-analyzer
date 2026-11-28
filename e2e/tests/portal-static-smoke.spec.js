@@ -690,29 +690,24 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('#empty-state')).toBeHidden()
     await expect(page.locator('.work-card:not([hidden])')).toHaveCount(6)
 
-    // 驗證企業服務方案（未正式開放階段費用以 xxxxx 遮罩）與直接聯絡信箱
-    await expect(page.locator('.service-card')).toHaveCount(3)
-    const priceTexts = await page.locator('#services .service-price strong').allInnerTexts()
-    expect(priceTexts).toEqual(['xxxxx', 'xxxxx', 'xxxxx'])
-    const pagePricingText = await page.locator('#services, #contact').allInnerTexts()
-    const combinedPricingText = pagePricingText.join('\n')
-    for (const oldPrice of ['NT$36,000', 'NT$120,000', 'NT$30,000', 'NT$3.6萬', 'NT$12萬', 'NT$3萬']) {
-      expect(combinedPricingText).not.toContain(oldPrice)
+    // 驗證已移除企業服務區塊，並保留直接聯絡信箱與非同步交流表單
+    await expect(page.locator('#services')).toHaveCount(0)
+    const bodyText = await page.locator('body').innerText()
+    for (const removed of ['ENTERPRISE SERVICES', '企業內訓', '破冰工作坊', '月費架構', 'xxxxx']) {
+      expect(bodyText).not.toContain(removed)
     }
     await expect(page.locator('#contact a[href="mailto:frank210@gmail.com"]')).toBeVisible()
 
-    // 點選方案 CTA 自動帶入合作主題，並驗證表單前端檢核與送出成功狀態
-    await page.locator('.service-select-btn[data-inquiry-topic="pilot-advisory"]').click()
-    await expect(page.locator('#inq-topic')).toHaveValue('pilot-advisory')
+    // 驗證交流留言表單前端檢核與送出成功狀態
+    await page.locator('#inq-topic').selectOption('tech-exchange')
     await page.locator('#btn-inquiry-submit').click()
     await expect(page.locator('#inquiry-status')).toBeVisible()
     await expect(page.locator('#inquiry-status')).toHaveClass(/is-error/)
 
-    await page.locator('#inq-name').fill('林技術主管')
-    await page.locator('#inq-company').fill('Test Corp')
-    await page.locator('#inq-email').fill('lead@testcorp.example')
-    await page.locator('#inq-team-size').selectOption('11～30 人')
-    await page.locator('#inq-message').fill('希望能協助既有 Spring Boot + Vue 系統進行 AI 重構試點。')
+    await page.locator('#inq-name').fill('林技術同業')
+    await page.locator('#inq-company').fill('Full-stack SA')
+    await page.locator('#inq-email').fill('peer@testcorp.example')
+    await page.locator('#inq-message').fill('對 200 萬行重構課程的 Spec 拆解流程很有興趣，想請教細節。')
     await page.locator('#btn-inquiry-submit').click()
     await expect(page.locator('#inquiry-status')).toBeVisible()
     await expect(page.locator('#inquiry-status')).toHaveClass(/is-success/)
