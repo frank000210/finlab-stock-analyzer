@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-29 15:27",
-    "revision": 258,
+    "updatedAt": "2026-11-29 16:17",
+    "revision": 265,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W49-50",
-      "message": "3 項 PO 目標 ⇄ 3 項具體成果（S-2026W49-50）",
-      "at": "2026-11-29 15:27",
-      "revision": 258
+      "message": "4 項 PO 目標 ⇄ 4 項具體成果（S-2026W49-50）",
+      "at": "2026-11-29 16:17",
+      "revision": 265
     }
   },
   "sprint": {
@@ -339,7 +339,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習，並補齊跨廠牌與雲端 MongoDB 全課 5 張架構圖。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-29 15:27"
+          "at": "2026-11-29 16:17"
         },
         {
           "id": "G-02",
@@ -347,7 +347,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-29 15:27"
+          "at": "2026-11-29 16:17"
         },
         {
           "id": "G-03",
@@ -355,7 +355,15 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "研究「開工吧老爸」附圖 2 三欄右側交易介面並新增至 FinLab 網頁。",
           "status": "achieved",
           "dateLabel": "11/29",
-          "at": "2026-11-29 15:27"
+          "at": "2026-11-29 16:17"
+        },
+        {
+          "id": "G-04",
+          "title": "FinLab 整併為「大盤一頁通」與「個股四關看盤台」雙一頁式入口並精簡側邊欄",
+          "poRequest": "針對大盤與個股各用一頁式呈現重大新聞、事件、30日行事曆、法人現貨期貨及支撐壓力，且 / 預設進大盤一頁通。",
+          "status": "achieved",
+          "dateLabel": "11/29",
+          "at": "2026-11-29 16:17"
         }
       ],
       "retro": {
@@ -363,7 +371,7 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "good-01",
             "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，並由本機 frank-pc 實機領單驗收 T-054。",
-            "at": "2026-11-29 15:27"
+            "at": "2026-11-29 16:17"
           }
         ],
         "improve": [],
@@ -371,7 +379,7 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "tryNext-01",
             "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
-            "at": "2026-11-29 15:27"
+            "at": "2026-11-29 16:17"
           }
         ]
       },
@@ -408,7 +416,7 @@ window.AGENT_DASHBOARD_DATA = {
             "T-056"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-29 15:27"
+          "at": "2026-11-29 16:17"
         },
         {
           "id": "INC-02",
@@ -435,7 +443,7 @@ window.AGENT_DASHBOARD_DATA = {
             "T-051"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-29 15:27"
+          "at": "2026-11-29 16:17"
         },
         {
           "id": "INC-03",
@@ -461,13 +469,44 @@ window.AGENT_DASHBOARD_DATA = {
             "T-057"
           ],
           "dateLabel": "11/29",
-          "at": "2026-11-29 15:27"
+          "at": "2026-11-29 16:17"
+        },
+        {
+          "id": "INC-04",
+          "goalId": "G-04",
+          "title": "「大盤一頁通」首頁整合、個股看盤台 4 分頁補強與精簡雙核心側邊欄上線",
+          "summary": "以官方免費 TWSE FMTQIK/BFI82U/TWT48U_ALL 及 MIS 櫃買報價驅動大盤一頁通（/），並於 /ignition-desk 下方加入法人/防雷/行事曆/輿情 4 分頁，同時收合舊側邊欄分類。",
+          "deliverables": [
+            "大盤一頁通（/ 與 /market-hub）：支撐壓力階梯、近 5 日三大法人現貨＋台指期多空、融資、類股強弱、新聞 AI 整理與 30 天營收／除權息行事曆",
+            "個股看盤台（/ignition-desk）：圖表下方懶載入 4 分頁深度情資與除權息列表 ?symbol= 直連切股，並修正加權（39,308.08）與櫃買（285.77）官方報價",
+            "雙核心側邊欄精簡：固定「大盤一頁通」「個股看盤台」＋ 3 項常用釘選，5 大舊群組預設收合；後端 11 項＋E2E 19 項全過且線上實機驗證通過"
+          ],
+          "links": [
+            {
+              "label": "大盤一頁通 /",
+              "url": "https://finlab.43-133-44-216.sslip.io/"
+            },
+            {
+              "label": "個股看盤台 /ignition-desk",
+              "url": "https://finlab.43-133-44-216.sslip.io/ignition-desk"
+            },
+            {
+              "label": "舊版首頁 /legacy-home",
+              "url": "https://finlab.43-133-44-216.sslip.io/legacy-home"
+            }
+          ],
+          "taskIds": [
+            "T-058",
+            "T-059"
+          ],
+          "dateLabel": "11/29",
+          "at": "2026-11-29 16:17"
         }
       ],
-      "goalCount": 3,
-      "achievedGoalCount": 3,
-      "incrementCount": 3,
-      "updatedAt": "2026-11-29 15:27"
+      "goalCount": 4,
+      "achievedGoalCount": 4,
+      "incrementCount": 4,
+      "updatedAt": "2026-11-29 16:17"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -895,7 +934,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "FinLab・決策 & 掃描",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "已上線 FinLab「四關看盤台」(/ignition-desk) 並完成線上與截圖驗證",
+      "statusText": "已交付個股看盤台 4 分頁與除權息直連",
       "siteLabel": "FinLab 決策 & 掃描",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/decision",
       "paths": "Decision/Watchlist/Command/Signals/EventDesk",
@@ -903,7 +942,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "尚未開立",
       "accentColor": "#10B981",
       "spriteKey": "decision",
-      "updatedAt": "2026-11-29 15:27"
+      "updatedAt": "2026-11-29 16:17"
     },
     {
       "id": "finlab-stock-agent",
@@ -926,8 +965,8 @@ window.AGENT_DASHBOARD_DATA = {
       "name": "關聯輪動",
       "roleTitle": "FinLab・關聯 & 輪動",
       "zone": "finlab",
-      "status": "done",
-      "statusText": "省額度改造已正式上線",
+      "status": "idle",
+      "statusText": "已交付大盤一頁通 (/) 與精簡雙核心側邊欄",
       "siteLabel": "FinLab 關聯 & 輪動",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/graph",
       "paths": "Graph/Rotation/Compare/MarketLights/Screener",
@@ -935,7 +974,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": ".claude/worktrees/feat-market-quota-opt (feat/market-quota-opt)",
       "accentColor": "#F59E0B",
       "spriteKey": "market",
-      "updatedAt": "2026-11-21 08:25"
+      "updatedAt": "2026-11-29 16:17"
     },
     {
       "id": "finlab-risk-agent",
@@ -987,6 +1026,54 @@ window.AGENT_DASHBOARD_DATA = {
     }
   ],
   "tasks": [
+    {
+      "id": "T-059",
+      "title": "升級「個股四關看盤台」(/ignition-desk)：補齊新聞、30日行事曆、近5日法人籌碼、支撐壓力表與基本面防雷",
+      "description": "在中欄雙圖下方擴充 4 分頁深度抽屜（5 日三大法人與大戶籌碼、支撐壓力梯與基本面紅綠燈＋設警報、30 日除權息／營收／事件、個股新聞輿情與 AI 摘要），並修復頂欄加權指數來源。",
+      "agentId": "finlab-decision-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "finlab",
+      "branch": "feat/one-page-hubs",
+      "tags": [
+        "finlab",
+        "decision",
+        "ignition-desk",
+        "stock-extras"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-29 15:47",
+      "updatedAt": "2026-11-29 16:17",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
+    {
+      "id": "T-058",
+      "title": "建立 FinLab「大盤一頁通」(/) 與精簡雙主頁側邊欄（含證交所法人現貨／期貨／30日行事曆／支撐壓力）",
+      "description": "整合證交所免費 API（FMTQIK 加權／BFI82U 現貨 5 日／TWT48U 30 日除權息）、台指期法人多空變化、支撐壓力、大盤新聞事件與融資／輪動／美股，收斂至首頁並精簡側欄。",
+      "agentId": "finlab-market-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "finlab",
+      "branch": "feat/one-page-hubs",
+      "tags": [
+        "finlab",
+        "market-hub",
+        "twse",
+        "sidebar"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-29 15:47",
+      "updatedAt": "2026-11-29 16:17",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
     {
       "id": "T-057",
       "title": "於 FinLab 新增附圖 2 三欄式「四關看盤台」(/ignition-desk)",
@@ -2140,6 +2227,66 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "16:17",
+      "createdAt": "2026-11-29T16:17:40+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-059",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-059「升級「個股四關看盤台」(/ignition-desk)：補齊新聞、30日行事曆、近5日法人籌碼、支撐壓力表與基本面防雷」：進行中 → 已完成（個股看盤台（/ignition-desk）下方 4 分頁補強與 ?symbol= 直連已上線並實測通過（commits 53cc0da, bbbfac2））"
+    },
+    {
+      "time": "16:17",
+      "createdAt": "2026-11-29T16:17:40+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-058",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-058「建立 FinLab「大盤一頁通」(/) 與精簡雙主頁側邊欄（含證交所法人現貨／期貨／30日行事曆／支撐壓力）」：進行中 → 已完成（大盤一頁通（/）與精簡側邊欄已上線並實測通過（commits 53cc0da, bbbfac2））"
+    },
+    {
+      "time": "15:47",
+      "createdAt": "2026-11-29T15:47:39+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "決策掃描 狀態更新為「作業中」：T-059 升級個股四關看盤台 4 分頁深度抽屜與加權修復"
+    },
+    {
+      "time": "15:47",
+      "createdAt": "2026-11-29T15:47:38+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "done",
+      "toStatus": "working",
+      "message": "關聯輪動 狀態更新為「作業中」：T-058 建立大盤一頁通 (/) 與精簡雙主頁側邊欄"
+    },
+    {
+      "time": "15:47",
+      "createdAt": "2026-11-29T15:47:37+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-059",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-059「升級「個股四關看盤台」(/ignition-desk)：補齊新聞、30日行事曆、近5日法人籌碼、支撐壓力表與基本面防雷」（指派：決策掃描，狀態：進行中）"
+    },
+    {
+      "time": "15:47",
+      "createdAt": "2026-11-29T15:47:36+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-058",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-058「建立 FinLab「大盤一頁通」(/) 與精簡雙主頁側邊欄（含證交所法人現貨／期貨／30日行事曆／支撐壓力）」（指派：關聯輪動，狀態：進行中）"
+    },
+    {
       "time": "15:27",
       "createdAt": "2026-11-29T15:27:38+08:00",
       "agentId": "finlab-decision-agent",
@@ -2878,66 +3025,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": "in_progress",
       "toStatus": "done",
       "message": "T-032「新增專業版對外個人作品集入口 (/portfolio/) 並連結至 Frank 主入口」：進行中 → 已完成（Commit 5ccca5d 已透過 ship.sh config 部署；Playwright 16/16 煙霧測試與正式站 /portfolio/ 全數通過 (0 errors, 0 404s)）"
-    },
-    {
-      "time": "08:23",
-      "createdAt": "2026-11-23T08:23:34+08:00",
-      "agentId": "share-agent",
-      "taskId": "T-033",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-033「在知識分享新增《用 Antigravity 製作晨興聖言》零基礎教學 (/share/morning-revival-guide/)」（指派：筆記助教，狀態：進行中）"
-    },
-    {
-      "time": "08:19",
-      "createdAt": "2026-11-23T08:19:39+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-032",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-032「新增專業版對外個人作品集入口 (/portfolio/) 並連結至 Frank 主入口」（指派：門面管家，狀態：進行中）"
-    },
-    {
-      "time": "00:02",
-      "createdAt": "2026-11-23T00:02:24+08:00",
-      "agentId": "share-agent",
-      "taskId": "T-031",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」：進行中 → 已完成（Commit 8a6cf99 已透過 ship.sh config 部署；Playwright L1~L12 全數通過 (0 errors, 0 404s)）"
-    },
-    {
-      "time": "22:59",
-      "createdAt": "2026-11-22T22:59:13+08:00",
-      "agentId": "share-agent",
-      "taskId": "T-031",
-      "action": "開工",
-      "fromStatus": "done",
-      "toStatus": "in_progress",
-      "message": "T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」：已完成 → 進行中（Frank 核准第 1 課，啟動第 2～12 課多 Agent 平行編寫與自我審查）"
-    },
-    {
-      "time": "22:38",
-      "createdAt": "2026-11-22T22:38:32+08:00",
-      "agentId": "share-agent",
-      "taskId": "T-031",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」：進行中 → 已完成（已部署至 https://43-133-44-216.sslip.io/telco-refactor/#L1）"
-    },
-    {
-      "time": "22:34",
-      "createdAt": "2026-11-22T22:34:22+08:00",
-      "agentId": "share-agent",
-      "taskId": "T-031",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」（指派：筆記助教，狀態：進行中）"
     }
   ]
 };
