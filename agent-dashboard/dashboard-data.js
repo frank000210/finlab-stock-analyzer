@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-29 17:25",
-    "revision": 271,
+    "updatedAt": "2026-11-29 22:30",
+    "revision": 280,
     "lastEvent": {
-      "kind": "sprint_synced",
-      "title": "🚀 同步雙週 Sprint S-2026W49-50",
-      "message": "6 項 PO 目標 ⇄ 6 項具體成果（S-2026W49-50）",
-      "at": "2026-11-29 17:25",
-      "revision": 271
+      "kind": "sprint_increment",
+      "title": "🏆 彙整成果：工作儀表板霧面軟陶人偶與暖米白雙主題上線",
+      "message": "以方案 C 混合雙軌完成 11 位成員（含小狗 TONG）霧面軟陶化，預設暖米白淺色並保留護眼深灰暖光切換。",
+      "at": "2026-11-29 22:30",
+      "revision": 280
     }
   },
   "sprint": {
@@ -71,6 +71,14 @@ window.AGENT_DASHBOARD_DATA = {
         "status": "achieved",
         "dateLabel": "11/27–11/28",
         "at": "2026-11-28 12:59"
+      },
+      {
+        "id": "G-07",
+        "title": "工作儀表板霧面軟陶人偶與暖米白雙主題升級",
+        "poRequest": "PO 確認方案 C 混合雙軌＋暖米白淺色預設，升級 /、/spline 與 /sprint 軟陶人偶與小狗 TONG",
+        "status": "achieved",
+        "dateLabel": "11/29",
+        "at": "2026-11-29 22:30"
       }
     ],
     "retro": {
@@ -107,6 +115,24 @@ window.AGENT_DASHBOARD_DATA = {
       ]
     },
     "increments": [
+      {
+        "id": "INC-07",
+        "goalId": "G-07",
+        "title": "工作儀表板霧面軟陶人偶與暖米白雙主題上線",
+        "summary": "以方案 C 混合雙軌完成 11 位成員（含小狗 TONG）霧面軟陶化，預設暖米白淺色並保留護眼深灰暖光切換。",
+        "deliverables": [
+          "11 位軟陶去背人偶與圓頭像上線",
+          "/ 新增預設「🏺 軟陶微縮棚」2.5D 舞台",
+          "/spline 3D 軟陶雕塑人偶與暖光棚升級",
+          "/sprint 任務卡補齊成員軟陶頭像"
+        ],
+        "links": [],
+        "taskIds": [
+          "T-062"
+        ],
+        "dateLabel": "11/29",
+        "at": "2026-11-29 22:30"
+      },
       {
         "id": "INC-01",
         "goalId": "G-01",
@@ -318,10 +344,10 @@ window.AGENT_DASHBOARD_DATA = {
         "at": "2026-11-28 12:59"
       }
     ],
-    "goalCount": 6,
-    "achievedGoalCount": 6,
-    "incrementCount": 6,
-    "updatedAt": "2026-11-28 12:59"
+    "goalCount": 7,
+    "achievedGoalCount": 7,
+    "incrementCount": 7,
+    "updatedAt": "2026-11-29 22:30"
   },
   "sprints": [
     {
@@ -636,6 +662,14 @@ window.AGENT_DASHBOARD_DATA = {
           "status": "achieved",
           "dateLabel": "11/27–11/28",
           "at": "2026-11-28 12:59"
+        },
+        {
+          "id": "G-07",
+          "title": "工作儀表板霧面軟陶人偶與暖米白雙主題升級",
+          "poRequest": "PO 確認方案 C 混合雙軌＋暖米白淺色預設，升級 /、/spline 與 /sprint 軟陶人偶與小狗 TONG",
+          "status": "achieved",
+          "dateLabel": "11/29",
+          "at": "2026-11-29 22:30"
         }
       ],
       "retro": {
@@ -672,6 +706,24 @@ window.AGENT_DASHBOARD_DATA = {
         ]
       },
       "increments": [
+        {
+          "id": "INC-07",
+          "goalId": "G-07",
+          "title": "工作儀表板霧面軟陶人偶與暖米白雙主題上線",
+          "summary": "以方案 C 混合雙軌完成 11 位成員（含小狗 TONG）霧面軟陶化，預設暖米白淺色並保留護眼深灰暖光切換。",
+          "deliverables": [
+            "11 位軟陶去背人偶與圓頭像上線",
+            "/ 新增預設「🏺 軟陶微縮棚」2.5D 舞台",
+            "/spline 3D 軟陶雕塑人偶與暖光棚升級",
+            "/sprint 任務卡補齊成員軟陶頭像"
+          ],
+          "links": [],
+          "taskIds": [
+            "T-062"
+          ],
+          "dateLabel": "11/29",
+          "at": "2026-11-29 22:30"
+        },
         {
           "id": "INC-01",
           "goalId": "G-01",
@@ -883,10 +935,10 @@ window.AGENT_DASHBOARD_DATA = {
           "at": "2026-11-28 12:59"
         }
       ],
-      "goalCount": 6,
-      "achievedGoalCount": 6,
-      "incrementCount": 6,
-      "updatedAt": "2026-11-28 12:59"
+      "goalCount": 7,
+      "achievedGoalCount": 7,
+      "incrementCount": 7,
+      "updatedAt": "2026-11-29 22:30"
     }
   ],
   "members": [
@@ -926,7 +978,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "總管・調度與驗收",
       "zone": "command",
       "status": "idle",
-      "statusText": "T-037 完成：獨立 /spline 3D Agent 實景工作室（含小狗 TONG 與 11 成員互動）已上線，待命中",
+      "statusText": "待命中",
       "siteLabel": "全局管理",
       "siteUrl": "https://43-133-44-216.sslip.io",
       "paths": "docs/交接-入口網站網頁開發.md, docs/agent-dashboard/",
@@ -934,7 +986,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": ".claude/worktrees/release-unified-e2e (feat/release-db-quota-risk)",
       "accentColor": "#E5A00D",
       "spriteKey": "foreman",
-      "updatedAt": "2026-11-28 22:06"
+      "updatedAt": "2026-11-29 22:30"
     },
     {
       "id": "portal-agent",
@@ -942,7 +994,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "入口頁 & 共用主題",
       "zone": "portal",
       "status": "idle",
-      "statusText": "完成 /portfolio/ 企業內訓方案與洽談表單漏斗上線（6a1419d / 7f94993）",
+      "statusText": "待命中",
       "siteLabel": "入口頁 / & /theme/",
       "siteUrl": "https://43-133-44-216.sslip.io/",
       "paths": "deploy/portal/index.html, deploy/portal/theme/",
@@ -950,7 +1002,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "feat-google-ai-pro",
       "accentColor": "#12706C",
       "spriteKey": "portal",
-      "updatedAt": "2026-11-28 06:34"
+      "updatedAt": "2026-11-29 22:30"
     },
     {
       "id": "share-agent",
@@ -1098,6 +1150,30 @@ window.AGENT_DASHBOARD_DATA = {
     }
   ],
   "tasks": [
+    {
+      "id": "T-062",
+      "title": "工作儀表板霧面軟陶人偶改版（方案 C 混合雙軌＋暖米白預設）",
+      "description": "",
+      "agentId": "portal-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P1",
+      "site": "Agent 儀表板",
+      "branch": "feat/dashboard-clay-figurines",
+      "tags": [
+        "dashboard",
+        "clay",
+        "3D",
+        "UI"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-29 21:56",
+      "updatedAt": "2026-11-29 22:30",
+      "sprintId": "S-2026W47-48",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
     {
       "id": "T-061",
       "title": "大盤支撐壓力 K 線化 ＋ 個股看盤台對齊大盤一頁通視覺升級",
@@ -2348,6 +2424,66 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "22:30",
+      "createdAt": "2026-11-29T22:30:03+08:00",
+      "agentId": "foreman",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "working",
+      "toStatus": "idle",
+      "message": "工頭 狀態更新為「待機」：待命中"
+    },
+    {
+      "time": "22:30",
+      "createdAt": "2026-11-29T22:30:02+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "working",
+      "toStatus": "idle",
+      "message": "門面管家 狀態更新為「待機」：待命中"
+    },
+    {
+      "time": "22:30",
+      "createdAt": "2026-11-29T22:30:01+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-062",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-062「工作儀表板霧面軟陶人偶改版（方案 C 混合雙軌＋暖米白預設）」：進行中 → 已完成（完成方案 C 霧面軟陶人偶改版：11 位去背 WebP 人偶與圓頭像、/ 新增預設軟陶微縮棚與暖米白淺色、/spline 3D 軟陶雕塑與 /sprint 頭像統一，已通過 Playwright 與線上驗收。）"
+    },
+    {
+      "time": "21:57",
+      "createdAt": "2026-11-29T21:57:26+08:00",
+      "agentId": "foreman",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "工頭 狀態更新為「作業中」：統籌工作儀表板軟陶人偶改版與 E2E 驗收"
+    },
+    {
+      "time": "21:57",
+      "createdAt": "2026-11-29T21:57:25+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "門面管家 狀態更新為「作業中」：產製 11 位軟陶人偶並升級 /、/spline、/sprint"
+    },
+    {
+      "time": "21:56",
+      "createdAt": "2026-11-29T21:56:55+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-062",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-062「工作儀表板霧面軟陶人偶改版（方案 C 混合雙軌＋暖米白預設）」（指派：門面管家，狀態：進行中）"
+    },
+    {
       "time": "17:25",
       "createdAt": "2026-11-29T17:25:24+08:00",
       "agentId": "finlab-decision-agent",
@@ -3086,66 +3222,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": null,
       "toStatus": "in_progress",
       "message": "新增工作 T-038「個股走勢急跌區間改為虛線框」（指派：個股分析，狀態：進行中）"
-    },
-    {
-      "time": "00:02",
-      "createdAt": "2026-11-26T00:02:56+08:00",
-      "agentId": "foreman",
-      "taskId": "T-037",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-037「升級獨立 /spline 儀表板為真 3D WebGL Agent 實景工作室」：進行中 → 已完成（17cbd8e 上線完成，18/18 Playwright + 實機 WebGL 5 組截圖驗收通過）"
-    },
-    {
-      "time": "00:02",
-      "createdAt": "2026-11-26T00:02:55+08:00",
-      "agentId": "foreman",
-      "taskId": "T-037",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-037「升級獨立 /spline 儀表板為真 3D WebGL Agent 實景工作室」（指派：工頭，狀態：進行中）"
-    },
-    {
-      "time": "23:12",
-      "createdAt": "2026-11-25T23:12:12+08:00",
-      "agentId": "foreman",
-      "taskId": "T-036",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-036「公開入口頁 /portfolio/ 與獨立 Spline 3D 工作儀表板 /spline 上線」：進行中 → 已完成（dbaafcf 上線完成，18/18 Playwright 通過 + 實機 WebGL 截圖驗收通過）"
-    },
-    {
-      "time": "23:12",
-      "createdAt": "2026-11-25T23:12:11+08:00",
-      "agentId": "foreman",
-      "taskId": "T-036",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-036「公開入口頁 /portfolio/ 與獨立 Spline 3D 工作儀表板 /spline 上線」（指派：工頭，狀態：進行中）"
-    },
-    {
-      "time": "23:22",
-      "createdAt": "2026-11-24T23:22:51+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-035",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-035「製作晨興聖言第六週《伯特利的夢》(2026-09-w06)」：進行中 → 已完成（commit 179f6dc 部署上線並通過靜態檢查、16/16 煙霧測試與正式站 39 處經文實測）"
-    },
-    {
-      "time": "08:04",
-      "createdAt": "2026-11-24T08:04:46+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-035",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-035「製作晨興聖言第六週《伯特利的夢》(2026-09-w06)」（指派：晨興書記，狀態：進行中）"
     }
   ]
 };
