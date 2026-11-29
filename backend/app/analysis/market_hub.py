@@ -28,6 +28,7 @@ from ..db.memcache import mem_get, mem_set
 logger = logging.getLogger(__name__)
 
 TWSE_FMTQIK_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK"
+TWSE_MI_5MINS_HIST_URL = "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST"
 TWSE_BFI82U_URL = "https://www.twse.com.tw/rwd/zh/fund/BFI82U"
 TWSE_TWT48U_URL = "https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL"
 TWSE_TWT49U_URL = "https://www.twse.com.tw/rwd/zh/exRight/TWT49U"
@@ -190,11 +191,107 @@ def parse_twse_exdiv(
     return out
 
 
-def compute_index_levels(bars: list[dict[str, Any]]) -> dict[str, Any]:
-    """依大盤日收盤序列算出均線與 20/60 日支撐壓力階梯。"""
+def parse_twse_mi_5mins_hist(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """證交所 `MI_5MINS_HIST` 回應轉標準化大盤日 OHLC（開／高／低／收）。"""
+    if not isinstance(payload, dict) or payload.get("stat") != "OK":
+        return []
+    out: list[dict[str, Any]] = []
+    for row in payload.get("data") or []:
+        if not isinstance(row, (list, tuple)) or len(row) < 5:
+            continue
+        iso = roc_to_iso(row[0])
+        o_v, h_v, l_v, c_v = to_num(row[1]), to_num(row[2]), to_num(row[3]), to_num(row[4])
+        if not iso or o_v is None or h_v is None or l_v is None or c_v is None:
+            continue
+        if o_v <= 0 or h_v <= 0 or l_v <= 0 or c_v <= 0:
+            continue
+        out.append({
+            "date": iso,
+            "open": round(float(o_v), 2),
+            "high": round(float(h_v), 2),
+            "low": round(float(l_v), 2),
+            "close": round(float(c_v), 2),
+        })
+    out.sort(key=lambda r: r["date"])
+    return out
+
+
+def build_index_kline(
+    bars: list[dict[str, Any]],
+    ohlc_map: Optional[dict[str, dict[str, Any]]] = None,
+    tail_days: int = 200,
+) -> dict[str, Any]:
+    """整合大盤日 K 線（開高低收＋成交金額）與 MA5／MA20／MA60／MA200 均線序列。"""
+    if not bars:
+        return {"candles": [], "ma5": [], "ma20": [], "ma60": [], "ma200": []}
+
+    s = pd.Series([float(b["close"]) for b in bars], dtype=float)
+    ma_series = {
+        "ma5": s.rolling(5, min_periods=5).mean(),
+        "ma20": s.rolling(20, min_periods=20).mean(),
+        "ma60": s.rolling(60, min_periods=60).mean(),
+        "ma200": s.rolling(200, min_periods=120).mean(),
+    }
+
+    start_idx = max(0, len(bars) - max(1, tail_days))
+    candles: list[dict[str, Any]] = []
+    ma5_pts: list[dict[str, Any]] = []
+    ma20_pts: list[dict[str, Any]] = []
+    ma60_pts: list[dict[str, Any]] = []
+    ma200_pts: list[dict[str, Any]] = []
+
+    for idx in range(start_idx, len(bars)):
+        b = bars[idx]
+        d = b["date"]
+        c_val = float(b["close"])
+        ov = (ohlc_map or {}).get(d)
+        if ov:
+            o_val = float(ov["open"])
+            h_val = max(float(ov["high"]), o_val, c_val)
+            l_val = min(float(ov["low"]), o_val, c_val)
+        else:
+            prev_c = float(bars[idx - 1]["close"]) if idx > 0 else c_val
+            o_val = prev_c
+            h_val = max(o_val, c_val)
+            l_val = min(o_val, c_val)
+        candles.append({
+            "time": d,
+            "open": round(o_val, 2),
+            "high": round(h_val, 2),
+            "low": round(l_val, 2),
+            "close": round(c_val, 2),
+            "amount_yi": b.get("amount_yi"),
+        })
+        for key_name, bucket in (("ma5", ma5_pts), ("ma20", ma20_pts), ("ma60", ma60_pts), ("ma200", ma200_pts)):
+            v = ma_series[key_name].iloc[idx]
+            if pd.notna(v):
+                bucket.append({"time": d, "value": round(float(v), 2)})
+
+    return {
+        "candles": candles,
+        "ma5": ma5_pts,
+        "ma20": ma20_pts,
+        "ma60": ma60_pts,
+        "ma200": ma200_pts,
+    }
+
+
+def compute_index_levels(
+    bars: list[dict[str, Any]],
+    ohlc_map: Optional[dict[str, dict[str, Any]]] = None,
+) -> dict[str, Any]:
+    """依大盤日行情算出均線與 20/60 日真實高低支撐壓力階梯。"""
     if not bars:
         return {"close": None, "levels": []}
     s = pd.Series([float(b["close"]) for b in bars], dtype=float)
+    highs = pd.Series(
+        [float((ohlc_map or {}).get(b["date"], {}).get("high") or b.get("high") or b["close"]) for b in bars],
+        dtype=float,
+    )
+    lows = pd.Series(
+        [float((ohlc_map or {}).get(b["date"], {}).get("low") or b.get("low") or b["close"]) for b in bars],
+        dtype=float,
+    )
     latest = bars[-1]
     close = float(latest["close"])
 
@@ -209,12 +306,14 @@ def compute_index_levels(bars: list[dict[str, Any]]) -> dict[str, Any]:
     ma60 = _ma(60)
     ma200 = float(round(s.rolling(window=min(200, len(s))).mean().iloc[-1], 2)) if len(s) >= 120 else None
 
-    w20 = s.tail(min(20, len(s)))
-    w60 = s.tail(min(60, len(s)))
-    sup_20 = round(float(w20.min()), 2)
-    res_20 = round(float(w20.max()), 2)
-    sup_60 = round(float(w60.min()), 2)
-    res_60 = round(float(w60.max()), 2)
+    w20_hi = highs.tail(min(20, len(highs)))
+    w20_lo = lows.tail(min(20, len(lows)))
+    w60_hi = highs.tail(min(60, len(highs)))
+    w60_lo = lows.tail(min(60, len(lows)))
+    sup_20 = round(float(w20_lo.min()), 2)
+    res_20 = round(float(w20_hi.max()), 2)
+    sup_60 = round(float(w60_lo.min()), 2)
+    res_60 = round(float(w60_hi.max()), 2)
 
     candidates = [
         ("60日區間壓力", res_60, "resistance"),
@@ -721,6 +820,46 @@ async def fetch_twse_index_history(months: int = 10) -> list[dict[str, Any]]:
     return bars
 
 
+async def fetch_twse_ohlc_history(months: int = 10) -> dict[str, dict[str, Any]]:
+    """從證交所 `MI_5MINS_HIST` 平行抓最近幾個月的加權指數開高低收（快取 30 分鐘）。"""
+    key = f"market_hub:mi5mins:{months}"
+    cached = mem_get(key)
+    if cached is not None:
+        return cached
+
+    today = date.today()
+    month_starts: list[str] = []
+    y, m = today.year, today.month
+    for _ in range(max(1, months)):
+        month_starts.append(f"{y:04d}{m:02d}01")
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+
+    by_date: dict[str, dict[str, Any]] = {}
+    try:
+        async with httpx.AsyncClient(timeout=12, verify=False, headers=_HEADERS) as client:
+            async def _one(ds: str):
+                try:
+                    resp = await client.get(TWSE_MI_5MINS_HIST_URL, params={"response": "json", "date": ds})
+                    if resp.status_code == 200:
+                        return parse_twse_mi_5mins_hist(resp.json())
+                except Exception as exc:
+                    logger.debug("TWSE MI_5MINS_HIST skip %s: %s", ds, exc)
+                return []
+
+            results = await asyncio.gather(*[_one(ds) for ds in month_starts])
+            for chunk in results:
+                for row in chunk:
+                    by_date[row["date"]] = row
+    except Exception as exc:
+        logger.warning("fetch_twse_ohlc_history failed: %s", exc)
+
+    if by_date:
+        mem_set(key, by_date, ttl_seconds=1800)
+    return by_date
+
+
 async def fetch_twse_spot_5d(trading_dates: list[str]) -> dict[str, Any]:
     """平行抓取近 5 個交易日 `BFI82U` 三大法人現貨買賣超（億）。"""
     key = f"market_hub:bfi82u:{','.join(trading_dates[-5:])}"
@@ -1176,7 +1315,7 @@ async def fetch_sector_top_bottom() -> dict[str, Any]:
 
 async def get_market_hub_overview(force: bool = False) -> dict[str, Any]:
     """大盤一頁通完整即時聚合資料。"""
-    cache_key = "market_hub:overview_v2"
+    cache_key = "market_hub:overview_v3"
     if not force:
         cached = mem_get(cache_key)
         if cached is not None:
@@ -1185,10 +1324,14 @@ async def get_market_hub_overview(force: bool = False) -> dict[str, Any]:
     from .ignition_desk import fetch_market_bar
     from .market_lights import build_market_lights
 
-    # 1. 先取得加權日線序列，取出最近 5 個交易日查 BFI82U
-    bars = await fetch_twse_index_history(months=10)
+    # 1. 先平行取得加權日收盤與日 OHLC 序列，取出最近 5 個交易日查 BFI82U
+    bars, ohlc_map = await asyncio.gather(
+        fetch_twse_index_history(months=10),
+        fetch_twse_ohlc_history(months=10),
+    )
     trading_dates = [b["date"] for b in bars[-5:]]
-    taiex_levels = compute_index_levels(bars)
+    taiex_levels = compute_index_levels(bars, ohlc_map)
+    kline = build_index_kline(bars, ohlc_map, tail_days=200)
 
     async def _safe_lights():
         try:
@@ -1240,6 +1383,7 @@ async def get_market_hub_overview(force: bool = False) -> dict[str, Any]:
         "market": {**market_bar, "taiex": taiex_quote},
         "lights": lights,
         "levels": taiex_levels,
+        "kline": kline,
         "spot_5d": spot_5d,
         "futures_5d": futures_5d,
         "margin_5d": margin_5d,

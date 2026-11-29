@@ -170,6 +170,32 @@ class TestMarketHubParsers(unittest.TestCase):
         self.assertEqual(codes["TWD"]["trend_label"], "亞幣貶值")
         self.assertEqual(codes["JPY"]["latest"], 159.5)
 
+    def test_parse_twse_mi_5mins_hist_and_kline(self):
+        payload = {
+            "stat": "OK",
+            "data": [
+                ["115/11/26", "38,435.99", "39,459.95", "38,435.99", "39,151.81"],
+                ["115/11/27", "39,168.57", "39,495.41", "38,890.53", "39,308.08"],
+            ],
+        }
+        ohlc = mh.parse_twse_mi_5mins_hist(payload)
+        self.assertEqual(len(ohlc), 2)
+        self.assertEqual(ohlc[-1]["open"], 39168.57)
+        self.assertEqual(ohlc[-1]["high"], 39495.41)
+
+        bars = [
+            {"date": (date(2026, 9, 1) + timedelta(days=i)).isoformat(), "close": 38000 + i * 20, "amount_yi": 5000}
+            for i in range(65)
+        ]
+        ohlc_map = {bars[-1]["date"]: {"open": 39168.57, "high": 39600.0, "low": 38800.0, "close": 39280.0}}
+        kline = mh.build_index_kline(bars, ohlc_map=ohlc_map, tail_days=60)
+        self.assertEqual(len(kline["candles"]), 60)
+        self.assertEqual(kline["candles"][-1]["high"], 39600.0)
+        self.assertTrue(len(kline["ma5"]) >= 50)
+        self.assertTrue(len(kline["ma20"]) >= 40)
+        lv = mh.compute_index_levels(bars, ohlc_map=ohlc_map)
+        self.assertEqual(lv["res_20"], 39600.0)
+
 
 class TestMarketHubAndExtrasApi(unittest.TestCase):
     def setUp(self):

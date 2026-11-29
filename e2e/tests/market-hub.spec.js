@@ -38,6 +38,23 @@ const FAKE_OVERVIEW = {
       { label: '季線 (MA60)', price: 38600, kind: 'ma', relation: 'below', gap_pts: -708, gap_pct: -1.8 },
     ],
   },
+  kline: (() => {
+    const candles = []
+    const ma5 = []
+    const ma20 = []
+    const ma60 = []
+    const ma200 = []
+    const start = new Date('2026-08-01T00:00:00Z')
+    for (let i = 0; i < 80; i++) {
+      const d = new Date(start.getTime() + i * 86400_000).toISOString().slice(0, 10)
+      const c = Number((38500 + Math.sin(i / 4) * 350 + i * 10).toFixed(2))
+      candles.push({ time: d, open: c - 40, high: c + 90, low: c - 80, close: c, amount_yi: 5800 })
+      if (i >= 4) ma5.push({ time: d, value: Number((c - 20).toFixed(2)) })
+      if (i >= 19) ma20.push({ time: d, value: Number((c + 120).toFixed(2)) })
+      if (i >= 59) ma60.push({ time: d, value: Number((c - 400).toFixed(2)) })
+    }
+    return { candles, ma5, ma20, ma60, ma200 }
+  })(),
   spot_5d: {
     days: [
       { date: '2026-11-26', foreign_yi: -82.4, trust_yi: 31.2, dealer_yi: -12.0, total_yi: -63.2 },
@@ -193,8 +210,14 @@ const FAKE_EXTRAS = {
   symbol: '5521',
   name: '工信',
   as_of: '2026-11-27',
+  close: 11.15,
+  nearest_resistance: { label: '年線 (EMA200)', price: 12.1, kind: 'ma', relation: 'above', gap_pct: 8.52 },
+  nearest_support: { label: '主力估計成本', price: 10.75, kind: 'chip', relation: 'below', gap_pct: -3.59 },
   inst_5d: {
-    days: [{ date: '2026-11-27', foreign_lots: 680, trust_lots: 0, dealer_lots: 45, total_lots: 725 }],
+    days: [
+      { date: '2026-11-26', foreign_lots: 570, trust_lots: 0, dealer_lots: 75, total_lots: 645 },
+      { date: '2026-11-27', foreign_lots: 680, trust_lots: 0, dealer_lots: 45, total_lots: 725 },
+    ],
     sum_5d: { foreign_lots: 1250, trust_lots: 0, dealer_lots: 120, total_lots: 1370 },
   },
   chip_deep: {
@@ -222,12 +245,26 @@ const FAKE_EXTRAS = {
     revenue_deadlines: [{ date: '2026-12-10', title: '11月合併營收公告截止日' }],
     events: [{ date: '2026-12-10', title: '工信 法說會', matched_stock: true }],
   },
+  calendar_months: {
+    months: [
+      { key: '2026-10', year: 2026, month: 10, tag: '上月' },
+      { key: '2026-11', year: 2026, month: 11, tag: '本月' },
+      { key: '2026-12', year: 2026, month: 12, tag: '次月' },
+    ],
+    current_month: '2026-11',
+    today: '2026-11-29',
+    events: [{ id: 'ev1', date: '2026-12-10', title: '11月合併營收公告截止日', category: 'revenue', importance: 3 }],
+    ex_dividends: [{ date: '2026-12-08', symbol: '5521', name: '工信', kind: '息', cash_dividend: 0.85, stock_dividend: 0, market: 'TWSE' }],
+  },
   news: {
     buzz_score: 68,
     buzz_level: '偏熱',
     sentiment_label: '偏多',
-    ptt_posts: [{ title: '[標的] 5521 工信 公共工程概念股', date: '11/27' }],
-    news_articles: [{ title: '工信在手訂單創高 Q4 入帳旺季', published: '2026-11-27', link: 'https://example.com/s1' }],
+    ptt_posts: [{ title: '[標的] 5521 工信 公共工程概念股大漲', date: '11/27', sentiment: 'bull', sentiment_label: '利多' }],
+    news_articles: [
+      { title: '工信在手訂單創高 Q4 入帳旺季大漲', published: '2026-11-27', link: 'https://example.com/s1', sentiment: 'bull', sentiment_label: '利多' },
+      { title: '工信法說會時程公布', published: '2026-11-26', link: 'https://example.com/s2', sentiment: 'neutral', sentiment_label: '持平' },
+    ],
     finance_articles: [],
   },
 }
@@ -266,6 +303,17 @@ test('大盤一頁通 v2：全部 8 項升級與個股看盤台聯動及手機�
 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
+
+  // 0. 大盤最近支撐與壓力 K 線圖 (#1 本輪)
+  await expect(page.getByTestId('market-kline-chart')).toBeVisible()
+  await expect.poll(async () => {
+    const box = await page.locator('[data-testid="mk-canvas-box"] canvas').first().boundingBox()
+    return Boolean(box && box.height >= 200)
+  }).toBeTruthy()
+  await page.getByTestId('mk-range-120').click()
+  await page.getByTestId('mk-toggle-table').click()
+  await expect(page.getByTestId('mk-levels-table')).toContainText('季線 (MA60)')
+  await page.getByTestId('mk-toggle-table').click()
 
   // 1. 融資折線 + 柱狀組合圖 (#1)
   await expect(page.getByTestId('margin-combo-chart').locator('polyline')).toHaveCount(1)
@@ -316,17 +364,40 @@ test('大盤一頁通 v2：全部 8 項升級與個股看盤台聯動及手機�
   await page.getByTestId('cal-day-2026-12-08').click()
   await expect(page.getByTestId('cal-selected-detail')).toContainText('5521')
 
-  // 點除權息代碼跳至個股看盤台並切 4 分頁
+  // 點除權息代碼跳至個股看盤台並驗證對齊大盤一頁通的全寬 4 分頁 (#2 本輪)
   await page.getByTestId('cal-selected-detail').locator('[data-testid="cal-stock-link"]', { hasText: '5521' }).click()
   await expect(page).toHaveURL(/\/ignition-desk\?symbol=5521/)
+  await expect(page.getByTestId('desk-to-market-hub')).toBeVisible()
   await expect(page.getByTestId('stock-extras-card')).toBeVisible()
 
-  // 手機視口 390x844 無水平溢位與 JS 錯誤
+  await expect(page.getByTestId('stock-inst-chart').locator('rect').first()).toBeVisible()
+  await page.getByTestId('extras-tab-levels').click()
+  await expect(page.getByTestId('stock-range-gauge')).toBeVisible()
+  await expect(page.getByTestId('extras-pane-levels')).toContainText('最近上方壓力')
+  await expect(page.getByTestId('extras-alert-link')).toBeVisible()
+
+  await page.getByTestId('extras-tab-cal').click()
+  const stockCal = page.getByTestId('extras-pane-cal')
+  await expect(stockCal.getByTestId('cal-month-table')).toBeVisible()
+  await stockCal.getByTestId('cal-next-month').click()
+  await expect(stockCal.getByTestId('cal-active-month')).toContainText('2026 年 12 月')
+
+  await page.getByTestId('extras-tab-news').click()
+  await expect(page.getByTestId('stock-news-sentiment').first()).toContainText('利多')
+  await page.getByTestId('stock-news-filter-neutral').click()
+  await expect(page.getByTestId('extras-pane-news')).toContainText('法說會時程公布')
+
+  // 手機視口 390x844 無水平溢位與 JS 錯誤（大盤＋個股看盤台雙驗）
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   await expect(page.getByTestId('fx-rates-card')).toBeVisible()
   const mhOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(mhOverflow).toBeLessThanOrEqual(2)
+
+  await page.goto('/ignition-desk?symbol=5521')
+  await expect(page.getByTestId('stock-extras-card')).toBeVisible()
+  const deskOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+  expect(deskOverflow).toBeLessThanOrEqual(2)
 
   expect(errors).toEqual([])
 })

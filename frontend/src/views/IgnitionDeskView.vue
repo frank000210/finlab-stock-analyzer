@@ -3,6 +3,7 @@
     <!-- 頂部大盤狀態與全域操作列 -->
     <header class="top-bar card">
       <div class="top-left">
+        <router-link to="/" class="hub-back-link" data-testid="desk-to-market-hub">🌐 大盤一頁通</router-link>
         <div class="idx-item" data-testid="idx-taiex">
           <span class="idx-lbl">加權</span>
           <strong class="idx-val">{{ fmtIdx(market?.taiex?.close) }}</strong>
@@ -270,14 +271,6 @@
           :safe-buy-cap="riskCalc.safeBuyCap"
           :target-price="riskCalc.targetPrice"
         />
-
-        <StockExtrasTabs
-          v-if="activeDetail"
-          :symbol="activeDetail.symbol"
-          :entry-price="Number(calcEntry) || 0"
-          :stop-price="Number(calcStop) || 0"
-          :safe-buy-cap="riskCalc.safeBuyCap"
-        />
       </section>
 
       <!-- 右欄：四關買進邏輯檢核 ＋ 部位風控計算機 -->
@@ -434,6 +427,17 @@
         </section>
       </aside>
     </div>
+
+    <!-- 全寬個股深度情資 4 分頁（視覺與大盤一頁通對齊） -->
+    <StockExtrasTabs
+      v-if="activeDetail"
+      :symbol="activeDetail.symbol"
+      :stock-name="activeDetail.name"
+      :close-price="activeDetail.close"
+      :entry-price="Number(calcEntry) || 0"
+      :stop-price="Number(calcStop) || 0"
+      :safe-buy-cap="riskCalc.safeBuyCap"
+    />
   </div>
 </template>
 
@@ -768,6 +772,23 @@ onMounted(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+}
+.hub-back-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-well);
+  color: var(--accent-blue);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hub-back-link:hover {
+  border-color: var(--accent-blue);
+  background: color-mix(in srgb, var(--accent-blue) 12%, var(--bg-well));
 }
 .idx-item {
   display: inline-flex;

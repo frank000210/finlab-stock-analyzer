@@ -109,7 +109,12 @@
             </div>
           </div>
 
-          <div v-if="overview.levels?.levels?.length" class="table-wrap">
+          <MarketKlineChart
+            v-if="overview.kline?.candles?.length"
+            :kline="overview.kline"
+            :levels="overview.levels"
+          />
+          <div v-else-if="overview.levels?.levels?.length" class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
@@ -479,6 +484,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { loadWatchlist, WATCHLIST_STORAGE_KEY } from '../lib/watchlist.js'
+import MarketKlineChart from '../components/MarketKlineChart.vue'
 import MarginComboChart from '../components/MarginComboChart.vue'
 import InstBarChart from '../components/InstBarChart.vue'
 import FxRatesChart from '../components/FxRatesChart.vue'

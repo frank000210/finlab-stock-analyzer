@@ -877,9 +877,9 @@ def _build_fundamental_flags(per: Optional[float], pbr: Optional[float], div_yie
 
 
 async def get_stock_extras(symbol: str, force: bool = False) -> dict[str, Any]:
-    """個股四關看盤台下方 4 分頁深度情資（法人5日、支撐防雷、30日行事曆、新聞輿情）。"""
+    """個股四關看盤台下方 4 分頁深度情資（法人5日、支撐防雷、三個月行事曆、多空新聞輿情）。"""
     sym = normalize_symbol(symbol)
-    cache_key = f"ignition:extras:{sym}"
+    cache_key = f"ignition:extras_v2:{sym}"
     if not force:
         cached = mem_get(cache_key)
         if cached is not None:
@@ -971,48 +971,80 @@ async def get_stock_extras(symbol: str, force: bool = False) -> dict[str, Any]:
 
     async def _exdiv_task():
         try:
-            from .market_hub import fetch_twse_exdiv_30d
-            all_ex = await fetch_twse_exdiv_30d(horizon_days=30)
+            from .market_hub import fetch_exdiv_three_months
+            all_ex = await fetch_exdiv_three_months(today)
             return [e for e in all_ex if e["symbol"] == sym]
         except Exception:
             return []
 
     async def _news_task():
         try:
+            from .market_hub import classify_news_sentiment
             from .social_buzz import analyze_social_buzz
             bz = await analyze_social_buzz(sym, stock_name)
+
+            def _tag_list(rows):
+                tagged = []
+                for item in rows or []:
+                    if not isinstance(item, dict):
+                        continue
+                    s_code, s_lbl = classify_news_sentiment(item.get("title", ""))
+                    tagged.append({**item, "sentiment": s_code, "sentiment_label": s_lbl})
+                return tagged
+
             return {
                 "buzz_score": bz.get("buzz_score"),
                 "buzz_level": bz.get("buzz_level"),
                 "sentiment_label": bz.get("sentiment_label"),
-                "ptt_posts": (bz.get("ptt") or {}).get("posts") or [],
-                "news_articles": (bz.get("news") or {}).get("articles") or [],
-                "finance_articles": (bz.get("finance_news") or {}).get("articles") or [],
+                "ptt_posts": _tag_list((bz.get("ptt") or {}).get("posts")),
+                "news_articles": _tag_list((bz.get("news") or {}).get("articles")),
+                "finance_articles": _tag_list((bz.get("finance_news") or {}).get("articles")),
             }
         except Exception as exc:
             logger.debug("extras news skip %s: %s", sym, exc)
             return {"buzz_score": None, "buzz_level": "—", "sentiment_label": "—", "ptt_posts": [], "news_articles": [], "finance_articles": []}
 
-    inst_5d, chip_deep, fundamentals, price_df, sym_exdiv, news = await asyncio.gather(
+    inst_5d, chip_deep, fundamentals, price_df, sym_ex3m, news = await asyncio.gather(
         _inst_task(), _chip_task(), _fund_task(), _price_task(), _exdiv_task(), _news_task()
     )
 
     mc = (chip_deep or {}).get("major_cost") or {}
     levels_table = build_stock_levels_table(price_df, major_cost_val=mc.get("cost"))
+    above_lv = [lv for lv in levels_table if lv.get("relation") == "above"]
+    below_lv = [lv for lv in levels_table if lv.get("relation") == "below"]
+    nearest_resistance = above_lv[-1] if above_lv else None
+    nearest_support = below_lv[0] if below_lv else None
+    latest_close = None
+    if price_df is not None and not price_df.empty:
+        latest_close = _clean_float(price_df.sort_values("date")["close"].iloc[-1], 2)
 
     from .event_desk import load_builtin_events, statutory_events
+    from .market_hub import build_three_month_calendar
+
+    calendar_months = build_three_month_calendar(today, sym_ex3m)
+    # 若為該個股專屬事件（名稱／代號命中）在 events 中加標記 matched_stock
+    tagged_events = []
+    for ev in calendar_months.get("events") or []:
+        txt = f"{ev.get('title', '')}"
+        tagged_events.append({
+            **ev,
+            "matched_stock": bool(sym in txt or (stock_name and stock_name in txt)),
+        })
+    calendar_months["events"] = tagged_events
+
     end_30 = today + timedelta(days=30)
+    sym_exdiv_30d = [e for e in sym_ex3m if end_iso <= str(e.get("date") or "") <= end_30.isoformat()]
     cal_events = []
     for ev in load_builtin_events():
         d = ev.get("date", "")
-        if today.isoformat() <= d <= end_30.isoformat():
+        if end_iso <= d <= end_30.isoformat():
             txt = f"{ev.get('title', '')} {ev.get('note', '')}"
             if sym in txt or (stock_name and stock_name in txt) or ev.get("importance", 1) >= 3:
                 cal_events.append({
                     "date": d,
                     "title": ev.get("title"),
                     "category": ev.get("category"),
-                    "matched_stock": (sym in txt or (stock_name and stock_name in txt)),
+                    "matched_stock": bool(sym in txt or (stock_name and stock_name in txt)),
                 })
     stat_rev = [ev for ev in statutory_events(today, end_30) if str(ev.get("id", "")).startswith("twrev-")]
 
@@ -1020,15 +1052,19 @@ async def get_stock_extras(symbol: str, force: bool = False) -> dict[str, Any]:
         "symbol": sym,
         "name": stock_name,
         "as_of": end_iso,
+        "close": latest_close,
+        "nearest_resistance": nearest_resistance,
+        "nearest_support": nearest_support,
         "inst_5d": inst_5d,
         "chip_deep": chip_deep,
         "levels_table": levels_table,
         "fundamentals": fundamentals,
         "calendar_30d": {
-            "ex_dividends": sym_exdiv,
+            "ex_dividends": sym_exdiv_30d,
             "revenue_deadlines": [{"date": e["date"], "title": e["title"]} for e in stat_rev],
             "events": sorted(cal_events, key=lambda x: (x["date"], not x["matched_stock"]))[:8],
         },
+        "calendar_months": calendar_months,
         "news": news,
     }
     mem_set(cache_key, res, ttl_seconds=900)
