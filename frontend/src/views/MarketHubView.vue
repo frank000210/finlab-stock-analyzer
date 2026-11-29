@@ -69,11 +69,11 @@
     <p v-if="errorMsg" class="err-banner" data-testid="mh-error">{{ errorMsg }}</p>
 
     <div v-if="loading && !overview" class="card loading-box">
-      載入大盤支撐壓力、三大法人現貨／期貨與 30 天行事曆中…
+      載入大盤支撐壓力、三大法人現貨／期貨、夜盤 ADR、亞幣匯率與三個月行事曆中…
     </div>
 
     <template v-if="overview">
-      <!-- 第一列：大盤最近支撐壓力點 + 融資/美股/強弱類股 -->
+      <!-- 第一列：大盤最近支撐壓力點 + 融資組合圖 / 美股夜盤ADR / 強弱類股 -->
       <section class="grid-two-wide">
         <article class="card panel-card" data-testid="mh-levels-card">
           <div class="panel-head">
@@ -142,9 +142,9 @@
           <p v-else class="empty-note">尚無大盤均線與波段區間資料。</p>
         </article>
 
-        <!-- 補充：融資餘額、前夜美股、強弱類股 -->
+        <!-- 右側欄：融資組合圖、前夜美股／夜盤／自選ADR、強弱類股 -->
         <aside class="side-stack" data-testid="mh-macro-card">
-          <article class="card panel-card">
+          <article class="card panel-card" data-testid="mh-margin-card">
             <div class="panel-head">
               <h2>💵 近 5 日融資餘額變化</h2>
               <span v-if="overview.margin_5d?.latest" class="panel-sub">
@@ -166,32 +166,94 @@
                 <span class="mk-lbl">近 5 日累計</span>
                 <strong class="mk-val" :class="chgClass(overview.margin_5d.latest.chg_5d_yi)">
                   {{ fmtSignedNum(overview.margin_5d.latest.chg_5d_yi, 1) }} 億
+                  <small v-if="overview.margin_5d.latest.chg_5d_pct != null">
+                    ({{ fmtSignedPct(overview.margin_5d.latest.chg_5d_pct) }})
+                  </small>
                 </strong>
               </div>
             </div>
-            <div v-if="overview.margin_5d?.days?.length" class="mini-days-row">
-              <div v-for="d in overview.margin_5d.days" :key="d.date" class="mini-day-chip">
-                <span>{{ shortDate(d.date) }}</span>
-                <strong :class="chgClass(d.chg_yi)">{{ fmtSignedNum(d.chg_yi, 1) }}億</strong>
-              </div>
-            </div>
+            <MarginComboChart v-if="overview.margin_5d?.days?.length" :days="overview.margin_5d.days" />
             <p v-else class="empty-note">目前無融資餘額資料（非交易日或外部配額受限）。</p>
           </article>
 
-          <article class="card panel-card">
+          <article class="card panel-card" data-testid="mh-us-card">
             <div class="panel-head">
-              <h2>🇺🇸 前夜美股與波動指標</h2>
+              <h2>🇺🇸 前夜美股、台指期夜盤與台股 ADR</h2>
+              <button
+                type="button"
+                class="mini-btn"
+                :class="{ active: adrEditOpen }"
+                data-testid="adr-custom-btn"
+                @click="adrEditOpen = !adrEditOpen"
+              >
+                ⚙ 自選 ADR
+              </button>
             </div>
+
             <div v-if="overview.us_pulse?.length" class="us-grid">
               <div v-for="u in overview.us_pulse" :key="u.symbol" class="us-tile">
                 <span class="us-lbl">{{ u.label }}</span>
-                <strong class="us-val">{{ fmtNum(u.close, 2) }}</strong>
+                <strong class="us-val">{{ u.close != null ? fmtIdx(u.close) : '—' }}</strong>
                 <span class="us-chg" :class="u.symbol === '^VIX' ? 'vix-txt' : chgClass(u.change_pct)">
                   {{ fmtSignedPct(u.change_pct) }}
                 </span>
               </div>
             </div>
-            <p v-else class="empty-note">前夜美股報價暫時無法取得。</p>
+
+            <!-- 可自選台股重要 ADR -->
+            <div class="adr-block">
+              <div class="adr-subhead">
+                <span>台股重要 ADR（可自選）</span>
+                <small v-if="adrLoading" class="muted">更新報價中…</small>
+              </div>
+
+              <div v-if="adrEditOpen" class="adr-picker" data-testid="adr-custom-panel">
+                <div class="adr-checks">
+                  <label v-for="p in adrPresetList" :key="p.symbol" class="adr-chk">
+                    <input
+                      type="checkbox"
+                      :checked="selectedAdrs.includes(p.symbol)"
+                      @change="toggleAdrSymbol(p.symbol)"
+                    />
+                    <span>{{ p.label }} ({{ p.symbol }})</span>
+                  </label>
+                </div>
+                <div class="adr-add-row">
+                  <input
+                    v-model="customAdrInput"
+                    type="text"
+                    class="adr-input"
+                    placeholder="自訂美股代號如 NVDA、AAPL"
+                    data-testid="adr-custom-input"
+                    @keyup.enter="addCustomAdr"
+                  />
+                  <button type="button" class="mini-btn" data-testid="adr-add-btn" @click="addCustomAdr">＋加入</button>
+                  <button type="button" class="mini-btn" @click="resetAdrs">重設預設</button>
+                </div>
+              </div>
+
+              <div v-if="displayedAdrs.length" class="us-grid adr-grid" data-testid="adr-quotes-grid">
+                <div v-for="a in displayedAdrs" :key="a.symbol" class="us-tile">
+                  <div class="adr-tile-top">
+                    <span class="us-lbl">{{ a.label }}</span>
+                    <button
+                      v-if="adrEditOpen"
+                      type="button"
+                      class="adr-rm-btn"
+                      :title="`移除 ${a.symbol}`"
+                      @click="removeAdrSymbol(a.symbol)"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <strong class="us-val">{{ a.close != null ? fmtNum(a.close, 2) : '—' }}</strong>
+                  <span class="us-chg" :class="chgClass(a.change_pct)">
+                    {{ fmtSignedPct(a.change_pct) }}
+                  </span>
+                </div>
+              </div>
+              <p v-else class="empty-note">尚未勾選 ADR，請點上方「⚙ 自選 ADR」。</p>
+            </div>
           </article>
 
           <article class="card panel-card">
@@ -224,7 +286,7 @@
         </aside>
       </section>
 
-      <!-- 第二列：已過一週三大法人現貨買賣超 ＋ 已過一週台指期多空變化 -->
+      <!-- 第二列：已過一週三大法人現貨分色柱狀圖 ＋ 已過一週台指期分色柱狀圖 -->
       <section class="grid-two-equal">
         <article class="card panel-card" data-testid="mh-spot-card">
           <div class="panel-head">
@@ -258,34 +320,41 @@
             </div>
           </div>
 
-          <div v-if="overview.spot_5d?.days?.length" class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>日期</th>
-                  <th class="num">外資</th>
-                  <th class="num">投信</th>
-                  <th class="num">自營商</th>
-                  <th class="num">三大合計</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="d in spotDaysDesc" :key="d.date">
-                  <td>{{ shortDate(d.date) }}</td>
-                  <td class="num" :class="chgClass(d.foreign_yi)">{{ fmtSignedNum(d.foreign_yi, 1) }}</td>
-                  <td class="num" :class="chgClass(d.trust_yi)">{{ fmtSignedNum(d.trust_yi, 1) }}</td>
-                  <td class="num" :class="chgClass(d.dealer_yi)">{{ fmtSignedNum(d.dealer_yi, 1) }}</td>
-                  <td class="num strong" :class="chgClass(d.total_yi)">{{ fmtSignedNum(d.total_yi, 1) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <InstBarChart
+            v-if="overview.spot_5d?.days?.length"
+            data-testid="mh-spot-chart"
+            :days="overview.spot_5d.days"
+            :series="spotSeries"
+            unit="億"
+            :decimals="1"
+            aria-label="近一週三大法人現貨買賣超柱狀圖"
+          />
           <p v-else class="empty-note">近 5 日三大法人買賣超資料暫時無法取得。</p>
         </article>
 
         <article class="card panel-card" data-testid="mh-futures-card">
           <div class="panel-head">
             <h2>📊 近一週外資與三大法人台指期多／空變化（口）</h2>
+            <div class="seg-btns">
+              <button
+                type="button"
+                class="mini-btn"
+                :class="{ active: futuresMode === 'net' }"
+                data-testid="fut-mode-net"
+                @click="futuresMode = 'net'"
+              >
+                法人淨口數
+              </button>
+              <button
+                type="button"
+                class="mini-btn"
+                :class="{ active: futuresMode === 'ls' }"
+                data-testid="fut-mode-ls"
+                @click="futuresMode = 'ls'"
+              >
+                外資多空對照
+              </button>
+            </div>
           </div>
 
           <div v-if="overview.futures_5d?.latest" class="sum-strip">
@@ -315,41 +384,24 @@
             </div>
           </div>
 
-          <div v-if="overview.futures_5d?.days?.length" class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>日期</th>
-                  <th class="num">外資多單</th>
-                  <th class="num">外資空單</th>
-                  <th class="num">外資淨口數</th>
-                  <th class="num">日變化</th>
-                  <th class="num">三大合計</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="d in futuresDaysDesc" :key="d.date">
-                  <td>{{ shortDate(d.date) }}</td>
-                  <td class="num">{{ d.has_contracts ? fmtInt(d.foreign_long) : '—' }}</td>
-                  <td class="num">{{ d.has_contracts ? fmtInt(d.foreign_short) : '—' }}</td>
-                  <td class="num strong" :class="chgClass(d.foreign_net)">
-                    {{ d.has_contracts ? fmtSignedInt(d.foreign_net) : '—' }}
-                  </td>
-                  <td class="num" :class="chgClass(d.foreign_chg_1d)">
-                    {{ fmtSignedInt(d.foreign_chg_1d) }}
-                  </td>
-                  <td class="num" :class="chgClass(d.total_net)">
-                    {{ fmtSignedInt(d.total_net) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <InstBarChart
+            v-if="overview.futures_5d?.days?.length"
+            data-testid="mh-futures-chart"
+            :days="overview.futures_5d.days"
+            :series="futuresMode === 'ls' ? futuresLsSeries : futuresNetSeries"
+            :signed-colors="futuresMode !== 'ls'"
+            unit="口"
+            :decimals="0"
+            aria-label="近一週台指期三大法人多空變化柱狀圖"
+          />
           <p v-else class="empty-note">近 5 日台指期法人未平倉明細暫時無法取得。</p>
         </article>
       </section>
 
-      <!-- 第三列：重大新聞與總經焦點 + 未來 30 天重大行事曆 -->
+      <!-- 第三列：台幣／韓幣／日幣／人民幣 對美元近一個月匯率變化折線圖 -->
+      <FxRatesChart v-if="overview.fx_30d" :fx="overview.fx_30d" />
+
+      <!-- 第四列：重大新聞與總經焦點（多空持平標註） + 上月/本月/次月行事曆表格 -->
       <section class="grid-news-cal">
         <article class="card panel-card" data-testid="mh-news-card">
           <div class="panel-head">
@@ -365,105 +417,60 @@
             </button>
           </div>
 
+          <div v-if="overview.news?.length" class="news-filter-bar">
+            <button
+              v-for="nf in newsFilters"
+              :key="nf.id"
+              type="button"
+              class="mini-btn"
+              :class="{ active: newsFilter === nf.id }"
+              :data-testid="`news-filter-${nf.id}`"
+              @click="newsFilter = nf.id"
+            >
+              {{ nf.label }} ({{ nf.count }})
+            </button>
+          </div>
+
           <div v-if="aiSummary" class="ai-box" data-testid="mh-news-ai-box">
             <div class="ai-box-title">AI 盤勢重點摘要（僅依下方標題整理）</div>
             <p class="ai-box-body">{{ aiSummary }}</p>
           </div>
           <p v-if="aiError" class="ai-err">{{ aiError }}</p>
 
-          <ul v-if="overview.news?.length" class="news-list">
-            <li v-for="(item, idx) in overview.news" :key="idx" class="news-row">
-              <a
-                v-if="item.link"
-                :href="item.link"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="news-link"
-              >
-                {{ item.title }}
-              </a>
-              <span v-else class="news-link">{{ item.title }}</span>
+          <ul v-if="filteredNews.length" class="news-list">
+            <li v-for="(item, idx) in filteredNews" :key="idx" class="news-row">
+              <div class="news-title-line">
+                <span
+                  class="sent-pill"
+                  :class="item.sentiment || 'neutral'"
+                  data-testid="news-sentiment-badge"
+                >
+                  {{ item.sentiment_label || '持平' }}
+                </span>
+                <a
+                  v-if="item.link"
+                  :href="item.link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="news-link"
+                >
+                  {{ item.title }}
+                </a>
+                <span v-else class="news-link">{{ item.title }}</span>
+              </div>
               <span class="news-meta">
                 {{ item.source || '焦點' }}
                 <template v-if="item.published"> · {{ item.published }}</template>
               </span>
             </li>
           </ul>
-          <p v-else class="empty-note">目前暫無大盤頭條新聞。</p>
+          <p v-else class="empty-note">目前無符合條件的大盤新聞標題。</p>
         </article>
 
-        <article class="card panel-card" data-testid="mh-calendar-card">
-          <div class="panel-head">
-            <h2>📅 未來 30 天重大行事曆（營收＋除權息）</h2>
-            <button
-              type="button"
-              class="filter-pill-btn"
-              :class="{ active: onlyWatchlist }"
-              data-testid="mh-cal-watch-filter"
-              @click="onlyWatchlist = !onlyWatchlist"
-            >
-              {{ onlyWatchlist ? `★ 只看自選 (${watchlistSet.size})` : '顯示全部' }}
-            </button>
-          </div>
-
-          <div v-if="overview.calendar_30d?.revenue_deadline" class="rev-banner">
-            <strong>📌 月營收公告截止：{{ overview.calendar_30d.revenue_deadline.date }}</strong>
-            <span>{{ overview.calendar_30d.revenue_deadline.title }}</span>
-          </div>
-
-          <div class="cal-section">
-            <h3 class="cal-subhead">重要事件／法規日期（未來 30 天）</h3>
-            <ul v-if="overview.calendar_30d?.events?.length" class="event-list">
-              <li v-for="ev in overview.calendar_30d.events" :key="ev.id || ev.title" class="event-row">
-                <span class="ev-date">{{ shortDate(ev.date) }}</span>
-                <span class="ev-cat">{{ categoryLabel(ev.category) }}</span>
-                <span class="ev-title">{{ ev.title }}</span>
-              </li>
-            </ul>
-            <p v-else class="empty-note">未來 30 天無內建重大總經事件。</p>
-          </div>
-
-          <div class="cal-section">
-            <h3 class="cal-subhead">
-              上市櫃除權息預告
-              <small v-if="filteredExDividends.length">（共 {{ filteredExDividends.length }} 筆，點個股直接看盤）</small>
-            </h3>
-            <div v-if="filteredExDividends.length" class="table-wrap cal-table-scroll">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>日期</th>
-                    <th>市場</th>
-                    <th>個股</th>
-                    <th class="num">現金股利</th>
-                    <th class="num">股票股利</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="ex in filteredExDividends.slice(0, 40)" :key="`${ex.date}-${ex.symbol}`">
-                    <td>{{ shortDate(ex.date) }}</td>
-                    <td><span class="mkt-badge">{{ ex.market || 'TWSE' }}</span></td>
-                    <td>
-                      <router-link
-                        :to="`/ignition-desk?symbol=${encodeURIComponent(ex.symbol)}`"
-                        class="sym-jump-link"
-                        data-testid="cal-stock-link"
-                      >
-                        <span v-if="watchlistSet.has(ex.symbol)" class="star-mark">★</span>
-                        <strong>{{ ex.symbol }}</strong> {{ ex.name }}
-                      </router-link>
-                    </td>
-                    <td class="num strong">{{ ex.cash_dividend > 0 ? `${fmtNum(ex.cash_dividend, 2)} 元` : '—' }}</td>
-                    <td class="num">{{ ex.stock_dividend > 0 ? `${fmtNum(ex.stock_dividend, 2)} 股` : '—' }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p v-else class="empty-note">
-              {{ onlyWatchlist ? '未來 30 天內自選股無除權息排程（點右上角切回「顯示全部」）。' : '未來 30 天暫無已公告之除權息資料。' }}
-            </p>
-          </div>
-        </article>
+        <MarketCalendarMonth
+          :calendar-months="calendarMonthsPayload"
+          :watchlist-set="watchlistSet"
+        />
       </section>
     </template>
   </div>
@@ -472,8 +479,33 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { loadWatchlist, WATCHLIST_STORAGE_KEY } from '../lib/watchlist.js'
+import MarginComboChart from '../components/MarginComboChart.vue'
+import InstBarChart from '../components/InstBarChart.vue'
+import FxRatesChart from '../components/FxRatesChart.vue'
+import MarketCalendarMonth from '../components/MarketCalendarMonth.vue'
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? ''
+const ADR_STORAGE_KEY = 'finlab_custom_adrs_v1'
+const DEFAULT_ADRS = ['TSM', 'UMC', 'ASX', 'CHT']
+
+const spotSeries = [
+  { key: 'foreign_yi', label: '外資', color: '#2563EB' },
+  { key: 'trust_yi', label: '投信', color: '#EA580C' },
+  { key: 'dealer_yi', label: '自營商', color: '#9333EA' },
+  { key: 'total_yi', label: '三大合計', color: '#0D9488' },
+]
+
+const futuresNetSeries = [
+  { key: 'foreign_net', label: '外資淨口數', color: '#2563EB' },
+  { key: 'trust_net', label: '投信淨口數', color: '#EA580C' },
+  { key: 'dealer_net', label: '自營淨口數', color: '#9333EA' },
+  { key: 'total_net', label: '三大合計', color: '#0D9488' },
+]
+
+const futuresLsSeries = [
+  { key: 'foreign_long', label: '外資多單', color: '#DC2626' },
+  { key: 'foreign_short', label: '外資空單', color: '#16A34A' },
+]
 
 const overview = ref(null)
 const loading = ref(false)
@@ -483,7 +515,92 @@ const aiLoading = ref(false)
 const aiSummary = ref('')
 const aiError = ref('')
 
-const onlyWatchlist = ref(false)
+const futuresMode = ref('net')
+const newsFilter = ref('all')
+
+function loadStoredAdrs() {
+  try {
+    const raw = localStorage.getItem(ADR_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length) {
+        return parsed.map(s => String(s).trim().toUpperCase()).filter(Boolean)
+      }
+    }
+  } catch { /* ignore */ }
+  return [...DEFAULT_ADRS]
+}
+
+const selectedAdrs = ref(loadStoredAdrs())
+const customAdrList = ref(null)
+const adrEditOpen = ref(false)
+const adrLoading = ref(false)
+const customAdrInput = ref('')
+
+const adrPresetList = computed(() => overview.value?.adr_presets || [
+  { symbol: 'TSM', label: '台積電 ADR' },
+  { symbol: 'UMC', label: '聯電 ADR' },
+  { symbol: 'ASX', label: '日月光 ADR' },
+  { symbol: 'CHT', label: '中華電 ADR' },
+  { symbol: 'IMOS', label: '南茂 ADR' },
+  { symbol: 'HIMX', label: '奇景光電 ADR' },
+])
+
+const displayedAdrs = computed(() => {
+  if (customAdrList.value) return customAdrList.value
+  return overview.value?.adr_quotes || []
+})
+
+async function refreshAdrQuotes(syms) {
+  const list = (syms || []).filter(Boolean)
+  try {
+    localStorage.setItem(ADR_STORAGE_KEY, JSON.stringify(list))
+  } catch { /* ignore */ }
+  if (!list.length) {
+    customAdrList.value = []
+    return
+  }
+  adrLoading.value = true
+  try {
+    const resp = await fetch(`${API_BASE}/api/v1/market-hub/adr-quotes?symbols=${encodeURIComponent(list.join(','))}`)
+    const payload = await resp.json()
+    if (resp.ok && payload?.success) {
+      customAdrList.value = payload.data?.items || []
+    }
+  } catch { /* keep existing */ } finally {
+    adrLoading.value = false
+  }
+}
+
+function toggleAdrSymbol(sym) {
+  const s = String(sym).toUpperCase()
+  const cur = new Set(selectedAdrs.value)
+  if (cur.has(s)) cur.delete(s)
+  else cur.add(s)
+  selectedAdrs.value = [...cur]
+  refreshAdrQuotes(selectedAdrs.value)
+}
+
+function addCustomAdr() {
+  const raw = customAdrInput.value.trim().toUpperCase()
+  if (!raw) return
+  if (!selectedAdrs.value.includes(raw)) {
+    selectedAdrs.value = [...selectedAdrs.value, raw]
+  }
+  customAdrInput.value = ''
+  refreshAdrQuotes(selectedAdrs.value)
+}
+
+function removeAdrSymbol(sym) {
+  selectedAdrs.value = selectedAdrs.value.filter(s => s !== sym)
+  refreshAdrQuotes(selectedAdrs.value)
+}
+
+function resetAdrs() {
+  selectedAdrs.value = [...DEFAULT_ADRS]
+  refreshAdrQuotes(selectedAdrs.value)
+}
+
 const watchlistList = ref(loadWatchlist())
 const watchlistSet = computed(() => new Set(watchlistList.value))
 
@@ -526,13 +643,41 @@ const lightItems = computed(() => {
     })
 })
 
-const spotDaysDesc = computed(() => [...(overview.value?.spot_5d?.days || [])].reverse())
-const futuresDaysDesc = computed(() => [...(overview.value?.futures_5d?.days || [])].reverse())
+const newsFilters = computed(() => {
+  const all = overview.value?.news || []
+  const bull = all.filter(n => n.sentiment === 'bull').length
+  const bear = all.filter(n => n.sentiment === 'bear').length
+  const neutral = all.filter(n => !n.sentiment || n.sentiment === 'neutral').length
+  return [
+    { id: 'all', label: '全部', count: all.length },
+    { id: 'bull', label: '利多', count: bull },
+    { id: 'bear', label: '利空', count: bear },
+    { id: 'neutral', label: '持平', count: neutral },
+  ]
+})
 
-const filteredExDividends = computed(() => {
-  const list = overview.value?.calendar_30d?.ex_dividends || []
-  if (!onlyWatchlist.value) return list
-  return list.filter(ex => watchlistSet.value.has(String(ex.symbol || '').toUpperCase()))
+const filteredNews = computed(() => {
+  const all = overview.value?.news || []
+  if (newsFilter.value === 'all') return all
+  return all.filter(n => (n.sentiment || 'neutral') === newsFilter.value)
+})
+
+const calendarMonthsPayload = computed(() => {
+  if (overview.value?.calendar_months?.months?.length) {
+    return overview.value.calendar_months
+  }
+  // 向下相容舊回應
+  const c30 = overview.value?.calendar_30d
+  if (!c30) return null
+  const today = new Date().toISOString().slice(0, 10)
+  const [y, m] = today.split('-').map(Number)
+  return {
+    months: [{ key: `${y}-${String(m).padStart(2, '0')}`, year: y, month: m, tag: '本月' }],
+    current_month: `${y}-${String(m).padStart(2, '0')}`,
+    today,
+    events: c30.events || [],
+    ex_dividends: c30.ex_dividends || [],
+  }
 })
 
 function onStorage(e) {
@@ -552,6 +697,12 @@ async function loadOverview(force = false) {
       throw new Error(payload?.detail || '載入大盤一頁通失敗')
     }
     overview.value = payload.data
+    const differsFromDefault = JSON.stringify(selectedAdrs.value) !== JSON.stringify(DEFAULT_ADRS)
+    if (differsFromDefault) {
+      await refreshAdrQuotes(selectedAdrs.value)
+    } else {
+      customAdrList.value = null
+    }
   } catch (err) {
     errorMsg.value = err?.message || '無法取得大盤總覽資料'
   } finally {
@@ -590,10 +741,6 @@ function fmtNum(n, digits = 2) {
   if (n == null || Number.isNaN(Number(n))) return '—'
   return Number(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 }
-function fmtInt(n) {
-  if (n == null || Number.isNaN(Number(n))) return '—'
-  return Math.round(Number(n)).toLocaleString('en-US')
-}
 function fmtSignedInt(n) {
   if (n == null || Number.isNaN(Number(n))) return '—'
   const v = Math.round(Number(n))
@@ -622,20 +769,6 @@ function chgPillClass(n) {
   if (n == null || Number.isNaN(Number(n)) || Number(n) === 0) return ''
   return Number(n) > 0 ? 'up-pill' : 'down-pill'
 }
-function shortDate(d) {
-  return String(d || '').slice(5) || '—'
-}
-function categoryLabel(cat) {
-  const map = {
-    macro: '總經',
-    settlement: '結算',
-    dividend: '除權息',
-    revenue: '營收',
-    earnings: '財報',
-    holiday: '休市',
-  }
-  return map[cat] || '事件'
-}
 
 onMounted(() => {
   window.addEventListener('storage', onStorage)
@@ -654,6 +787,8 @@ onUnmounted(() => {
   gap: 14px;
   font-size: 0.98rem;
   line-height: 1.55;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .mh-hero {
@@ -664,23 +799,9 @@ onUnmounted(() => {
   gap: 14px;
   padding: 14px 18px;
 }
-.hero-left {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.hero-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.hero-title-row h1 {
-  margin: 0;
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: var(--heading);
-}
+.hero-left { display: flex; flex-direction: column; gap: 10px; }
+.hero-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hero-title-row h1 { margin: 0; font-size: 1.45rem; font-weight: 800; color: var(--heading); }
 .asof-pill {
   padding: 3px 10px;
   border-radius: 999px;
@@ -700,17 +821,9 @@ onUnmounted(() => {
   font-weight: 700;
   cursor: pointer;
 }
-.refresh-btn:hover:not(:disabled) {
-  border-color: var(--accent-blue);
-  color: var(--accent-blue);
-}
+.refresh-btn:hover:not(:disabled) { border-color: var(--accent-blue); color: var(--accent-blue); }
 
-.hero-indices {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px;
-}
+.hero-indices { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .idx-box {
   display: inline-flex;
   flex-wrap: wrap;
@@ -721,12 +834,7 @@ onUnmounted(() => {
 }
 .idx-lbl { color: var(--text-secondary); font-weight: 700; font-size: 0.92rem; }
 .idx-val { font-size: 1.32rem; font-weight: 800; color: var(--heading); }
-.idx-chg {
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
+.idx-chg { padding: 2px 8px; border-radius: 6px; font-size: 0.88rem; font-weight: 700; }
 .idx-amt { color: var(--text-muted); font-size: 0.85rem; }
 
 .regime-chip {
@@ -742,12 +850,7 @@ onUnmounted(() => {
 .regime-badge { font-weight: 800; color: var(--heading); }
 .risk-hint { color: var(--text-secondary); }
 
-.hero-right {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
+.hero-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .lights-summary {
   display: flex;
   flex-direction: column;
@@ -797,7 +900,7 @@ onUnmounted(() => {
 
 .grid-two-wide {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.15fr);
   gap: 14px;
   align-items: start;
 }
@@ -809,12 +912,12 @@ onUnmounted(() => {
 }
 .grid-news-cal {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
   gap: 14px;
   align-items: start;
 }
 
-.side-stack { display: flex; flex-direction: column; gap: 14px; }
+.side-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .panel-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .panel-head {
   display: flex;
@@ -826,11 +929,7 @@ onUnmounted(() => {
 .panel-head h2 { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--heading); }
 .panel-sub { font-size: 0.88rem; color: var(--text-secondary); font-family: var(--font-mono); }
 
-.sr-highlights {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
+.sr-highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .sr-box {
   padding: 10px 14px;
   border-radius: 10px;
@@ -847,13 +946,7 @@ onUnmounted(() => {
 .sr-meta { font-size: 0.88rem; color: var(--text-secondary); font-family: var(--font-mono); }
 
 .table-wrap { width: 100%; overflow-x: auto; }
-.cal-table-scroll { max-height: 360px; overflow-y: auto; }
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-  font-variant-numeric: tabular-nums;
-}
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
 .data-table th {
   text-align: left;
   padding: 8px 8px;
@@ -872,13 +965,7 @@ onUnmounted(() => {
 .data-table th.num, .data-table td.num { text-align: right; font-family: var(--font-mono); }
 .data-table td.strong { font-weight: 800; }
 
-.pos-tag {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
+.pos-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: 700; }
 .pos-tag.above { background: rgba(220, 38, 38, 0.14); color: var(--chart-up); }
 .pos-tag.below { background: rgba(22, 163, 74, 0.14); color: var(--chart-down); }
 
@@ -897,22 +984,25 @@ onUnmounted(() => {
   gap: 2px;
 }
 .mk-lbl, .sum-cell span { font-size: 0.84rem; color: var(--text-secondary); }
-.mk-val, .sum-cell strong { font-size: 1.04rem; font-family: var(--font-mono); font-weight: 800; white-space: nowrap; }
+.mk-val, .sum-cell strong { font-size: 1.02rem; font-family: var(--font-mono); font-weight: 800; white-space: nowrap; }
+.mk-val small { font-size: 0.78rem; font-weight: 700; margin-left: 2px; }
 
-.mini-days-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.mini-day-chip {
-  padding: 4px 8px;
-  border-radius: 6px;
+.seg-btns, .news-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.mini-btn {
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
   background: var(--bg-well);
+  color: var(--text-primary);
   font-size: 0.84rem;
-  font-family: var(--font-mono);
-  display: inline-flex;
-  gap: 6px;
+  font-weight: 700;
+  cursor: pointer;
 }
+.mini-btn.active { background: #2563EB; border-color: #2563EB; color: #FFFFFF; }
 
 .us-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 8px;
 }
 .us-tile {
@@ -925,16 +1015,52 @@ onUnmounted(() => {
   gap: 2px;
   font-family: var(--font-mono);
 }
-.us-lbl { font-size: 0.84rem; color: var(--text-secondary); font-family: inherit; }
+.us-lbl { font-size: 0.83rem; color: var(--text-secondary); font-family: inherit; }
 .us-val { font-size: 1.02rem; font-weight: 800; color: var(--heading); }
 .us-chg { font-size: 0.88rem; font-weight: 700; }
 .vix-txt { color: #D97706; }
 
-.sectors-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+.adr-block {
+  border-top: 1px dashed var(--border-color);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
+.adr-subhead { display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 700; color: var(--heading); }
+.adr-picker {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.adr-checks { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.86rem; }
+.adr-chk { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.adr-add-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.adr-input {
+  flex: 1 1 160px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+.adr-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.adr-rm-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.82rem;
+  padding: 0 3px;
+}
+.adr-rm-btn:hover { color: var(--chart-up); }
+
+.sectors-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .sec-kicker { font-size: 0.88rem; font-weight: 800; margin-bottom: 6px; }
 .sec-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .sec-list li {
@@ -947,7 +1073,7 @@ onUnmounted(() => {
   background: var(--bg-well);
 }
 
-.ai-btn, .filter-pill-btn {
+.ai-btn {
   padding: 5px 12px;
   border-radius: 8px;
   border: 1px solid var(--accent-blue);
@@ -957,7 +1083,6 @@ onUnmounted(() => {
   font-weight: 700;
   cursor: pointer;
 }
-.filter-pill-btn.active { background: var(--accent-blue); color: var(--on-accent); }
 .ai-box {
   padding: 12px 14px;
   border-radius: 10px;
@@ -974,56 +1099,24 @@ onUnmounted(() => {
   border-bottom: 1px dashed var(--border-color);
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
-.news-link {
-  color: var(--text-primary);
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 0.98rem;
-  line-height: 1.45;
+.news-title-line { display: flex; align-items: baseline; gap: 8px; }
+.sent-pill {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 5px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
+.sent-pill.bull { background: rgba(220, 38, 38, 0.14); color: var(--chart-up); border: 1px solid rgba(220, 38, 38, 0.3); }
+.sent-pill.bear { background: rgba(22, 163, 74, 0.14); color: var(--chart-down); border: 1px solid rgba(22, 163, 74, 0.3); }
+.sent-pill.neutral { background: var(--bg-well); color: var(--text-secondary); border: 1px solid var(--border-color); }
+
+.news-link { color: var(--text-primary); text-decoration: none; font-weight: 700; font-size: 0.98rem; line-height: 1.45; }
 .news-link:hover { color: var(--accent-blue); text-decoration: underline; }
 .news-meta { font-size: 0.84rem; color: var(--text-muted); }
-
-.rev-banner {
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: color-mix(in srgb, #D97706 14%, var(--bg-well));
-  border: 1px solid color-mix(in srgb, #D97706 40%, transparent);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.92rem;
-}
-.cal-section { display: flex; flex-direction: column; gap: 8px; }
-.cal-subhead { margin: 0; font-size: 0.95rem; font-weight: 800; color: var(--heading); }
-.cal-subhead small { font-weight: 500; color: var(--text-secondary); }
-.event-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.event-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: var(--bg-well);
-  font-size: 0.92rem;
-}
-.ev-date { font-family: var(--font-mono); font-weight: 800; color: var(--heading); }
-.ev-cat, .mkt-badge {
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-}
-.sym-jump-link { color: var(--accent-blue); text-decoration: none; font-size: 0.94rem; }
-.sym-jump-link:hover { text-decoration: underline; }
-.star-mark { color: #D97706; margin-right: 4px; }
 
 .up-txt { color: var(--chart-up); }
 .down-txt { color: var(--chart-down); }
@@ -1035,7 +1128,7 @@ onUnmounted(() => {
   .grid-two-wide, .grid-two-equal, .grid-news-cal { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .sr-highlights, .us-grid, .sectors-split { grid-template-columns: 1fr; }
+  .sr-highlights, .sectors-split { grid-template-columns: 1fr; }
   .mh-hero { padding: 12px 14px; }
   .panel-card { padding: 14px; }
 }

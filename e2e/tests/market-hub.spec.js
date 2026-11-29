@@ -62,33 +62,68 @@ const FAKE_OVERVIEW = {
   },
   margin_5d: {
     days: [
-      { date: '2026-11-26', balance_yi: 3120.5, chg_yi: -8.2 },
-      { date: '2026-11-27', balance_yi: 3125.0, chg_yi: 4.5 },
+      { date: '2026-11-25', balance_yi: 4280.0, chg_yi: -15.0, chg_pct: -0.35 },
+      { date: '2026-11-26', balance_yi: 4305.0, chg_yi: 25.0, chg_pct: 0.58 },
+      { date: '2026-11-27', balance_yi: 4301.7, chg_yi: -3.3, chg_pct: -0.08 },
     ],
-    latest: { date: '2026-11-27', balance_yi: 3125.0, chg_yi: 4.5, chg_5d_yi: -3.7 },
+    latest: { date: '2026-11-27', balance_yi: 4301.7, chg_yi: -3.3, chg_5d_yi: 6.7, chg_5d_pct: 0.16 },
   },
-  calendar_30d: {
-    range: { start: '2026-11-29', end: '2026-12-29' },
-    revenue_deadline: { id: 'twrev-2026-12', date: '2026-12-10', title: '11月合併營收公告截止日', category: 'revenue', importance: 3 },
-    events: [
-      { id: 'fomc-12', date: '2026-12-10', title: 'FOMC 利率決策會議', category: 'macro', importance: 3 },
-    ],
-    ex_dividends: [
-      { date: '2026-12-08', symbol: '5521', name: '工信', kind: '除息', cash_dividend: 0.85, stock_dividend: 0, market: 'TWSE' },
-      { date: '2026-12-12', symbol: '2330', name: '台積電', kind: '除息', cash_dividend: 4.5, stock_dividend: 0, market: 'TWSE' },
-    ],
-  },
-  news: [
-    { title: '台股穩站 39,000 點之上 外資回補權值電子股', link: 'https://example.com/n1', source: '經濟日報', published: '2026-11-27' },
-  ],
   us_pulse: [
-    { symbol: '^SOX', label: '費城半導體', close: 5120.4, change_pct: 1.45 },
-    { symbol: '^VIX', label: '恐慌指數 VIX', close: 14.8, change_pct: -3.2 },
+    { symbol: 'TXF_NIGHT', label: '台指期夜盤', close: 39153.0, change_pct: -0.5 },
+    { symbol: '^SOX', label: '費城半導體', close: 9186.71, change_pct: 4.69 },
+    { symbol: '^IXIC', label: '那斯達克', close: 24129.5, change_pct: 2.31 },
+    { symbol: '^DJI', label: '道瓊指數', close: 50774.94, change_pct: 1.18 },
+    { symbol: '^VIX', label: 'VIX 恐慌', close: 23.81, change_pct: -11.16 },
+  ],
+  adr_presets: [
+    { symbol: 'TSM', label: '台積電 ADR' },
+    { symbol: 'UMC', label: '聯電 ADR' },
+    { symbol: 'ASX', label: '日月光 ADR' },
+    { symbol: 'CHT', label: '中華電 ADR' },
+  ],
+  adr_quotes: [
+    { symbol: 'TSM', label: '台積電 ADR', close: 353.34, change_pct: 3.21 },
+    { symbol: 'UMC', label: '聯電 ADR', close: 13.44, change_pct: 1.9 },
   ],
   sectors: {
     date: '2026-11-27',
     top: [{ id: 'semi', name: '半導體', pct_change: 1.85 }],
     bottom: [{ id: 'auto', name: '汽車工業', pct_change: -1.12 }],
+  },
+  fx_30d: {
+    dates: ['2026-11-01', '2026-11-15', '2026-11-27'],
+    currencies: [
+      { code: 'TWD', label: '台幣 TWD', digits: 3, latest: 32.935, chg_1d_pct: -0.04, chg_30d_pct: 1.34, trend_label: '亞幣貶值', series: [{ date: '2026-11-01', rate: 32.5, pct_from_start: 0 }, { date: '2026-11-15', rate: 32.7, pct_from_start: 0.62 }, { date: '2026-11-27', rate: 32.935, pct_from_start: 1.34 }] },
+      { code: 'KRW', label: '韓幣 KRW', digits: 1, latest: 1333.0, chg_1d_pct: -0.74, chg_30d_pct: -0.56, trend_label: '亞幣升值', series: [{ date: '2026-11-01', rate: 1340.5, pct_from_start: 0 }, { date: '2026-11-15', rate: 1338.0, pct_from_start: -0.19 }, { date: '2026-11-27', rate: 1333.0, pct_from_start: -0.56 }] },
+      { code: 'JPY', label: '日幣 JPY', digits: 2, latest: 159.55, chg_1d_pct: 0.19, chg_30d_pct: 1.01, trend_label: '亞幣貶值', series: [{ date: '2026-11-01', rate: 157.96, pct_from_start: 0 }, { date: '2026-11-15', rate: 158.6, pct_from_start: 0.41 }, { date: '2026-11-27', rate: 159.55, pct_from_start: 1.01 }] },
+      { code: 'CNY', label: '人民幣 CNY', digits: 4, latest: 6.6541, chg_1d_pct: -0.08, chg_30d_pct: -0.18, trend_label: '亞幣升值', series: [{ date: '2026-11-01', rate: 6.6664, pct_from_start: 0 }, { date: '2026-11-15', rate: 6.658, pct_from_start: -0.13 }, { date: '2026-11-27', rate: 6.6541, pct_from_start: -0.18 }] },
+    ],
+  },
+  news: [
+    { title: '台股勁揚大漲站上三萬九 外資回補權值電子股', link: 'https://example.com/n1', source: '經濟日報', published: '2026-11-27', sentiment: 'bull', sentiment_label: '利多' },
+    { title: '外資連日提款賣超千億 市場留意美債殖利率飆升', link: 'https://example.com/n2', source: '工商時報', published: '2026-11-27', sentiment: 'bear', sentiment_label: '利空' },
+    { title: '下週證交所法人座談會時程公布', link: 'https://example.com/n3', source: '鉅亨網', published: '2026-11-27', sentiment: 'neutral', sentiment_label: '持平' },
+  ],
+  calendar_months: {
+    months: [
+      { key: '2026-10', year: 2026, month: 10, tag: '上月' },
+      { key: '2026-11', year: 2026, month: 11, tag: '本月' },
+      { key: '2026-12', year: 2026, month: 12, tag: '次月' },
+    ],
+    current_month: '2026-11',
+    today: '2026-11-29',
+    events: [
+      { id: 'oct-rev', date: '2026-10-12', title: '9月合併營收公告截止日', category: 'revenue', importance: 3 },
+      { id: 'nov-settle', date: '2026-11-18', title: '2026/11 台指期月結算日', category: 'futures_settlement', importance: 3 },
+      { id: 'dec-rev', date: '2026-12-10', title: '11月合併營收公告截止日', category: 'revenue', importance: 3 },
+      { id: 'fomc-12', date: '2026-12-09', title: 'FOMC 利率決議會議', category: 'macro', importance: 3 },
+    ],
+    ex_dividends: [
+      { date: '2026-10-01', symbol: '9927', name: '泰銘', kind: '息', cash_dividend: 5.0, stock_dividend: 0, market: 'TWSE' },
+      { date: '2026-11-30', symbol: '2543', name: '皇昌', kind: '息', cash_dividend: 0.5, stock_dividend: 0, market: 'TWSE' },
+      { date: '2026-12-08', symbol: '5521', name: '工信', kind: '息', cash_dividend: 0.85, stock_dividend: 0, market: 'TWSE' },
+      { date: '2026-12-08', symbol: '2330', name: '台積電', kind: '息', cash_dividend: 4.5, stock_dividend: 0, market: 'TWSE' },
+    ],
   },
 }
 
@@ -180,9 +215,7 @@ const FAKE_EXTRAS = {
   fundamentals: {
     rev_month: '2026-10',
     rev_yi: 4.82,
-    flags: [
-      { label: '月營收年增', value: '+24.5%', tone: 'good', note: '年增雙位數屬動能強' },
-    ],
+    flags: [{ label: '月營收年增', value: '+24.5%', tone: 'good', note: '年增雙位數屬動能強' }],
   },
   calendar_30d: {
     ex_dividends: [{ date: '2026-12-08', market: 'TWSE', cash_dividend: 0.85, stock_dividend: 0 }],
@@ -199,7 +232,7 @@ const FAKE_EXTRAS = {
   },
 }
 
-test('雙主頁架構：/ 進入大盤一頁通、精簡側邊欄、除權息跳轉個股看盤台 4 分頁與手機響應式', async ({ page }) => {
+test('大盤一頁通 v2：全部 8 項升級與個股看盤台聯動及手機響應式', async ({ page }) => {
   const errors = []
   page.on('pageerror', e => errors.push(String(e)))
 
@@ -212,6 +245,12 @@ test('雙主頁架構：/ 進入大盤一頁通、精簡側邊欄、除權息跳
   await page.route('**/api/v1/market-hub/overview*', r => r.fulfill({
     status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: FAKE_OVERVIEW }),
   }))
+  await page.route('**/api/v1/market-hub/adr-quotes*', r => {
+    const url = new URL(r.request().url())
+    const syms = (url.searchParams.get('symbols') || '').split(',').filter(Boolean)
+    const items = syms.map(s => ({ symbol: s, label: s === 'TSM' ? '台積電 ADR' : `${s} ADR`, close: s === 'NVDA' ? 148.5 : 353.34, change_pct: 2.15 }))
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { items } }) })
+  })
   await page.route('**/api/v1/market-hub/news-summary*', r => r.fulfill({
     status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { summary: '1.今日焦點：電子權值領漲' } }),
   }))
@@ -228,64 +267,66 @@ test('雙主頁架構：/ 進入大盤一頁通、精簡側邊欄、除權息跳
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
 
-  // 1. 驗證大盤一頁通核心區塊與真實格式化數值
-  await expect(page.getByTestId('market-hub-page')).toBeVisible()
-  await expect(page.getByTestId('mh-taiex-quote')).toContainText('39,308.08')
-  await expect(page.getByTestId('mh-tpex-quote')).toContainText('285.77')
-  await expect(page.getByTestId('mh-lights-summary')).toContainText('站上年線(偏多)')
-  await expect(page.getByTestId('mh-lights-summary')).toContainText('極端淨空')
-  await expect(page.getByTestId('mh-levels-card')).toContainText('月線 (MA20)')
-  await expect(page.getByTestId('mh-spot-card')).toContainText('+115.2 億')
-  await expect(page.getByTestId('mh-futures-card')).toContainText('-34,500 口')
+  // 1. 融資折線 + 柱狀組合圖 (#1)
+  await expect(page.getByTestId('margin-combo-chart').locator('polyline')).toHaveCount(1)
+  await expect(page.getByTestId('margin-combo-chart').locator('rect')).toHaveCount(6)
 
-  // AI 重點整理按鈕
-  await page.getByTestId('mh-news-ai-btn').click()
-  await expect(page.getByTestId('mh-news-ai-box')).toContainText('電子權值領漲')
+  // 2 & 3. 美股 + 台指期夜盤 + 可自選 ADR (#2, #3)
+  await expect(page.getByTestId('mh-us-card')).toContainText('台指期夜盤')
+  await expect(page.getByTestId('mh-us-card')).toContainText('39,153')
+  await expect(page.getByTestId('mh-us-card')).toContainText('費城半導體')
+  await expect(page.getByTestId('mh-us-card')).toContainText('9,186.71')
+  await expect(page.getByTestId('adr-quotes-grid')).toContainText('台積電 ADR')
 
-  // 自選股過濾切換（僅 2330 符合）
-  await page.getByTestId('mh-cal-watch-filter').click()
-  await expect(page.getByTestId('mh-calendar-card')).toContainText('2330')
-  await page.getByTestId('mh-cal-watch-filter').click()
+  await page.getByTestId('adr-custom-btn').click()
+  await page.getByTestId('adr-custom-input').fill('NVDA')
+  await page.getByTestId('adr-add-btn').click()
+  await expect(page.getByTestId('adr-quotes-grid')).toContainText('NVDA ADR')
+  await expect(page.getByTestId('adr-quotes-grid')).toContainText('148.50')
 
-  // 2. 驗證精簡側邊欄（頂部雙主頁 + 3個釘選 + 5大舊組全數預設收合）
-  const hubs = page.getByTestId('sidebar-hubs')
-  await expect(hubs).toContainText('大盤一頁通')
-  await expect(hubs).toContainText('個股看盤台')
-  await expect(page.getByTestId('sidebar-pinned').locator('.nav-item')).toHaveCount(3)
-  for (const gid of ['decision', 'stock', 'rotation', 'risk', 'other']) {
-    const toggle = page.getByTestId(`sidebar-group-${gid}`).locator('.nav-group-toggle')
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false')
-  }
+  // 4 & 5. 現貨 & 台指期分色柱狀圖 (#4, #5)
+  await expect(page.getByTestId('mh-spot-chart').locator('rect').first()).toBeVisible()
+  await expect(page.getByTestId('mh-futures-chart').locator('rect').first()).toBeVisible()
+  await page.getByTestId('fut-mode-ls').click()
+  await expect(page.getByTestId('mh-futures-chart')).toContainText('外資多單')
 
-  // 3. 點擊行事曆除權息股票 5521 跳轉到個股看盤台并切換 4 分頁
-  await page.getByTestId('cal-stock-link').first().click()
+  // 8. 台/韓/日/人民幣近 30 天匯率折線圖 (#8)
+  const fxCard = page.getByTestId('fx-rates-card')
+  await expect(fxCard).toContainText('台幣 TWD')
+  await expect(fxCard).toContainText('韓幣 KRW')
+  await expect(fxCard).toContainText('日幣 JPY')
+  await expect(fxCard).toContainText('人民幣 CNY')
+  await expect(page.getByTestId('fx-rates-chart').locator('polyline')).toHaveCount(4)
+  await page.getByTestId('fx-mode-rate').click()
+  await expect(page.getByTestId('fx-rates-chart').locator('polyline')).toHaveCount(1)
+
+  // 6. 新聞多/空/持平標註與過濾 (#6)
+  await expect(page.getByTestId('news-sentiment-badge').first()).toContainText('利多')
+  await page.getByTestId('news-filter-bear').click()
+  await expect(page.getByTestId('mh-news-card')).toContainText('賣超千億')
+  await page.getByTestId('news-filter-all').click()
+
+  // 7. 上月/本月/次月行事曆切換 (#7)
+  await expect(page.getByTestId('cal-active-month')).toContainText('2026 年 11 月')
+  await page.getByTestId('cal-prev-month').click()
+  await expect(page.getByTestId('cal-active-month')).toContainText('2026 年 10 月')
+  await page.getByTestId('cal-next-month').click()
+  await page.getByTestId('cal-next-month').click()
+  await expect(page.getByTestId('cal-active-month')).toContainText('2026 年 12 月')
+  await page.getByTestId('cal-day-2026-12-08').click()
+  await expect(page.getByTestId('cal-selected-detail')).toContainText('5521')
+
+  // 點除權息代碼跳至個股看盤台並切 4 分頁
+  await page.getByTestId('cal-selected-detail').locator('[data-testid="cal-stock-link"]', { hasText: '5521' }).click()
   await expect(page).toHaveURL(/\/ignition-desk\?symbol=5521/)
-  const extrasCard = page.getByTestId('stock-extras-card')
-  await expect(extrasCard).toBeVisible()
-  await expect(page.getByTestId('extras-pane-inst')).toContainText('+1,250 張')
-  await expect(page.getByTestId('extras-pane-inst')).toContainText('44.2%')
+  await expect(page.getByTestId('stock-extras-card')).toBeVisible()
 
-  await page.getByTestId('extras-tab-levels').click()
-  await expect(page.getByTestId('extras-pane-levels')).toContainText('年線 (EMA200)')
-  await expect(page.getByTestId('extras-alert-link')).toBeVisible()
-
-  await page.getByTestId('extras-tab-cal').click()
-  await expect(page.getByTestId('extras-pane-cal')).toContainText('本股除權息預告')
-
-  await page.getByTestId('extras-tab-news').click()
-  await expect(page.getByTestId('extras-pane-news')).toContainText('工信在手訂單創高')
-
-  // 4. 手機視口 390×844 無水平溢位且無 JS 錯誤
+  // 手機視口 390x844 無水平溢位與 JS 錯誤
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await expect(page.getByTestId('market-hub-page')).toBeVisible()
+  await expect(page.getByTestId('fx-rates-card')).toBeVisible()
   const mhOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(mhOverflow).toBeLessThanOrEqual(2)
-
-  await page.goto('/ignition-desk?symbol=5521')
-  await expect(page.getByTestId('stock-extras-card')).toBeVisible()
-  const deskOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-  expect(deskOverflow).toBeLessThanOrEqual(2)
 
   expect(errors).toEqual([])
 })

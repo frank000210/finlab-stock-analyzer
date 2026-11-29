@@ -10,8 +10,10 @@
 from __future__ import annotations
 
 import asyncio
+import calendar
 import logging
 import math
+import re
 from datetime import date, datetime, timedelta
 from typing import Any, Optional
 from urllib.parse import quote
@@ -28,9 +30,37 @@ logger = logging.getLogger(__name__)
 TWSE_FMTQIK_URL = "https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK"
 TWSE_BFI82U_URL = "https://www.twse.com.tw/rwd/zh/fund/BFI82U"
 TWSE_TWT48U_URL = "https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL"
+TWSE_TWT49U_URL = "https://www.twse.com.tw/rwd/zh/exRight/TWT49U"
 TPEX_EXDIV_URL = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_exright_preannounce"
+CNYES_QUOTE_URL = "https://ws.api.cnyes.com/ws/api/v1/quote/quotes"
+CBOE_VIX_CSV_URL = "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+FRANKFURTER_URL = "https://api.frankfurter.dev/v1"
 
-_HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+DEFAULT_ADR_PRESETS: list[dict[str, str]] = [
+    {"symbol": "TSM", "label": "台積電 ADR"},
+    {"symbol": "UMC", "label": "聯電 ADR"},
+    {"symbol": "ASX", "label": "日月光 ADR"},
+    {"symbol": "CHT", "label": "中華電 ADR"},
+    {"symbol": "IMOS", "label": "南茂 ADR"},
+    {"symbol": "HIMX", "label": "奇景光電 ADR"},
+]
+DEFAULT_ADR_SYMBOLS = ["TSM", "UMC", "ASX", "CHT"]
+_ADR_NAME_MAP = {p["symbol"]: p["label"] for p in DEFAULT_ADR_PRESETS}
+
+_BULL_NEWS_CUES = (
+    "大漲", "漲停", "反彈", "站上", "創高", "新高", "創歷史", "回補", "買超",
+    "狂飆", "強漲", "走揚", "回溫", "升評", "調升", "利多", "翻紅", "吸金",
+    "領漲", "反攻", "紅盤", "看好", "湧入", "加碼", "降息", "大買", "收紅",
+    "強勢", "大漲點", "漲逾", "勁揚",
+)
+_BEAR_NEWS_CUES = (
+    "暴跌", "重挫", "崩盤", "大崩", "下殺", "跌停", "提款", "賣超", "失守",
+    "破底", "跳水", "空單攀", "空單破", "空單創", "淨空", "示警", "慘", "利空",
+    "重摔", "跌破", "危機", "關稅", "衰退", "升息", "黑天鵝", "大逃殺", "重跌",
+    "走跌", "翻黑", "急殺", "重挫", "砍倉", "斷頭",
+)
+
+_HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"}
 
 
 def _third_wednesday(y: int, m: int) -> date:
@@ -120,9 +150,12 @@ def parse_twse_exdiv(
     today: date,
     horizon_days: int = 30,
     market: str = "TWSE",
+    start_date: Optional[date] = None,
+    end_date: Optional[date] = None,
 ) -> list[dict[str, Any]]:
-    """證交所 `TWT48U_ALL` / 櫃買除權息預告 → 過濾未來 horizon_days 天。"""
-    end = today + timedelta(days=horizon_days)
+    """證交所 `TWT48U_ALL` / 櫃買除權息預告 → 依日期區間過濾。"""
+    s_bound = start_date or today
+    e_bound = end_date or (today + timedelta(days=horizon_days))
     out: list[dict[str, Any]] = []
     for r in rows or []:
         if not isinstance(r, dict):
@@ -135,7 +168,7 @@ def parse_twse_exdiv(
             d_obj = date.fromisoformat(iso)
         except ValueError:
             continue
-        if not (today <= d_obj <= end):
+        if not (s_bound <= d_obj <= e_bound):
             continue
         sym = str(r.get("Code") or r.get("SecuritiesCompanyCode") or "").strip().upper()
         name = str(r.get("Name") or r.get("CompanyName") or "").strip()
@@ -374,6 +407,277 @@ def build_upcoming_calendar(
     }
 
 
+def _shift_month(year: int, month: int, delta: int) -> tuple[int, int]:
+    total = year * 12 + (month - 1) + delta
+    return divmod(total, 12)[0], divmod(total, 12)[1] + 1
+
+
+def parse_twse_twt49u(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """解析證交所 `TWT49U` 歷史除權息結果表（含上月／本月已除權息個股）。"""
+    if not isinstance(payload, dict) or payload.get("stat") != "OK":
+        return []
+    out: list[dict[str, Any]] = []
+    for row in payload.get("data") or []:
+        if not isinstance(row, (list, tuple)) or len(row) < 7:
+            continue
+        m = re.match(r"(\d{2,3})年(\d{1,2})月(\d{1,2})日", str(row[0] or "").strip())
+        if not m:
+            continue
+        iso = f"{int(m.group(1)) + 1911:04d}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+        sym = str(row[1] or "").strip().upper()
+        name = str(row[2] or "").strip()
+        if not sym:
+            continue
+        val = to_num(row[5]) or 0.0
+        kind = str(row[6] or "除權息").strip() or "除權息"
+        cash_div = round(float(val), 2) if "息" in kind else 0.0
+        stock_div = round(float(val), 2) if ("權" in kind and "息" not in kind) else 0.0
+        out.append({
+            "date": iso,
+            "symbol": sym,
+            "name": name,
+            "kind": kind,
+            "cash_dividend": cash_div,
+            "stock_dividend": stock_div,
+            "market": "TWSE",
+        })
+    out.sort(key=lambda r: (r["date"], r["symbol"]))
+    return out
+
+
+def build_three_month_calendar(
+    today: date,
+    exdiv_items: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """建構「上月／本月／次月」三個月可切換月曆資料。"""
+    from .event_desk import holiday_events, load_builtin_events, statutory_events
+
+    prev_y, prev_m = _shift_month(today.year, today.month, -1)
+    next_y, next_m = _shift_month(today.year, today.month, 1)
+    months = [
+        {"key": f"{prev_y:04d}-{prev_m:02d}", "year": prev_y, "month": prev_m, "tag": "上月"},
+        {"key": f"{today.year:04d}-{today.month:02d}", "year": today.year, "month": today.month, "tag": "本月"},
+        {"key": f"{next_y:04d}-{next_m:02d}", "year": next_y, "month": next_m, "tag": "次月"},
+    ]
+    start_bound = date(prev_y, prev_m, 1)
+    end_bound = date(next_y, next_m, calendar.monthrange(next_y, next_m)[1])
+    start_iso = start_bound.isoformat()
+    end_iso = end_bound.isoformat()
+
+    events: list[dict[str, Any]] = []
+    seen_ev: set[tuple[str, str]] = set()
+
+    def _add_ev(ev: dict[str, Any]):
+        d = str(ev.get("date") or "")
+        t = str(ev.get("title") or "")
+        if not d or not t or not (start_iso <= d <= end_iso):
+            return
+        k = (d, t)
+        if k in seen_ev:
+            return
+        seen_ev.add(k)
+        events.append({
+            "id": ev.get("id") or f"{d}-{len(events)}",
+            "date": d,
+            "title": t,
+            "category": ev.get("category") or "event",
+            "importance": ev.get("importance", 2),
+            "time_note": ev.get("time_note") or "",
+            "source_url": ev.get("source_url") or "",
+        })
+
+    for ev in load_builtin_events():
+        _add_ev(ev)
+    for ev in statutory_events(start_bound, end_bound) + holiday_events(start_bound, end_bound):
+        _add_ev(ev)
+    for m_info in months:
+        settle = _third_wednesday(m_info["year"], m_info["month"])
+        _add_ev({
+            "id": f"tx-settle-{settle.isoformat()}",
+            "date": settle.isoformat(),
+            "title": f"{m_info['year']}/{m_info['month']:02d} 台指期貨／選擇權月結算日",
+            "category": "futures_settlement",
+            "importance": 3,
+            "time_note": "13:30 收盤結算，前兩日留意正逆價差與轉倉量",
+            "source_url": "https://www.taifex.com.tw/",
+        })
+
+    events.sort(key=lambda e: (e["date"], -int(e.get("importance") or 1)))
+    filtered_ex = [
+        ex for ex in (exdiv_items or [])
+        if start_iso <= str(ex.get("date") or "") <= end_iso
+    ]
+    filtered_ex.sort(key=lambda r: (r["date"], r["symbol"]))
+    return {
+        "months": months,
+        "current_month": f"{today.year:04d}-{today.month:02d}",
+        "today": today.isoformat(),
+        "events": events,
+        "ex_dividends": filtered_ex,
+    }
+
+
+def classify_news_sentiment(title: str) -> tuple[str, str]:
+    """依標題關鍵字判定（bull/利多、bear/利空、neutral/持平）。"""
+    txt = str(title or "").strip()
+    if not txt:
+        return "neutral", "持平"
+    bull_hits = sum(1 for kw in _BULL_NEWS_CUES if kw in txt)
+    bear_hits = sum(1 for kw in _BEAR_NEWS_CUES if kw in txt)
+    if bull_hits > bear_hits:
+        return "bull", "利多"
+    if bear_hits > bull_hits:
+        return "bear", "利空"
+    return "neutral", "持平"
+
+
+def parse_cnyes_quotes(payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """解析鉅亨網報價 API（`ws.api.cnyes.com/ws/api/v1/quote/quotes`）。"""
+    out: dict[str, dict[str, Any]] = {}
+    if not isinstance(payload, dict) or payload.get("statusCode") != 200:
+        return out
+    for item in payload.get("data") or []:
+        if not isinstance(item, dict):
+            continue
+        sym_key = str(item.get("0") or "").strip()
+        if not sym_key:
+            continue
+        close_v = to_num(item.get("6"))
+        prev_v = to_num(item.get("21"))
+        pct_v = to_num(item.get("56"))
+        if pct_v is None and close_v is not None and prev_v and float(prev_v) > 0:
+            pct_v = ((float(close_v) - float(prev_v)) / float(prev_v)) * 100.0
+        out[sym_key] = {
+            "code": sym_key,
+            "name": str(item.get("200009") or "").strip(),
+            "close": round(float(close_v), 4) if close_v is not None else None,
+            "prev_close": round(float(prev_v), 4) if prev_v is not None else None,
+            "change_pct": round(float(pct_v), 2) if pct_v is not None else None,
+            "ts": item.get("200007"),
+        }
+    return out
+
+
+def parse_cboe_vix_csv(csv_text: str) -> Optional[dict[str, Any]]:
+    """解析 CBOE 官方 `VIX_History.csv` 最後兩個交易日收盤點數。"""
+    closes: list[float] = []
+    for line in (csv_text or "").splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) < 5 or parts[0].upper() == "DATE":
+            continue
+        c = to_num(parts[4])
+        if c is not None and float(c) > 0:
+            closes.append(float(c))
+    if not closes:
+        return None
+    c_now = closes[-1]
+    c_prev = closes[-2] if len(closes) >= 2 else None
+    pct = round(((c_now - c_prev) / c_prev) * 100.0, 2) if c_prev and c_prev > 0 else None
+    return {"symbol": "^VIX", "label": "VIX 恐慌", "close": round(c_now, 2), "change_pct": pct}
+
+
+def build_fx_series(
+    twd_rows: list[dict[str, Any]],
+    frankfurter_payload: Optional[dict[str, Any]],
+    live_quotes: Optional[dict[str, dict[str, Any]]] = None,
+) -> dict[str, Any]:
+    """整合近 30 天 台幣/韓幣/日幣/人民幣 對美元走勢（含原值與起始日累計變動%）。"""
+    meta = [
+        ("TWD", "台幣 TWD", "FX:USDTWD:FOREX", 3),
+        ("KRW", "韓幣 KRW", "FX:USDKRW:FOREX", 1),
+        ("JPY", "日幣 JPY", "FX:USDJPY:FOREX", 2),
+        ("CNY", "人民幣 CNY", "FX:USDCNY:FOREX", 4),
+    ]
+    by_code: dict[str, dict[str, float]] = {c: {} for c, _, _, _ in meta}
+
+    for row in twd_rows or []:
+        d = str(row.get("date") or "")[:10]
+        sb, ss = to_num(row.get("spot_buy")), to_num(row.get("spot_sell"))
+        cb, cs = to_num(row.get("cash_buy")), to_num(row.get("cash_sell"))
+        rate = None
+        if sb and ss and sb > 0 and ss > 0:
+            rate = (sb + ss) / 2.0
+        elif cb and cs and cb > 0 and cs > 0:
+            rate = (cb + cs) / 2.0
+        if d and rate:
+            by_code["TWD"][d] = float(rate)
+
+    rates_map = (frankfurter_payload or {}).get("rates") or {}
+    for d, obj in rates_map.items():
+        if not isinstance(obj, dict):
+            continue
+        iso = str(d)[:10]
+        for code in ("KRW", "JPY", "CNY"):
+            v = to_num(obj.get(code))
+            if iso and v and v > 0:
+                by_code[code][iso] = float(v)
+
+    # 若 CNYES 即時匯率存在，補入/更新最新交易日
+    all_hist_dates = sorted({d for m in by_code.values() for d in m})
+    latest_date = all_hist_dates[-1] if all_hist_dates else date.today().isoformat()
+    if live_quotes:
+        for code, _, cnyes_k, _ in meta:
+            q = live_quotes.get(cnyes_k) or {}
+            if q.get("close") and float(q["close"]) > 0:
+                ts = q.get("ts")
+                q_date = latest_date
+                if isinstance(ts, (int, float)) and ts > 1e8:
+                    try:
+                        q_date = datetime.fromtimestamp(float(ts)).date().isoformat()
+                    except Exception:
+                        pass
+                if not by_code[code] or q_date >= max(by_code[code]):
+                    by_code[code][q_date] = float(q["close"])
+
+    union_dates = sorted({d for m in by_code.values() for d in m})[-30:]
+    currencies: list[dict[str, Any]] = []
+    for code, label, _, digits in meta:
+        pts_map = by_code[code]
+        ordered_dates = [d for d in union_dates if d in pts_map]
+        if not ordered_dates:
+            currencies.append({
+                "code": code,
+                "label": label,
+                "digits": digits,
+                "latest": None,
+                "chg_1d_pct": None,
+                "chg_30d_pct": None,
+                "trend_label": "無資料",
+                "series": [],
+            })
+            continue
+        base_rate = pts_map[ordered_dates[0]]
+        series = []
+        for d in ordered_dates:
+            r_val = pts_map[d]
+            pct0 = round(((r_val - base_rate) / base_rate) * 100.0, 2) if base_rate > 0 else 0.0
+            series.append({"date": d, "rate": round(r_val, digits), "pct_from_start": pct0})
+        latest_r = series[-1]["rate"]
+        chg_1d = round(((pts_map[ordered_dates[-1]] - pts_map[ordered_dates[-2]]) / pts_map[ordered_dates[-2]]) * 100.0, 2) if len(ordered_dates) >= 2 else 0.0
+        chg_30 = series[-1]["pct_from_start"]
+        if chg_30 >= 0.1:
+            t_lbl = "亞幣貶值"
+        elif chg_30 <= -0.1:
+            t_lbl = "亞幣升值"
+        else:
+            t_lbl = "區間盤整"
+        currencies.append({
+            "code": code,
+            "label": label,
+            "digits": digits,
+            "latest": latest_r,
+            "chg_1d_pct": chg_1d,
+            "chg_30d_pct": chg_30,
+            "trend_label": t_lbl,
+            "series": series,
+        })
+
+    return {
+        "dates": union_dates,
+        "currencies": currencies,
+    }
+
+
 # ─────────────────────────── 非同步抓取與聚合 ───────────────────────────
 
 async def fetch_twse_index_history(months: int = 10) -> list[dict[str, Any]]:
@@ -459,27 +763,71 @@ async def fetch_twse_spot_5d(trading_dates: list[str]) -> dict[str, Any]:
     return {"days": days, "sum_5d": sum_5d}
 
 
-async def fetch_twse_exdiv_30d(horizon_days: int = 30) -> list[dict[str, Any]]:
-    """抓取未來 30 天上市／上櫃除權息預告表（快取 30 分鐘）。"""
-    key = f"market_hub:exdiv:{horizon_days}"
+async def fetch_exdiv_three_months(today: Optional[date] = None) -> list[dict[str, Any]]:
+    """抓取「上月／本月／次月」三個月上市櫃除權息紀錄與預告（快取 30 分鐘）。"""
+    ref_day = today or date.today()
+    key = f"market_hub:exdiv3m:{ref_day.year:04d}-{ref_day.month:02d}"
     cached = mem_get(key)
     if cached is not None:
         return cached
 
-    today = date.today()
-    items: list[dict[str, Any]] = []
+    prev_y, prev_m = _shift_month(ref_day.year, ref_day.month, -1)
+    next_y, next_m = _shift_month(ref_day.year, ref_day.month, 1)
+    prev_start = date(prev_y, prev_m, 1)
+    next_end = date(next_y, next_m, calendar.monthrange(next_y, next_m)[1])
+
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
+
+    def _put(rows: list[dict[str, Any]]):
+        for r in rows or []:
+            k = (str(r.get("date") or ""), str(r.get("symbol") or ""))
+            if k[0] and k[1] and k not in merged:
+                merged[k] = r
+
     async with httpx.AsyncClient(timeout=12, verify=False, headers=_HEADERS) as client:
-        for market, url in (("TWSE", TWSE_TWT48U_URL), ("TPEx", TPEX_EXDIV_URL)):
+        async def _twt49u():
+            try:
+                resp = await client.get(
+                    TWSE_TWT49U_URL,
+                    params={
+                        "startDate": prev_start.strftime("%Y%m%d"),
+                        "endDate": ref_day.strftime("%Y%m%d"),
+                        "response": "json",
+                    },
+                )
+                if resp.status_code == 200:
+                    return parse_twse_twt49u(resp.json())
+            except Exception as exc:
+                logger.debug("TWSE TWT49U skip: %s", exc)
+            return []
+
+        async def _pre(url: str, market: str):
             try:
                 resp = await client.get(url)
                 if resp.status_code == 200:
                     data = resp.json()
                     if isinstance(data, list):
-                        items.extend(parse_twse_exdiv(data, today, horizon_days=horizon_days, market=market))
+                        return parse_twse_exdiv(
+                            data,
+                            ref_day,
+                            market=market,
+                            start_date=prev_start,
+                            end_date=next_end,
+                        )
             except Exception as exc:
-                logger.debug("%s exdiv skip: %s", market, exc)
+                logger.debug("%s exdiv 3m skip: %s", market, exc)
+            return []
 
-    items.sort(key=lambda r: (r["date"], r["symbol"]))
+        hist_rows, twse_pre, tpex_pre = await asyncio.gather(
+            _twt49u(),
+            _pre(TWSE_TWT48U_URL, "TWSE"),
+            _pre(TPEX_EXDIV_URL, "TPEx"),
+        )
+        _put(hist_rows)
+        _put(twse_pre)
+        _put(tpex_pre)
+
+    items = sorted(merged.values(), key=lambda r: (r["date"], r["symbol"]))
     mem_set(key, items, ttl_seconds=1800)
     return items
 
@@ -521,11 +869,21 @@ async def fetch_margin_5d() -> dict[str, Any]:
             val = float(r.get("TodayBalance", 0)) / 1e8
             rows.append({"date": str(r["date"])[:10], "balance_yi": round(val, 1)})
         for i in range(len(rows)):
-            rows[i]["chg_yi"] = round(rows[i]["balance_yi"] - rows[i - 1]["balance_yi"], 2) if i > 0 else None
+            if i > 0:
+                chg_yi = round(rows[i]["balance_yi"] - rows[i - 1]["balance_yi"], 2)
+                prev_bal = rows[i - 1]["balance_yi"]
+                chg_pct = round((chg_yi / prev_bal) * 100.0, 2) if prev_bal > 0 else None
+            else:
+                chg_yi = None
+                chg_pct = None
+            rows[i]["chg_yi"] = chg_yi
+            rows[i]["chg_pct"] = chg_pct
         last5 = rows[-5:]
         latest = dict(last5[-1]) if last5 else None
         if latest and len(rows) >= 2:
-            latest["chg_5d_yi"] = round(last5[-1]["balance_yi"] - rows[0]["balance_yi"], 2)
+            base_bal = rows[0]["balance_yi"]
+            latest["chg_5d_yi"] = round(last5[-1]["balance_yi"] - base_bal, 2)
+            latest["chg_5d_pct"] = round(((last5[-1]["balance_yi"] - base_bal) / base_bal) * 100.0, 2) if base_bal > 0 else None
         res = {"days": last5, "latest": latest}
         mem_set(key, res, ttl_seconds=1800)
         return res
@@ -535,13 +893,17 @@ async def fetch_margin_5d() -> dict[str, Any]:
 
 
 async def fetch_market_news() -> list[dict[str, Any]]:
-    key = "market_hub:news"
+    key = "market_hub:news_v2"
     cached = mem_get(key)
     if cached is not None:
         return cached
     try:
         from .social_buzz import _fetch_google_news_rss
-        articles = await _fetch_google_news_rss("台股 大盤 外資 台指期", limit=12)
+        raw_articles = await _fetch_google_news_rss("台股 大盤 外資 台指期", limit=14)
+        articles: list[dict[str, Any]] = []
+        for art in raw_articles:
+            sent, sent_lbl = classify_news_sentiment(art.get("title", ""))
+            articles.append({**art, "sentiment": sent, "sentiment_label": sent_lbl})
         if articles:
             mem_set(key, articles, ttl_seconds=1200)
         return articles
@@ -573,55 +935,220 @@ def parse_yahoo_chart_quote(payload: dict[str, Any], symbol: str, label: str) ->
     return {"symbol": symbol, "label": label, "close": None, "change_pct": None}
 
 
+async def _fetch_cnyes_batch(client: httpx.AsyncClient, codes: list[str]) -> dict[str, dict[str, Any]]:
+    if not codes:
+        return {}
+    try:
+        resp = await client.get(f"{CNYES_QUOTE_URL}/{','.join(codes)}")
+        if resp.status_code == 200:
+            parsed = parse_cnyes_quotes(resp.json())
+            if parsed:
+                return parsed
+    except Exception as exc:
+        logger.debug("CNYES batch skip %s: %s", codes, exc)
+
+    # 若混入無效代碼導致整批 4002，改逐一請求讓有效代碼正常回傳
+    out: dict[str, dict[str, Any]] = {}
+    for c in codes:
+        try:
+            r = await client.get(f"{CNYES_QUOTE_URL}/{quote(c, safe=':')}")
+            if r.status_code == 200:
+                out.update(parse_cnyes_quotes(r.json()))
+        except Exception:
+            continue
+    return out
+
+
+async def _fetch_txf_night_finmind() -> Optional[dict[str, Any]]:
+    end = date.today()
+    start = end - timedelta(days=14)
+    try:
+        df = await FinMindClient()._fetch("TaiwanFuturesDaily", {
+            "data_id": "TX",
+            "start_date": start.isoformat(),
+            "end_date": end.isoformat(),
+        })
+        if df is None or df.empty or "trading_session" not in df.columns:
+            return None
+        am = df[
+            (df["trading_session"] == "after_market")
+            & (~df["contract_date"].astype(str).str.contains("/", na=False))
+            & (pd.to_numeric(df["close"], errors="coerce") > 0)
+        ].copy()
+        if am.empty:
+            return None
+        am["volume_num"] = pd.to_numeric(am.get("volume"), errors="coerce").fillna(0)
+        am = am.sort_values(["date", "volume_num"], ascending=[True, True])
+        last = am.iloc[-1]
+        close_v = round(float(last["close"]), 2)
+        pct_v = to_num(last.get("spread_per"))
+        return {
+            "symbol": "TXF_NIGHT",
+            "label": "台指期夜盤",
+            "close": close_v,
+            "change_pct": round(float(pct_v), 2) if pct_v is not None else None,
+        }
+    except Exception as exc:
+        logger.debug("FinMind TX after_market skip: %s", exc)
+        return None
+
+
 async def fetch_us_pulse() -> list[dict[str, Any]]:
-    key = "market_hub:us_pulse"
+    """前夜美股與台指期夜盤（改用鉅亨網＋CBOE 官方 CSV，避開 VPS Yahoo 429 封鎖）。"""
+    key = "market_hub:us_pulse_v2"
     cached = mem_get(key)
     if cached is not None:
         return cached
-    symbols = [
-        ("^SOX", "費城半導體"),
-        ("^IXIC", "那斯達克"),
-        ("^VIX", "VIX 恐慌"),
-        ("TSM", "台積電 ADR"),
+
+    cnyes_targets = [
+        ("TWF:TXF:FUTURES", "TXF_NIGHT", "台指期夜盤"),
+        ("GI:SOX:INDEX", "^SOX", "費城半導體"),
+        ("GI:IXIC:INDEX", "^IXIC", "那斯達克"),
+        ("GI:DJI:INDEX", "^DJI", "道瓊指數"),
     ]
-    end = date.today()
-    start = end - timedelta(days=12)
-    results: dict[str, dict[str, Any]] = {}
+    cnyes_codes = [c for c, _, _ in cnyes_targets] + ["USS:VIXY:STOCK"]
 
-    async with httpx.AsyncClient(timeout=8, verify=False, headers=_HEADERS) as client:
-        for sym, label in symbols:
-            item = {"symbol": sym, "label": label, "close": None, "change_pct": None}
-            for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
-                try:
-                    url = f"https://{host}/v8/finance/chart/{quote(sym)}?range=10d&interval=1d"
-                    resp = await client.get(url)
-                    if resp.status_code == 200:
-                        parsed = parse_yahoo_chart_quote(resp.json(), sym, label)
-                        if parsed.get("close") is not None:
-                            item = parsed
-                            break
-                except Exception:
-                    continue
-            results[sym] = item
+    async def _cnyes_task():
+        async with httpx.AsyncClient(timeout=8, verify=False, headers=_HEADERS) as client:
+            return await _fetch_cnyes_batch(client, cnyes_codes)
 
-    # 若直連 v8 chart 失敗，才循序透過 StockPriceCrawler 備援（避免 yf.download 並發競爭）
-    for sym, label in symbols:
-        if results[sym]["close"] is not None:
-            continue
+    async def _vix_task():
         try:
-            df = await StockPriceCrawler().get_price(sym, start.isoformat(), end.isoformat(), "1d")
-            if df is not None and len(df) >= 2:
-                df = df.sort_values("date")
-                c_now = float(df["close"].iloc[-1])
-                c_prev = float(df["close"].iloc[-2])
-                pct = round(((c_now - c_prev) / c_prev) * 100.0, 2) if c_prev > 0 else 0.0
-                results[sym] = {"symbol": sym, "label": label, "close": round(c_now, 2), "change_pct": pct}
+            async with httpx.AsyncClient(timeout=8, verify=False, headers=_HEADERS, follow_redirects=True) as client:
+                r = await client.get(CBOE_VIX_CSV_URL)
+                if r.status_code == 200:
+                    return parse_cboe_vix_csv(r.text)
         except Exception as exc:
-            logger.debug("fetch_us_pulse fallback skip %s: %s", sym, exc)
+            logger.debug("CBOE VIX CSV skip: %s", exc)
+        return None
 
-    res = [results[sym] for sym, _ in symbols]
-    if any(item["close"] is not None for item in res):
-        mem_set(key, res, ttl_seconds=1800)
+    quotes_map, vix_item = await asyncio.gather(_cnyes_task(), _vix_task())
+
+    items: list[dict[str, Any]] = []
+    for c_code, sym, label in cnyes_targets:
+        q = quotes_map.get(c_code)
+        if q and q.get("close") is not None:
+            items.append({
+                "symbol": sym,
+                "label": label,
+                "close": round(float(q["close"]), 2),
+                "change_pct": q.get("change_pct"),
+            })
+        elif sym == "TXF_NIGHT":
+            fm_tx = await _fetch_txf_night_finmind()
+            items.append(fm_tx or {"symbol": sym, "label": label, "close": None, "change_pct": None})
+        else:
+            items.append({"symbol": sym, "label": label, "close": None, "change_pct": None})
+
+    if vix_item:
+        items.append(vix_item)
+    else:
+        vixy = quotes_map.get("USS:VIXY:STOCK")
+        if vixy and vixy.get("close") is not None:
+            items.append({"symbol": "VIXY", "label": "VIXY 波動ETF", "close": round(float(vixy["close"]), 2), "change_pct": vixy.get("change_pct")})
+        else:
+            items.append({"symbol": "^VIX", "label": "VIX 恐慌", "close": None, "change_pct": None})
+
+    if any(it.get("close") is not None for it in items):
+        mem_set(key, items, ttl_seconds=900)
+    return items
+
+
+def normalize_adr_symbols(symbols: Optional[list[str]]) -> list[str]:
+    clean: list[str] = []
+    seen: set[str] = set()
+    for raw in symbols or DEFAULT_ADR_SYMBOLS:
+        s = str(raw or "").strip().upper()
+        if not s or not re.fullmatch(r"[A-Z0-9.-]{1,10}", s) or s in seen:
+            continue
+        seen.add(s)
+        clean.append(s)
+        if len(clean) >= 12:
+            break
+    return clean or list(DEFAULT_ADR_SYMBOLS)
+
+
+async def fetch_adr_quotes(symbols: Optional[list[str]] = None) -> list[dict[str, Any]]:
+    """抓取台股 ADR／美股自選報價（透過鉅亨網 US 報價 API）。"""
+    clean = normalize_adr_symbols(symbols)
+    cache_key = f"market_hub:adr:{','.join(clean)}"
+    cached = mem_get(cache_key)
+    if cached is not None:
+        return cached
+
+    cnyes_codes = [f"USS:{s}:STOCK" for s in clean]
+    quotes_map: dict[str, dict[str, Any]] = {}
+    try:
+        async with httpx.AsyncClient(timeout=8, verify=False, headers=_HEADERS) as client:
+            quotes_map = await _fetch_cnyes_batch(client, cnyes_codes)
+    except Exception as exc:
+        logger.debug("fetch_adr_quotes skip: %s", exc)
+
+    out: list[dict[str, Any]] = []
+    for sym in clean:
+        q = quotes_map.get(f"USS:{sym}:STOCK")
+        lbl = _ADR_NAME_MAP.get(sym) or (q.get("name") if q and q.get("name") else f"{sym} ADR")
+        out.append({
+            "symbol": sym,
+            "label": lbl,
+            "close": round(float(q["close"]), 2) if q and q.get("close") is not None else None,
+            "change_pct": q.get("change_pct") if q else None,
+        })
+
+    if any(r.get("close") is not None for r in out):
+        mem_set(cache_key, out, ttl_seconds=900)
+    return out
+
+
+async def fetch_fx_30d() -> dict[str, Any]:
+    """抓取近一個月 台幣／韓幣／日幣／人民幣 對美元匯率走勢。"""
+    cache_key = "market_hub:fx_30d"
+    cached = mem_get(cache_key)
+    if cached is not None:
+        return cached
+
+    end_d = date.today()
+    start_d = end_d - timedelta(days=36)
+    s_iso = start_d.isoformat()
+    e_iso = end_d.isoformat()
+
+    async def _twd_task():
+        try:
+            df = await FinMindClient()._fetch("TaiwanExchangeRate", {
+                "data_id": "USD",
+                "start_date": s_iso,
+                "end_date": e_iso,
+            })
+            if df is not None and not df.empty:
+                return df.to_dict("records")
+        except Exception as exc:
+            logger.debug("FinMind FX skip: %s", exc)
+        return []
+
+    async def _frankfurter_task():
+        try:
+            async with httpx.AsyncClient(timeout=10, verify=False, headers=_HEADERS) as client:
+                r = await client.get(f"{FRANKFURTER_URL}/{s_iso}..{e_iso}", params={"base": "USD", "symbols": "KRW,JPY,CNY"})
+                if r.status_code == 200:
+                    return r.json()
+        except Exception as exc:
+            logger.debug("Frankfurter FX skip: %s", exc)
+        return None
+
+    async def _live_fx_task():
+        try:
+            async with httpx.AsyncClient(timeout=8, verify=False, headers=_HEADERS) as client:
+                return await _fetch_cnyes_batch(
+                    client,
+                    ["FX:USDTWD:FOREX", "FX:USDKRW:FOREX", "FX:USDJPY:FOREX", "FX:USDCNY:FOREX"],
+                )
+        except Exception:
+            return {}
+
+    twd_rows, ff_payload, live_fx = await asyncio.gather(_twd_task(), _frankfurter_task(), _live_fx_task())
+    res = build_fx_series(twd_rows, ff_payload, live_fx)
+    if any(c.get("series") for c in res.get("currencies") or []):
+        mem_set(cache_key, res, ttl_seconds=1800)
     return res
 
 
@@ -649,7 +1176,7 @@ async def fetch_sector_top_bottom() -> dict[str, Any]:
 
 async def get_market_hub_overview(force: bool = False) -> dict[str, Any]:
     """大盤一頁通完整即時聚合資料。"""
-    cache_key = "market_hub:overview"
+    cache_key = "market_hub:overview_v2"
     if not force:
         cached = mem_get(cache_key)
         if cached is not None:
@@ -670,19 +1197,37 @@ async def get_market_hub_overview(force: bool = False) -> dict[str, Any]:
             logger.debug("build_market_lights fallback: %s", exc)
             return None
 
-    market_bar, spot_5d, futures_5d, margin_5d, exdiv_items, news, us_pulse, sectors, lights = await asyncio.gather(
+    (
+        market_bar,
+        spot_5d,
+        futures_5d,
+        margin_5d,
+        exdiv_3m,
+        news,
+        us_pulse,
+        adr_quotes,
+        sectors,
+        lights,
+        fx_30d,
+    ) = await asyncio.gather(
         fetch_market_bar(),
         fetch_twse_spot_5d(trading_dates),
         fetch_futures_5d(),
         fetch_margin_5d(),
-        fetch_twse_exdiv_30d(horizon_days=30),
+        fetch_exdiv_three_months(),
         fetch_market_news(),
         fetch_us_pulse(),
+        fetch_adr_quotes(DEFAULT_ADR_SYMBOLS),
         fetch_sector_top_bottom(),
         _safe_lights(),
+        fetch_fx_30d(),
     )
 
-    calendar_30d = build_upcoming_calendar(date.today(), exdiv_items, horizon_days=30)
+    today = date.today()
+    future_end = (today + timedelta(days=30)).isoformat()
+    future_exdiv = [ex for ex in exdiv_3m if today.isoformat() <= str(ex.get("date") or "") <= future_end]
+    calendar_30d = build_upcoming_calendar(today, future_exdiv, horizon_days=30)
+    calendar_months = build_three_month_calendar(today, exdiv_3m)
 
     # 若 market_bar 的 taiex 缺少數字而 TWSE FMTQIK 成功抓到，補上最新收盤
     taiex_quote = dict(market_bar.get("taiex") or {"label": "加權", "symbol": "TAIEX"})
@@ -691,7 +1236,7 @@ async def get_market_hub_overview(force: bool = False) -> dict[str, Any]:
         taiex_quote["change_pct"] = taiex_levels["change_pct"]
 
     res = {
-        "as_of": taiex_levels.get("as_of") or date.today().isoformat(),
+        "as_of": taiex_levels.get("as_of") or today.isoformat(),
         "market": {**market_bar, "taiex": taiex_quote},
         "lights": lights,
         "levels": taiex_levels,
@@ -699,9 +1244,13 @@ async def get_market_hub_overview(force: bool = False) -> dict[str, Any]:
         "futures_5d": futures_5d,
         "margin_5d": margin_5d,
         "calendar_30d": calendar_30d,
+        "calendar_months": calendar_months,
         "news": news,
         "us_pulse": us_pulse,
+        "adr_quotes": adr_quotes,
+        "adr_presets": DEFAULT_ADR_PRESETS,
         "sectors": sectors,
+        "fx_30d": fx_30d,
     }
     mem_set(cache_key, res, ttl_seconds=900)
     return res

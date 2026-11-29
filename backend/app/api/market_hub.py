@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from pydantic import BaseModel
 
-from ..analysis.market_hub import get_market_hub_overview, summarize_market_news_ai
+from ..analysis.market_hub import fetch_adr_quotes, get_market_hub_overview, summarize_market_news_ai
 from ..llm import LLMUnavailable, check_llm_rate_limit, is_llm_configured
 
 logger = logging.getLogger(__name__)
@@ -21,12 +21,24 @@ class NewsSummaryReq(BaseModel):
 
 @router.get("/overview")
 async def market_hub_overview(force: bool = Query(default=False)):
-    """回傳大盤一頁通所需支撐壓力、法人現貨/期貨5日、30日行事曆、新聞與美股輪動。"""
+    """回傳大盤一頁通所需支撐壓力、法人現貨/期貨5日、三個月行事曆、新聞、美股夜盤與亞幣匯率。"""
     try:
         data = await get_market_hub_overview(force=force)
         return {"success": True, "data": data}
     except Exception as exc:
         logger.exception("market_hub_overview failed")
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.get("/adr-quotes")
+async def market_hub_adr_quotes(symbols: str = Query(default="TSM,UMC,ASX,CHT")):
+    """依使用者自選代號即時抓取美股／台股 ADR 報價。"""
+    try:
+        parsed = [s.strip() for s in symbols.split(",") if s.strip()]
+        items = await fetch_adr_quotes(parsed)
+        return {"success": True, "data": {"items": items}}
+    except Exception as exc:
+        logger.exception("market_hub_adr_quotes failed")
         raise HTTPException(status_code=500, detail=str(exc))
 
 

@@ -105,6 +105,71 @@ class TestMarketHubParsers(unittest.TestCase):
         self.assertEqual(parsed["close"], 9186.71)
         self.assertEqual(parsed["change_pct"], 4.69)
 
+    def test_parse_cnyes_quotes_and_vix_csv(self):
+        payload = {
+            "statusCode": 200,
+            "data": [
+                {"0": "GI:SOX:INDEX", "6": 9186.706, "21": 8774.86, "56": 4.693, "200009": "費城半導體", "200007": 1795813200},
+                {"0": "TWF:TXF:FUTURES", "6": 39153.0, "21": 39350.0, "56": -0.5, "200009": "台指期", "200007": 1795813199},
+            ],
+        }
+        q = mh.parse_cnyes_quotes(payload)
+        self.assertIn("GI:SOX:INDEX", q)
+        self.assertAlmostEqual(q["GI:SOX:INDEX"]["close"], 9186.706, places=3)
+        self.assertEqual(q["TWF:TXF:FUTURES"]["change_pct"], -0.5)
+
+        csv_txt = "DATE,OPEN,HIGH,LOW,CLOSE\n11/26/2026,27.18,27.54,26.57,26.80\n11/27/2026,24.89,27.52,23.81,23.81\n"
+        vix = mh.parse_cboe_vix_csv(csv_txt)
+        self.assertIsNotNone(vix)
+        self.assertEqual(vix["close"], 23.81)
+        self.assertLess(vix["change_pct"], 0)
+
+    def test_classify_news_sentiment(self):
+        self.assertEqual(mh.classify_news_sentiment("台積電勁揚大漲帶動台股站上三萬九"), ("bull", "利多"))
+        self.assertEqual(mh.classify_news_sentiment("外資7天提款賣超千億 台股重挫失守季線"), ("bear", "利空"))
+        self.assertEqual(mh.classify_news_sentiment("下週法人座談會時程公布"), ("neutral", "持平"))
+
+    def test_parse_twse_twt49u_and_three_month_calendar(self):
+        twt49u = {
+            "stat": "OK",
+            "data": [
+                ["115年10月01日", "9927", "泰銘", "70.10", "65.10", "5.000000", "息"],
+                ["115年10月02日", "6834", "天二科技", "119.50", "115.48", "4.011330", "權"],
+            ],
+        }
+        hist = mh.parse_twse_twt49u(twt49u)
+        self.assertEqual(len(hist), 2)
+        self.assertEqual(hist[0]["date"], "2026-10-01")
+        self.assertEqual(hist[0]["cash_dividend"], 5.0)
+        self.assertEqual(hist[1]["stock_dividend"], 4.01)
+
+        today = date(2026, 11, 29)
+        ex_list = hist + [{"date": "2026-12-08", "symbol": "2330", "name": "台積電", "kind": "息", "cash_dividend": 4.5, "stock_dividend": 0.0, "market": "TWSE"}]
+        cal3 = mh.build_three_month_calendar(today, ex_list)
+        self.assertEqual([m["key"] for m in cal3["months"]], ["2026-10", "2026-11", "2026-12"])
+        self.assertEqual([m["tag"] for m in cal3["months"]], ["上月", "本月", "次月"])
+        self.assertEqual(len(cal3["ex_dividends"]), 3)
+        self.assertGreaterEqual(sum(1 for e in cal3["events"] if e["category"] == "futures_settlement"), 3)
+
+    def test_build_fx_series(self):
+        twd_rows = [
+            {"date": "2026-11-01", "spot_buy": 32.4, "spot_sell": 32.6},
+            {"date": "2026-11-27", "spot_buy": 32.85, "spot_sell": 32.95},
+        ]
+        ff = {
+            "rates": {
+                "2026-11-01": {"KRW": 1330.0, "JPY": 156.0, "CNY": 6.62},
+                "2026-11-27": {"KRW": 1345.0, "JPY": 159.5, "CNY": 6.66},
+            }
+        }
+        fx = mh.build_fx_series(twd_rows, ff, live_quotes=None)
+        self.assertEqual(fx["dates"], ["2026-11-01", "2026-11-27"])
+        codes = {c["code"]: c for c in fx["currencies"]}
+        self.assertEqual(codes["TWD"]["latest"], 32.9)
+        self.assertGreater(codes["TWD"]["chg_30d_pct"], 0)
+        self.assertEqual(codes["TWD"]["trend_label"], "亞幣貶值")
+        self.assertEqual(codes["JPY"]["latest"], 159.5)
+
 
 class TestMarketHubAndExtrasApi(unittest.TestCase):
     def setUp(self):
@@ -147,6 +212,19 @@ class TestMarketHubAndExtrasApi(unittest.TestCase):
             self.assertEqual(r2.status_code, 200)
             self.assertEqual(r2.json()["data"]["symbol"], "5521")
             self.assertEqual(r2.json()["data"]["inst_5d"]["sum_5d"]["total_lots"], 135.5)
+
+    def test_market_hub_adr_quotes_endpoint(self):
+        fake_adrs = [
+            {"symbol": "TSM", "label": "台積電 ADR", "close": 353.34, "change_pct": 3.21},
+            {"symbol": "NVDA", "label": "NVIDIA", "close": 148.5, "change_pct": 1.8},
+        ]
+        with patch("app.api.market_hub.fetch_adr_quotes", new=AsyncMock(return_value=fake_adrs)):
+            r = self.client.get("/api/v1/market-hub/adr-quotes?symbols=TSM,NVDA")
+            self.assertEqual(r.status_code, 200)
+            items = r.json()["data"]["items"]
+            self.assertEqual(len(items), 2)
+            self.assertEqual(items[0]["symbol"], "TSM")
+            self.assertEqual(items[1]["close"], 148.5)
 
 
 if __name__ == "__main__":
