@@ -486,7 +486,7 @@ function shortDate(d) {
   gap: 2px;
 }
 .kpi-box span { font-size: 0.82rem; color: var(--text-secondary); }
-.kpi-box strong { font-size: 1rem; font-family: var(--font-mono); font-weight: 800; }
+.kpi-box strong { font-size: 1rem; font-family: var(--font-mono); font-weight: 800; white-space: nowrap; }
 
 .table-wrap { width: 100%; overflow-x: auto; }
 .ext-table {
@@ -501,10 +501,12 @@ function shortDate(d) {
   border-bottom: 1px solid var(--border-color);
   color: var(--text-secondary);
   font-size: 0.84rem;
+  white-space: nowrap;
 }
 .ext-table td {
   padding: 7px 8px;
   border-bottom: 1px dashed var(--border-color);
+  white-space: nowrap;
 }
 .ext-table th.num, .ext-table td.num { text-align: right; font-family: var(--font-mono); }
 .ext-table td.strong { font-weight: 800; }

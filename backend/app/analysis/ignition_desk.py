@@ -512,9 +512,29 @@ async def fetch_market_bar() -> dict[str, Any]:
             logger.debug("TWSE FMTQIK market bar fallback: %s", exc)
         return await _fetch_index_quote(["^TWII", "TAIEX"], "加權")
 
+    async def _twse_tpex():
+        try:
+            import httpx
+
+            async with httpx.AsyncClient(timeout=8, verify=False, headers={"User-Agent": "Mozilla/5.0"}) as client:
+                resp = await client.get("https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=otc_o00.tw")
+                if resp.status_code == 200:
+                    row = (resp.json().get("msgArray") or [None])[0]
+                    if row:
+                        prev_raw = row.get("y")
+                        last_raw = row.get("z")
+                        prev = float(prev_raw) if prev_raw not in (None, "", "-") else 0.0
+                        last = float(last_raw) if last_raw not in (None, "", "-") else prev
+                        if last > 0:
+                            pct = round(((last - prev) / prev) * 100.0, 2) if prev > 0 else None
+                            return {"label": "櫃買", "symbol": "TPEX", "close": round(last, 2), "change_pct": pct}
+        except Exception as exc:
+            logger.debug("TPEx MIS quote fallback: %s", exc)
+        return await _fetch_index_quote(["^TWOII", "^TWO"], "櫃買")
+
     taiex, tpex, regime = await asyncio.gather(
         _twse_taiex(),
-        _fetch_index_quote(["^TWOII", "^TWO", "006201.TWO"], "櫃買"),
+        _twse_tpex(),
         _regime(),
     )
     res = {"taiex": taiex, "tpex": tpex, **regime}

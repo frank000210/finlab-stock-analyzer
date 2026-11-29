@@ -90,6 +90,21 @@ class TestMarketHubParsers(unittest.TestCase):
         self.assertEqual(fut["latest"]["foreign_net"], -37000)
         self.assertEqual(fut["latest"]["foreign_chg_1d"], 3000)
 
+    def test_parse_yahoo_chart_quote(self):
+        payload = {
+            "chart": {
+                "result": [
+                    {
+                        "meta": {"previousClose": 9000.0},
+                        "indicators": {"quote": [{"close": [8774.86, 9186.71, None]}]},
+                    }
+                ]
+            }
+        }
+        parsed = mh.parse_yahoo_chart_quote(payload, "^SOX", "費城半導體")
+        self.assertEqual(parsed["close"], 9186.71)
+        self.assertEqual(parsed["change_pct"], 4.69)
+
 
 class TestMarketHubAndExtrasApi(unittest.TestCase):
     def setUp(self):

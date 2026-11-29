@@ -897,7 +897,7 @@ onUnmounted(() => {
   gap: 2px;
 }
 .mk-lbl, .sum-cell span { font-size: 0.84rem; color: var(--text-secondary); }
-.mk-val, .sum-cell strong { font-size: 1.04rem; font-family: var(--font-mono); font-weight: 800; }
+.mk-val, .sum-cell strong { font-size: 1.04rem; font-family: var(--font-mono); font-weight: 800; white-space: nowrap; }
 
 .mini-days-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .mini-day-chip {

@@ -14,6 +14,7 @@ import logging
 import math
 from datetime import date, datetime, timedelta
 from typing import Any, Optional
+from urllib.parse import quote
 
 import httpx
 import pandas as pd
@@ -549,6 +550,29 @@ async def fetch_market_news() -> list[dict[str, Any]]:
         return []
 
 
+def parse_yahoo_chart_quote(payload: dict[str, Any], symbol: str, label: str) -> dict[str, Any]:
+    """解析 Yahoo Finance v8 chart JSON 取得最新收盤價與單日漲跌幅。"""
+    try:
+        result = ((payload or {}).get("chart") or {}).get("result") or []
+        if not result:
+            return {"symbol": symbol, "label": label, "close": None, "change_pct": None}
+        node = result[0]
+        raw_closes = (((node.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+        closes = [float(c) for c in raw_closes if c is not None and not math.isnan(float(c))]
+        if len(closes) >= 2:
+            c_now, c_prev = closes[-1], closes[-2]
+            pct = round(((c_now - c_prev) / c_prev) * 100.0, 2) if c_prev > 0 else 0.0
+            return {"symbol": symbol, "label": label, "close": round(c_now, 2), "change_pct": pct}
+        if len(closes) == 1:
+            meta_prev = (node.get("meta") or {}).get("previousClose")
+            c_now = closes[-1]
+            pct = round(((c_now - float(meta_prev)) / float(meta_prev)) * 100.0, 2) if meta_prev and float(meta_prev) > 0 else None
+            return {"symbol": symbol, "label": label, "close": round(c_now, 2), "change_pct": pct}
+    except Exception:
+        pass
+    return {"symbol": symbol, "label": label, "close": None, "change_pct": None}
+
+
 async def fetch_us_pulse() -> list[dict[str, Any]]:
     key = "market_hub:us_pulse"
     cached = mem_get(key)
@@ -562,8 +586,28 @@ async def fetch_us_pulse() -> list[dict[str, Any]]:
     ]
     end = date.today()
     start = end - timedelta(days=12)
+    results: dict[str, dict[str, Any]] = {}
 
-    async def _one(sym: str, label: str) -> dict[str, Any]:
+    async with httpx.AsyncClient(timeout=8, verify=False, headers=_HEADERS) as client:
+        for sym, label in symbols:
+            item = {"symbol": sym, "label": label, "close": None, "change_pct": None}
+            for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
+                try:
+                    url = f"https://{host}/v8/finance/chart/{quote(sym)}?range=10d&interval=1d"
+                    resp = await client.get(url)
+                    if resp.status_code == 200:
+                        parsed = parse_yahoo_chart_quote(resp.json(), sym, label)
+                        if parsed.get("close") is not None:
+                            item = parsed
+                            break
+                except Exception:
+                    continue
+            results[sym] = item
+
+    # 若直連 v8 chart 失敗，才循序透過 StockPriceCrawler 備援（避免 yf.download 並發競爭）
+    for sym, label in symbols:
+        if results[sym]["close"] is not None:
+            continue
         try:
             df = await StockPriceCrawler().get_price(sym, start.isoformat(), end.isoformat(), "1d")
             if df is not None and len(df) >= 2:
@@ -571,13 +615,13 @@ async def fetch_us_pulse() -> list[dict[str, Any]]:
                 c_now = float(df["close"].iloc[-1])
                 c_prev = float(df["close"].iloc[-2])
                 pct = round(((c_now - c_prev) / c_prev) * 100.0, 2) if c_prev > 0 else 0.0
-                return {"symbol": sym, "label": label, "close": round(c_now, 2), "change_pct": pct}
-        except Exception:
-            pass
-        return {"symbol": sym, "label": label, "close": None, "change_pct": None}
+                results[sym] = {"symbol": sym, "label": label, "close": round(c_now, 2), "change_pct": pct}
+        except Exception as exc:
+            logger.debug("fetch_us_pulse fallback skip %s: %s", sym, exc)
 
-    res = await asyncio.gather(*[_one(s, lbl) for s, lbl in symbols])
-    mem_set(key, res, ttl_seconds=1800)
+    res = [results[sym] for sym, _ in symbols]
+    if any(item["close"] is not None for item in res):
+        mem_set(key, res, ttl_seconds=1800)
     return res
 
 
@@ -587,8 +631,8 @@ async def fetch_sector_top_bottom() -> dict[str, Any]:
     if cached is not None:
         return cached
     try:
-        from .sector_rotation import get_sector_heatmap
-        hm = await get_sector_heatmap(universe="twse")
+        from .sector_rotation import get_daily_heatmap
+        hm = await get_daily_heatmap(universe="twse")
         items = sorted(hm.get("items") or [], key=lambda x: -float(x.get("pct_change") or 0.0))
         res = {
             "date": hm.get("date"),
