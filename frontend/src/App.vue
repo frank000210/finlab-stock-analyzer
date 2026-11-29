@@ -155,6 +155,7 @@ const ROUTE_TITLES = {
   signals: '觀察訊號',
   'daily-brief': '盤後日報',
   command: '作戰台',
+  'ignition-desk': '四關看盤台',
   guide: '新手上路',
   settings: '設定',
   TradeDashboard: '交易儀表板',
