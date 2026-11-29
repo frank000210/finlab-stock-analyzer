@@ -4,6 +4,12 @@ const routes = [
   {
     path: '/',
     name: 'home',
+    alias: '/market-hub',
+    component: () => import('./views/MarketHubView.vue'),
+  },
+  {
+    path: '/legacy-home',
+    name: 'legacy-home',
     component: () => import('./views/HomeView.vue'),
   },
   {

@@ -13,7 +13,7 @@ test('mobile: 選單抽屜可開合並導頁', async ({ page }) => {
 
   await toggle.click()
   await expect(page.locator('.app-sidebar')).toHaveClass(/mobile-open/)
-  await expect(page.locator('.app-sidebar')).toContainText('作戰台')
+  await expect(page.locator('.app-sidebar')).toContainText('個股看盤台')
 
   // Navigating via a link works and closes the drawer.
   await page.locator('.app-sidebar .nav-item', { hasText: '交易日誌' }).click()

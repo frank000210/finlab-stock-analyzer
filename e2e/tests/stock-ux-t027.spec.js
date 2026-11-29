@@ -103,7 +103,7 @@ test('HomeView：6 張特色卡皆為真實連結、搜尋防呆不盲導壞頁�
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { price: 1000 } }) })
   })
 
-  await page.goto('/')
+  await page.goto('/legacy-home')
 
   // 1. 6 張 .feature-card 全部都是真實 <a> 連結
   const featureLinks = page.locator('a.feature-card')
@@ -118,7 +118,7 @@ test('HomeView：6 張特色卡皆為真實連結、搜尋防呆不盲導壞頁�
   await input.fill('台基電')
   await input.press('Enter')
   await expect(page.getByTestId('hero-search-error')).toBeVisible()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/legacy-home$/)
 
   // 3. 輸入「台積」顯示即時下拉建議
   await input.fill('台積')

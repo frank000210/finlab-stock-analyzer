@@ -7,7 +7,7 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query
 
-from ..analysis.ignition_desk import get_stock_ignition_detail, scan_ignition_pool
+from ..analysis.ignition_desk import get_stock_extras, get_stock_ignition_detail, scan_ignition_pool
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/ignition-desk", tags=["ignition-desk"])
@@ -66,4 +66,15 @@ async def get_ignition_detail(
         raise HTTPException(status_code=404, detail=str(exc))
     except Exception as exc:
         logger.exception("get_ignition_detail failed for %s", symbol)
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.get("/extras/{symbol}")
+async def get_ignition_extras(symbol: str, force: bool = Query(default=False)):
+    """取得單股近 5 日三大法人與大戶籌碼、支撐壓力、基本面與 30 天行事曆／新聞。"""
+    try:
+        data = await get_stock_extras(symbol, force=force)
+        return {"success": True, "data": data}
+    except Exception as exc:
+        logger.exception("get_ignition_extras failed for %s", symbol)
         raise HTTPException(status_code=500, detail=str(exc))

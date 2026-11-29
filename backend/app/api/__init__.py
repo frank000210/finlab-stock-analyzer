@@ -33,6 +33,7 @@ from .course import router as course_router
 from .etf_compare import router as etf_compare_router
 from .events import router as events_router
 from .ignition_desk import router as ignition_desk_router
+from .market_hub import router as market_hub_router
 
 __all__ = [
     "stock_router",
@@ -70,4 +71,5 @@ __all__ = [
     "etf_compare_router",
     "events_router",
     "ignition_desk_router",
+    "market_hub_router",
 ]

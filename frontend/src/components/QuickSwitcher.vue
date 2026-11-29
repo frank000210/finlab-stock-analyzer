@@ -55,11 +55,12 @@ let debounceTimer = null
 
 // Y9 + T-026：頁面捷徑（含常用別名，補齊 /kb-qa、/feedback 等全部站內路由；公開教學已獨立側欄）
 const PAGES = [
-  { icon: '⭐', title: '首頁', sub: '/', to: '/', alias: 'home 首頁 最近瀏覽' },
+  { icon: '🌐', title: '大盤一頁通', sub: '/', to: '/', alias: 'home market hub 大盤 一頁通 首頁 支撐 壓力 法人 期貨 行事曆' },
+  { icon: '🎯', title: '個股看盤台', sub: '/ignition-desk', to: '/ignition-desk', alias: 'ignition desk 四關 點火 右側 SSL QQE EMA200 風控 看盤' },
+  { icon: '🏠', title: '舊版首頁', sub: '/legacy-home', to: '/legacy-home', alias: 'legacy home 舊版首頁 最近瀏覽' },
   { icon: '🎯', title: '決策面板', sub: '/decision', to: '/decision', alias: 'decision 決策' },
   { icon: '⭐', title: '觀察清單', sub: '/watchlist', to: '/watchlist', alias: 'watchlist 觀察清單 自選股' },
   { icon: '⚡', title: '作戰台', sub: '/command', to: '/command', alias: 'command 作戰 儀表板' },
-  { icon: '🎯', title: '四關看盤台', sub: '/ignition-desk', to: '/ignition-desk', alias: 'ignition desk 四關 點火 右側 SSL QQE EMA200 風控 看盤' },
   { icon: '📡', title: '訊號', sub: '/signals', to: '/signals', alias: 'signals 觀察清單訊號' },
   { icon: '🤖', title: 'AI 交易信號', sub: '/ai-signals', to: '/ai-signals', alias: 'ai signals AI訊號' },
   { icon: '✅', title: '交易核准中心', sub: '/trade-approval', to: '/trade-approval', alias: 'trade approval 核准 紙上交易' },

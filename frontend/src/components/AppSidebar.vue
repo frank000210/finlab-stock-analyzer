@@ -59,6 +59,40 @@
     </router-link>
 
     <nav class="sidebar-nav">
+      <!-- 固定雙主頁核心入口 -->
+      <div class="nav-group hubs-group" data-testid="sidebar-hubs">
+        <div v-if="showFull" class="nav-group-head">
+          <span class="nav-group-title">主頁雙核心</span>
+        </div>
+        <div class="nav-item-row">
+          <router-link
+            to="/"
+            active-class=""
+            exact-active-class="router-link-active"
+            class="nav-item hub-item"
+            :class="{ 'router-link-active': route.path === '/market-hub' }"
+            data-testid="nav-hub-market"
+            :title="!showFull ? '大盤一頁通' : ''"
+            @click="closeMobile"
+          >
+            <Globe :size="16" class="nav-icon" />
+            <span class="nav-label" v-if="showFull">大盤一頁通</span>
+          </router-link>
+        </div>
+        <div class="nav-item-row">
+          <router-link
+            to="/ignition-desk"
+            class="nav-item hub-item cta"
+            data-testid="nav-hub-stock"
+            :title="!showFull ? '個股看盤台' : ''"
+            @click="closeMobile"
+          >
+            <Crosshair :size="16" class="nav-icon" />
+            <span class="nav-label" v-if="showFull">個股看盤台</span>
+          </router-link>
+        </div>
+      </div>
+
       <!-- T-026: ⭐ 常用釘選區塊（localStorage 持久化） -->
       <div v-if="pinnedItems.length" class="nav-group pinned-group" data-testid="sidebar-pinned">
         <div v-if="showFull" class="nav-group-head pinned-head">
@@ -192,7 +226,7 @@ import {
   Calculator, BookOpen, Dices, Bell, Rocket, Newspaper, Puzzle,
   Settings, Wrench, Brain, Lightbulb, Diamond, Crosshair,
   ChevronLeft, ChevronRight, ChevronDown, Key, Layers, CalendarClock,
-  Pin, PinOff,
+  Pin, PinOff, Globe, Home,
 } from 'lucide-vue-next'
 
 const props = defineProps({
@@ -291,12 +325,12 @@ const navGroups = [
   {
     id: 'decision',
     title: '決策 & 掃描',
-    matchPaths: ['/decision', '/watchlist', '/command', '/ignition-desk', '/signals', '/ai-signals', '/trade-approval', '/daily-brief', '/events'],
+    matchPaths: ['/decision', '/watchlist', '/command', '/signals', '/ai-signals', '/trade-approval', '/daily-brief', '/events'],
     items: [
       { key: 'decision', icon: Target, label: '決策面板', cta: true, to: () => '/decision' },
       { key: 'watchlist', icon: Star, label: '觀察清單', to: () => '/watchlist' },
       { key: 'command', icon: Zap, label: '作戰台', to: () => '/command' },
-      { key: 'ignition-desk', icon: Crosshair, label: '四關看盤台', to: () => '/ignition-desk' },
+      { key: 'ignition-desk', icon: Crosshair, label: '個股看盤台', to: () => '/ignition-desk' },
       { key: 'signals', icon: Radio, label: '訊號', to: () => '/signals' },
       { key: 'ai-signals', icon: Bot, label: 'AI 交易信號', to: () => '/ai-signals' },
       { key: 'trade-approval', icon: CheckSquare, label: '交易核准中心', to: () => '/trade-approval' },
@@ -351,8 +385,9 @@ const navGroups = [
   {
     id: 'other',
     title: '其他',
-    matchPaths: ['/guide', '/data-agent', '/signal-rules', '/settings', '/admin', '/kb-qa', '/feedback'],
+    matchPaths: ['/legacy-home', '/guide', '/data-agent', '/signal-rules', '/settings', '/admin', '/kb-qa', '/feedback'],
     items: [
+      { key: 'legacy-home', icon: Home, label: '舊版首頁', to: () => '/legacy-home' },
       { key: 'guide', icon: Rocket, label: '新手上路', to: () => '/guide' },
       { key: 'data-agent', icon: Newspaper, label: '資料爬蟲與新聞檢查', to: () => '/data-agent' },
       { key: 'signal-rules', icon: Puzzle, label: '信號規則編輯器', to: () => '/signal-rules' },
@@ -366,9 +401,9 @@ const navGroups = [
 
 const itemByKey = Object.fromEntries(navGroups.flatMap(g => g.items.map(it => [it.key, it])))
 
-// T-026：常用釘選（localStorage 持久化）
-const PINS_STORAGE_KEY = 'finlab_sidebar_pins_v1'
-const DEFAULT_PINS = ['decision', 'command', 'overview', 'risk-monitor', 'journal']
+// T-026 / T-058：常用釘選（localStorage 持久化，預設精簡僅留核心 3 項）
+const PINS_STORAGE_KEY = 'finlab_sidebar_pins_v2'
+const DEFAULT_PINS = ['watchlist', 'journal', 'price-alerts']
 
 function loadPins() {
   try {
@@ -394,8 +429,8 @@ function togglePin(key) {
   try { localStorage.setItem(PINS_STORAGE_KEY, JSON.stringify(pinnedKeys.value)) } catch { /* ignore */ }
 }
 
-// T-026：5 大分類手風琴狀態（預設展開常用組 + 當前路由所屬分組）
-const GROUPS_STORAGE_KEY = 'finlab_sidebar_groups_v1'
+// T-026 / T-058：5 大分類手風琴狀態（預設全部收合，僅自動展開當前路由所屬分組）
+const GROUPS_STORAGE_KEY = 'finlab_sidebar_groups_v2'
 function groupIdForPath(path) {
   for (const g of navGroups) {
     if (g.matchPaths.some(p => path === p || path.startsWith(p + '/') || (p.endsWith('/') && path.startsWith(p)))) {
@@ -417,8 +452,7 @@ function loadExpandedGroups() {
       }
     }
   } catch { /* ignore */ }
-  const defaults = new Set(['decision'])
-  if (active) defaults.add(active)
+  const defaults = new Set(active ? [active] : [])
   return defaults
 }
 const expandedGroups = ref(loadExpandedGroups())
@@ -605,6 +639,14 @@ function goAdminLogin() {
 
 .sidebar-nav { flex: 1; overflow-y: auto; padding: 4px 8px 8px; }
 .nav-group { margin-bottom: 6px; }
+.hubs-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px dashed var(--border-color);
+}
 .pinned-group {
   padding-bottom: 8px;
   margin-bottom: 8px;

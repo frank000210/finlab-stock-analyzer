@@ -270,6 +270,14 @@
           :safe-buy-cap="riskCalc.safeBuyCap"
           :target-price="riskCalc.targetPrice"
         />
+
+        <StockExtrasTabs
+          v-if="activeDetail"
+          :symbol="activeDetail.symbol"
+          :entry-price="Number(calcEntry) || 0"
+          :stop-price="Number(calcStop) || 0"
+          :safe-buy-cap="riskCalc.safeBuyCap"
+        />
       </section>
 
       <!-- 右欄：四關買進邏輯檢核 ＋ 部位風控計算機 -->
@@ -431,7 +439,9 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import IgnitionChartsPanel from '../components/IgnitionChartsPanel.vue'
+import StockExtrasTabs from '../components/StockExtrasTabs.vue'
 import { useStockStore } from '../stores/stock.js'
 import { calcPositionRisk } from '../lib/ignitionMath.js'
 import { loadWatchlist, addToWatchlist, removeFromWatchlist } from '../lib/watchlist.js'
@@ -458,6 +468,7 @@ function loadCfg() {
   return { ...DEFAULT_CFG }
 }
 
+const route = useRoute()
 const stockStore = useStockStore()
 
 const cfg = ref(loadCfg())
@@ -569,7 +580,7 @@ function buildCfgQuery() {
   return p
 }
 
-async function loadScan(force = false) {
+async function loadScan(force = false, preferredSymbol = '') {
   scanLoading.value = true
   errorMsg.value = ''
   try {
@@ -583,7 +594,10 @@ async function loadScan(force = false) {
     funnel.value = data.funnel
     asOf.value = data.as_of
     items.value = data.items || []
-    if (items.value.length && (!activeSymbol.value || !items.value.some(i => i.symbol === activeSymbol.value))) {
+    const target = String(preferredSymbol || '').trim().toUpperCase()
+    if (target) {
+      await selectSymbol(target)
+    } else if (items.value.length && (!activeSymbol.value || !items.value.some(i => i.symbol === activeSymbol.value))) {
       await selectSymbol(items.value[0].symbol)
     } else if (activeSymbol.value) {
       await loadDetail(activeSymbol.value, force)
@@ -720,8 +734,16 @@ function onSearchBlur() {
   setTimeout(() => { searchOpen.value = false }, 200)
 }
 
+watch(() => route.query.symbol, (sym) => {
+  const s = String(sym || '').trim().toUpperCase()
+  if (s && s !== activeSymbol.value) {
+    selectSymbol(s)
+  }
+})
+
 onMounted(() => {
-  loadScan(false)
+  const initialSym = String(route.query.symbol || '').trim().toUpperCase()
+  loadScan(false, initialSym)
 })
 </script>
 

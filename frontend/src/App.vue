@@ -126,7 +126,8 @@ function openQuickSwitcher() {
 }
 
 const ROUTE_TITLES = {
-  home: '首頁',
+  home: '大盤一頁通',
+  'legacy-home': '舊版首頁',
   overview: '個股總覽',
   decision: '決策面板',
   watchlist: '觀察清單',
@@ -155,7 +156,7 @@ const ROUTE_TITLES = {
   signals: '觀察訊號',
   'daily-brief': '盤後日報',
   command: '作戰台',
-  'ignition-desk': '四關看盤台',
+  'ignition-desk': '個股看盤台',
   guide: '新手上路',
   settings: '設定',
   TradeDashboard: '交易儀表板',

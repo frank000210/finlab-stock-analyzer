@@ -9,7 +9,7 @@ test('首頁 最近瀏覽股票顯示真實報價並可個別移除/清空 (Y4)'
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { price: 1050 } }) })
   })
 
-  await page.goto('/')
+  await page.goto('/legacy-home')
   await page.evaluate(() => {
     localStorage.setItem('recentStocks', JSON.stringify([
       { symbol: '2330', name: '台積電' },

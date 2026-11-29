@@ -501,8 +501,19 @@ async def fetch_market_bar() -> dict[str, Any]:
             logger.warning("ignition_desk market regime fallback: %s", exc)
         return {"regime": "neutral", "badge": "震盪觀察・建議風險 ≤ 1.5%", "suggested_risk_pct": 1.5, "tone": "neutral"}
 
+    async def _twse_taiex():
+        try:
+            from .market_hub import fetch_twse_index_history
+            bars = await fetch_twse_index_history(months=2)
+            if bars:
+                last = bars[-1]
+                return {"label": "加權", "symbol": "TAIEX", "close": last["close"], "change_pct": last["change_pct"]}
+        except Exception as exc:
+            logger.debug("TWSE FMTQIK market bar fallback: %s", exc)
+        return await _fetch_index_quote(["^TWII", "TAIEX"], "加權")
+
     taiex, tpex, regime = await asyncio.gather(
-        _fetch_index_quote(["^TWII", "TAIEX"], "加權"),
+        _twse_taiex(),
         _fetch_index_quote(["^TWOII", "^TWO", "006201.TWO"], "櫃買"),
         _regime(),
     )
@@ -722,3 +733,283 @@ async def scan_ignition_pool(
     }
     mem_set(cache_key, payload, ttl_seconds=900)
     return payload
+
+
+def summarize_inst_5d(df: pd.DataFrame) -> dict[str, Any]:
+    """整理個股近 5 個交易日三大法人買賣超張數（股數 ÷ 1000）與 5 日累計。"""
+    if df is None or df.empty or "date" not in df.columns:
+        return {"days": [], "sum_5d": None}
+    work = df.copy()
+    work["date_str"] = work["date"].astype(str).str[:10]
+    work["buy_n"] = pd.to_numeric(work.get("buy", 0), errors="coerce").fillna(0.0)
+    work["sell_n"] = pd.to_numeric(work.get("sell", 0), errors="coerce").fillna(0.0)
+    work["net_lots"] = (work["buy_n"] - work["sell_n"]) / 1000.0
+
+    dates = sorted(work["date_str"].unique())[-5:]
+    days: list[dict[str, Any]] = []
+    for d in dates:
+        sub = work[work["date_str"] == d]
+        f_lots = t_lots = d_lots = 0.0
+        for _, r in sub.iterrows():
+            nm = str(r.get("name") or "").lower()
+            v = float(r["net_lots"])
+            if "foreign" in nm:
+                f_lots += v
+            elif "trust" in nm:
+                t_lots += v
+            elif "dealer" in nm:
+                d_lots += v
+        days.append({
+            "date": d,
+            "foreign_lots": round(f_lots, 1),
+            "trust_lots": round(t_lots, 1),
+            "dealer_lots": round(d_lots, 1),
+            "total_lots": round(f_lots + t_lots + d_lots, 1),
+        })
+    sum_5d = {
+        "foreign_lots": round(sum(r["foreign_lots"] for r in days), 1),
+        "trust_lots": round(sum(r["trust_lots"] for r in days), 1),
+        "dealer_lots": round(sum(r["dealer_lots"] for r in days), 1),
+        "total_lots": round(sum(r["total_lots"] for r in days), 1),
+    } if days else None
+    return {"days": days, "sum_5d": sum_5d}
+
+
+def build_stock_levels_table(
+    df: pd.DataFrame,
+    major_cost_val: Optional[float] = None,
+    stop_buffer_pct: float = 2.0,
+    max_safe_stop_pct: float = 10.0,
+) -> list[dict[str, Any]]:
+    """彙整個股關鍵支撐、壓力與均線價位表（高→低排序）。"""
+    if df is None or df.empty:
+        return []
+    work = df.sort_values("date").reset_index(drop=True)
+    closes = work["close"].astype(float)
+    close = float(closes.iloc[-1])
+
+    ma20 = float(closes.rolling(min(20, len(closes))).mean().iloc[-1]) if len(closes) >= 5 else None
+    ma60 = float(closes.rolling(min(60, len(closes))).mean().iloc[-1]) if len(closes) >= 20 else None
+    ema200 = float(compute_ema(closes, 200).iloc[-1]) if len(closes) >= 30 else None
+
+    w30 = work.tail(30)
+    w60 = work.tail(60)
+    sup30 = float(w30["low"].min())
+    res30 = float(w30["high"].max())
+    hi60 = float(w60["high"].max())
+    stop_ref = sup30 * (1.0 - stop_buffer_pct / 100.0)
+    safe_cap = stop_ref / max(0.05, 1.0 - max_safe_stop_pct / 100.0)
+
+    candidates = [
+        ("60日波段高點", hi60, "resistance"),
+        ("30日箱型壓力", res30, "resistance"),
+        ("年線 (EMA200)", ema200, "ma"),
+        ("季線 (MA60)", ma60, "ma"),
+        ("月線 (MA20)", ma20, "ma"),
+        ("主力估計成本", major_cost_val, "chip"),
+        ("安全買進上限", safe_cap, "risk"),
+        ("30日箱型支撐", sup30, "support"),
+        ("停損參考線", stop_ref, "risk"),
+    ]
+    rows: list[dict[str, Any]] = []
+    for label, p_val, kind in candidates:
+        if p_val is None or p_val <= 0 or math.isnan(p_val):
+            continue
+        p_round = round(float(p_val), 2)
+        gap_pct = round(((p_round - close) / close) * 100.0, 2) if close > 0 else 0.0
+        rows.append({
+            "label": label,
+            "price": p_round,
+            "kind": kind,
+            "relation": "above" if p_round >= close else "below",
+            "gap_pct": gap_pct,
+        })
+    rows.sort(key=lambda r: -r["price"])
+    return rows
+
+
+def _build_fundamental_flags(per: Optional[float], pbr: Optional[float], div_yield: Optional[float], rev_yoy: Optional[float]) -> list[dict[str, str]]:
+    flags: list[dict[str, str]] = []
+    if rev_yoy is not None:
+        tone = "good" if rev_yoy >= 10 else ("bad" if rev_yoy < -10 else "neutral")
+        flags.append({"label": "月營收年增", "value": f"{rev_yoy:+.1f}%", "tone": tone, "note": "年增雙位數屬動能強" if tone == "good" else ("年減逾10%留意基本面" if tone == "bad" else "平穩整理")})
+    else:
+        flags.append({"label": "月營收年增", "value": "—", "tone": "neutral", "note": "暫無年增率資料"})
+
+    if per is not None and per > 0:
+        tone = "good" if per <= 20 else ("bad" if per >= 40 else "neutral")
+        flags.append({"label": "本益比 (PER)", "value": f"{per:.1f}x", "tone": tone, "note": "估值合理偏低" if tone == "good" else ("本益比偏高需看成長" if tone == "bad" else "屬市場中性估值")})
+    else:
+        flags.append({"label": "本益比 (PER)", "value": "虧損/無" if per == 0 else "—", "tone": "bad" if per == 0 else "neutral", "note": "近四季無正盈餘或無資料"})
+
+    if pbr is not None and pbr > 0:
+        tone = "good" if pbr <= 2.0 else ("bad" if pbr >= 5.0 else "neutral")
+        flags.append({"label": "股價淨值比 (PBR)", "value": f"{pbr:.2f}x", "tone": tone, "note": "淨值保護較高" if tone == "good" else ("淨值溢價偏高" if tone == "bad" else "區間正常")})
+    else:
+        flags.append({"label": "股價淨值比 (PBR)", "value": "—", "tone": "neutral", "note": "暫無 PBR 資料"})
+
+    if div_yield is not None:
+        tone = "good" if div_yield >= 4.0 else "neutral"
+        flags.append({"label": "現金殖利率", "value": f"{div_yield:.2f}%", "tone": tone, "note": "具下檔殖利率支撐" if tone == "good" else "非高息股，以波段價差為主"})
+    else:
+        flags.append({"label": "現金殖利率", "value": "—", "tone": "neutral", "note": "暫無殖利率資料"})
+    return flags
+
+
+async def get_stock_extras(symbol: str, force: bool = False) -> dict[str, Any]:
+    """個股四關看盤台下方 4 分頁深度情資（法人5日、支撐防雷、30日行事曆、新聞輿情）。"""
+    sym = normalize_symbol(symbol)
+    cache_key = f"ignition:extras:{sym}"
+    if not force:
+        cached = mem_get(cache_key)
+        if cached is not None:
+            return cached
+
+    today = date.today()
+    start_30 = (today - timedelta(days=30)).isoformat()
+    start_450 = (today - timedelta(days=460)).isoformat()
+    end_iso = today.isoformat()
+    names = await _fetch_stock_name_map()
+    stock_name = names.get(sym, sym)
+
+    async def _inst_task():
+        if not is_tw_symbol(sym):
+            return {"days": [], "sum_5d": None}
+        try:
+            df = await FinMindClient().get_institutional_investors(sym, start_30, end_iso)
+            return summarize_inst_5d(df)
+        except Exception as exc:
+            logger.debug("extras inst skip %s: %s", sym, exc)
+            return {"days": [], "sum_5d": None}
+
+    async def _chip_task():
+        if not is_tw_symbol(sym):
+            return None
+        try:
+            from ..api.chip import _build_chip_analysis
+            c = await _build_chip_analysis(sym, 90)
+            dist = c.get("distribution") or {}
+            st = dist.get("structure") or {}
+            mvs = dist.get("movements") or []
+            last_mv = mvs[-1] if mvs else {}
+            return {
+                "data_date": dist.get("data_date"),
+                "whale_400_pct": (st.get("whale") or {}).get("percent"),
+                "mega_1000_pct": (st.get("mega") or {}).get("percent"),
+                "retail_pct": (st.get("retail") or {}).get("percent"),
+                "whale_400_change": last_mv.get("whale_pct_change"),
+                "mega_1000_change": last_mv.get("mega_pct_change"),
+                "major_cost": c.get("major_cost"),
+                "margin_ratio": c.get("margin_ratio"),
+                "day_trade": c.get("day_trade"),
+                "chip_health": c.get("chip_health"),
+            }
+        except Exception as exc:
+            logger.debug("extras chip skip %s: %s", sym, exc)
+            return None
+
+    async def _fund_task():
+        if not is_tw_symbol(sym):
+            return {"per": None, "pbr": None, "dividend_yield": None, "rev_month": None, "rev_yi": None, "rev_yoy": None, "flags": []}
+        per = pbr = dy = rev_month = rev_yi = rev_yoy = None
+        try:
+            vdf = await FinMindClient().get_valuation(sym, start_30, end_iso)
+            if vdf is not None and not vdf.empty:
+                last_v = vdf.sort_values("date").iloc[-1]
+                per = _clean_float(last_v.get("PER"), 2)
+                pbr = _clean_float(last_v.get("PBR"), 2)
+                dy = _clean_float(last_v.get("dividend_yield"), 2)
+        except Exception as exc:
+            logger.debug("extras val skip %s: %s", sym, exc)
+        try:
+            from ..crawler import FundamentalCrawler
+            revs = await FundamentalCrawler().get_monthly_revenue(sym, start_450, end_iso)
+            if revs:
+                revs.sort(key=lambda r: r["month"])
+                last_r = revs[-1]
+                rev_month = last_r.get("month")
+                rev_val = _clean_float(last_r.get("revenue"), 0)
+                rev_yi = round(rev_val / 1e8, 2) if rev_val is not None else None
+                rev_yoy = _clean_float(last_r.get("yoy"), 2)
+        except Exception as exc:
+            logger.debug("extras rev skip %s: %s", sym, exc)
+        return {
+            "per": per,
+            "pbr": pbr,
+            "dividend_yield": dy,
+            "rev_month": rev_month,
+            "rev_yi": rev_yi,
+            "rev_yoy": rev_yoy,
+            "flags": _build_fundamental_flags(per, pbr, dy, rev_yoy),
+        }
+
+    async def _price_task():
+        try:
+            return await StockPriceCrawler().get_price(sym, (today - timedelta(days=430)).isoformat(), end_iso, "1d")
+        except Exception:
+            return pd.DataFrame()
+
+    async def _exdiv_task():
+        try:
+            from .market_hub import fetch_twse_exdiv_30d
+            all_ex = await fetch_twse_exdiv_30d(horizon_days=30)
+            return [e for e in all_ex if e["symbol"] == sym]
+        except Exception:
+            return []
+
+    async def _news_task():
+        try:
+            from .social_buzz import analyze_social_buzz
+            bz = await analyze_social_buzz(sym, stock_name)
+            return {
+                "buzz_score": bz.get("buzz_score"),
+                "buzz_level": bz.get("buzz_level"),
+                "sentiment_label": bz.get("sentiment_label"),
+                "ptt_posts": (bz.get("ptt") or {}).get("posts") or [],
+                "news_articles": (bz.get("news") or {}).get("articles") or [],
+                "finance_articles": (bz.get("finance_news") or {}).get("articles") or [],
+            }
+        except Exception as exc:
+            logger.debug("extras news skip %s: %s", sym, exc)
+            return {"buzz_score": None, "buzz_level": "—", "sentiment_label": "—", "ptt_posts": [], "news_articles": [], "finance_articles": []}
+
+    inst_5d, chip_deep, fundamentals, price_df, sym_exdiv, news = await asyncio.gather(
+        _inst_task(), _chip_task(), _fund_task(), _price_task(), _exdiv_task(), _news_task()
+    )
+
+    mc = (chip_deep or {}).get("major_cost") or {}
+    levels_table = build_stock_levels_table(price_df, major_cost_val=mc.get("cost"))
+
+    from .event_desk import load_builtin_events, statutory_events
+    end_30 = today + timedelta(days=30)
+    cal_events = []
+    for ev in load_builtin_events():
+        d = ev.get("date", "")
+        if today.isoformat() <= d <= end_30.isoformat():
+            txt = f"{ev.get('title', '')} {ev.get('note', '')}"
+            if sym in txt or (stock_name and stock_name in txt) or ev.get("importance", 1) >= 3:
+                cal_events.append({
+                    "date": d,
+                    "title": ev.get("title"),
+                    "category": ev.get("category"),
+                    "matched_stock": (sym in txt or (stock_name and stock_name in txt)),
+                })
+    stat_rev = [ev for ev in statutory_events(today, end_30) if str(ev.get("id", "")).startswith("twrev-")]
+
+    res = {
+        "symbol": sym,
+        "name": stock_name,
+        "as_of": end_iso,
+        "inst_5d": inst_5d,
+        "chip_deep": chip_deep,
+        "levels_table": levels_table,
+        "fundamentals": fundamentals,
+        "calendar_30d": {
+            "ex_dividends": sym_exdiv,
+            "revenue_deadlines": [{"date": e["date"], "title": e["title"]} for e in stat_rev],
+            "events": sorted(cal_events, key=lambda x: (x["date"], not x["matched_stock"]))[:8],
+        },
+        "news": news,
+    }
+    mem_set(cache_key, res, ttl_seconds=900)
+    return res
