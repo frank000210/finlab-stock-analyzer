@@ -4,14 +4,14 @@
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-29 17:07",
-    "revision": 268,
+    "updatedAt": "2026-11-29 17:25",
+    "revision": 271,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W49-50",
-      "message": "5 項 PO 目標 ⇄ 5 項具體成果（S-2026W49-50）",
-      "at": "2026-11-29 17:07",
-      "revision": 268
+      "message": "6 項 PO 目標 ⇄ 6 項具體成果（S-2026W49-50）",
+      "at": "2026-11-29 17:25",
+      "revision": 271
     }
   },
   "sprint": {
@@ -338,7 +338,7 @@
           "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習，並補齊跨廠牌與雲端 MongoDB 全課 5 張架構圖。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
         },
         {
           "id": "G-02",
@@ -346,7 +346,7 @@
           "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
         },
         {
           "id": "G-03",
@@ -354,7 +354,7 @@
           "poRequest": "研究「開工吧老爸」附圖 2 三欄右側交易介面並新增至 FinLab 網頁。",
           "status": "achieved",
           "dateLabel": "11/29",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
         },
         {
           "id": "G-04",
@@ -362,7 +362,7 @@
           "poRequest": "針對大盤與個股各用一頁式呈現重大新聞、事件、30日行事曆、法人現貨期貨及支撐壓力，且 / 預設進大盤一頁通。",
           "status": "achieved",
           "dateLabel": "11/29",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
         },
         {
           "id": "G-05",
@@ -370,7 +370,15 @@
           "poRequest": "融資雙軸圖、查明美股為空並補夜盤與可自選台股ADR、法人期貨分色柱狀圖、新聞利多/利空/持平、上/本/次月行事曆與亞幣兌美元折線圖。",
           "status": "achieved",
           "dateLabel": "11/29",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
+        },
+        {
+          "id": "G-06",
+          "title": "大盤支撐壓力Ｋ線化與個股看盤台對齊整合升級",
+          "poRequest": "大盤一頁通最近支撐點與壓力點改用 K 線圖呈現；個股看盤整合參考大盤一頁通優化。",
+          "status": "achieved",
+          "dateLabel": "11/29",
+          "at": "2026-11-29 17:25"
         }
       ],
       "retro": {
@@ -378,7 +386,7 @@
           {
             "id": "good-01",
             "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，並由本機 frank-pc 實機領單驗收 T-054。",
-            "at": "2026-11-29 17:07"
+            "at": "2026-11-29 17:25"
           }
         ],
         "improve": [],
@@ -386,7 +394,7 @@
           {
             "id": "tryNext-01",
             "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
-            "at": "2026-11-29 17:07"
+            "at": "2026-11-29 17:25"
           }
         ]
       },
@@ -423,7 +431,7 @@
             "T-056"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
         },
         {
           "id": "INC-02",
@@ -450,7 +458,7 @@
             "T-051"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
         },
         {
           "id": "INC-03",
@@ -476,7 +484,7 @@
             "T-057"
           ],
           "dateLabel": "11/29",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
         },
         {
           "id": "INC-04",
@@ -507,7 +515,7 @@
             "T-059"
           ],
           "dateLabel": "11/29",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
         },
         {
           "id": "INC-05",
@@ -537,13 +545,39 @@
             "T-060"
           ],
           "dateLabel": "11/29",
-          "at": "2026-11-29 17:07"
+          "at": "2026-11-29 17:25"
+        },
+        {
+          "id": "INC-06",
+          "goalId": "G-06",
+          "title": "大盤支撐壓力官方 OHLC K 線圖 ＋ 個股看盤台全寬 4 分頁整合升級上線",
+          "summary": "大盤支撐壓力改採證交所 MI_5MINS_HIST 官方 197 日 K 線與均線/支撐壓力虛線；個股看盤台對齊大盤視覺改採全寬法人柱狀圖、支撐壓力梯尺、三個月月曆與多空新聞篩選。",
+          "deliverables": [
+            "MarketKlineChart.vue 與 TWSE MI_5MINS_HIST 後端：日K 60/120/全期切換、MA5/20/60/200、最近壓力/支撐價位虛線與明細表切換",
+            "IgnitionDeskView.vue 頂部大盤一頁通捷徑 ＋ StockExtrasTabs.vue 全寬 4 分頁複用 InstBarChart 與 MarketCalendarMonth",
+            "通過後端 17 項 unittest、11 項 E2E 全過及正式站雙頁桌面與手機（390×844）零錯誤實拍驗證"
+          ],
+          "links": [
+            {
+              "label": "大盤一頁通 (K線版)",
+              "url": "https://finlab.43-133-44-216.sslip.io/"
+            },
+            {
+              "label": "個股看盤台 (整合升級版)",
+              "url": "https://finlab.43-133-44-216.sslip.io/ignition-desk"
+            }
+          ],
+          "taskIds": [
+            "T-061"
+          ],
+          "dateLabel": "11/29",
+          "at": "2026-11-29 17:25"
         }
       ],
-      "goalCount": 5,
-      "achievedGoalCount": 5,
-      "incrementCount": 5,
-      "updatedAt": "2026-11-29 17:07"
+      "goalCount": 6,
+      "achievedGoalCount": 6,
+      "incrementCount": 6,
+      "updatedAt": "2026-11-29 17:25"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -971,7 +1005,7 @@
       "roleTitle": "FinLab・決策 & 掃描",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "已交付個股看盤台 4 分頁與除權息直連",
+      "statusText": "已交付大盤 K 線與個股看盤台對齊整合升級",
       "siteLabel": "FinLab 決策 & 掃描",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/decision",
       "paths": "Decision/Watchlist/Command/Signals/EventDesk",
@@ -979,7 +1013,7 @@
       "worktree": "尚未開立",
       "accentColor": "#10B981",
       "spriteKey": "decision",
-      "updatedAt": "2026-11-29 16:17"
+      "updatedAt": "2026-11-29 17:25"
     },
     {
       "id": "finlab-stock-agent",
@@ -1063,6 +1097,30 @@
     }
   ],
   "tasks": [
+    {
+      "id": "T-061",
+      "title": "大盤支撐壓力 K 線化 ＋ 個股看盤台對齊大盤一頁通視覺升級",
+      "description": "大盤一頁通支撐壓力區改採 Lightweight Charts 官方 MI_5MINS_HIST 日K線圖＋均線與支撐壓力價位線；個股看盤台對齊大盤一頁通改為全寬 4 分頁整合（法人分色柱狀圖、支撐壓力梯尺＋防雷、三個月切換月曆、多空新聞標註）。",
+      "agentId": "finlab-decision-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "finlab",
+      "branch": "feat/one-page-hubs",
+      "tags": [
+        "finlab",
+        "market-hub",
+        "ignition-desk",
+        "kline"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-29 17:14",
+      "updatedAt": "2026-11-29 17:25",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
     {
       "id": "T-060",
       "title": "大盤一頁通視覺與資料升級（8項：融資組合圖、美股/夜盤/自選ADR修復、法人期貨柱狀圖、新聞多空標註、三個月月曆與亞幣匯率折線圖）",
@@ -2289,6 +2347,26 @@
   ],
   "activityLog": [
     {
+      "time": "17:25",
+      "createdAt": "2026-11-29T17:25:24+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-061",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-061「大盤支撐壓力 K 線化 ＋ 個股看盤台對齊大盤一頁通視覺升級」：進行中 → 已完成（大盤支撐壓力 K 線化與個股看盤台全寬 4 分頁對齊升級已上線並實測通過（commit 5ad70cb））"
+    },
+    {
+      "time": "17:14",
+      "createdAt": "2026-11-29T17:14:41+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-061",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-061「大盤支撐壓力 K 線化 ＋ 個股看盤台對齊大盤一頁通視覺升級」（指派：決策掃描，狀態：進行中）"
+    },
+    {
       "time": "17:07",
       "createdAt": "2026-11-29T17:07:36+08:00",
       "agentId": "finlab-market-agent",
@@ -3067,26 +3145,6 @@
       "fromStatus": null,
       "toStatus": "in_progress",
       "message": "新增工作 T-035「製作晨興聖言第六週《伯特利的夢》(2026-09-w06)」（指派：晨興書記，狀態：進行中）"
-    },
-    {
-      "time": "23:27",
-      "createdAt": "2026-11-23T23:27:06+08:00",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-034",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-034「將學習中心與建站教學移出 FinLab 選單並改為獨立課程綱要側欄」：進行中 → 已完成（Commit 129a6db 已透過 ship.sh finlab 上線；正式站驗證主站與 Ctrl+K 已移除、/learn 與 /build-guide 獨立課程綱要與手機抽屜正常、回公開作品集連結正確 (0 errors, 0 404s)）"
-    },
-    {
-      "time": "23:15",
-      "createdAt": "2026-11-23T23:15:32+08:00",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-034",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-034「將學習中心與建站教學移出 FinLab 選單並改為獨立課程綱要側欄」（指派：平台總管，狀態：進行中）"
     }
   ]
 }
