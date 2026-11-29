@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-28 23:29",
-    "revision": 254,
+    "updatedAt": "2026-11-29 15:27",
+    "revision": 258,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W49-50",
-      "message": "2 項 PO 目標 ⇄ 2 項具體成果（S-2026W49-50）",
-      "at": "2026-11-28 23:29",
-      "revision": 254
+      "message": "3 項 PO 目標 ⇄ 3 項具體成果（S-2026W49-50）",
+      "at": "2026-11-29 15:27",
+      "revision": 258
     }
   },
   "sprint": {
@@ -21,7 +21,7 @@ window.AGENT_DASHBOARD_DATA = {
     "endDate": "2026-11-29",
     "rangeLabel": "11/16 (一) - 11/29 (日) · 2週",
     "lengthDays": 14,
-    "daysLeft": 2,
+    "daysLeft": 1,
     "goal": "依 PO 交辦完成六大雙週目標，交付三套雲端看板、核心體驗優化與對外教學作品。",
     "goals": [
       {
@@ -330,7 +330,7 @@ window.AGENT_DASHBOARD_DATA = {
       "endDate": "2026-12-13",
       "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
       "lengthDays": 14,
-      "daysLeft": 16,
+      "daysLeft": 15,
       "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
       "goals": [
         {
@@ -339,7 +339,7 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習，並補齊跨廠牌與雲端 MongoDB 全課 5 張架構圖。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-28 23:29"
+          "at": "2026-11-29 15:27"
         },
         {
           "id": "G-02",
@@ -347,7 +347,15 @@ window.AGENT_DASHBOARD_DATA = {
           "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-28 23:29"
+          "at": "2026-11-29 15:27"
+        },
+        {
+          "id": "G-03",
+          "title": "新增 FinLab 三欄式「四關看盤台」(/ignition-desk)",
+          "poRequest": "研究「開工吧老爸」附圖 2 三欄右側交易介面並新增至 FinLab 網頁。",
+          "status": "achieved",
+          "dateLabel": "11/29",
+          "at": "2026-11-29 15:27"
         }
       ],
       "retro": {
@@ -355,7 +363,7 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "good-01",
             "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，並由本機 frank-pc 實機領單驗收 T-054。",
-            "at": "2026-11-28 23:29"
+            "at": "2026-11-29 15:27"
           }
         ],
         "improve": [],
@@ -363,7 +371,7 @@ window.AGENT_DASHBOARD_DATA = {
           {
             "id": "tryNext-01",
             "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
-            "at": "2026-11-28 23:29"
+            "at": "2026-11-29 15:27"
           }
         ]
       },
@@ -400,7 +408,7 @@ window.AGENT_DASHBOARD_DATA = {
             "T-056"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 23:29"
+          "at": "2026-11-29 15:27"
         },
         {
           "id": "INC-02",
@@ -427,13 +435,39 @@ window.AGENT_DASHBOARD_DATA = {
             "T-051"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-28 23:29"
+          "at": "2026-11-29 15:27"
+        },
+        {
+          "id": "INC-03",
+          "goalId": "G-03",
+          "title": "FinLab 三欄式「四關看盤台」(/ignition-desk) 上線",
+          "summary": "仿照附圖 2 打造右側交易看盤台，整合 DB 優先掃描漏斗、EMA200/SSL/箱型/QQE MOD 雙圖與即時部位風控計算機。",
+          "deliverables": [
+            "後端 ignition_desk.py 新增 EMA200、SSL Channel、QQE MOD 與 4 關評分掃描 API",
+            "前端新增三欄式 /ignition-desk（大盤頂欄、4 分頁清單、Lightweight Charts 雙圖與風控試算＋日誌寫入）",
+            "通過 5 項後端單元/API 測試、8 項 E2E Playwright 測試與線上實機截圖驗證"
+          ],
+          "links": [
+            {
+              "label": "四關看盤台 /ignition-desk",
+              "url": "https://finlab.43-133-44-216.sslip.io/ignition-desk"
+            },
+            {
+              "label": "掃描 API /scan",
+              "url": "https://finlab.43-133-44-216.sslip.io/api/v1/ignition-desk/scan"
+            }
+          ],
+          "taskIds": [
+            "T-057"
+          ],
+          "dateLabel": "11/29",
+          "at": "2026-11-29 15:27"
         }
       ],
-      "goalCount": 2,
-      "achievedGoalCount": 2,
-      "incrementCount": 2,
-      "updatedAt": "2026-11-28 23:29"
+      "goalCount": 3,
+      "achievedGoalCount": 3,
+      "incrementCount": 3,
+      "updatedAt": "2026-11-29 15:27"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -441,7 +475,7 @@ window.AGENT_DASHBOARD_DATA = {
       "endDate": "2026-11-29",
       "rangeLabel": "11/16 (一) - 11/29 (日) · 2週",
       "lengthDays": 14,
-      "daysLeft": 2,
+      "daysLeft": 1,
       "goal": "依 PO 交辦完成六大雙週目標，交付三套雲端看板、核心體驗優化與對外教學作品。",
       "goals": [
         {
@@ -861,7 +895,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "FinLab・決策 & 掃描",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "T-026 已完工上線，回後方街機區打電動 🎮",
+      "statusText": "已上線 FinLab「四關看盤台」(/ignition-desk) 並完成線上與截圖驗證",
       "siteLabel": "FinLab 決策 & 掃描",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/decision",
       "paths": "Decision/Watchlist/Command/Signals/EventDesk",
@@ -869,7 +903,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "尚未開立",
       "accentColor": "#10B981",
       "spriteKey": "decision",
-      "updatedAt": "2026-11-21 23:16"
+      "updatedAt": "2026-11-29 15:27"
     },
     {
       "id": "finlab-stock-agent",
@@ -953,6 +987,30 @@ window.AGENT_DASHBOARD_DATA = {
     }
   ],
   "tasks": [
+    {
+      "id": "T-057",
+      "title": "於 FinLab 新增附圖 2 三欄式「四關看盤台」(/ignition-desk)",
+      "description": "新增三欄式四關點火看盤台：大盤頂欄、左欄掃描漏斗與四分頁清單、中欄 Lightweight Charts (EMA200/SSL/箱型/停損/安全買進上限 + QQE MOD 副圖)、右欄四關買進檢核與即時部位風控計算機",
+      "agentId": "finlab-decision-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "finlab",
+      "branch": "feat/ignition-desk",
+      "tags": [
+        "finlab",
+        "decision",
+        "ignition-desk",
+        "risk-sizing"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-29 14:58",
+      "updatedAt": "2026-11-29 15:27",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
     {
       "id": "T-056",
       "title": "以 Google Flow 產製人物與元件示意版系統架構圖並取代第 5 章方塊圖",
@@ -2082,6 +2140,36 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "15:27",
+      "createdAt": "2026-11-29T15:27:38+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-057",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-057「於 FinLab 新增附圖 2 三欄式「四關看盤台」(/ignition-desk)」：進行中 → 已完成（三欄式四關看盤台 (大盤頂欄/四分頁漏斗/雙同步 Lightweight Charts EMA200+SSL+QQE MOD/四關檢核/部位風控計算機+日誌寫入) 已通過單元與 E2E 測試並部署上線）"
+    },
+    {
+      "time": "14:58",
+      "createdAt": "2026-11-29T14:58:05+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "決策掃描 狀態更新為「作業中」：開發 FinLab 三欄式「四關看盤台」(/ignition-desk) 與 SSL/QQE 後端分析"
+    },
+    {
+      "time": "14:58",
+      "createdAt": "2026-11-29T14:58:04+08:00",
+      "agentId": "finlab-decision-agent",
+      "taskId": "T-057",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-057「於 FinLab 新增附圖 2 三欄式「四關看盤台」(/ignition-desk)」（指派：決策掃描，狀態：進行中）"
+    },
+    {
       "time": "23:29",
       "createdAt": "2026-11-28T23:29:36+08:00",
       "agentId": "share-agent",
@@ -2850,36 +2938,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": null,
       "toStatus": "in_progress",
       "message": "新增工作 T-031「製作《Copilot × 電信訂單系統 200 萬行 SDLC 重構》課程 (/telco-refactor/)」（指派：筆記助教，狀態：進行中）"
-    },
-    {
-      "time": "15:31",
-      "createdAt": "2026-11-22T15:31:59+08:00",
-      "agentId": "share-agent",
-      "taskId": "T-030",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-030「製作 18 堂 AI Agent 課程整理網頁 (/ai-agents/)」：進行中 → 已完成（已部署至 https://43-133-44-216.sslip.io/ai-agents/ 並於入口頁新增卡片）"
-    },
-    {
-      "time": "14:27",
-      "createdAt": "2026-11-22T14:27:26+08:00",
-      "agentId": "share-agent",
-      "taskId": "T-030",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-030「製作 18 堂 AI Agent 課程整理網頁 (/ai-agents/)」（指派：筆記助教，狀態：進行中）"
-    },
-    {
-      "time": "09:39",
-      "createdAt": "2026-11-22T09:39:49+08:00",
-      "agentId": "intern-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "idle",
-      "message": "實習生 狀態更新為「待機」：🐶 汪！我是 Frank 的數位分身，獨立確保工作成果、彙整回報並提交每週工作報告"
     }
   ]
 };
