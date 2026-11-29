@@ -76,12 +76,26 @@ window.NOTEBOOK_SPRITES = (function () {
       hairFront: '<path d="M18 23 C19 13 29 10 36 11 C43 12 46 16 46 23 C40 18 24 18 18 23 Z" fill="#334155" stroke="#2B2B33" stroke-width="1.8"/>',
       prop: '<g transform="translate(44,41)"><circle cx="8" cy="8" r="6" fill="#E2E8F0" stroke="#2B2B33" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="8" cy="8" r="2.4" fill="#FFFDF7" stroke="#2B2B33" stroke-width="1.5"/></g>'
     }),
-    intern: draw({
-      outfit: '#06B6D4', glasses: true,
-      hairFront: '<path d="M18 24 C20 13 44 13 46 24 C40 18 24 18 18 24 Z" fill="#1E293B" stroke="#2B2B33" stroke-width="1.8"/>',
-      hat: '<polygon points="32,5 49,12 32,18 15,12" fill="#0891B2" stroke="#2B2B33" stroke-width="1.8"/><line x1="47" y1="13" x2="49" y2="21" stroke="#FACC15" stroke-width="2" stroke-linecap="round"/>',
-      prop: '<g transform="translate(43,40) rotate(-6)"><rect x="0" y="0" width="15" height="17" rx="2" fill="#ECFEFF" stroke="#2B2B33" stroke-width="1.7"/><line x1="3" y1="5" x2="12" y2="5" stroke="#0891B2" stroke-width="1.6"/><line x1="3" y1="9" x2="12" y2="9" stroke="#0891B2" stroke-width="1.6"/><line x1="3" y1="13" x2="9" y2="13" stroke="#0891B2" stroke-width="1.6"/></g>'
-    })
+    intern: (
+      '<svg class="avatar-svg notebook-svg" viewBox="0 0 64 64" aria-hidden="true">' +
+      '<ellipse cx="32" cy="50" rx="14" ry="10" fill="#D99B58" stroke="#2B2B33" stroke-width="2"/>' +
+      '<ellipse cx="32" cy="51" rx="8.5" ry="7" fill="#FFF7EB"/>' +
+      '<rect x="22" y="40" width="20" height="4.5" rx="2.2" fill="#4D8B84" stroke="#2B2B33" stroke-width="1.5"/>' +
+      '<circle cx="32" cy="45.5" r="2.8" fill="#E5C068" stroke="#2B2B33" stroke-width="1.4"/>' +
+      '<polygon points="17,22 21,9 28,18" fill="#D99B58" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"/>' +
+      '<polygon points="47,22 43,9 36,18" fill="#D99B58" stroke="#2B2B33" stroke-width="2" stroke-linejoin="round"/>' +
+      '<polygon points="19.5,19.5 21.5,13 25.5,18" fill="#FDE8CE"/>' +
+      '<polygon points="44.5,19.5 42.5,13 38.5,18" fill="#FDE8CE"/>' +
+      '<circle cx="32" cy="27" r="13.5" fill="#D99B58" stroke="#2B2B33" stroke-width="2"/>' +
+      '<path d="M19 29 Q24 26 28 31 Q32 34 36 31 Q40 26 45 29 Q44 39.5 32 40.5 Q20 39.5 19 29 Z" fill="#FFF7EB"/>' +
+      '<ellipse cx="26.5" cy="22" rx="1.8" ry="1.2" fill="#FFF7EB"/>' +
+      '<ellipse cx="37.5" cy="22" rx="1.8" ry="1.2" fill="#FFF7EB"/>' +
+      '<circle cx="26" cy="26.5" r="1.9" fill="#2B2B33"/><circle cx="38" cy="26.5" r="1.9" fill="#2B2B33"/>' +
+      '<ellipse cx="32" cy="30.5" rx="2.6" ry="1.9" fill="#2B2B33"/>' +
+      '<path d="M29.5 34 Q32 36 34.5 34" fill="none" stroke="#2B2B33" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<g transform="translate(44,43) rotate(-8)"><rect x="0" y="0" width="13" height="15" rx="2" fill="#FFFDF7" stroke="#2B2B33" stroke-width="1.6"/><line x1="3" y1="5" x2="10" y2="5" stroke="#4D8B84" stroke-width="1.5"/><line x1="3" y1="9" x2="9" y2="9" stroke="#4D8B84" stroke-width="1.5"/></g>' +
+      '</svg>'
+    )
   };
 
   return {

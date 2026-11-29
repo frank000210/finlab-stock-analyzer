@@ -12,6 +12,9 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
 }
 
 /** 建立自給自足的模擬 agent-dashboard 伺服器（含 /spline 與 MongoDB API Mock） */
@@ -167,10 +170,15 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     await pipesBtn.click()
     await expect(pipesBtn).toHaveText('⚡ 全部管線')
 
-    // 驗證 11 位成員渲染完整、點擊焦點篩選與「全局視角」重設
+    // 驗證 11 位成員與軟陶圓頭像渲染完整、點擊焦點篩選與「全局視角」重設
     const expectedAgents = ctx.stateData.agents.length
     expect(expectedAgents).toBe(11)
     await expect(page.locator('#sp-agent-list .sp-agent-pill')).toHaveCount(expectedAgents)
+    await expect(page.locator('#sp-agent-list .sp-agent-pill img.avatar-clay')).toHaveCount(expectedAgents)
+    const splineAvatarsOk = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#sp-agent-list img.avatar-clay')).every((img) => img.complete && img.naturalWidth > 0)
+    )
+    expect(splineAvatarsOk).toBe(true)
     await expect(page.locator('#sp-stat-members')).toHaveText(`👥 ${expectedAgents} 位成員`)
     await expect(page.locator('#sp-agent-list')).toContainText('實習生-TONG')
 
@@ -211,15 +219,15 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     await expect(spModal).toBeHidden()
     expect(await page.evaluate(() => localStorage.getItem('frank.splineDash.splineUrl.v1'))).toBe(customSplineUrl)
 
-    // 深／淺主題切換並於重整後保留
-    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark')
-    await page.locator('#sp-btn-theme').click()
+    // 深／淺主題切換（預設暖米白淺色）並於重整後保留
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('light')
-    expect(await page.evaluate(() => localStorage.getItem('frank.splineDash.theme.v1'))).toBe('light')
+    await page.locator('#sp-btn-theme').click()
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark')
+    expect(await page.evaluate(() => localStorage.getItem('frank.splineDash.theme.v2'))).toBe('dark')
 
     await page.reload()
     await expect(stageCard).toHaveAttribute('data-stage-mode', 'spline-url')
-    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('light')
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark')
     expect(await page.evaluate(() => localStorage.getItem('frank.splineDash.splineUrl.v1'))).toBe(customSplineUrl)
 
     // 點擊重設按鈕切回預設 3D Agent 實景模式
@@ -251,7 +259,7 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     expect(errors).toEqual([])
   })
 
-  test('/spline.html 直接路徑與舊版 / 切換連結皆正常', async ({ page }) => {
+  test('/spline.html 直接路徑與主頁 🏺 軟陶微縮棚預設切換皆正常', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(String(e)))
     await setupOfflineRoutes(page)
@@ -261,9 +269,34 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
 
     await page.goto(`${baseUrl}/`)
     await expect(page.locator('a[href="/spline"]')).toBeVisible()
+    await expect(page.locator('#btn-style-clay')).toBeVisible()
     await expect(page.locator('#btn-style-lab')).toBeVisible()
     await expect(page.locator('#btn-style-pixel')).toBeVisible()
     await expect(page.locator('#btn-style-notebook')).toBeVisible()
+
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-style'))).toBe('clay')
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('light')
+    await expect(page.locator('#clay-stage-wrap')).toBeVisible()
+    await expect(page.locator('#clay-stage-wrap .clay-unit')).toHaveCount(11)
+    const clayImgsOk = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('#clay-stage-wrap img.clay-figurine-img')).every((img) => img.complete && img.naturalWidth > 0)
+    )
+    expect(clayImgsOk).toBe(true)
+
+    // 切換深色暖光與切換至 3D 實驗室
+    await page.locator('#pixel-theme-btn').click()
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark')
+    await page.locator('#btn-style-lab').click()
+    await expect(page.locator('#lab-stage-wrap')).toBeVisible()
+
+    // 手機寬度 390×844 無水平溢位
+    await page.locator('#btn-style-clay').click()
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    const metrics = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }))
+    expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth)
 
     expect(errors).toEqual([])
   })

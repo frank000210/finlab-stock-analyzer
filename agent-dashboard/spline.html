@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-theme="dark">
+<html lang="zh-Hant" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <script>
   (function () {
     var saved = null;
-    try { saved = localStorage.getItem('frank.splineDash.theme.v1'); } catch (e) {}
+    try { saved = localStorage.getItem('frank.splineDash.theme.v2'); } catch (e) {}
     if (saved === 'light' || saved === 'dark') {
       document.documentElement.setAttribute('data-theme', saved);
     }
@@ -48,7 +48,7 @@
 
         <div class="sp-btn-row">
           <button class="sp-btn sp-btn-accent" id="sp-btn-spline-config" type="button">🧊 原生 .splinecode / 設定</button>
-          <button class="sp-btn" id="sp-btn-theme" type="button" aria-pressed="true">☀️ 淺色模式</button>
+          <button class="sp-btn" id="sp-btn-theme" type="button" aria-pressed="false">🌙 護眼深灰暖光</button>
           <button class="sp-btn" id="sp-btn-refresh" type="button">🔄 重新整理</button>
         </div>
       </div>
@@ -114,7 +114,7 @@
 
         <div class="sp-stage-foot">
           <span class="sp-foot-hint" id="sp-stage-foot-hint">🏀🎮🍵 工頭後方休閒區 · 🏮 Portal &amp; FinLab 主題工坊 · 🐶 實習生-TONG · 左鍵拖曳 360° 旋轉 / 滾輪縮放 / 右鍵平移 / 點擊公仔聚焦</span>
-          <span class="sp-foot-url" id="sp-scene-url-label">mode: studio3d · Three.js 黏土 3D 實景</span>
+          <span class="sp-foot-url" id="sp-scene-url-label">mode: studio3d · Three.js 霧面軟陶 3D 實景</span>
         </div>
       </div>
     </section>
@@ -261,6 +261,7 @@
   </div>
 
   <script src="dashboard-data.js"></script>
+  <script src="sprites-clay.js"></script>
   <script type="module" src="spline-app.js"></script>
 </body>
 </html>

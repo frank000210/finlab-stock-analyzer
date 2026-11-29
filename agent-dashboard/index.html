@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-style="pixel" data-theme="dark">
+<html lang="zh-Hant" data-style="clay" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,12 +28,13 @@
         </div>
 
         <div class="seg-switch" role="group" aria-label="切換儀表板風格">
-          <button class="seg-btn active" id="btn-style-lab" type="button">🏛️ 3D 實驗室</button>
+          <button class="seg-btn active" id="btn-style-clay" type="button">🏺 軟陶微縮棚</button>
+          <button class="seg-btn" id="btn-style-lab" type="button">🏛️ 3D 實驗室</button>
           <button class="seg-btn" id="btn-style-pixel" type="button">🕹️ 像素辦公室</button>
           <button class="seg-btn" id="btn-style-notebook" type="button">📓 手帳插畫</button>
         </div>
 
-        <button class="ctrl-btn" id="pixel-theme-btn" type="button">☀️ 淺色模式</button>
+        <button class="ctrl-btn" id="pixel-theme-btn" type="button">🌙 護眼深灰暖光</button>
 
         <select class="ctrl-select" id="nb-theme-select" aria-label="手帳色彩主題" style="display:none;">
           <option value="paper">🎨 手帳米白</option>
@@ -54,8 +55,10 @@
       </div>
     </header>
 
-    <!-- Virtual Office / 3D SimuLab Studio Stage -->
+    <!-- Virtual Office / Matte-Clay Studio & 3D SimuLab Studio Stage -->
     <section class="office-stage" aria-label="Agent 虛擬辦公室">
+      <div class="clay-stage-wrap" id="clay-stage-wrap"></div>
+
       <div class="lab-stage-wrap" id="lab-stage-wrap">
         <canvas id="lab-canvas" aria-label="3D 等距 Agent 模擬實驗室"></canvas>
         <div class="lab-overlay" id="lab-overlay"></div>
@@ -248,6 +251,8 @@
   <script src="simulab-materials.js"></script>
   <script src="anatomy-inspector.js"></script>
   <script src="stage-simulab.js"></script>
+  <script src="sprites-clay.js"></script>
+  <script src="stage-clay.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

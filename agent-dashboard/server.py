@@ -118,6 +118,8 @@ STATIC_ALLOWLIST = {
     "three.module.min.js",
     "sprites-pixel.js",
     "sprites-notebook.js",
+    "sprites-clay.js",
+    "stage-clay.js",
     "simulab-engine.js",
     "simulab-materials.js",
     "stage-simulab.js",
@@ -1183,6 +1185,21 @@ async def serve_spline_dashboard():
 @app.get("/sprint")
 async def serve_sprint_dashboard():
     return FileResponse(BASE_DIR / "sprint.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/assets/clay/{filename}")
+async def serve_clay_asset(filename: str):
+    if not re.fullmatch(r"[a-z0-9_-]+\.webp", filename):
+        raise HTTPException(status_code=404, detail="Not found")
+    clay_dir = (BASE_DIR / "assets" / "clay").resolve()
+    path = (clay_dir / filename).resolve()
+    try:
+        path.relative_to(clay_dir)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Not found")
+    if not path.exists() or not path.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(path, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/{filename}")

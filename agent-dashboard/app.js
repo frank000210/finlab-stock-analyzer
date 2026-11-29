@@ -1,7 +1,7 @@
 // Frank Portal Agent Dashboard Logic (Local MongoDB + SSE Real-Time Sync + Dual Style)
 (function () {
-  var LS_STYLE = 'frank.agentDash.style.v2';
-  var LS_PIXEL_THEME = 'frank.agentDash.pixelTheme.v1';
+  var LS_STYLE = 'frank.agentDash.style.v3';
+  var LS_PIXEL_THEME = 'frank.agentDash.theme.v2';
   var LS_NB_THEME = 'frank.agentDash.nbTheme.v1';
   var LS_NOTIFY = 'frank.agentDash.browserNotify.v1';
   var LS_WRITE_TOKEN = 'frank.agentDash.writeToken.v1';
@@ -10,8 +10,8 @@
 
   var state = {
     data: window.AGENT_DASHBOARD_DATA || null,
-    style: localStorage.getItem(LS_STYLE) || 'lab',
-    pixelTheme: localStorage.getItem(LS_PIXEL_THEME) || 'dark',
+    style: localStorage.getItem(LS_STYLE) || 'clay',
+    pixelTheme: localStorage.getItem(LS_PIXEL_THEME) || 'light',
     nbTheme: localStorage.getItem(LS_NB_THEME) || 'paper',
     browserNotify: localStorage.getItem(LS_NOTIFY) === '1',
     writeToken: localStorage.getItem(LS_WRITE_TOKEN) || '',
@@ -36,6 +36,9 @@
   }
 
   function avatarHtml(spriteKey) {
+    if ((state.style === 'clay' || state.style === 'lab') && window.CLAY_SPRITES) {
+      return window.CLAY_SPRITES.avatar(spriteKey);
+    }
     if (state.style === 'notebook') {
       return window.NOTEBOOK_SPRITES ? window.NOTEBOOK_SPRITES.get(spriteKey) : '';
     }
@@ -108,12 +111,14 @@
     var html = document.documentElement;
     html.setAttribute('data-style', state.style);
     html.setAttribute('data-theme', state.style === 'notebook' ? state.nbTheme : state.pixelTheme);
+    var btnClay = document.getElementById('btn-style-clay');
+    if (btnClay) btnClay.classList.toggle('active', state.style === 'clay');
     var btnLab = document.getElementById('btn-style-lab');
     if (btnLab) btnLab.classList.toggle('active', state.style === 'lab');
     document.getElementById('btn-style-pixel').classList.toggle('active', state.style === 'pixel');
     document.getElementById('btn-style-notebook').classList.toggle('active', state.style === 'notebook');
     document.getElementById('pixel-theme-btn').style.display = state.style === 'notebook' ? 'none' : 'inline-block';
-    document.getElementById('pixel-theme-btn').textContent = state.pixelTheme === 'dark' ? '☀️ 淺色模式' : '🌙 深色模式';
+    document.getElementById('pixel-theme-btn').textContent = state.pixelTheme === 'dark' ? '☀️ 暖米白淺色' : '🌙 護眼深灰暖光';
     var nbSel = document.getElementById('nb-theme-select');
     nbSel.style.display = state.style === 'notebook' ? 'inline-block' : 'none';
     nbSel.value = state.nbTheme;
@@ -221,6 +226,21 @@
   }
 
   function renderStage() {
+    if (state.style === 'clay' && window.CLAY_STAGE) {
+      if (window.SIMULAB_STAGE) window.SIMULAB_STAGE.stop();
+      window.CLAY_STAGE.render(document.getElementById('clay-stage-wrap'), state.data, {
+        selectedAgentId: state.selectedAgentId,
+        pickFeaturedTask: pickFeaturedTask,
+        taskBubbleMeta: taskBubbleMeta,
+        countAgentTasks: countAgentTasks,
+        classicAgentPlace: classicAgentPlace,
+        onSelectAgent: function (id) {
+          state.selectedAgentId = (state.selectedAgentId === id) ? null : id;
+          renderAll();
+        }
+      });
+      return;
+    }
     if (state.style === 'lab' && window.SIMULAB_STAGE) {
       window.SIMULAB_STAGE.start(state.data, state.selectedAgentId);
       window.SIMULAB_STAGE.updateData(state.data, state.selectedAgentId);
@@ -980,6 +1000,14 @@
       });
     }
 
+    var btnStyleClay = document.getElementById('btn-style-clay');
+    if (btnStyleClay) {
+      btnStyleClay.addEventListener('click', function () {
+        state.style = 'clay';
+        localStorage.setItem(LS_STYLE, 'clay');
+        renderAll();
+      });
+    }
     var btnStyleLab = document.getElementById('btn-style-lab');
     if (btnStyleLab) {
       btnStyleLab.addEventListener('click', function () {

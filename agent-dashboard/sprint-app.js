@@ -167,6 +167,15 @@
     return TEAM_BY_AGENT[t.agentId] || TEAMS[0];
   }
 
+  function agentAvatarHtml(agentId) {
+    if (!window.CLAY_SPRITES) return '';
+    var agents = (state.data && state.data.agents) || [];
+    var ag = agents.find(function (a) { return a.id === agentId; });
+    var key = (ag && ag.spriteKey) || 'foreman';
+    var name = (ag && ag.name) || agentId || '';
+    return window.CLAY_SPRITES.avatar(key, name, 'sp-clay-mini-avatar');
+  }
+
   function taskDateOnly(dtStr) {
     return String(dtStr || '').slice(0, 10);
   }
@@ -551,7 +560,7 @@
         html += '<div class="sp-task-item" data-open-task="' + esc(t.id) + '">' +
           '<div class="sp-task-title-row"><span class="sp-id-badge">' + esc(t.id) + '</span><span>' + esc(t.title) + '</span></div>' +
           '<div class="sp-task-foot">' +
-            '<span class="sp-team-badge">' + esc(tm.badge) + '</span>' +
+            '<span class="sp-team-badge">' + agentAvatarHtml(t.agentId) + '<span>' + esc(tm.badge) + '</span></span>' +
             taskMetaHtml(t) +
             '<span class="sp-size-badge">' + esc(taskSize(t)) + '</span>' +
           '</div>' +
@@ -583,7 +592,7 @@
       return '<div class="sp-task-item" data-open-task="' + esc(t.id) + '">' +
         '<div class="sp-task-title-row"><span class="sp-id-badge">' + esc(t.id) + '</span><span>' + esc(t.title) + '</span></div>' +
         '<div class="sp-task-foot">' +
-          '<span class="sp-team-badge">' + esc(tm.badge) + '</span>' +
+          '<span class="sp-team-badge">' + agentAvatarHtml(t.agentId) + '<span>' + esc(tm.badge) + '</span></span>' +
           taskMetaHtml(t) +
           '<div class="sp-task-actions">' +
             '<button class="sp-promote-btn" data-promote="' + esc(t.id) + '" type="button">排進 Sprint</button>' +

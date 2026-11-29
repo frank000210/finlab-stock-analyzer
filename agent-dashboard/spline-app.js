@@ -3,7 +3,7 @@
 // Optional Mode: Native <spline-viewer> for Custom .splinecode Scenes
 import { createSplineStudio3D } from './spline-studio3d.js';
 
-const LS_THEME = 'frank.splineDash.theme.v1';
+const LS_THEME = 'frank.splineDash.theme.v2';
 const LS_SPLINE_URL = 'frank.splineDash.splineUrl.v1';
 const SPLINE_VIEWER_CDN = 'https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js';
 
@@ -21,7 +21,7 @@ try { savedTheme = localStorage.getItem(LS_THEME); } catch (e) {}
 
 const state = {
   data: window.AGENT_DASHBOARD_DATA || null,
-  theme: (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'dark',
+  theme: (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light',
   storageLabel: 'local',
   apiConnected: false,
   sseConnected: false,
@@ -166,8 +166,8 @@ function syncStageHeaders(customUrl) {
   const modeBtn = document.getElementById('sp-btn-mode-studio');
 
   if (state.stageMode === 'studio3d') {
-    if (titleEl) titleEl.textContent = '🏛️ Spline 風格 3D Agent 實景工作室（預設）';
-    if (urlLabelEl) urlLabelEl.textContent = 'mode: studio3d · Three.js 黏土 3D 實景';
+    if (titleEl) titleEl.textContent = '🏺 Spline 風格霧面軟陶 3D 工作室（預設）';
+    if (urlLabelEl) urlLabelEl.textContent = 'mode: studio3d · Three.js 霧面軟陶 3D 實景';
     if (footHintEl) footHintEl.textContent = '🏀🎮🍵 工頭後方休閒區 · 🏮 Portal & FinLab 主題工坊 · 🐶 實習生-TONG · 左鍵拖曳 360° 旋轉 / 滾輪縮放 / 右鍵平移 / 點擊公仔聚焦';
     if (modeBtn) modeBtn.disabled = true;
   } else {
@@ -298,7 +298,7 @@ function applyTheme() {
   const btn = document.getElementById('sp-btn-theme');
   if (btn) {
     btn.setAttribute('aria-pressed', state.theme === 'dark' ? 'true' : 'false');
-    btn.textContent = state.theme === 'dark' ? '☀️ 淺色模式' : '🌙 深色模式';
+    btn.textContent = state.theme === 'dark' ? '☀️ 暖米白淺色' : '🌙 護眼深灰暖光';
   }
   if (studio) studio.setTheme(state.theme);
 }
@@ -386,11 +386,12 @@ function renderAgentDock() {
     const c = countAgentTasks(a.id);
     const meta = statusBadgeMeta(a.status);
     const isSel = state.selectedAgentId === a.id;
-    const badgeName = a.id === 'intern-agent' ? '🐶 ' + a.name + '-TONG' : a.name;
+    const badgeName = a.id === 'intern-agent' ? '實習生-TONG' : a.name;
+    const avHtml = window.CLAY_SPRITES ? window.CLAY_SPRITES.avatar(a.spriteKey, a.name, 'sp-agent-avatar') : '';
     return (
       '<button type="button" class="sp-agent-pill' + (isSel ? ' selected' : '') + '" data-agent-id="' + esc(a.id) + '" style="--agent-accent:' + esc(a.accentColor || '#38bdf8') + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
         '<div class="sp-agent-top">' +
-          '<span class="sp-agent-name">' + esc(badgeName) + '</span>' +
+          '<span class="sp-agent-id-row">' + avHtml + '<span class="sp-agent-name">' + esc(badgeName) + '</span></span>' +
           '<span class="sp-agent-status-badge ' + esc(meta.cls) + '">' + esc(meta.text) + '</span>' +
         '</div>' +
         '<div class="sp-agent-role">' + esc(a.roleTitle) + '</div>' +
@@ -426,10 +427,11 @@ function renderInspector() {
   }
 
   const c = countAgentTasks(agent.id);
+  const inspAv = window.CLAY_SPRITES ? window.CLAY_SPRITES.avatar(agent.spriteKey, agent.name, 'sp-agent-avatar') : '';
   box.hidden = false;
   box.innerHTML =
     '<div class="sp-insp-meta">' +
-      '<div><strong>' + esc(agent.name) + '</strong>（' + esc(agent.roleTitle) + ' · ' + esc(zoneLabel(agent.zone)) + '） · 狀態：<code>' + esc(agent.statusText || '待命') + '</code></div>' +
+      '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' + inspAv + '<span><strong>' + esc(agent.name) + '</strong>（' + esc(agent.roleTitle) + ' · ' + esc(zoneLabel(agent.zone)) + '） · 狀態：<code>' + esc(agent.statusText || '待命') + '</code></span></div>' +
       '<div>負責範圍：<code>' + esc(agent.paths || '—') + '</code> · Worktree：<code>' + esc(agent.worktree || '—') + '</code> · 部署：<code>' + esc(agent.deployCmd || '—') + '</code></div>' +
     '</div>' +
     '<div class="sp-insp-actions">' +
@@ -469,7 +471,7 @@ function renderBoard() {
   });
 
   function cardHtml(t) {
-    const a = agentMap[t.agentId] || { name: t.agentId, accentColor: '#38bdf8' };
+    const a = agentMap[t.agentId] || { name: t.agentId, spriteKey: 'foreman', accentColor: '#38bdf8' };
     const expanded = !!state.expandedTaskIds[t.id];
     const isBlocked = t.status === 'blocked';
     const isApprovedQueued = t.approval === 'approved' && t.dispatch === 'queued';
@@ -483,6 +485,7 @@ function renderBoard() {
     const actionsHtml = (state.apiConnected && t.hasReport)
       ? '<div class="sp-task-actions"><button type="button" class="sp-btn sp-btn-sm" data-report-task-id="' + esc(t.id) + '">📄 查看報告</button></div>'
       : '';
+    const cardAv = window.CLAY_SPRITES ? window.CLAY_SPRITES.avatar(a.spriteKey, a.name, 'sp-assignee-avatar') : ('<span class="sp-assignee-dot" style="background:' + esc(a.accentColor || '#38bdf8') + '"></span>');
 
     return (
       '<article class="sp-task-card' + (expanded ? '' : ' collapsed') + (isBlocked ? ' is-blocked' : '') + '" data-task-id="' + esc(t.id) + '" style="border-left-color:' + esc(isBlocked ? '#f87171' : (a.accentColor || '#38bdf8')) + '">' +
@@ -493,7 +496,7 @@ function renderBoard() {
         '<h3 class="sp-task-title">' + esc(t.title) + '</h3>' +
         '<p class="sp-task-desc">' + esc(t.description || '無額外描述') + '</p>' +
         '<div class="sp-task-foot">' +
-          '<span class="sp-assignee"><span class="sp-assignee-dot" style="background:' + esc(a.accentColor || '#38bdf8') + '"></span><span>' + esc(a.name) + '</span></span>' +
+          '<span class="sp-assignee">' + cardAv + '<span>' + esc(a.name) + '</span></span>' +
           '<div class="sp-tags">' + (t.tags || []).map((tg) => '<span class="sp-tag">' + esc(tg) + '</span>').join('') + '</div>' +
         '</div>' +
         actionsHtml +

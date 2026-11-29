@@ -109,20 +109,123 @@ function makeTatamiTex() {
 
 function makeStudioGridTex(isLight) {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
+  c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = isLight ? '#f4f0e8' : '#1b263b';
-  ctx.fillRect(0, 0, 512, 512);
-  ctx.strokeStyle = isLight ? 'rgba(30,41,59,0.08)' : 'rgba(148,163,184,0.10)';
+  ctx.fillStyle = isLight ? '#efe5d4' : '#252c35';
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Subtle matte studio paper/clay micro-grain
+  ctx.strokeStyle = isLight ? 'rgba(90, 82, 68, 0.055)' : 'rgba(210, 198, 178, 0.05)';
   ctx.lineWidth = 2;
-  for (let i = 0; i <= 512; i += 32) {
-    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+  for (let i = 0; i <= 1024; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
+  }
+
+  // Curved matte charcoal miniature road loop matching Concept 1 & 4 diorama plinth
+  ctx.save();
+  ctx.strokeStyle = isLight ? '#3d4146' : '#353c45';
+  ctx.lineWidth = 52;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(145, 145, 734, 734, 96);
+  } else {
+    ctx.rect(145, 145, 734, 734);
+  }
+  ctx.stroke();
+
+  // Inner road branches toward Foreman hub
+  ctx.beginPath();
+  ctx.moveTo(512, 145); ctx.lineTo(512, 879);
+  ctx.moveTo(145, 512); ctx.lineTo(879, 512);
+  ctx.stroke();
+
+  // Crisp oatmeal cream dashed road centerlines
+  ctx.strokeStyle = isLight ? '#ede4d3' : '#d5ccbc';
+  ctx.lineWidth = 4;
+  ctx.setLineDash([20, 18]);
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(145, 145, 734, 734, 96);
+  } else {
+    ctx.rect(145, 145, 734, 734);
+  }
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(512, 175); ctx.lineTo(512, 849);
+  ctx.moveTo(175, 512); ctx.lineTo(849, 512);
+  ctx.stroke();
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeSoftShadowTex() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 60);
+  g.addColorStop(0, 'rgba(32, 24, 14, 0.42)');
+  g.addColorStop(0.55, 'rgba(32, 24, 14, 0.18)');
+  g.addColorStop(1, 'rgba(32, 24, 14, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeUiWindowTex(kind) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 176;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fffdf8';
+  ctx.fillRect(0, 0, 256, 176);
+  ctx.fillStyle = '#4b6143';
+  ctx.fillRect(0, 0, 256, 30);
+  ['#f5e6c8', '#d6e3cd', '#e8b99b'].forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(20 + i * 16, 15, 5, 0, Math.PI * 2); ctx.fill();
+  });
+  if (kind === 'bars') {
+    const heights = [54, 86, 68, 102, 78];
+    heights.forEach((h, i) => {
+      ctx.fillStyle = i % 2 === 0 ? '#5d7a58' : '#c49042';
+      ctx.fillRect(36 + i * 38, 148 - h, 24, h);
+    });
+  } else {
+    ctx.fillStyle = '#d7e2ce';
+    ctx.fillRect(22, 46, 86, 56);
+    ctx.fillStyle = '#c49042';
+    ctx.fillRect(122, 48, 110, 16);
+    ctx.fillStyle = '#8d9288';
+    ctx.fillRect(122, 74, 88, 12);
+    ctx.fillRect(22, 116, 210, 12);
+    ctx.fillRect(22, 138, 160, 12);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
+  return tex;
+}
+
+function makeQuestionTex() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2f3337';
+  ctx.beginPath(); ctx.arc(64, 64, 52, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fffdf8';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.fillStyle = '#fffdf8';
+  ctx.font = '900 72px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('?', 64, 68);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
@@ -154,14 +257,16 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   const matCache = new Map();
   function clay(hex, opts) {
     const o = opts || {};
-    const key = hex + '|' + (o.rough ?? 0.44) + '|' + (o.metal ?? 0.08) + '|' + (o.emissive ?? '') + '|' + (o.opacity ?? 1);
+    const rough = o.rough ?? 0.82;
+    const metal = o.metal ?? 0.0;
+    const key = hex + '|' + rough + '|' + metal + '|' + (o.emissive ?? '') + '|' + (o.opacity ?? 1);
     if (matCache.has(key)) return matCache.get(key);
     const m = new THREE.MeshStandardMaterial({
       color: new THREE.Color(hex),
-      roughness: o.rough ?? 0.44,
-      metalness: o.metal ?? 0.08,
+      roughness: rough,
+      metalness: metal,
       emissive: o.emissive ? new THREE.Color(o.emissive) : new THREE.Color(0x000000),
-      emissiveIntensity: o.emissiveInt ?? (o.emissive ? 0.65 : 0),
+      emissiveIntensity: o.emissiveInt ?? (o.emissive ? 0.45 : 0),
       transparent: o.opacity != null && o.opacity < 1,
       opacity: o.opacity ?? 1
     });
@@ -196,11 +301,25 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     return mesh;
   }
 
-  // Soft Studio Lighting
-  const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 1.08);
+  function addCapsule(parent, r, len, x, y, z, mat, capSeg, radSeg) {
+    const mesh = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, capSeg || 8, radSeg || 14), mat);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  const softShadowTex = makeSoftShadowTex();
+  const questionTex = makeQuestionTex();
+  const uiCardMatA = new THREE.MeshBasicMaterial({ map: makeUiWindowTex('bars') });
+  const uiCardMatB = new THREE.MeshBasicMaterial({ map: makeUiWindowTex('summary') });
+
+  // Soft Warm Matte-Clay Studio Lighting
+  const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xc7bba4, 1.32);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.48);
+  const keyLight = new THREE.DirectionalLight(0xfff6e5, 1.46);
   keyLight.position.set(34, 62, 30);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -213,16 +332,16 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   keyLight.shadow.bias = -0.0008;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.56);
+  const rimLight = new THREE.DirectionalLight(0xf6e8cf, 0.52);
   rimLight.position.set(-46, 36, -34);
   scene.add(rimLight);
 
-  const mongoLight = new THREE.PointLight(0x34d399, 1.6, 28, 1.5);
+  const mongoLight = new THREE.PointLight(0x5d8f66, 0.9, 28, 1.5);
   mongoLight.position.set(MONGO_POS.x, 8.2, MONGO_POS.z);
   scene.add(mongoLight);
 
-  const foremanLight = new THREE.PointLight(0xfbbf24, 1.25, 28, 1.5);
-  foremanLight.position.set(-4, 7.2, -4);
+  const foremanLight = new THREE.PointLight(0xf4ce8c, 1.05, 30, 1.5);
+  foremanLight.position.set(-4, 7.6, -4);
   scene.add(foremanLight);
 
   const world = new THREE.Group();
@@ -232,14 +351,14 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   const gridTexLight = makeStudioGridTex(true);
 
   const themeRefs = {
-    slabMat: new THREE.MeshStandardMaterial({ map: gridTexDark, roughness: 0.62, metalness: 0.04 }),
-    slabSideMat: clay('#131b2b', { rough: 0.65 }),
-    zoneCmdMat: new THREE.MeshStandardMaterial({ color: 0x3b2f1c, roughness: 0.58 }),
-    zonePortalMat: new THREE.MeshStandardMaterial({ color: 0x16332e, roughness: 0.58 }),
-    zoneFinlabMat: new THREE.MeshStandardMaterial({ color: 0x172b47, roughness: 0.58 }),
-    zoneLoungeMat: new THREE.MeshStandardMaterial({ color: 0x3a2a21, roughness: 0.58 }),
+    slabMat: new THREE.MeshStandardMaterial({ map: gridTexLight, roughness: 0.86, metalness: 0.0 }),
+    slabSideMat: clay('#d2c4aa', { rough: 0.88 }),
+    zoneCmdMat: new THREE.MeshStandardMaterial({ color: 0xe6d4b5, roughness: 0.86 }),
+    zonePortalMat: new THREE.MeshStandardMaterial({ color: 0xd6e1cf, roughness: 0.86 }),
+    zoneFinlabMat: new THREE.MeshStandardMaterial({ color: 0xded3be, roughness: 0.86 }),
+    zoneLoungeMat: new THREE.MeshStandardMaterial({ color: 0xe8d8bf, roughness: 0.86 }),
     briefMat: new THREE.MeshBasicMaterial({
-      map: makeFloorLabelTex('📋 工頭派工／匯報區', 'rgba(234,179,8,0.14)', '#fde047', 'rgba(250,204,21,0.75)', true),
+      map: makeFloorLabelTex('📋 工頭派工／匯報區', 'rgba(180,130,60,0.12)', '#6b4714', 'rgba(146,102,34,0.55)', true),
       transparent: true
     }),
     signMats: []
@@ -357,15 +476,20 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     loungeGroup.add(g);
   }
 
-  [[-13.2, -37.4], [-13.2, -13.4]].forEach(([px, pz]) => {
+  // Sculpted Matte-Clay Potted Olive Plants around Diorama Plinth Corners
+  [[-13.2, -37.4], [-13.2, -13.4], [-38.5, 29.0], [29.5, -36.0], [29.5, 29.5], [-38.5, -38.5]].forEach(([px, pz]) => {
     const g = new THREE.Group();
     g.position.set(px, 0.28, pz);
-    addCyl(g, 1.12, 0.82, 1.55, 0, 0.78, 0, clay('#d97757'));
-    addCyl(g, 0.22, 0.24, 1.4, 0, 2.0, 0, clay('#8a582d'), 10);
-    const leafM = clay('#22c55e', { rough: 0.48 });
-    addSphere(g, 1.15, 0, 3.25, 0, leafM);
-    addSphere(g, 0.78, 0.72, 2.85, -0.4, leafM);
-    addSphere(g, 0.75, -0.68, 2.95, 0.45, leafM);
+    addCyl(g, 1.15, 0.88, 1.55, 0, 0.78, 0, clay('#efe5d4', { rough: 0.86 }), 20);
+    addCyl(g, 1.0, 1.0, 0.14, 0, 1.52, 0, clay('#544332', { rough: 0.94 }), 18);
+    const stemM = clay('#6e553b', { rough: 0.88 });
+    addCapsule(g, 0.14, 1.2, 0, 2.0, 0, stemM, 6, 10);
+    const leafA = clay('#58744e', { rough: 0.84 });
+    const leafB = clay('#6b885d', { rough: 0.84 });
+    [[0, 3.25, 0, 1.05, leafA], [0.72, 2.85, -0.38, 0.72, leafB], [-0.68, 2.95, 0.42, 0.72, leafB], [0.25, 2.55, 0.65, 0.58, leafA]].forEach(([lx, ly, lz, lr, lm]) => {
+      const lf = addSphere(g, lr, lx, ly, lz, lm, 14);
+      lf.scale.set(1.08, 0.78, 1.08);
+    });
     loungeGroup.add(g);
   });
 
@@ -421,16 +545,30 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     let animTick = null;
 
     if (sk === 'foreman') {
-      addBox(g, 8.8, 0.55, 5.8, 0, -0.25, -0.3, clay('#d97706', { metal: 0.42, rough: 0.3 }));
-      addBox(g, 0.45, 5.4, 0.45, -3.1, 2.7, -2.0, redM);
-      addBox(g, 0.45, 5.4, 0.45,  3.1, 2.7, -2.0, redM);
-      addBox(g, 7.0, 0.78, 0.75, 0, 5.5, -2.0, redM);
-      addLanternPair(g, 4.7, -1.55);
-      addBox(g, 6.8, 2.25, 2.3, 0, 1.12, 0.35, redM);
-      addBox(g, 6.9, 0.2, 2.4, 0, 2.28, 0.35, clay('#fef3c7'));
-      addBox(g, 1.35, 0.7, 0.95, 2.4, 2.65, 0.2, clay('#94a3b8', { metal: 0.4 }));
-      addBox(g, 1.6, 1.1, 0.18, -1.6, 2.9, 0.1, clay('#38bdf8', { emissive: '#38bdf8', emissiveInt: 0.75 }), true);
-      addBox(g, 1.6, 1.1, 0.18,  0.2, 2.9, 0.1, clay('#34d399', { emissive: '#34d399', emissiveInt: 0.75 }), true);
+      const birchM = clay('#dfc8a8', { rough: 0.82 });
+      const oliveDeskM = clay('#5a6e4c', { rough: 0.86 });
+      const creamDeskM = clay('#fffdf8', { rough: 0.84 });
+      addBox(g, 8.8, 0.5, 5.8, 0, -0.25, -0.3, birchM);
+      // Warm birch executive desk + drawer pedestal
+      addBox(g, 6.8, 0.34, 2.8, 0, 2.25, 0.25, birchM);
+      addBox(g, 1.55, 2.05, 2.3, -2.35, 1.02, 0.25, birchM);
+      addBox(g, 0.45, 2.05, 2.3, 2.9, 1.02, 0.25, birchM);
+      // Monitor & mug & stack of cream reports
+      addBox(g, 2.35, 1.5, 0.18, 0, 3.35, 0.35, clay('#363a3e', { rough: 0.78 }));
+      addBox(g, 0.35, 0.55, 0.22, 0, 2.6, 0.35, clay('#4e5256'));
+      addCyl(g, 0.28, 0.24, 0.5, 2.1, 2.68, 0.65, creamDeskM, 14);
+      addBox(g, 1.25, 0.32, 0.9, -2.0, 2.58, 0.55, oliveDeskM);
+      // Two floating cream UI dashboard cards with olive headers behind Foreman
+      [
+        { x: -2.3, y: 4.9, z: -2.0, mat: uiCardMatB },
+        { x:  2.2, y: 5.05, z: -2.0, mat: uiCardMatA }
+      ].forEach((pnl) => {
+        const card = addBox(g, 3.8, 2.6, 0.18, pnl.x, pnl.y, pnl.z, creamDeskM);
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(3.65, 2.45), pnl.mat);
+        face.position.set(pnl.x, pnl.y, pnl.z + 0.11);
+        g.add(face);
+        void card;
+      });
     } else if (sk === 'portal') {
       addBox(g, 6.6, 1.5, 2.9, 0, 0.75, -0.75, whiteM);
       addBox(g, 5.9, 0.24, 2.25, 0, 1.46, -0.75, clay('#38bdf8', { emissive: '#0284c7', emissiveInt: 0.35, roughness: 0.15 }), true);
@@ -654,77 +792,210 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   const labelEls = {};
   let builtAgentKey = '';
 
+  const CLAY_ROLES = {
+    foreman:  { outfit: '#C6B092', tie: '#4A5D3B', hair: '#4A392E', hairStyle: 'sidepart', glasses: false, prop: 'clipboard' },
+    portal:   { outfit: '#4B5868', tie: '#8C4B47', hair: '#2F2C2B', hairStyle: 'sidepart', glasses: false, prop: 'map' },
+    share:    { outfit: '#6B846B', tie: null,      hair: '#5B4334', hairStyle: 'bob',      glasses: true,  prop: 'notebook' },
+    revival:  { outfit: '#7E6B84', tie: null,      hair: '#5A3E2D', hairStyle: 'ponytail', glasses: false, prop: 'book' },
+    kb:       { outfit: '#59748C', tie: null,      hair: '#37333D', hairStyle: 'bun',      glasses: true,  prop: 'books' },
+    decision: { outfit: '#5A7C73', tie: '#445E56', hair: '#3E4145', hairStyle: 'sidepart', glasses: false, prop: 'radar' },
+    stock:    { outfit: '#B26346', tie: null,      hair: '#4D382B', hairStyle: 'sidepart', glasses: true,  prop: 'kline' },
+    market:   { outfit: '#C29148', tie: null,      hair: '#36302B', hairStyle: 'sidepart', glasses: false, prop: 'compass' },
+    risk:     { outfit: '#4A5362', tie: '#9E854E', hair: '#2E3035', hairStyle: 'sidepart', glasses: false, prop: 'shield' },
+    platform: { outfit: '#52728A', tie: null,      hair: '#3D454F', hairStyle: 'sidepart', glasses: true,  prop: 'cube' }
+  };
+
   function buildActorMesh(agent) {
     const g = new THREE.Group();
     const isDog = agent.spriteKey === 'intern';
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.25, 28), ringMat);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x4b6143, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.72, 2.22, 28), ringMat);
     ring.rotation.x = -Math.PI / 2;
     ring.position.y = 0.06;
     ring.visible = false;
     g.add(ring);
 
+    // Soft studio contact AO shadow under feet
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.4, 3.4),
+      new THREE.MeshBasicMaterial({ map: softShadowTex, transparent: true, depthWrite: false })
+    );
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = 0.04;
+    g.add(shadowPlane);
+
     const bodyGroup = new THREE.Group();
     g.add(bodyGroup);
 
-    const accentM = clay(agent.accentColor || '#38bdf8', { rough: 0.36 });
+    // Floating '?' badge shown when status is blocked
+    const blockedCue = new THREE.Sprite(new THREE.SpriteMaterial({ map: questionTex, transparent: true }));
+    blockedCue.position.set(0, isDog ? 4.4 : 6.1, 0);
+    blockedCue.scale.set(1.25, 1.25, 1.25);
+    blockedCue.visible = false;
+    g.add(blockedCue);
+
     let legL = null, legR = null, armL = null, armR = null, tail = null;
 
     if (isDog) {
-      const furMain = clay('#fde68a', { rough: 0.55 });
-      const furDark = clay('#b45309', { rough: 0.58 });
-      const collarM = clay('#ef4444', { rough: 0.35 });
-      // Puppy torso + stubby 4 legs
-      const torso = addSphere(bodyGroup, 0.92, 0, 1.35, 0, furMain, 16);
-      torso.scale.set(1.0, 0.9, 1.35);
-      legL = addCyl(bodyGroup, 0.24, 0.22, 0.85, -0.45, 0.45,  0.55, furDark, 10);
-      legR = addCyl(bodyGroup, 0.24, 0.22, 0.85,  0.45, 0.45,  0.55, furDark, 10);
-      addCyl(bodyGroup, 0.24, 0.22, 0.85, -0.45, 0.45, -0.55, furDark, 10);
-      addCyl(bodyGroup, 0.24, 0.22, 0.85,  0.45, 0.45, -0.55, furDark, 10);
-      // Wagging tail
+      const furMain = clay('#d99b58', { rough: 0.84 });
+      const furCream = clay('#f7efe2', { rough: 0.86 });
+      const collarM = clay('#4d8b84', { rough: 0.78 });
+      const brassM = clay('#d4af5a', { rough: 0.65 });
+      const darkNoseM = clay('#26282a', { rough: 0.72 });
+
+      // Sitting sculpted matte-clay Shiba Inu body + cream chest
+      const torso = addCapsule(bodyGroup, 0.78, 0.72, 0, 1.28, -0.05, furMain, 10, 16);
+      torso.scale.set(1.0, 1.0, 1.18);
+      addSphere(bodyGroup, 0.64, 0, 1.38, 0.46, furCream, 14);
+      // 4 sculpted paws + hind thighs
+      addSphere(bodyGroup, 0.48, -0.58, 0.88, -0.25, furMain, 12);
+      addSphere(bodyGroup, 0.48,  0.58, 0.88, -0.25, furMain, 12);
+      legL = addCapsule(bodyGroup, 0.22, 0.65, -0.36, 0.56, 0.62, furMain, 6, 12);
+      legR = addCapsule(bodyGroup, 0.22, 0.65,  0.36, 0.56, 0.62, furMain, 6, 12);
+      addSphere(bodyGroup, 0.23, -0.36, 0.24, 0.72, furCream, 10);
+      addSphere(bodyGroup, 0.23,  0.36, 0.24, 0.72, furCream, 10);
+
+      // Curly Shiba arc tail (pivoted for gentle wag)
       tail = new THREE.Group();
-      tail.position.set(0, 1.65, -1.1);
-      addCyl(tail, 0.14, 0.22, 0.95, 0, 0.42, -0.18, furDark, 10).rotation.x = -0.55;
+      tail.position.set(0, 1.45, -0.82);
+      const tailMesh = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.17, 10, 18, Math.PI * 1.35), furMain);
+      tailMesh.rotation.y = Math.PI * 0.5;
+      tailMesh.rotation.z = 0.35;
+      tailMesh.position.set(0, 0.35, -0.18);
+      tailMesh.castShadow = true;
+      tail.add(tailMesh);
       bodyGroup.add(tail);
-      // Red collar + cyan TONG tag
-      addCyl(bodyGroup, 0.62, 0.66, 0.25, 0, 1.98, 0.72, collarM, 14);
-      addSphere(bodyGroup, 0.2, 0, 1.85, 1.34, clay('#06b6d4', { emissive: '#06b6d4', emissiveInt: 0.3 }), 10);
-      // Head + snout + nose + eyes + ears
-      addSphere(bodyGroup, 0.95, 0, 2.75, 0.82, furMain, 18);
-      addSphere(bodyGroup, 0.44, 0, 2.55, 1.56, clay('#fffbeb', { rough: 0.5 }), 12);
-      addSphere(bodyGroup, 0.18, 0, 2.68, 1.96, clay('#0f172a', { rough: 0.2 }), 10);
-      addSphere(bodyGroup, 0.13, -0.34, 2.95, 1.58, clay('#0f172a', { rough: 0.1 }), 8);
-      addSphere(bodyGroup, 0.13,  0.34, 2.95, 1.58, clay('#0f172a', { rough: 0.1 }), 8);
-      const earL = addCyl(bodyGroup, 0.08, 0.34, 0.85, -0.68, 3.55, 0.72, furDark, 10);
-      earL.rotation.z = 0.25;
-      const earR = addCyl(bodyGroup, 0.08, 0.34, 0.85,  0.68, 3.55, 0.72, furDark, 10);
-      earR.rotation.z = -0.25;
+
+      // Teal collar + round brass badge
+      addCyl(bodyGroup, 0.64, 0.68, 0.22, 0, 2.02, 0.28, collarM, 18);
+      addSphere(bodyGroup, 0.19, 0, 1.88, 0.94, brassM, 12);
+
+      // Smooth Shiba head + cream cheeks/muzzle + maro eyebrow dots + triangular ears
+      const headS = addSphere(bodyGroup, 0.92, 0, 2.86, 0.32, furMain, 22);
+      headS.scale.set(1.04, 0.95, 0.96);
+      const cheeks = addSphere(bodyGroup, 0.72, 0, 2.66, 0.60, furCream, 16);
+      cheeks.scale.set(1.12, 0.68, 0.78);
+      addSphere(bodyGroup, 0.36, 0, 2.64, 1.06, furCream, 14);
+      addSphere(bodyGroup, 0.15, 0, 2.75, 1.38, darkNoseM, 10);
+      addSphere(bodyGroup, 0.105, -0.32, 2.95, 1.12, darkNoseM, 10);
+      addSphere(bodyGroup, 0.105,  0.32, 2.95, 1.12, darkNoseM, 10);
+      addSphere(bodyGroup, 0.08, -0.30, 3.16, 1.08, furCream, 8);
+      addSphere(bodyGroup, 0.08,  0.30, 3.16, 1.08, furCream, 8);
+
+      const earL = addCyl(bodyGroup, 0.06, 0.34, 0.78, -0.58, 3.72, 0.24, furMain, 12);
+      earL.rotation.z = 0.24;
+      const earR = addCyl(bodyGroup, 0.06, 0.34, 0.78,  0.58, 3.72, 0.24, furMain, 12);
+      earR.rotation.z = -0.24;
+      const inEarL = addCyl(bodyGroup, 0.04, 0.2, 0.48, -0.56, 3.68, 0.32, furCream, 10);
+      inEarL.rotation.z = 0.24;
+      const inEarR = addCyl(bodyGroup, 0.04, 0.2, 0.48,  0.56, 3.68, 0.32, furCream, 10);
+      inEarR.rotation.z = -0.24;
     } else {
-      const pantsM = clay('#1e293b', { rough: 0.55 });
-      const skinM = clay('#f5cba3', { rough: 0.48 });
-      const hairM = clay('#262d3d', { rough: 0.6 });
-      legL = addBox(bodyGroup, 0.52, 1.45, 0.62, -0.38, 0.75, 0, pantsM);
-      legR = addBox(bodyGroup, 0.52, 1.45, 0.62,  0.38, 0.75, 0, pantsM);
-      addBox(bodyGroup, 1.78, 1.78, 1.12, 0, 2.38, 0, accentM);
-      armL = addBox(bodyGroup, 0.4, 1.38, 0.56, -1.12, 2.42, 0, accentM);
-      armR = addBox(bodyGroup, 0.4, 1.38, 0.56,  1.12, 2.42, 0, accentM);
-      addSphere(bodyGroup, 0.96, 0, 4.18, 0, skinM, 18);
-      addSphere(bodyGroup, 0.11, -0.32, 4.2, 0.88, clay('#0f172a'), 8);
-      addSphere(bodyGroup, 0.11,  0.32, 4.2, 0.88, clay('#0f172a'), 8);
-      if (agent.spriteKey === 'foreman') {
-        addCyl(bodyGroup, 1.18, 1.18, 0.2, 0, 4.82, 0, clay('#ca8a04'), 18);
-        addSphere(bodyGroup, 0.88, 0, 4.95, 0, clay('#facc15', { rough: 0.3 }), 16);
-      } else if (agent.spriteKey === 'decision' || agent.spriteKey === 'platform') {
-        addCyl(bodyGroup, 0.96, 0.96, 0.24, 0, 4.85, 0, hairM, 16);
-        addBox(bodyGroup, 1.56, 0.36, 0.35, 0, 4.22, 0.82, clay('#38bdf8', { emissive: '#0284c7', emissiveInt: 0.45 }));
+      const role = CLAY_ROLES[agent.spriteKey] || CLAY_ROLES.foreman;
+      const outfitM = clay(role.outfit, { rough: 0.84 });
+      const pantsM = clay('#3a3e42', { rough: 0.86 });
+      const shoeM = clay('#473b33', { rough: 0.80 });
+      const shirtM = clay('#f5efe3', { rough: 0.84 });
+      const skinM = clay('#ebc4a3', { rough: 0.80 });
+      const blushM = clay('#e2a596', { rough: 0.85 });
+      const hairM = clay(role.hair, { rough: 0.86 });
+      const eyeM = clay('#232527', { rough: 0.70 });
+
+      // Hip-pivoted matte capsule legs + sculpted shoes
+      legL = new THREE.Group();
+      legL.position.set(-0.36, 1.62, 0);
+      addCapsule(legL, 0.25, 0.96, 0, -0.74, 0, pantsM, 8, 12);
+      const shoeL = addSphere(legL, 0.29, 0, -1.42, 0.14, shoeM, 12);
+      shoeL.scale.set(0.95, 0.62, 1.38);
+      bodyGroup.add(legL);
+
+      legR = new THREE.Group();
+      legR.position.set(0.36, 1.62, 0);
+      addCapsule(legR, 0.25, 0.96, 0, -0.74, 0, pantsM, 8, 12);
+      const shoeR = addSphere(legR, 0.29, 0, -1.42, 0.14, shoeM, 12);
+      shoeR.scale.set(0.95, 0.62, 1.38);
+      bodyGroup.add(legR);
+
+      // Tapered sculpted torso + soft rounded shoulders + cream collar + optional tie
+      addCyl(bodyGroup, 0.72, 0.80, 1.62, 0, 2.48, 0, outfitM, 20);
+      const chest = addSphere(bodyGroup, 0.75, 0, 3.16, 0, outfitM, 16);
+      chest.scale.set(1.06, 0.45, 0.82);
+      addCyl(bodyGroup, 0.34, 0.22, 0.52, 0, 3.16, 0.48, shirtM, 12);
+      if (role.tie) {
+        addBox(bodyGroup, 0.18, 0.78, 0.1, 0, 2.74, 0.68, clay(role.tie, { rough: 0.84 }));
+      }
+
+      // Shoulder-pivoted capsule arms + matte skin hands + held role prop
+      armL = new THREE.Group();
+      armL.position.set(-0.96, 3.12, 0);
+      addCapsule(armL, 0.22, 0.88, 0, -0.58, 0, outfitM, 8, 12);
+      addSphere(armL, 0.21, 0, -1.16, 0, skinM, 12);
+      bodyGroup.add(armL);
+
+      armR = new THREE.Group();
+      armR.position.set(0.96, 3.12, 0);
+      addCapsule(armR, 0.22, 0.88, 0, -0.58, 0, outfitM, 8, 12);
+      addSphere(armR, 0.21, 0, -1.16, 0, skinM, 12);
+      // Role-specific miniature prop attached cleanly to right hand
+      if (role.prop === 'kline') {
+        addBox(armR, 0.78, 0.56, 0.1, 0.08, -1.16, 0.42, shirtM);
+        addBox(armR, 0.1, 0.26, 0.14, -0.06, -1.18, 0.43, clay('#2d6a3e'));
+        addBox(armR, 0.1, 0.32, 0.14,  0.14, -1.14, 0.43, clay('#b9382c'));
+      } else if (role.prop === 'books') {
+        addBox(armR, 0.68, 0.18, 0.52, -0.08, -1.04, 0.36, clay('#5d7a58'));
+        addBox(armR, 0.68, 0.18, 0.52, -0.08, -0.84, 0.36, clay('#c49042'));
+      } else if (role.prop === 'shield') {
+        addBox(armR, 0.62, 0.72, 0.12, 0.05, -1.14, 0.38, clay('#6b846b'));
       } else {
-        addSphere(bodyGroup, 0.84, 0, 4.58, -0.14, hairM, 14);
+        addBox(armR, 0.62, 0.78, 0.1, 0.04, -1.14, 0.38, clay('#e2cfb0'));
+        addBox(armR, 0.50, 0.64, 0.12, 0.04, -1.14, 0.40, shirtM);
+      }
+      bodyGroup.add(armR);
+
+      // Smooth neck + 1:4 sculpted oval matte head + ears + bead eyes + blush + optional glasses + hair
+      addCyl(bodyGroup, 0.26, 0.30, 0.42, 0, 3.48, 0, skinM, 14);
+      const head = addSphere(bodyGroup, 0.94, 0, 4.24, 0, skinM, 24);
+      head.scale.set(0.94, 1.02, 0.89);
+      addSphere(bodyGroup, 0.20, -0.88, 4.22, 0, skinM, 10);
+      addSphere(bodyGroup, 0.20,  0.88, 4.22, 0, skinM, 10);
+
+      // Minimalist bead eyes & subtle rosy blush
+      addSphere(bodyGroup, 0.095, -0.30, 4.28, 0.80, eyeM, 10);
+      addSphere(bodyGroup, 0.095,  0.30, 4.28, 0.80, eyeM, 10);
+      addBox(bodyGroup, 0.18, 0.045, 0.05, -0.30, 4.46, 0.78, hairM);
+      addBox(bodyGroup, 0.18, 0.045, 0.05,  0.30, 4.46, 0.78, hairM);
+      addSphere(bodyGroup, 0.14, -0.48, 4.08, 0.74, blushM, 10);
+      addSphere(bodyGroup, 0.14,  0.48, 4.08, 0.74, blushM, 10);
+
+      if (role.glasses) {
+        const frameM = clay('#383634', { rough: 0.65 });
+        const glL = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 20), frameM);
+        glL.position.set(-0.30, 4.28, 0.86);
+        const glR = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 20), frameM);
+        glR.position.set( 0.30, 4.28, 0.86);
+        bodyGroup.add(glL, glR);
+        addBox(bodyGroup, 0.18, 0.04, 0.04, 0, 4.28, 0.86, frameM);
+      }
+
+      // Sculpted hair cap + silhouette per role
+      const hairCap = addSphere(bodyGroup, 0.92, 0, 4.54, -0.10, hairM, 20);
+      hairCap.scale.set(0.98, 0.82, 0.94);
+      const bangs = addSphere(bodyGroup, 0.44, 0.22, 4.86, 0.48, hairM, 14);
+      bangs.scale.set(1.45, 0.55, 0.72);
+      if (role.hairStyle === 'bun') {
+        addSphere(bodyGroup, 0.40, 0, 5.18, -0.45, hairM, 14);
+      } else if (role.hairStyle === 'bob') {
+        addCapsule(bodyGroup, 0.28, 0.72, -0.74, 4.08, -0.22, hairM, 8, 12);
+        addCapsule(bodyGroup, 0.28, 0.72,  0.74, 4.08, -0.22, hairM, 8, 12);
+      } else if (role.hairStyle === 'ponytail') {
+        const tailP = addCapsule(bodyGroup, 0.26, 0.95, 0, 4.02, -0.82, hairM, 8, 12);
+        tailP.rotation.x = 0.25;
       }
     }
 
     g.traverse((obj) => { obj.userData.agentId = agent.id; });
     actorRoot.add(g);
-    return { group: g, bodyGroup, ring, legL, legR, armL, armR, tail, isDog };
+    return { group: g, bodyGroup, ring, legL, legR, armL, armR, tail, blockedCue, isDog };
   }
 
   let stateData = null;
@@ -1299,19 +1570,27 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       const m = actor.mesh;
       const basePosY = a.id === 'foreman' ? 0.85 : 0.3;
       const ls = LOUNGE_SLOTS[a.id];
+      const info = model.agentInfo[a.id] || {};
       const isBball = actor.pose === 'lounge' && ls && ls.activity === 'basketball';
       const isWalk = actor.pose === 'walk';
       const isWork = actor.pose === 'work';
+      const isBlocked = Boolean(info.isBlocked);
 
-      const hop = isWalk ? Math.abs(Math.sin(actor.walkPhase)) * 0.35
-        : (isBball ? Math.abs(Math.sin(t * 4.5)) * 0.55
-        : (isWork ? Math.abs(Math.sin(t * 5.2)) * 0.16
-        : Math.sin(t * 2.2) * 0.05));
+      const hop = isWalk ? Math.abs(Math.sin(actor.walkPhase)) * 0.32
+        : (isBball ? Math.abs(Math.sin(t * 4.5)) * 0.52
+        : (isWork ? Math.abs(Math.sin(t * 5.0)) * 0.14
+        : Math.sin(t * 2.1) * 0.04));
 
       m.group.position.set(actor.x, basePosY, actor.z);
       m.bodyGroup.position.y = hop;
       m.bodyGroup.rotation.y = actor.rotY;
       m.ring.visible = selectedAgentId === a.id;
+      if (m.blockedCue) {
+        m.blockedCue.visible = isBlocked;
+        if (isBlocked) {
+          m.blockedCue.position.y = (m.isDog ? 4.4 : 6.1) + Math.sin(t * 3.8) * 0.15;
+        }
+      }
 
       if (m.isDog && m.tail) {
         m.tail.rotation.z = Math.sin(t * (isWork || isWalk ? 14 : 7)) * 0.45;
@@ -1320,9 +1599,18 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
         m.legL.rotation.x = stride;
         m.legR.rotation.x = -stride;
         if (m.armL && m.armR) {
-          const swing = isWalk ? -stride : (isWork ? Math.sin(t * 6.5) * 0.38 : 0);
-          m.armL.rotation.x = swing;
-          m.armR.rotation.x = -swing;
+          if (isBlocked) {
+            m.armL.rotation.x = 0.08;
+            m.armL.rotation.z = -0.1;
+            m.armR.rotation.x = -2.18 + Math.sin(t * 5.0) * 0.12;
+            m.armR.rotation.z = 0.46;
+          } else {
+            const swing = isWalk ? -stride : (isWork ? Math.sin(t * 6.0) * 0.34 : 0);
+            m.armL.rotation.x = swing;
+            m.armL.rotation.z = 0;
+            m.armR.rotation.x = -swing;
+            m.armR.rotation.z = 0;
+          }
         }
       }
     });
@@ -1346,26 +1634,32 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       const isLight = theme === 'light';
       themeRefs.slabMat.map = isLight ? gridTexLight : gridTexDark;
       themeRefs.slabMat.needsUpdate = true;
-      themeRefs.slabSideMat.color.setHex(isLight ? 0xcfc8b6 : 0x131b2b);
-      themeRefs.zoneCmdMat.color.setHex(isLight ? 0xf5d77b : 0x3b2f1c);
-      themeRefs.zonePortalMat.color.setHex(isLight ? 0xb7e2d2 : 0x16332e);
-      themeRefs.zoneFinlabMat.color.setHex(isLight ? 0xbad3f4 : 0x172b47);
-      themeRefs.zoneLoungeMat.color.setHex(isLight ? 0xf3cfa0 : 0x3a2a21);
-      hemiLight.intensity = isLight ? 1.32 : 1.08;
-      hemiLight.groundColor.setHex(isLight ? 0xdbe4ee : 0x334155);
-      keyLight.intensity = isLight ? 1.55 : 1.48;
+      themeRefs.slabSideMat.color.setHex(isLight ? 0xd2c4aa : 0x181e26);
+      themeRefs.zoneCmdMat.color.setHex(isLight ? 0xe6d4b5 : 0x2e353f);
+      themeRefs.zonePortalMat.color.setHex(isLight ? 0xd6e1cf : 0x24342d);
+      themeRefs.zoneFinlabMat.color.setHex(isLight ? 0xded3be : 0x26313e);
+      themeRefs.zoneLoungeMat.color.setHex(isLight ? 0xe8d8bf : 0x352e27);
+      hemiLight.color.setHex(isLight ? 0xfffaf0 : 0xf2dfc2);
+      hemiLight.groundColor.setHex(isLight ? 0xc7bba4 : 0x232931);
+      hemiLight.intensity = isLight ? 1.32 : 0.92;
+      keyLight.color.setHex(isLight ? 0xfff6e5 : 0xffe4b8);
+      keyLight.intensity = isLight ? 1.46 : 1.38;
+      rimLight.color.setHex(isLight ? 0xf6e8cf : 0xe8c38a);
+      rimLight.intensity = isLight ? 0.52 : 0.48;
+      foremanLight.color.setHex(isLight ? 0xf4ce8c : 0xffcb7d);
+      foremanLight.intensity = isLight ? 1.05 : 1.55;
       if (themeRefs.briefMat.map) themeRefs.briefMat.map.dispose();
       themeRefs.briefMat.map = makeFloorLabelTex(
         '📋 工頭派工／匯報區',
-        isLight ? 'rgba(217,119,6,0.12)' : 'rgba(234,179,8,0.14)',
-        isLight ? '#92400e' : '#fde047',
-        isLight ? 'rgba(180,83,9,0.55)' : 'rgba(250,204,21,0.75)',
+        isLight ? 'rgba(180,130,60,0.12)' : 'rgba(232,175,92,0.14)',
+        isLight ? '#6b4714' : '#f4cf8d',
+        isLight ? 'rgba(146,102,34,0.55)' : 'rgba(232,175,92,0.7)',
         true
       );
       themeRefs.briefMat.needsUpdate = true;
       themeRefs.signMats.forEach((s) => {
         if (s.mat.map) s.mat.map.dispose();
-        s.mat.map = makeFloorLabelTex(s.text, null, isLight ? s.lightCol : s.darkCol, null, false);
+        s.mat.map = makeFloorLabelTex(s.text, null, isLight ? '#3a3e38' : '#e5ddd0', null, false);
         s.mat.needsUpdate = true;
       });
     },

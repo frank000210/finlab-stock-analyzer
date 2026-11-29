@@ -1,53 +1,53 @@
-/* Standalone Spline 3D Spatial Work Dashboard */
+/* Standalone Spline 3D Spatial Work Dashboard (Warm Paper Matte Clay + Soft Midnight Dark) */
 :root,
-[data-theme="dark"] {
-  --sp-bg: #080d17;
-  --sp-bg-grad: radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.14), transparent 44%),
-                radial-gradient(circle at 86% 12%, rgba(52, 211, 153, 0.10), transparent 42%);
-  --sp-surface: rgba(15, 23, 42, 0.84);
-  --sp-surface-solid: #0f172a;
-  --sp-surface-2: rgba(30, 41, 59, 0.72);
-  --sp-ink: #f1f5f9;
-  --sp-ink-2: #cbd5e1;
-  --sp-muted: #94a3b8;
-  --sp-border: rgba(148, 163, 184, 0.22);
-  --sp-border-strong: rgba(148, 163, 184, 0.42);
-  --sp-accent: #38bdf8;
-  --sp-accent-soft: rgba(56, 189, 248, 0.16);
-  --sp-ok: #34d399;
-  --sp-ok-soft: rgba(52, 211, 153, 0.15);
-  --sp-warn: #fbbf24;
-  --sp-warn-soft: rgba(251, 191, 36, 0.16);
-  --sp-bad: #f87171;
-  --sp-bad-soft: rgba(248, 113, 113, 0.16);
-  --sp-queued: #a78bfa;
-  --sp-queued-soft: rgba(167, 139, 250, 0.18);
-  --sp-shadow: 0 18px 46px rgba(2, 6, 23, 0.48);
+[data-theme="light"] {
+  --sp-bg: #efe7d8;
+  --sp-bg-grad: radial-gradient(circle at 18% 0%, rgba(198, 176, 146, 0.22), transparent 46%),
+                radial-gradient(circle at 86% 12%, rgba(93, 122, 88, 0.12), transparent 44%);
+  --sp-surface: rgba(255, 253, 248, 0.94);
+  --sp-surface-solid: #fffdf8;
+  --sp-surface-2: #f4ede0;
+  --sp-ink: #242723;
+  --sp-ink-2: #3a3e38;
+  --sp-muted: #4e5349;
+  --sp-border: rgba(90, 82, 68, 0.20);
+  --sp-border-strong: rgba(58, 84, 56, 0.42);
+  --sp-accent: #3a5438;
+  --sp-accent-soft: rgba(58, 84, 56, 0.14);
+  --sp-ok: #2d6a3e;
+  --sp-ok-soft: rgba(45, 106, 62, 0.14);
+  --sp-warn: #b45309;
+  --sp-warn-soft: rgba(180, 83, 9, 0.14);
+  --sp-bad: #b9382c;
+  --sp-bad-soft: rgba(185, 56, 44, 0.14);
+  --sp-queued: #6d4c9c;
+  --sp-queued-soft: rgba(109, 76, 156, 0.14);
+  --sp-shadow: 0 14px 36px rgba(72, 58, 36, 0.10);
 }
 
-[data-theme="light"] {
-  --sp-bg: #f1f5f9;
-  --sp-bg-grad: radial-gradient(circle at 18% 0%, rgba(2, 132, 199, 0.10), transparent 45%),
-                radial-gradient(circle at 86% 12%, rgba(16, 185, 129, 0.08), transparent 42%);
-  --sp-surface: rgba(255, 255, 255, 0.92);
-  --sp-surface-solid: #ffffff;
-  --sp-surface-2: #f8fafc;
-  --sp-ink: #0f172a;
-  --sp-ink-2: #334155;
-  --sp-muted: #64748b;
-  --sp-border: rgba(15, 23, 42, 0.12);
-  --sp-border-strong: rgba(15, 23, 42, 0.26);
-  --sp-accent: #0284c7;
-  --sp-accent-soft: rgba(2, 132, 199, 0.12);
-  --sp-ok: #059669;
-  --sp-ok-soft: rgba(5, 150, 105, 0.12);
-  --sp-warn: #d97706;
-  --sp-warn-soft: rgba(217, 119, 6, 0.12);
-  --sp-bad: #dc2626;
-  --sp-bad-soft: rgba(220, 38, 38, 0.12);
-  --sp-queued: #7c3aed;
-  --sp-queued-soft: rgba(124, 58, 237, 0.12);
-  --sp-shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+[data-theme="dark"] {
+  --sp-bg: #1a1f25;
+  --sp-bg-grad: radial-gradient(circle at 22% 8%, rgba(242, 189, 108, 0.09), transparent 48%),
+                radial-gradient(circle at 84% 12%, rgba(143, 179, 135, 0.08), transparent 44%);
+  --sp-surface: rgba(34, 40, 48, 0.92);
+  --sp-surface-solid: #242b34;
+  --sp-surface-2: #2c343f;
+  --sp-ink: #f2ece0;
+  --sp-ink-2: #d8d1c4;
+  --sp-muted: #b8b1a3;
+  --sp-border: rgba(210, 198, 178, 0.18);
+  --sp-border-strong: rgba(210, 198, 178, 0.36);
+  --sp-accent: #8fb387;
+  --sp-accent-soft: rgba(143, 179, 135, 0.18);
+  --sp-ok: #68b984;
+  --sp-ok-soft: rgba(104, 185, 132, 0.16);
+  --sp-warn: #e8a849;
+  --sp-warn-soft: rgba(232, 168, 73, 0.16);
+  --sp-bad: #f07567;
+  --sp-bad-soft: rgba(240, 117, 103, 0.18);
+  --sp-queued: #b794f4;
+  --sp-queued-soft: rgba(183, 148, 244, 0.18);
+  --sp-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -61,8 +61,8 @@ body {
   background-image: var(--sp-bg-grad);
   color: var(--sp-ink);
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.58;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -634,6 +634,33 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.sp-agent-id-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sp-agent-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--sp-border-strong);
+  background: #f4ede1;
+  flex-shrink: 0;
+}
+
+.sp-assignee-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--sp-border-strong);
+  background: #f4ede1;
+  flex-shrink: 0;
 }
 
 .sp-agent-name {
