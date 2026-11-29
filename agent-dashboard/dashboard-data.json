@@ -4,14 +4,14 @@
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-29 16:17",
-    "revision": 265,
+    "updatedAt": "2026-11-29 17:07",
+    "revision": 268,
     "lastEvent": {
       "kind": "sprint_synced",
       "title": "🚀 同步雙週 Sprint S-2026W49-50",
-      "message": "4 項 PO 目標 ⇄ 4 項具體成果（S-2026W49-50）",
-      "at": "2026-11-29 16:17",
-      "revision": 265
+      "message": "5 項 PO 目標 ⇄ 5 項具體成果（S-2026W49-50）",
+      "at": "2026-11-29 17:07",
+      "revision": 268
     }
   },
   "sprint": {
@@ -338,7 +338,7 @@
           "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習，並補齊跨廠牌與雲端 MongoDB 全課 5 張架構圖。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-29 16:17"
+          "at": "2026-11-29 17:07"
         },
         {
           "id": "G-02",
@@ -346,7 +346,7 @@
           "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
           "status": "achieved",
           "dateLabel": "11/28",
-          "at": "2026-11-29 16:17"
+          "at": "2026-11-29 17:07"
         },
         {
           "id": "G-03",
@@ -354,7 +354,7 @@
           "poRequest": "研究「開工吧老爸」附圖 2 三欄右側交易介面並新增至 FinLab 網頁。",
           "status": "achieved",
           "dateLabel": "11/29",
-          "at": "2026-11-29 16:17"
+          "at": "2026-11-29 17:07"
         },
         {
           "id": "G-04",
@@ -362,7 +362,15 @@
           "poRequest": "針對大盤與個股各用一頁式呈現重大新聞、事件、30日行事曆、法人現貨期貨及支撐壓力，且 / 預設進大盤一頁通。",
           "status": "achieved",
           "dateLabel": "11/29",
-          "at": "2026-11-29 16:17"
+          "at": "2026-11-29 17:07"
+        },
+        {
+          "id": "G-05",
+          "title": "大盤一頁通圖表化、修復美股／新增台指夜盤與自選 ADR、三個月月曆及亞幣近月匯率折線圖",
+          "poRequest": "融資雙軸圖、查明美股為空並補夜盤與可自選台股ADR、法人期貨分色柱狀圖、新聞利多/利空/持平、上/本/次月行事曆與亞幣兌美元折線圖。",
+          "status": "achieved",
+          "dateLabel": "11/29",
+          "at": "2026-11-29 17:07"
         }
       ],
       "retro": {
@@ -370,7 +378,7 @@
           {
             "id": "good-01",
             "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，並由本機 frank-pc 實機領單驗收 T-054。",
-            "at": "2026-11-29 16:17"
+            "at": "2026-11-29 17:07"
           }
         ],
         "improve": [],
@@ -378,7 +386,7 @@
           {
             "id": "tryNext-01",
             "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
-            "at": "2026-11-29 16:17"
+            "at": "2026-11-29 17:07"
           }
         ]
       },
@@ -415,7 +423,7 @@
             "T-056"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-29 16:17"
+          "at": "2026-11-29 17:07"
         },
         {
           "id": "INC-02",
@@ -442,7 +450,7 @@
             "T-051"
           ],
           "dateLabel": "11/28",
-          "at": "2026-11-29 16:17"
+          "at": "2026-11-29 17:07"
         },
         {
           "id": "INC-03",
@@ -468,7 +476,7 @@
             "T-057"
           ],
           "dateLabel": "11/29",
-          "at": "2026-11-29 16:17"
+          "at": "2026-11-29 17:07"
         },
         {
           "id": "INC-04",
@@ -499,13 +507,43 @@
             "T-059"
           ],
           "dateLabel": "11/29",
-          "at": "2026-11-29 16:17"
+          "at": "2026-11-29 17:07"
+        },
+        {
+          "id": "INC-05",
+          "goalId": "G-05",
+          "title": "大盤一頁通 v2：圖表化視覺、鉅亨／CBOE 美股夜盤自選 ADR、三個月月曆與亞幣匯率線上線",
+          "summary": "排查正式站 Yahoo 429 改接鉅亨網＋CBOE 官方 CSV 補齊美股、台指夜盤與可自選 ADR，並全面升級融資組合圖、法人/期貨柱狀圖、新聞多空標註、三個月月曆與四亞幣匯率線。",
+          "deliverables": [
+            "查明美股為空主因（VPS Yahoo 429）改接鉅亨網＋CBOE 官方 CSV（夜盤 39,153、費半 9,186.71、VIX 23.81）並支援可自選 ADR 與 /adr-quotes",
+            "新增融資金額折線＋增減%柱狀圖、法人現貨與台指期多空分色柱狀圖、新聞「利多/利空/持平」標籤及篩選",
+            "新增「上月／本月／次月」7 欄月曆表格（含 TWSE TWT49U）與台幣／韓幣／日幣／人民幣對美元近一個月匯率折線圖（16 項後端測試＋11 項 E2E 全過）"
+          ],
+          "links": [
+            {
+              "label": "大盤一頁通 (新版上線)",
+              "url": "https://finlab.43-133-44-216.sslip.io/"
+            },
+            {
+              "label": "總覽 API /overview",
+              "url": "https://finlab.43-133-44-216.sslip.io/api/v1/market-hub/overview"
+            },
+            {
+              "label": "ADR 自選 API",
+              "url": "https://finlab.43-133-44-216.sslip.io/api/v1/market-hub/adr-quotes?symbols=TSM,UMC,ASX,CHT"
+            }
+          ],
+          "taskIds": [
+            "T-060"
+          ],
+          "dateLabel": "11/29",
+          "at": "2026-11-29 17:07"
         }
       ],
-      "goalCount": 4,
-      "achievedGoalCount": 4,
-      "incrementCount": 4,
-      "updatedAt": "2026-11-29 16:17"
+      "goalCount": 5,
+      "achievedGoalCount": 5,
+      "incrementCount": 5,
+      "updatedAt": "2026-11-29 17:07"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -965,7 +1003,7 @@
       "roleTitle": "FinLab・關聯 & 輪動",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "已交付大盤一頁通 (/) 與精簡雙核心側邊欄",
+      "statusText": "已交付大盤一頁通 8 項視覺與資料源升級",
       "siteLabel": "FinLab 關聯 & 輪動",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/graph",
       "paths": "Graph/Rotation/Compare/MarketLights/Screener",
@@ -973,7 +1011,7 @@
       "worktree": ".claude/worktrees/feat-market-quota-opt (feat/market-quota-opt)",
       "accentColor": "#F59E0B",
       "spriteKey": "market",
-      "updatedAt": "2026-11-29 16:17"
+      "updatedAt": "2026-11-29 17:07"
     },
     {
       "id": "finlab-risk-agent",
@@ -1025,6 +1063,31 @@
     }
   ],
   "tasks": [
+    {
+      "id": "T-060",
+      "title": "大盤一頁通視覺與資料升級（8項：融資組合圖、美股/夜盤/自選ADR修復、法人期貨柱狀圖、新聞多空標註、三個月月曆與亞幣匯率折線圖）",
+      "description": "修復 VPS 美股 429 改採鉅亨網+CBOE官方CSV、補台指期夜盤與可自選台股ADR、融資金額+增減%組合圖、法人與台指期分色柱狀圖、新聞利多/利空/持平標註、上/本/次月可切換月曆，並新增台幣/韓幣/日幣/人民幣近1個月匯率折線圖。",
+      "agentId": "finlab-market-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P0",
+      "site": "finlab",
+      "branch": "feat/one-page-hubs",
+      "tags": [
+        "finlab",
+        "market-hub",
+        "charts",
+        "fx",
+        "calendar"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-29 16:56",
+      "updatedAt": "2026-11-29 17:07",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
     {
       "id": "T-059",
       "title": "升級「個股四關看盤台」(/ignition-desk)：補齊新聞、30日行事曆、近5日法人籌碼、支撐壓力表與基本面防雷",
@@ -2226,6 +2289,26 @@
   ],
   "activityLog": [
     {
+      "time": "17:07",
+      "createdAt": "2026-11-29T17:07:36+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-060",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-060「大盤一頁通視覺與資料升級（8項：融資組合圖、美股/夜盤/自選ADR修復、法人期貨柱狀圖、新聞多空標註、三個月月曆與亞幣匯率折線圖）」：進行中 → 已完成（大盤一頁通全部 8 項升級已上線並實測通過（commit b74f39c））"
+    },
+    {
+      "time": "16:56",
+      "createdAt": "2026-11-29T16:56:28+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-060",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-060「大盤一頁通視覺與資料升級（8項：融資組合圖、美股/夜盤/自選ADR修復、法人期貨柱狀圖、新聞多空標註、三個月月曆與亞幣匯率折線圖）」（指派：關聯輪動，狀態：進行中）"
+    },
+    {
       "time": "16:17",
       "createdAt": "2026-11-29T16:17:40+08:00",
       "agentId": "finlab-decision-agent",
@@ -3004,26 +3087,6 @@
       "fromStatus": null,
       "toStatus": "in_progress",
       "message": "新增工作 T-034「將學習中心與建站教學移出 FinLab 選單並改為獨立課程綱要側欄」（指派：平台總管，狀態：進行中）"
-    },
-    {
-      "time": "08:31",
-      "createdAt": "2026-11-23T08:31:02+08:00",
-      "agentId": "share-agent",
-      "taskId": "T-033",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-033「在知識分享新增《用 Antigravity 製作晨興聖言》零基礎教學 (/share/morning-revival-guide/)」：進行中 → 已完成（Commit 5ccca5d 已上線；包含雙 Skill 分工圖解、Step 0~5 拆解、風格⑦+⑧說明與浮動閱讀列，Playwright 全數通過）"
-    },
-    {
-      "time": "08:31",
-      "createdAt": "2026-11-23T08:31:02+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-032",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-032「新增專業版對外個人作品集入口 (/portfolio/) 並連結至 Frank 主入口」：進行中 → 已完成（Commit 5ccca5d 已透過 ship.sh config 部署；Playwright 16/16 煙霧測試與正式站 /portfolio/ 全數通過 (0 errors, 0 404s)）"
     }
   ]
 }
