@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant" data-style="clay" data-theme="light">
+<html lang="zh-Hant" data-style="lab" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,8 +28,8 @@
         </div>
 
         <div class="seg-switch" role="group" aria-label="切換儀表板風格">
-          <button class="seg-btn active" id="btn-style-clay" type="button">🏺 軟陶微縮棚</button>
-          <button class="seg-btn" id="btn-style-lab" type="button">🏛️ 3D 實驗室</button>
+          <button class="seg-btn active" id="btn-style-lab" type="button">🏛️ 3D 軟陶實驗室</button>
+          <button class="seg-btn" id="btn-style-clay" type="button">🏺 軟陶微縮棚</button>
           <button class="seg-btn" id="btn-style-pixel" type="button">🕹️ 像素辦公室</button>
           <button class="seg-btn" id="btn-style-notebook" type="button">📓 手帳插畫</button>
         </div>
@@ -63,7 +63,7 @@
         <canvas id="lab-canvas" aria-label="3D 等距 Agent 模擬實驗室"></canvas>
         <div class="lab-overlay" id="lab-overlay"></div>
         <div class="lab-hud-top">
-          <span class="lab-badge">🏛️ SimuLab 3D × Anatomy · 本機 MongoDB 即時驅動</span>
+          <span class="lab-badge">🏺 3D 軟陶實驗室 · 雲端 MongoDB 即時驅動</span>
           <div class="lab-hud-btns">
             <button class="ctrl-btn lab-btn" id="btn-lab-demo" type="button" title="演練：休息區 → 工頭領任務 → 座位工作 → 工頭匯報 → 回休息區">🚶 演練派工流</button>
             <button class="ctrl-btn lab-btn" id="btn-lab-reset" type="button" title="回到全局等距視角">🌐 全局視角</button>
@@ -72,7 +72,7 @@
           </div>
         </div>
         <div class="lab-demo-banner" id="lab-demo-banner" style="display:none;"></div>
-        <div class="lab-hud-hint">🏀🎮🍵 工頭後方大休息區（打籃球・打電動・喝茶）· 🏮 夜市遊戲工作區（撈魚・飛鏢・套圈圈・彈珠台・夾娃娃・打地鼠）</div>
+        <div class="lab-hud-hint">☕ 軟陶休憩區（籃球・復古機・品茗）· 🪑 白樺木軟陶辦公桌 · 左鍵拖曳 360° 旋轉 / 滾輪縮放 / 點人偶聚焦</div>
       </div>
 
       <div class="classic-stage-wrap" id="classic-stage-wrap">
@@ -251,6 +251,7 @@
   <script src="simulab-materials.js"></script>
   <script src="anatomy-inspector.js"></script>
   <script src="stage-simulab.js"></script>
+  <script type="module" src="stage-lab3d.js"></script>
   <script src="sprites-clay.js"></script>
   <script src="stage-clay.js"></script>
   <script src="app.js"></script>

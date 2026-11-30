@@ -1,0 +1,170 @@
+// Shared 3D Matte-Clay Stage Bridge for Main Dashboard (/) -> Three.js Studio Engine
+import { createSplineStudio3D } from './spline-studio3d.js';
+
+(function () {
+  const legacyStage = window.SIMULAB_STAGE || null;
+
+  let canvasEl = null;
+  let overlayEl = null;
+  let callbacks = {};
+  let studio = null;
+  let useLegacy = false;
+  let activeOnly = false;
+  let lastData = null;
+  let lastSelectedId = null;
+  let currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+
+  function updateDemoHud(running, text) {
+    const banner = document.getElementById('lab-demo-banner');
+    const btn = document.getElementById('btn-lab-demo');
+    if (btn) {
+      btn.textContent = running ? '⏹ 停止演練' : '🚶 演練派工流';
+      btn.classList.toggle('active', !!running);
+    }
+    if (banner) {
+      banner.style.display = running ? 'block' : 'none';
+      if (running) {
+        banner.textContent = text || '① 工頭後方大休息區：演練派工流程啟動中…';
+      } else {
+        banner.textContent = '';
+      }
+    }
+  }
+
+  function ensureStudio() {
+    if (studio) return true;
+    if (useLegacy || !canvasEl || !overlayEl) return false;
+
+    const created = createSplineStudio3D(canvasEl, overlayEl, {
+      onSelectAgent: function (agentId) {
+        if (callbacks && typeof callbacks.onSelectAgent === 'function') {
+          callbacks.onSelectAgent(agentId);
+        }
+      },
+      getBubbleMeta: function (agent) {
+        if (callbacks && typeof callbacks.getBubbleMeta === 'function') {
+          return callbacks.getBubbleMeta(agent);
+        }
+        return {
+          cls: agent.status || 'idle',
+          icon: '🍵',
+          id: '—',
+          title: agent.statusText || ''
+        };
+      },
+      onDemoState: function (running, text) {
+        updateDemoHud(running, text);
+      }
+    });
+
+    if (!created || !created.ok) {
+      useLegacy = true;
+      if (legacyStage && typeof legacyStage.mount === 'function') {
+        legacyStage.mount(canvasEl, overlayEl, callbacks);
+      }
+      return false;
+    }
+
+    studio = created;
+    studio.setTheme(currentTheme);
+    studio.setActiveOnly(activeOnly);
+    if (lastData) {
+      studio.updateData(lastData, lastSelectedId);
+    }
+    return true;
+  }
+
+  window.SIMULAB_STAGE = {
+    mount: function (canvas, overlay, opts) {
+      canvasEl = canvas;
+      overlayEl = overlay;
+      callbacks = opts || {};
+      useLegacy = false;
+    },
+
+    start: function (data, selectedAgentId) {
+      lastData = data || lastData;
+      lastSelectedId = selectedAgentId || null;
+      if (ensureStudio()) {
+        studio.setTheme(currentTheme);
+        studio.setPaused(false);
+        if (lastData) studio.updateData(lastData, lastSelectedId);
+        return;
+      }
+      if (useLegacy && legacyStage && typeof legacyStage.start === 'function') {
+        legacyStage.start(lastData, lastSelectedId);
+      }
+    },
+
+    stop: function () {
+      if (studio) {
+        studio.setPaused(true);
+      }
+      if (useLegacy && legacyStage && typeof legacyStage.stop === 'function') {
+        legacyStage.stop();
+      }
+    },
+
+    updateData: function (data, selectedAgentId) {
+      lastData = data || lastData;
+      lastSelectedId = selectedAgentId || null;
+      if (studio) {
+        studio.updateData(lastData, lastSelectedId);
+        return;
+      }
+      if (useLegacy && legacyStage && typeof legacyStage.updateData === 'function') {
+        legacyStage.updateData(lastData, lastSelectedId);
+      }
+    },
+
+    replayBuild: function () {
+      if (studio) {
+        studio.replayBuild();
+        return;
+      }
+      if (useLegacy && legacyStage && typeof legacyStage.replayBuild === 'function') {
+        legacyStage.replayBuild();
+      }
+    },
+
+    resetView: function () {
+      if (studio) {
+        studio.resetView();
+        return;
+      }
+      if (useLegacy && legacyStage && typeof legacyStage.resetView === 'function') {
+        legacyStage.resetView();
+      }
+    },
+
+    setActiveOnly: function (flag) {
+      activeOnly = !!flag;
+      if (studio) {
+        studio.setActiveOnly(activeOnly);
+        return;
+      }
+      if (useLegacy && legacyStage && typeof legacyStage.setActiveOnly === 'function') {
+        legacyStage.setActiveOnly(activeOnly);
+      }
+    },
+
+    setTheme: function (theme) {
+      currentTheme = theme === 'dark' ? 'dark' : 'light';
+      if (studio && typeof studio.setTheme === 'function') {
+        studio.setTheme(currentTheme);
+      }
+    },
+
+    toggleLifecycleDemo: function () {
+      if (ensureStudio()) {
+        const running = studio.toggleLifecycleDemo();
+        updateDemoHud(running, running ? '① 工頭後方大休息區：演練派工流程啟動中…' : '');
+        return running;
+      }
+      if (useLegacy && legacyStage && typeof legacyStage.toggleLifecycleDemo === 'function') {
+        return legacyStage.toggleLifecycleDemo();
+      }
+      return false;
+    }
+  };
+})();

@@ -938,32 +938,24 @@ html[data-style="notebook"] .st-btn.st-dispatch {
 }
 
 
-/* === Mode C: SimuLab 3D Isometric Studio + Anatomy Precision Inspector === */
-html[data-style="lab"][data-theme="light"] {
-  --bg-page: #dde4ee;
-  --bg-shell: #f1f5f9;
-  --bg-panel: #ffffff;
-  --bg-card: #f8fafc;
-  --bg-card-hover: #eef2f7;
-  --border: #cbd5e1;
-  --ink: #1e293b;
-  --muted: #64748b;
-  --accent: #0284c7;
-  --teal: #0f766e;
-  --shadow: 0 10px 26px rgba(15,23,42,0.10);
-}
+/* === Mode C: Shared 3D Matte-Clay Lab Studio + Anatomy Precision Inspector === */
 html[data-style="lab"] .office-stage {
   padding: 0;
   border: 2px solid var(--border);
-  background: var(--bg-panel);
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 42%, #faf5ea 0%, #ede4d3 100%);
+  box-shadow: var(--shadow);
+}
+html[data-style="lab"][data-theme="dark"] .office-stage {
+  background: radial-gradient(circle at 50% 34%, #2d343e 0%, #1c222a 100%);
 }
 .lab-stage-wrap {
   display: none;
   position: relative;
   width: 100%;
-  height: 540px;
+  height: 560px;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: 14px;
   user-select: none;
 }
 html[data-style="lab"] .lab-stage-wrap { display: block; }
@@ -996,114 +988,189 @@ html[data-style="lab"] .classic-stage-wrap { display: none; }
 }
 .lab-badge {
   pointer-events: auto;
-  font-size: 0.74rem;
+  font-size: 0.84rem;
   font-weight: 800;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.78);
-  color: #e2e8f0;
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(34, 40, 48, 0.86);
+  color: #f2ece0;
+  border: 1px solid rgba(214, 203, 183, 0.28);
   backdrop-filter: blur(6px);
 }
 html[data-style="lab"][data-theme="light"] .lab-badge {
-  background: rgba(255, 255, 255, 0.88);
-  color: #1e293b;
-  border-color: #cbd5e1;
+  background: rgba(255, 253, 248, 0.94);
+  color: #242723;
+  border-color: #d6cbb7;
 }
 .lab-hud-btns {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   pointer-events: auto;
 }
 .lab-btn {
-  padding: 4px 9px;
-  font-size: 0.74rem;
+  padding: 5px 11px;
+  font-size: 0.82rem;
   backdrop-filter: blur(6px);
 }
 .lab-btn.active {
   background: var(--accent);
-  color: #ffffff;
+  color: #fffdf8;
   border-color: var(--accent);
+}
+html[data-style="lab"][data-theme="dark"] .lab-btn.active {
+  color: #1a1f25;
 }
 .lab-hud-hint {
   position: absolute;
-  bottom: 8px;
+  bottom: 10px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 3px 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.65);
-  color: #cbd5e1;
+  background: rgba(34, 40, 48, 0.82);
+  color: #e8e0cf;
+  border: 1px solid rgba(214, 203, 183, 0.25);
   pointer-events: none;
   white-space: nowrap;
 }
 html[data-style="lab"][data-theme="light"] .lab-hud-hint {
-  background: rgba(255, 255, 255, 0.84);
-  color: #475569;
-  border: 1px solid #cbd5e1;
+  background: rgba(255, 253, 248, 0.92);
+  color: #42473d;
+  border: 1px solid #d6cbb7;
 }
 
-/* Crisp HTML Callout Bubbles pinned to 3D Anchors */
-.lab-callout {
+/* Crisp HTML Callout Bubbles pinned to 3D Anchors (supports shared .sp-callout & legacy .lab-callout) */
+.lab-callout,
+.lab-overlay .sp-callout {
   position: absolute;
   top: 0;
   left: 0;
   pointer-events: auto;
-  max-width: 176px;
-  padding: 3px 8px;
-  border-radius: 8px;
-  font: 800 0.7rem var(--font-body);
+  max-width: 196px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 700 0.78rem var(--font-body);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   white-space: nowrap;
   overflow: hidden;
-  border: 1.5px solid #1d2033;
+  border: 1.5px solid #414b59;
+  background: rgba(42, 49, 59, 0.92);
+  color: #f2ece0;
+  backdrop-filter: blur(6px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
   cursor: pointer;
-  transition: opacity 0.2s, border-color 0.15s;
+  transition: opacity 0.18s, border-color 0.15s;
   z-index: 4;
 }
-.lab-callout:hover { z-index: 8; border-color: #38bdf8; }
-.lab-callout.selected { z-index: 9; border-color: #facc15; box-shadow: 0 0 0 2.5px rgba(250, 204, 21, 0.45), 0 6px 14px rgba(0,0,0,0.35); }
-.lab-callout.working { background: #dcfce7; color: #166534; }
-.lab-callout.idle { background: #fef3c7; color: #92400e; }
-.lab-callout.queued { background: #ede9fe; color: #6d28d9; }
-.lab-callout.blocked { background: #fee2e2; color: #b91c1c; }
-.lab-callout.done { background: #dbeafe; color: #1d4ed8; }
-.lab-callout.compact-lounge {
-  max-width: 78px;
-  padding: 2px 6px;
-  font-size: 0.64rem;
+html[data-style="lab"][data-theme="light"] .lab-overlay .sp-callout {
+  background: rgba(255, 253, 248, 0.95);
+  color: #242723;
+  border-color: #c8bca6;
+  box-shadow: 0 4px 12px rgba(72, 58, 36, 0.16);
+}
+.lab-overlay .sp-callout .sb-id {
+  font-weight: 800;
+  color: var(--accent);
+}
+.lab-overlay .sp-callout .sb-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: inherit;
+}
+.lab-callout:hover,
+.lab-overlay .sp-callout:hover { z-index: 8; border-color: var(--accent); }
+.lab-callout.selected,
+.lab-overlay .sp-callout.selected {
+  z-index: 9;
+  border-color: #d9a653;
+  box-shadow: 0 0 0 2.5px rgba(217, 166, 83, 0.42), 0 6px 14px rgba(0,0,0,0.28);
+}
+.lab-callout.working,
+.lab-overlay .sp-callout.working {
+  border-color: #4d8b55;
+  background: #ecf6ed;
+  color: #224628;
+}
+html[data-style="lab"][data-theme="dark"] .lab-overlay .sp-callout.working {
+  background: rgba(46, 78, 52, 0.92);
+  color: #e4f4e6;
+  border-color: #68b984;
+}
+.lab-callout.idle,
+.lab-overlay .sp-callout.idle {
+  border-color: #c9b591;
+}
+.lab-callout.queued,
+.lab-overlay .sp-callout.queued {
+  border-color: #7d62a3;
+  background: #f2ecf9;
+  color: #4a3569;
+}
+html[data-style="lab"][data-theme="dark"] .lab-overlay .sp-callout.queued {
+  background: rgba(74, 53, 105, 0.9);
+  color: #efe7fb;
+  border-color: #b794f4;
+}
+.lab-callout.blocked,
+.lab-overlay .sp-callout.blocked {
+  border-color: #c84b3e;
+  background: #fbe9e7;
+  color: #8b261d;
+}
+html[data-style="lab"][data-theme="dark"] .lab-overlay .sp-callout.blocked {
+  background: rgba(120, 42, 36, 0.92);
+  color: #fde8e5;
+  border-color: #f07567;
+}
+.lab-callout.done,
+.lab-overlay .sp-callout.done {
+  border-color: #5c8596;
+}
+.lab-callout.compact-lounge,
+.lab-overlay .sp-callout.compact-lounge {
+  width: 28px;
+  height: 28px;
+  max-width: 28px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.78rem;
   opacity: 0.92;
   z-index: 3;
 }
 
-.lab-nameplate {
+.lab-nameplate,
+.lab-overlay .sp-nameplate {
   position: absolute;
   top: 0;
   left: 0;
   pointer-events: none;
-  padding: 1px 7px;
-  border-radius: 5px;
-  font: 800 0.72rem var(--font-body);
-  background: rgba(15, 23, 42, 0.84);
-  color: #f8fafc;
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 1px 8px;
+  border-radius: 6px;
+  font: 800 0.76rem var(--font-body);
+  background: rgba(34, 40, 48, 0.88);
+  color: #f2ece0;
+  border: 1px solid rgba(214, 203, 183, 0.28);
   white-space: nowrap;
   z-index: 3;
 }
-html[data-style="lab"][data-theme="light"] .lab-nameplate {
-  background: rgba(255, 255, 255, 0.92);
-  color: #1e293b;
-  border-color: #94a3b8;
+html[data-style="lab"][data-theme="light"] .lab-nameplate,
+html[data-style="lab"][data-theme="light"] .lab-overlay .sp-nameplate {
+  background: rgba(255, 253, 248, 0.94);
+  color: #242723;
+  border-color: #c8bca6;
 }
-.lab-nameplate.selected {
-  background: #facc15;
-  color: #1e293b;
-  border-color: #ca8a04;
+.lab-nameplate.selected,
+.lab-overlay .sp-nameplate.selected {
+  background: #f5e2ba;
+  color: #5a3c0c;
+  border-color: #c49042;
 }
 
 /* Anatomy Precision SVG Telemetry Card in Inspector */
@@ -1145,17 +1212,23 @@ html[data-theme="solarized"] .pill.auth-pill {
   top: 48px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 5px 14px;
+  padding: 6px 15px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 800;
-  background: rgba(15, 23, 42, 0.88);
-  color: #fde047;
-  border: 1.5px solid #facc15;
+  background: rgba(42, 49, 59, 0.94);
+  color: #f4cf8d;
+  border: 1.5px solid #c49042;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   z-index: 10;
   white-space: nowrap;
   pointer-events: none;
+}
+html[data-style="lab"][data-theme="light"] .lab-demo-banner {
+  background: rgba(255, 253, 248, 0.96);
+  color: #6b4714;
+  border-color: #c49042;
+  box-shadow: 0 6px 18px rgba(72, 58, 36, 0.16);
 }
 .foreman-hub-row {
   display: flex;
@@ -1217,9 +1290,11 @@ html[data-style="pixel"] .zone-box.lounge {
   .lab-hud-hint { display: none; }
 }
 
-/* === Mode D: Warm Paper Matte-Clay & Soft Midnight Warm-Clay Stage === */
+/* === Mode D & Shared 3D Matte-Clay: Warm Paper Clay & Soft Midnight Warm-Clay === */
 html[data-style="clay"],
-html[data-style="clay"][data-theme="light"] {
+html[data-style="clay"][data-theme="light"],
+html[data-style="lab"],
+html[data-style="lab"][data-theme="light"] {
   --bg-page: #efe7d8;
   --bg-shell: #f8f3e8;
   --bg-panel: #f3ece0;
@@ -1246,7 +1321,8 @@ html[data-style="clay"][data-theme="light"] {
   --clay-shadow: rgba(58, 44, 24, 0.16);
 }
 
-html[data-style="clay"][data-theme="dark"] {
+html[data-style="clay"][data-theme="dark"],
+html[data-style="lab"][data-theme="dark"] {
   --bg-page: #1a1f25;
   --bg-shell: #222830;
   --bg-panel: #2a313b;
@@ -1273,7 +1349,8 @@ html[data-style="clay"][data-theme="dark"] {
   --clay-shadow: rgba(0, 0, 0, 0.44);
 }
 
-html[data-style="clay"] body {
+html[data-style="clay"] body,
+html[data-style="lab"] body {
   font-size: 15.5px;
   line-height: 1.6;
 }

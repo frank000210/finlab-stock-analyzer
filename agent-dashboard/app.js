@@ -1,6 +1,6 @@
 // Frank Portal Agent Dashboard Logic (Local MongoDB + SSE Real-Time Sync + Dual Style)
 (function () {
-  var LS_STYLE = 'frank.agentDash.style.v3';
+  var LS_STYLE = 'frank.agentDash.style.v4';
   var LS_PIXEL_THEME = 'frank.agentDash.theme.v2';
   var LS_NB_THEME = 'frank.agentDash.nbTheme.v1';
   var LS_NOTIFY = 'frank.agentDash.browserNotify.v1';
@@ -10,7 +10,7 @@
 
   var state = {
     data: window.AGENT_DASHBOARD_DATA || null,
-    style: localStorage.getItem(LS_STYLE) || 'clay',
+    style: localStorage.getItem(LS_STYLE) || 'lab',
     pixelTheme: localStorage.getItem(LS_PIXEL_THEME) || 'light',
     nbTheme: localStorage.getItem(LS_NB_THEME) || 'paper',
     browserNotify: localStorage.getItem(LS_NOTIFY) === '1',
@@ -122,6 +122,9 @@
     var nbSel = document.getElementById('nb-theme-select');
     nbSel.style.display = state.style === 'notebook' ? 'inline-block' : 'none';
     nbSel.value = state.nbTheme;
+    if (window.SIMULAB_STAGE && window.SIMULAB_STAGE.setTheme) {
+      window.SIMULAB_STAGE.setTheme(state.pixelTheme);
+    }
     updateNotifyButton();
   }
 
@@ -242,6 +245,7 @@
       return;
     }
     if (state.style === 'lab' && window.SIMULAB_STAGE) {
+      if (window.SIMULAB_STAGE.setTheme) window.SIMULAB_STAGE.setTheme(state.pixelTheme);
       window.SIMULAB_STAGE.start(state.data, state.selectedAgentId);
       window.SIMULAB_STAGE.updateData(state.data, state.selectedAgentId);
       return;

@@ -181,6 +181,7 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     expect(splineAvatarsOk).toBe(true)
     await expect(page.locator('#sp-stat-members')).toHaveText(`👥 ${expectedAgents} 位成員`)
     await expect(page.locator('#sp-agent-list')).toContainText('實習生-TONG')
+    await expect(page.locator('#sp-3d-overlay')).not.toContainText('TONG-TONG')
 
     const firstAgent = page.locator('#sp-agent-list .sp-agent-pill[data-agent-id="foreman"]')
     await firstAgent.click()
@@ -259,7 +260,7 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     expect(errors).toEqual([])
   })
 
-  test('/spline.html 直接路徑與主頁 🏺 軟陶微縮棚預設切換皆正常', async ({ page }) => {
+  test('/spline.html 直接路徑與主頁 🏛️ 3D 軟陶實驗室預設及 🏺 軟陶微縮棚切換皆正常', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(String(e)))
     await setupOfflineRoutes(page)
@@ -269,13 +270,32 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
 
     await page.goto(`${baseUrl}/`)
     await expect(page.locator('a[href="/spline"]')).toBeVisible()
-    await expect(page.locator('#btn-style-clay')).toBeVisible()
     await expect(page.locator('#btn-style-lab')).toBeVisible()
+    await expect(page.locator('#btn-style-clay')).toBeVisible()
     await expect(page.locator('#btn-style-pixel')).toBeVisible()
     await expect(page.locator('#btn-style-notebook')).toBeVisible()
 
-    expect(await page.evaluate(() => document.documentElement.getAttribute('data-style'))).toBe('clay')
+    // 預設應為 3D 軟陶實驗室（lab + 暖燕麥淺色 light）
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-style'))).toBe('lab')
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('light')
+    await expect(page.locator('#lab-stage-wrap')).toBeVisible()
+    await expect(page.locator('#lab-canvas')).toBeVisible()
+    await expect(page.locator('#lab-overlay')).not.toContainText('TONG-TONG')
+
+    // 測試主頁 3D 軟陶實驗室演練派工流按鈕與橫幅
+    const labDemoBtn = page.locator('#btn-lab-demo')
+    await expect(labDemoBtn).toBeVisible()
+    await labDemoBtn.click()
+    await expect(labDemoBtn).toHaveText('⏹ 停止演練')
+    await expect(page.locator('#lab-demo-banner')).toBeVisible()
+    await labDemoBtn.click()
+    await expect(labDemoBtn).toHaveText('🚶 演練派工流')
+    await expect(page.locator('#lab-demo-banner')).toBeHidden()
+
+    // 切換深色暖光與切換至 🏺 軟陶微縮棚（確認 11 位軟陶圖資載入完整）
+    await page.locator('#pixel-theme-btn').click()
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark')
+    await page.locator('#btn-style-clay').click()
     await expect(page.locator('#clay-stage-wrap')).toBeVisible()
     await expect(page.locator('#clay-stage-wrap .clay-unit')).toHaveCount(11)
     const clayImgsOk = await page.evaluate(() =>
@@ -283,14 +303,9 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     )
     expect(clayImgsOk).toBe(true)
 
-    // 切換深色暖光與切換至 3D 實驗室
-    await page.locator('#pixel-theme-btn').click()
-    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark')
+    // 切回 3D 軟陶實驗室並驗證手機寬度 390×844 無水平溢位
     await page.locator('#btn-style-lab').click()
     await expect(page.locator('#lab-stage-wrap')).toBeVisible()
-
-    // 手機寬度 390×844 無水平溢位
-    await page.locator('#btn-style-clay').click()
     await page.setViewportSize(MOBILE_VIEWPORT)
     const metrics = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

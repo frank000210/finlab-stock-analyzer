@@ -16,16 +16,16 @@ const STATION_POS = {
 };
 
 const LOUNGE_SLOTS = {
-  'finlab-market-agent':   { x: -30.5, z: -18.5, activity: 'basketball', shooter: true },
-  'finlab-risk-agent':     { x: -24.5, z: -21.5, activity: 'basketball', shooter: false },
-  'portal-agent':          { x: -27.5, z: -14.2, activity: 'basketball', shooter: false },
-  'finlab-platform-agent': { x: -34.2, z: -31.8, activity: 'arcade' },
-  'finlab-decision-agent': { x: -28.0, z: -34.5, activity: 'arcade' },
-  'finlab-stock-agent':    { x: -28.5, z: -27.5, activity: 'gaming' },
-  'share-agent':           { x: -20.0, z: -34.0, activity: 'tea' },
-  'revival-agent':         { x: -14.8, z: -28.5, activity: 'tea' },
-  'kb-agent':              { x: -18.8, z: -22.8, activity: 'tea' },
-  'intern-agent':          { x: -14.5, z: -34.2, activity: 'tea' }
+  'finlab-market-agent':   { x: -30.0, z: -18.2, activity: 'basketball', shooter: true },
+  'finlab-risk-agent':     { x: -23.0, z: -21.5, activity: 'basketball', shooter: false },
+  'portal-agent':          { x: -25.2, z: -13.6, activity: 'basketball', shooter: false },
+  'finlab-platform-agent': { x: -35.8, z: -31.2, activity: 'arcade' },
+  'finlab-decision-agent': { x: -28.4, z: -33.6, activity: 'arcade' },
+  'finlab-stock-agent':    { x: -28.8, z: -28.0, activity: 'gaming' },
+  'share-agent':           { x: -20.8, z: -34.2, activity: 'tea' },
+  'revival-agent':         { x: -12.8, z: -26.8, activity: 'tea' },
+  'kb-agent':              { x: -20.2, z: -22.6, activity: 'tea' },
+  'intern-agent':          { x: -13.0, z: -34.4, activity: 'tea' }
 };
 
 const FOREMAN_MEET_SLOTS = [
@@ -74,9 +74,9 @@ function makeCourtTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 384;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#d97736';
+  ctx.fillStyle = '#c88a62';
   ctx.fillRect(0, 0, 512, 384);
-  ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+  ctx.strokeStyle = 'rgba(255, 250, 240, 0.85)';
   ctx.lineWidth = 6;
   ctx.strokeRect(18, 18, 476, 348);
   ctx.strokeRect(18, 108, 160, 168);
@@ -91,13 +91,13 @@ function makeTatamiTex() {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#a7c47a';
+  ctx.fillStyle = '#bfcca6';
   ctx.fillRect(0, 0, 256, 512);
-  ctx.strokeStyle = 'rgba(30, 58, 30, 0.35)';
+  ctx.strokeStyle = 'rgba(58, 74, 52, 0.28)';
   ctx.lineWidth = 10;
   ctx.strokeRect(5, 5, 246, 502);
   ctx.beginPath(); ctx.moveTo(5, 256); ctx.lineTo(251, 256); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.strokeStyle = 'rgba(255, 250, 240, 0.2)';
   ctx.lineWidth = 2;
   for (let y = 16; y < 500; y += 14) {
     ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(244, y); ctx.stroke();
@@ -210,6 +210,194 @@ function makeUiWindowTex(kind) {
   return tex;
 }
 
+function makeRoleUiTex(roleKey) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 172;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fffdf8';
+  ctx.fillRect(0, 0, 256, 172);
+  ctx.fillStyle = '#4b6143';
+  ctx.fillRect(0, 0, 256, 30);
+  ['#f5e6c8', '#d6e3cd', '#e8b99b'].forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(20 + i * 16, 15, 5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  if (roleKey === 'portal') {
+    const cols = ['#d7e2ce', '#eadcc4', '#cbd8de', '#e8c4ab'];
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = cols[i];
+      ctx.fillRect(22 + (i % 2) * 108, 44 + Math.floor(i / 2) * 56, 98, 46);
+    }
+  } else if (roleKey === 'share') {
+    ctx.fillStyle = '#6b846b';
+    ctx.beginPath(); ctx.moveTo(72, 102); ctx.arc(72, 102, 42, -Math.PI * 0.5, Math.PI * 0.65); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#c49042';
+    ctx.beginPath(); ctx.moveTo(72, 102); ctx.arc(72, 102, 42, Math.PI * 0.65, Math.PI * 1.35); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#e4d5ba';
+    ctx.beginPath(); ctx.moveTo(72, 102); ctx.arc(72, 102, 42, Math.PI * 1.35, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+    [56, 82, 108, 134].forEach((yy, idx) => {
+      ctx.fillStyle = idx === 0 ? '#4b6143' : '#9ca198';
+      ctx.fillRect(132, yy, idx === 0 ? 96 : 80 - idx * 8, 12);
+    });
+  } else if (roleKey === 'revival') {
+    ctx.fillStyle = '#f2ead9';
+    ctx.fillRect(20, 44, 100, 108);
+    ctx.fillRect(136, 44, 100, 108);
+    ctx.fillStyle = '#c49042';
+    ctx.fillRect(126, 44, 4, 108);
+    ctx.fillStyle = '#6d675f';
+    [58, 76, 94, 112, 130].forEach((yy) => {
+      ctx.fillRect(30, yy, 78, 7);
+      ctx.fillRect(146, yy, 78, 7);
+    });
+  } else if (roleKey === 'kb') {
+    ctx.fillStyle = '#eee6d6';
+    ctx.fillRect(22, 42, 212, 22);
+    ctx.fillStyle = '#4b6143';
+    ctx.beginPath(); ctx.arc(38, 53, 6, 0, Math.PI * 2); ctx.fill();
+    [76, 104, 132].forEach((yy, idx) => {
+      ctx.fillStyle = idx % 2 === 0 ? '#59748c' : '#6b846b';
+      ctx.fillRect(22, yy, 14, 18);
+      ctx.fillStyle = '#8b8f87';
+      ctx.fillRect(46, yy + 3, 178 - idx * 24, 12);
+    });
+  } else if (roleKey === 'decision') {
+    ctx.strokeStyle = '#5a7c73';
+    ctx.lineWidth = 4;
+    [42, 28, 14].forEach((r) => {
+      ctx.beginPath(); ctx.arc(78, 102, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.fillStyle = 'rgba(90, 124, 115, 0.35)';
+    ctx.beginPath(); ctx.moveTo(78, 102); ctx.arc(78, 102, 42, -0.8, 0.2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2d6a3e'; ctx.fillRect(140, 56, 88, 18);
+    ctx.fillStyle = '#c49042'; ctx.fillRect(140, 86, 72, 18);
+    ctx.fillStyle = '#8d9288'; ctx.fillRect(140, 116, 84, 14);
+  } else if (roleKey === 'stock') {
+    const candles = [
+      { x: 34, y: 112, h: 30, col: '#b9382c' },
+      { x: 64, y: 92, h: 38, col: '#2d6a3e' },
+      { x: 94, y: 100, h: 28, col: '#2d6a3e' },
+      { x: 124, y: 78, h: 42, col: '#b9382c' },
+      { x: 154, y: 66, h: 48, col: '#b9382c' },
+      { x: 184, y: 84, h: 34, col: '#2d6a3e' },
+      { x: 214, y: 62, h: 46, col: '#b9382c' }
+    ];
+    candles.forEach((kd) => {
+      ctx.fillStyle = kd.col;
+      ctx.fillRect(kd.x - 2, kd.y - 10, 4, kd.h + 20);
+      ctx.fillRect(kd.x - 8, kd.y, 16, kd.h);
+    });
+  } else if (roleKey === 'market') {
+    const segCols = ['#c29148', '#5d7a58', '#59748c', '#b26346'];
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = segCols[i];
+      ctx.beginPath();
+      ctx.moveTo(76, 102);
+      ctx.arc(76, 102, 42, i * Math.PI * 0.5, (i + 1) * Math.PI * 0.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = '#fffdf8';
+    ctx.beginPath(); ctx.arc(76, 102, 16, 0, Math.PI * 2); ctx.fill();
+    segCols.forEach((sc, idx) => {
+      ctx.fillStyle = sc;
+      ctx.fillRect(138, 52 + idx * 24, 92 - idx * 14, 14);
+    });
+  } else if (roleKey === 'risk') {
+    ctx.fillStyle = '#4a5362';
+    ctx.beginPath();
+    ctx.moveTo(74, 52); ctx.lineTo(106, 66); ctx.lineTo(100, 114);
+    ctx.lineTo(74, 142); ctx.lineTo(48, 114); ctx.lineTo(42, 66);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8fb387';
+    ctx.beginPath(); ctx.arc(74, 94, 12, 0, Math.PI * 2); ctx.fill();
+    [56, 86, 116].forEach((yy, idx) => {
+      ctx.fillStyle = ['#2d6a3e', '#c49042', '#b9382c'][idx];
+      ctx.fillRect(128, yy, 96 - idx * 18, 16);
+    });
+  } else if (roleKey === 'platform') {
+    for (let r = 0; r < 2; r++) {
+      for (let col = 0; col < 3; col++) {
+        ctx.fillStyle = (r + col) % 2 === 0 ? '#52728a' : '#68b984';
+        ctx.fillRect(28 + col * 72, 52 + r * 52, 56, 36);
+      }
+    }
+  } else {
+    ctx.fillStyle = '#d99b58';
+    ctx.fillRect(24, 48, 208, 22);
+    ctx.fillStyle = '#4d8b84';
+    ctx.fillRect(24, 48, 152, 22);
+    [88, 114, 140].forEach((yy, idx) => {
+      ctx.fillStyle = '#5d7a58';
+      ctx.beginPath(); ctx.arc(34, yy + 6, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8d9288';
+      ctx.fillRect(52, yy, 164 - idx * 24, 12);
+    });
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeMonitorScreenTex(roleKey) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 160;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f5efe2';
+  ctx.fillRect(0, 0, 256, 160);
+  ctx.fillStyle = '#4b6143';
+  ctx.fillRect(0, 0, 256, 22);
+  if (roleKey === 'stock') {
+    const hs = [46, 68, 52, 82, 64, 92];
+    hs.forEach((h, i) => {
+      ctx.fillStyle = i % 2 === 0 ? '#b9382c' : '#2d6a3e';
+      ctx.fillRect(28 + i * 34, 136 - h, 18, h);
+    });
+  } else if (roleKey === 'decision') {
+    ctx.strokeStyle = '#5a7c73';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(128, 92, 42, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(128, 92, 22, 0, Math.PI * 2); ctx.stroke();
+  } else {
+    ctx.fillStyle = '#d7e2ce';
+    ctx.fillRect(20, 36, 94, 102);
+    ctx.fillStyle = '#c49042';
+    ctx.fillRect(128, 40, 108, 22);
+    ctx.fillStyle = '#8e9288';
+    ctx.fillRect(128, 76, 92, 16);
+    ctx.fillRect(128, 104, 72, 16);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeWhiteboardTex() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 176;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fffdf8';
+  ctx.fillRect(0, 0, 256, 176);
+  ctx.strokeStyle = '#c9b38f';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5, 5, 246, 166);
+  ctx.fillStyle = '#5d7a58';
+  ctx.fillRect(24, 28, 90, 14);
+  ctx.fillStyle = '#c49042';
+  ctx.beginPath(); ctx.arc(70, 104, 34, 0, Math.PI * 1.4); ctx.lineTo(70, 104); ctx.fill();
+  ctx.fillStyle = '#59748c';
+  ctx.beginPath(); ctx.arc(70, 104, 34, Math.PI * 1.4, Math.PI * 2); ctx.lineTo(70, 104); ctx.fill();
+  [64, 94, 124].forEach((yy, i) => {
+    ctx.fillStyle = '#737870';
+    ctx.fillRect(126, yy, 96 - i * 16, 12);
+  });
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makeQuestionTex() {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
@@ -314,6 +502,21 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   const questionTex = makeQuestionTex();
   const uiCardMatA = new THREE.MeshBasicMaterial({ map: makeUiWindowTex('bars') });
   const uiCardMatB = new THREE.MeshBasicMaterial({ map: makeUiWindowTex('summary') });
+  const roleUiMats = new Map();
+  function getRoleUiMat(roleKey) {
+    if (!roleUiMats.has(roleKey)) {
+      roleUiMats.set(roleKey, new THREE.MeshBasicMaterial({ map: makeRoleUiTex(roleKey) }));
+    }
+    return roleUiMats.get(roleKey);
+  }
+  const monitorMats = new Map();
+  function getMonitorMat(roleKey) {
+    if (!monitorMats.has(roleKey)) {
+      monitorMats.set(roleKey, new THREE.MeshBasicMaterial({ map: makeMonitorScreenTex(roleKey) }));
+    }
+    return monitorMats.get(roleKey);
+  }
+  const whiteboardMat = new THREE.MeshBasicMaterial({ map: makeWhiteboardTex() });
 
   // Soft Warm Matte-Clay Studio Lighting
   const hemiLight = new THREE.HemisphereLight(0xfffaf0, 0xc7bba4, 1.32);
@@ -395,7 +598,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
 
   function addZoneSign(text, x, z, w, h, rotY, darkCol, lightCol) {
     const m = new THREE.MeshBasicMaterial({
-      map: makeFloorLabelTex(text, null, darkCol, null, false),
+      map: makeFloorLabelTex(text, null, lightCol, null, false),
       transparent: true
     });
     const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
@@ -405,11 +608,11 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     floorGroup.add(pl);
     themeRefs.signMats.push({ mat: m, text, darkCol, lightCol });
   }
-  addZoneSign('🏀🎮🍵 LOUNGE · 休閒區', -25.5, -12.1, 18, 3.6, 0, '#fdba74', '#9a3412');
-  addZoneSign('🏮 PORTAL 夜市工作區', -23.5, 30.2, 19, 3.8, 0, '#cbd5e1', '#1e293b');
-  addZoneSign('🏮 FINLAB 夜市工作區', 30.0, -16.5, 19, 3.8, Math.PI / 2, '#cbd5e1', '#1e293b');
+  addZoneSign('☕ LOUNGE · 休閒休憩區', -25.5, -12.1, 18, 3.4, 0, '#e8c49a', '#6b4714');
+  addZoneSign('🏛️ PORTAL 軟陶工作區', -29.4, 29.8, 14.5, 2.9, 0, '#d7e2ce', '#3a5438');
+  addZoneSign('📈 FINLAB 軟陶工作區', 30.2, -8.5, 13.8, 2.8, Math.PI / 2, '#e2d8c5', '#3e423d');
 
-  // Lounge Facilities
+  // Lounge Facilities (Consistent Warm Matte-Clay Style)
   const loungeGroup = new THREE.Group();
   world.add(loungeGroup);
   const loungeAnim = { steamPuffs: [], bballMesh: null };
@@ -417,57 +620,71 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   {
     const g = new THREE.Group();
     g.position.set(-37.2, 0.35, -18.4);
-    addBox(g, 2.0, 1.2, 2.2, 0, 0.6, 0, clay('#1e293b'));
-    addCyl(g, 0.24, 0.28, 6.8, 0, 3.8, 0, clay('#94a3b8', { metal: 0.45, rough: 0.28 }));
-    addBox(g, 1.8, 0.36, 0.4, 0.85, 6.9, 0, clay('#94a3b8', { metal: 0.45 }));
-    addBox(g, 0.22, 2.8, 3.8, 1.65, 6.8, 0, clay('#f8fafc', { opacity: 0.82, rough: 0.15 }));
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.1, 10, 22), clay('#ea580c', { rough: 0.35 }));
+    addBox(g, 2.0, 1.2, 2.2, 0, 0.6, 0, clay('#464b50', { rough: 0.84 }));
+    addCyl(g, 0.24, 0.28, 6.8, 0, 3.8, 0, clay('#c7baa4', { rough: 0.78, metal: 0.05 }));
+    addBox(g, 1.8, 0.36, 0.4, 0.85, 6.9, 0, clay('#c7baa4', { rough: 0.78, metal: 0.05 }));
+    addBox(g, 0.22, 2.8, 3.8, 1.65, 6.8, 0, clay('#f5efe3', { opacity: 0.85, rough: 0.55 }));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.1, 10, 22), clay('#c96b41', { rough: 0.72 }));
     rim.rotation.x = Math.PI / 2;
     rim.position.set(2.45, 5.95, 0);
     g.add(rim);
-    addCyl(g, 0.68, 0.42, 1.05, 2.45, 5.38, 0, clay('#f8fafc', { opacity: 0.72 }));
+    addCyl(g, 0.68, 0.42, 1.05, 2.45, 5.38, 0, clay('#f5efe3', { opacity: 0.65, rough: 0.8 }));
     loungeGroup.add(g);
-    loungeAnim.bballMesh = addSphere(loungeGroup, 0.56, -29.5, 2.2, -18.4, clay('#f97316', { rough: 0.52 }));
+    loungeAnim.bballMesh = addSphere(loungeGroup, 0.56, -29.2, 2.2, -18.4, clay('#d97c43', { rough: 0.82 }));
   }
 
   [
-    { x: -35.8, z: -35.5, col: '#2563eb', glow: '#38bdf8' },
-    { x: -29.2, z: -37.2, col: '#7c3aed', glow: '#c084fc' }
+    { x: -35.8, z: -35.5, screenCol: '#8fb387', glow: '#6f9468' },
+    { x: -29.2, z: -37.2, screenCol: '#e8c47a', glow: '#c49042' }
   ].forEach((cfg) => {
     const g = new THREE.Group();
     g.position.set(cfg.x, 0.28, cfg.z);
-    addBox(g, 2.7, 2.6, 2.4, 0, 1.3, 0, clay(cfg.col));
-    addBox(g, 2.7, 0.55, 2.9, 0, 2.85, 0.2, clay('#0f172a'));
-    addCyl(g, 0.09, 0.09, 0.5, -0.55, 3.35, 1.15, clay('#cbd5e1', { metal: 0.5 }), 10);
-    addSphere(g, 0.22, -0.55, 3.65, 1.15, clay('#ef4444', { emissive: '#ef4444', emissiveInt: 0.5 }), 12);
-    addSphere(g, 0.15, 0.35, 3.18, 1.2, clay('#22c55e', { emissive: '#22c55e', emissiveInt: 0.5 }), 10);
-    addSphere(g, 0.15, 0.75, 3.18, 1.1, clay('#facc15', { emissive: '#facc15', emissiveInt: 0.5 }), 10);
-    addBox(g, 2.7, 2.6, 2.1, 0, 4.4, -0.2, clay(cfg.col));
-    addBox(g, 2.1, 1.9, 0.12, 0, 4.4, 0.88, clay(cfg.glow, { emissive: cfg.glow, emissiveInt: 0.95, rough: 0.15 }), true);
-    addBox(g, 2.7, 0.62, 2.3, 0, 6.0, -0.05, clay('#facc15', { emissive: '#eab308', emissiveInt: 0.55 }));
+    addBox(g, 2.6, 2.5, 2.3, 0, 1.25, 0, clay('#efe5d4', { rough: 0.84 }));
+    addBox(g, 2.75, 2.5, 0.32, 0, 1.25, -1.05, clay('#546b48', { rough: 0.84 }));
+    addBox(g, 2.6, 0.5, 2.75, 0, 2.75, 0.2, clay('#3b4046', { rough: 0.82 }));
+    addCyl(g, 0.08, 0.08, 0.48, -0.55, 3.24, 1.1, clay('#d7cebe', { rough: 0.75 }), 10);
+    addSphere(g, 0.21, -0.55, 3.52, 1.1, clay('#c8644f', { rough: 0.72 }), 12);
+    addSphere(g, 0.14, 0.35, 3.08, 1.15, clay('#6c966a', { rough: 0.72 }), 10);
+    addSphere(g, 0.14, 0.75, 3.08, 1.05, clay('#d9a653', { rough: 0.72 }), 10);
+    addBox(g, 2.6, 2.5, 2.0, 0, 4.25, -0.2, clay('#efe5d4', { rough: 0.84 }));
+    addBox(g, 2.05, 1.85, 0.12, 0, 4.25, 0.84, clay(cfg.screenCol, { emissive: cfg.glow, emissiveInt: 0.38, rough: 0.45 }), true);
+    addBox(g, 2.65, 0.56, 2.2, 0, 5.75, -0.05, clay('#dfc8a8', { rough: 0.82 }));
     loungeGroup.add(g);
   });
 
   {
+    // Rounded matte sage-olive twin sofa
     const g = new THREE.Group();
-    g.position.set(-28.5, 0.28, -25.6);
-    addBox(g, 4.2, 1.0, 2.2, 0, 0.6, 0, clay('#9333ea', { rough: 0.62 }));
-    addBox(g, 4.2, 1.15, 0.75, 0, 1.55, 0.72, clay('#a855f7', { rough: 0.62 }));
+    g.position.set(-28.5, 0.28, -26.2);
+    const sofaM = clay('#647b5c', { rough: 0.86 });
+    const sofaBackM = clay('#586d51', { rough: 0.86 });
+    const cushionM = clay('#7a9171', { rough: 0.86 });
+    addBox(g, 4.3, 0.92, 2.1, 0, 0.56, 0, sofaM);
+    addBox(g, 4.3, 1.15, 0.68, 0, 1.48, 0.72, sofaBackM);
+    [-1.95, 1.95].forEach((ax) => {
+      const arm = addCapsule(g, 0.36, 1.4, ax, 0.96, 0.05, sofaBackM, 8, 12);
+      arm.rotation.x = Math.PI * 0.5;
+    });
+    [-0.95, 0.95].forEach((cx) => {
+      const csh = addBox(g, 1.72, 0.34, 1.38, cx, 1.12, -0.08, cushionM);
+      void csh;
+    });
     loungeGroup.add(g);
   }
 
   {
     const g = new THREE.Group();
     g.position.set(-17.2, 0.38, -28.8);
-    const woodM = clay('#b67d4a', { rough: 0.55 });
-    [[-2.1, -1.6], [2.1, -1.6], [-2.1, 1.6], [2.1, 1.6]].forEach(([lx, lz]) => addBox(g, 0.38, 1.15, 0.38, lx, 0.58, lz, woodM));
-    addBox(g, 5.2, 0.38, 4.2, 0, 1.32, 0, clay('#e7d3b0', { rough: 0.48 }));
-    addSphere(g, 0.64, 0, 1.95, 0, clay('#c2643d', { rough: 0.4 }));
-    addCyl(g, 0.3, 0.32, 0.18, 0, 2.55, 0, clay('#a8512f'));
-    const cupM = clay('#34d399', { rough: 0.3 });
-    [[-1.35, -0.8], [1.35, -0.8], [-1.35, 0.9], [1.35, 0.9]].forEach(([cx, cz]) => addCyl(g, 0.26, 0.22, 0.44, cx, 1.72, cz, cupM, 12));
+    const woodM = clay('#dfc8a8', { rough: 0.84 });
+    [[-2.1, -1.6], [2.1, -1.6], [-2.1, 1.6], [2.1, 1.6]].forEach(([lx, lz]) => addCyl(g, 0.2, 0.16, 1.15, lx, 0.58, lz, woodM, 12));
+    addBox(g, 5.2, 0.36, 4.2, 0, 1.32, 0, clay('#ebd9be', { rough: 0.82 }));
+    addSphere(g, 0.64, 0, 1.95, 0, clay('#b86544', { rough: 0.78 }), 16);
+    addCyl(g, 0.3, 0.32, 0.18, 0, 2.55, 0, clay('#a45638', { rough: 0.78 }), 14);
+    const cupSageM = clay('#6c8a66', { rough: 0.62 });
+    const cupCreamM = clay('#f5efe3', { rough: 0.62 });
+    [[-1.35, -0.8, cupSageM], [1.35, -0.8, cupCreamM], [-1.35, 0.9, cupCreamM], [1.35, 0.9, cupSageM]].forEach(([cx, cz, cm]) => addCyl(g, 0.25, 0.21, 0.42, cx, 1.7, cz, cm, 12));
     for (let s = 0; s < 3; s++) {
-      const puffMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, roughness: 0.9 });
+      const puffMat = new THREE.MeshStandardMaterial({ color: 0xfffaf0, transparent: true, opacity: 0.32, roughness: 0.95 });
       const puff = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), puffMat);
       puff.position.set(0, 2.8 + s * 0.75, 0);
       g.add(puff);
@@ -493,24 +710,24 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     loungeGroup.add(g);
   });
 
-  // MongoDB Data Core Tower
+  // MongoDB Data Core Tower (Warm Charcoal Ceramic + Birch Plinth + Brass Ring)
   const mongoGroup = new THREE.Group();
   mongoGroup.position.set(MONGO_POS.x, 0, MONGO_POS.z);
   world.add(mongoGroup);
-  addBox(mongoGroup, 7.2, 1.0, 7.2, 0, 0.5, 0, clay('#334155', { metal: 0.25 }));
-  addCyl(mongoGroup, 2.9, 3.1, 0.55, 0, 1.25, 0, clay('#d97706', { metal: 0.45, rough: 0.3 }), 24);
-  const darkCoreM = clay('#1e293b', { metal: 0.28, rough: 0.35 });
-  const mongoRingM = new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.85, roughness: 0.25 });
+  addBox(mongoGroup, 7.0, 0.95, 7.0, 0, 0.48, 0, clay('#dcd0bc', { rough: 0.84 }));
+  addCyl(mongoGroup, 2.95, 3.15, 0.52, 0, 1.22, 0, clay('#c7a25a', { rough: 0.58, metal: 0.12 }), 24);
+  const darkCoreM = clay('#3a4047', { rough: 0.78, metal: 0.05 });
+  const mongoRingM = new THREE.MeshStandardMaterial({ color: 0x5f9968, emissive: 0x5f9968, emissiveIntensity: 0.55, roughness: 0.45 });
   [2.25, 3.85, 5.45].forEach((yy) => addCyl(mongoGroup, 2.55, 2.55, 1.15, 0, yy, 0, darkCoreM, 24));
-  [3.02, 4.62].forEach((yy) => addCyl(mongoGroup, 2.66, 2.66, 0.3, 0, yy, 0, mongoRingM, 24));
-  addCyl(mongoGroup, 1.85, 2.0, 0.42, 0, 6.26, 0, clay('#94a3b8', { metal: 0.5, rough: 0.28 }), 20);
-  const mongoOrbMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x34d399, emissiveIntensity: 1.2, roughness: 0.15 });
-  const mongoOrb = addSphere(mongoGroup, 0.84, 0, 7.15, 0, mongoOrbMat, 20);
+  [3.02, 4.62].forEach((yy) => addCyl(mongoGroup, 2.66, 2.66, 0.28, 0, yy, 0, mongoRingM, 24));
+  addCyl(mongoGroup, 1.88, 2.04, 0.4, 0, 6.26, 0, clay('#cfd5cc', { rough: 0.72 }), 20);
+  const mongoOrbMat = new THREE.MeshStandardMaterial({ color: 0x67a372, emissive: 0x528f5c, emissiveIntensity: 0.65, roughness: 0.35 });
+  const mongoOrb = addSphere(mongoGroup, 0.82, 0, 7.12, 0, mongoOrbMat, 20);
   const mongoSignMat = new THREE.MeshBasicMaterial({
-    map: makeFloorLabelTex('MONGO · REV #0', '#0f172a', '#4ade80', '#334155', false)
+    map: makeFloorLabelTex('MONGO · REV #0', '#2e3630', '#edf3e8', '#546b48', false)
   });
   const mongoSign = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.6), mongoSignMat);
-  mongoSign.position.set(0, 1.1, 3.68);
+  mongoSign.position.set(0, 1.1, 3.58);
   mongoGroup.add(mongoSign);
   let lastMongoSignText = '';
 
@@ -519,10 +736,64 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   world.add(workshopRoot);
   const workshops = {};
 
-  function addLanternPair(g, yH, zPos) {
-    const lanM = clay('#ef4444', { emissive: '#f97316', emissiveInt: 0.45, rough: 0.3 });
-    addSphere(g, 0.44, -2.7, yH, zPos, lanM, 12);
-    addSphere(g, 0.44,  2.7, yH, zPos, lanM, 12);
+  function buildClayDeskBase(g, roleKey, opts) {
+    const o = opts || {};
+    const deskH = o.deskH || 1.98;
+    const matM = clay('#e9decb', { rough: 0.90 });
+    const birchM = clay('#dfc8a8', { rough: 0.84 });
+    const birchDarkM = clay('#cbb28e', { rough: 0.86 });
+    const oliveChairM = clay('#546b48', { rough: 0.84 });
+    const chairPoleM = clay('#43484c', { rough: 0.78 });
+    const creamM = clay('#fffdf8', { rough: 0.84 });
+    const padM = clay('#f5efe2', { rough: 0.88 });
+
+    // Soft oatmeal floor mat grounding the desk
+    addBox(g, 6.6, 0.14, 5.4, 0, 0.07, -0.35, matM, true);
+
+    // Warm birch matte-clay desk (+Z side so hero faces camera clearly behind it)
+    addBox(g, 5.4, 0.28, 1.85, 0, deskH, 0.88, birchM);
+    addBox(g, 1.32, deskH - 0.14, 1.65, -1.92, (deskH - 0.14) * 0.5 + 0.08, 0.88, birchM);
+    addBox(g, 1.16, 0.16, 0.12, -1.92, deskH - 0.55, 1.72, birchDarkM);
+    addBox(g, 1.16, 0.16, 0.12, -1.92, deskH - 1.05, 1.72, birchDarkM);
+    addBox(g, 0.36, deskH - 0.14, 1.65, 2.38, (deskH - 0.14) * 0.5 + 0.08, 0.88, birchM);
+    addBox(g, 2.1, 0.06, 1.05, 0.25, deskH + 0.15, 0.86, padM);
+
+    // Matte-olive ergonomic studio chair positioned behind the standing spot
+    const cz = -2.02;
+    const seatY = deskH * 0.58;
+    addCyl(g, 0.65, 0.78, 0.14, 0, 0.18, cz, chairPoleM, 14);
+    addCyl(g, 0.16, 0.18, seatY - 0.22, 0, 0.22 + (seatY - 0.22) * 0.5, cz, chairPoleM, 10);
+    const seat = addBox(g, 1.38, 0.28, 1.28, 0, seatY, cz, oliveChairM);
+    const back = addCapsule(g, 0.36, 0.75, 0, seatY + 0.78, cz - 0.52, oliveChairM, 8, 12);
+    back.scale.set(1.65, 1.0, 0.58);
+    void seat;
+
+    // Floating olive-top-bar 3D UI card above & behind the desk
+    const cardGroup = new THREE.Group();
+    cardGroup.position.set(0, 5.25, -2.55);
+    addBox(cardGroup, 3.4, 2.25, 0.16, 0, 0, 0, creamM);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(3.26, 2.12), getRoleUiMat(roleKey));
+    face.position.set(0, 0, 0.095);
+    cardGroup.add(face);
+    g.add(cardGroup);
+
+    return { deskH, topY: deskH + 0.14, birchM, birchDarkM, creamM, oliveChairM, cardGroup };
+  }
+
+  function buildDeskMonitor(parent, x, y, z, rotY, w, h, screenMat) {
+    const mg = new THREE.Group();
+    mg.position.set(x, y, z);
+    mg.rotation.y = rotY || 0;
+    const frameM = clay('#3f444a', { rough: 0.80 });
+    const standM = clay('#cbb89b', { rough: 0.82 });
+    addCyl(mg, 0.38, 0.44, 0.1, 0, 0.05, 0, standM, 14);
+    addBox(mg, 0.22, 0.55, 0.18, 0, 0.32, -0.05, standM);
+    addBox(mg, w, h, 0.16, 0, 0.55 + h * 0.5, 0, frameM);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.2, h - 0.2), screenMat);
+    scr.position.set(0, 0.55 + h * 0.5, 0.095);
+    mg.add(scr);
+    parent.add(mg);
+    return mg;
   }
 
   function buildWorkshop(agent) {
@@ -534,14 +805,9 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     g.position.set(pos.x, baseY, pos.z);
     workshopRoot.add(g);
 
-    const redM = clay('#dc2626');
-    const woodM = clay('#b67d4a', { rough: 0.52 });
-    const darkM = clay('#1e293b', { metal: 0.2 });
-    const whiteM = clay('#f8fafc', { rough: 0.36 });
-    const glassM = clay('#bae6fd', { opacity: 0.34, rough: 0.14 });
     const sk = agent.spriteKey;
-
-    const beaconMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.9, roughness: 0.2 });
+    const phaseOff = (pos.buildIdx || 1) * 0.65;
+    const beaconMat = new THREE.MeshStandardMaterial({ color: 0x7b9882, emissive: 0x5d7a58, emissiveIntensity: 0.48, roughness: 0.42 });
     let animTick = null;
 
     if (sk === 'foreman') {
@@ -549,16 +815,13 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       const oliveDeskM = clay('#5a6e4c', { rough: 0.86 });
       const creamDeskM = clay('#fffdf8', { rough: 0.84 });
       addBox(g, 8.8, 0.5, 5.8, 0, -0.25, -0.3, birchM);
-      // Warm birch executive desk + drawer pedestal
       addBox(g, 6.8, 0.34, 2.8, 0, 2.25, 0.25, birchM);
       addBox(g, 1.55, 2.05, 2.3, -2.35, 1.02, 0.25, birchM);
       addBox(g, 0.45, 2.05, 2.3, 2.9, 1.02, 0.25, birchM);
-      // Monitor & mug & stack of cream reports
       addBox(g, 2.35, 1.5, 0.18, 0, 3.35, 0.35, clay('#363a3e', { rough: 0.78 }));
       addBox(g, 0.35, 0.55, 0.22, 0, 2.6, 0.35, clay('#4e5256'));
       addCyl(g, 0.28, 0.24, 0.5, 2.1, 2.68, 0.65, creamDeskM, 14);
       addBox(g, 1.25, 0.32, 0.9, -2.0, 2.58, 0.55, oliveDeskM);
-      // Two floating cream UI dashboard cards with olive headers behind Foreman
       [
         { x: -2.3, y: 4.9, z: -2.0, mat: uiCardMatB },
         { x:  2.2, y: 5.05, z: -2.0, mat: uiCardMatA }
@@ -570,166 +833,177 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
         void card;
       });
     } else if (sk === 'portal') {
-      addBox(g, 6.6, 1.5, 2.9, 0, 0.75, -0.75, whiteM);
-      addBox(g, 5.9, 0.24, 2.25, 0, 1.46, -0.75, clay('#38bdf8', { emissive: '#0284c7', emissiveInt: 0.35, roughness: 0.15 }), true);
-      const fishes = [];
-      for (let i = 0; i < 5; i++) {
-        fishes.push(addSphere(g, 0.22, 0, 1.62, -0.75, clay(i % 2 === 0 ? '#f97316' : '#facc15', { rough: 0.3 }), 10));
-      }
-      addCyl(g, 0.5, 0.38, 0.44, 2.3, 1.72, 0.1, redM, 14);
-      addBox(g, 0.26, 3.3, 0.26, -3.0, 3.15, -2.05, woodM);
-      addBox(g, 0.26, 3.3, 0.26,  3.0, 3.15, -2.05, woodM);
-      addBox(g, 6.6, 0.52, 0.75, 0, 4.9, -1.95, redM);
-      addLanternPair(g, 4.2, -1.55);
+      const dk = buildClayDeskBase(g, sk);
+      buildDeskMonitor(g, -1.78, dk.topY, 0.62, 0.34, 1.72, 1.15, getMonitorMat('portal'));
+      // Unfolded sage site blueprint + warm olive stamp emblem on desk
+      addBox(g, 1.7, 0.08, 1.1, 0.35, dk.topY + 0.06, 0.92, clay('#d7e2ce', { rough: 0.85 }));
+      addCyl(g, 0.16, 0.16, 1.12, -0.5, dk.topY + 0.16, 0.92, clay('#efe5d4', { rough: 0.84 }), 12).rotation.x = Math.PI * 0.5;
+      addCyl(g, 0.3, 0.24, 0.42, 2.05, dk.topY + 0.21, 0.48, clay('#efe5d4', { rough: 0.84 }), 14);
+      addSphere(g, 0.34, 2.05, dk.topY + 0.56, 0.48, clay('#5d7a58', { rough: 0.84 }), 12);
       animTick = (t, active) => {
-        fishes.forEach((f, idx) => {
-          const ang = t * (active ? 2.5 : 0.9) + idx * 1.25;
-          f.position.set(Math.cos(ang) * 1.9, 1.64 + Math.sin(ang * 2) * 0.05, -0.75 + Math.sin(ang * 1.3) * 0.65);
-        });
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
       };
     } else if (sk === 'share') {
-      addBox(g, 6.4, 5.4, 0.65, 0, 2.7, -1.8, woodM);
-      addBox(g, 6.6, 0.55, 1.1, 0, 5.55, -1.75, redM);
-      addBox(g, 6.2, 1.8, 0.8, 0, 0.9, 0.05, redM);
-      const bCols = ['#ef4444', '#facc15', '#3b82f6', '#22c55e', '#ec4899', '#a855f7'];
-      const balloons = [];
-      for (let bi = 0; bi < 12; bi++) {
-        balloons.push(addSphere(g, 0.4, -2.25 + (bi % 4) * 1.5, 2.0 + Math.floor(bi / 4) * 1.15, -1.25, clay(bCols[bi % bCols.length], { rough: 0.28 }), 12));
-      }
-      addLanternPair(g, 4.9, -1.15);
+      const dk = buildClayDeskBase(g, sk);
+      // Birch easel whiteboard on back-left (clear of actor's face) + pencil cup + stacked notes
+      const easel = new THREE.Group();
+      easel.position.set(-2.35, 0.15, -0.65);
+      easel.rotation.y = 0.45;
+      addCyl(easel, 0.08, 0.09, 3.7, -0.7, 1.85, -0.2, dk.birchDarkM, 10).rotation.x = 0.12;
+      addCyl(easel, 0.08, 0.09, 3.7,  0.7, 1.85, -0.2, dk.birchDarkM, 10).rotation.x = 0.12;
+      addBox(easel, 2.2, 1.55, 0.16, 0, 2.95, 0.05, dk.creamM);
+      const wb = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.4), whiteboardMat);
+      wb.position.set(0, 2.95, 0.14);
+      easel.add(wb);
+      g.add(easel);
+      addCyl(g, 0.22, 0.2, 0.46, 1.95, dk.topY + 0.23, 0.68, clay('#d9a653', { rough: 0.82 }), 12);
+      addCyl(g, 0.05, 0.05, 0.55, 1.9, dk.topY + 0.52, 0.65, clay('#5d7a58'), 8);
+      addCyl(g, 0.05, 0.05, 0.52, 2.02, dk.topY + 0.5, 0.72, clay('#c8644f'), 8);
+      addBox(g, 1.05, 0.18, 0.8, 0.2, dk.topY + 0.1, 0.9, clay('#6b846b', { rough: 0.85 }));
+      addBox(g, 0.95, 0.16, 0.74, 0.24, dk.topY + 0.26, 0.88, dk.creamM);
       animTick = (t, active) => {
-        const popIdx = active ? (Math.floor(t * 2.5) % 12) : -1;
-        balloons.forEach((b, idx) => { b.visible = idx !== popIdx; });
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
       };
     } else if (sk === 'revival') {
-      addBox(g, 6.4, 1.1, 2.5, 0, 0.55, -1.05, redM);
-      addBox(g, 5.6, 0.95, 1.6, 0, 1.55, -1.4, redM);
-      addBox(g, 4.6, 0.9, 0.9, 0, 2.48, -1.65, redM);
-      const pCols = ['#22c55e', '#38bdf8', '#facc15', '#ec4899', '#a855f7'];
-      for (let pi = 0; pi < 5; pi++) addCyl(g, 0.22, 0.24, 1.1, -2.2 + pi * 1.1, 1.65, -0.25, clay(pCols[pi]), 10);
-      for (let pj = 0; pj < 4; pj++) addCyl(g, 0.24, 0.26, 1.15, -1.65 + pj * 1.1, 2.6, -1.05, clay(pCols[(pj + 2) % 5]), 10);
-      addCyl(g, 0.42, 0.34, 1.2, 0, 3.55, -1.65, clay('#fbbf24', { metal: 0.5, rough: 0.25 }), 14);
-      addLanternPair(g, 4.4, -1.85);
-    } else if (sk === 'kb') {
-      addBox(g, 6.2, 2.2, 2.7, 0, 1.1, -0.85, woodM);
-      addBox(g, 5.7, 2.55, 1.1, 0, 3.45, -1.5, clay('#1e293b', { rough: 0.4 }));
-      const marble = addSphere(g, 0.24, 0, 3.2, -0.85, clay('#facc15', { emissive: '#facc15', emissiveInt: 0.8 }), 12);
-      addCyl(g, 0.16, 0.16, 1.1, 2.1, 1.9, 0.75, whiteM, 10).rotation.x = Math.PI / 2;
-      addLanternPair(g, 5.0, -1.5);
+      const dk = buildClayDeskBase(g, sk);
+      // Warm sculpted ceramic dome lamp on left + open cream scripture book on center desk
+      const lampShadeM = clay('#e8c788', { emissive: '#f4d28c', emissiveInt: 0.42, rough: 0.68 });
+      addCyl(g, 0.42, 0.48, 0.14, -1.95, dk.topY + 0.07, 0.62, clay('#c7baa4', { rough: 0.82 }), 14);
+      addCyl(g, 0.09, 0.11, 1.05, -1.95, dk.topY + 0.62, 0.62, clay('#c7baa4', { rough: 0.82 }), 10);
+      addSphere(g, 0.55, -1.95, dk.topY + 1.22, 0.62, lampShadeM, 14).scale.set(1.15, 0.72, 1.15);
+      // Open hardcover book + ribbon bookmark
+      addBox(g, 0.82, 0.14, 1.05, -0.25, dk.topY + 0.1, 0.88, dk.creamM).rotation.z = 0.08;
+      addBox(g, 0.82, 0.14, 1.05,  0.58, dk.topY + 0.1, 0.88, dk.creamM).rotation.z = -0.08;
+      addBox(g, 0.12, 0.06, 1.12,  0.16, dk.topY + 0.12, 0.95, clay('#c49042', { rough: 0.78 }));
+      addCyl(g, 0.24, 0.2, 0.42, 1.9, dk.topY + 0.21, 0.72, clay('#7e6b84', { rough: 0.78 }), 14);
       animTick = (t, active) => {
-        const mp = (t * (active ? 1.8 : 0.45)) % 1;
-        marble.position.set(Math.sin(mp * 16) * 1.85, 2.55 + mp * 1.85, -0.86);
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
+        lampShadeM.emissiveIntensity = (active ? 0.58 : 0.35) + Math.sin(t * 2.2) * 0.08;
+      };
+    } else if (sk === 'kb') {
+      const dk = buildClayDeskBase(g, sk);
+      // Birch bookcase on back-left (clear sightline) filled with matte-clay books + binder stack
+      const shelf = new THREE.Group();
+      shelf.position.set(-2.55, 0.14, -0.75);
+      shelf.rotation.y = 0.38;
+      addBox(shelf, 1.65, 3.65, 0.75, 0, 1.82, 0, dk.birchDarkM);
+      addBox(shelf, 1.45, 3.35, 0.65, 0, 1.82, 0.06, clay('#f3ecdf', { rough: 0.86 }));
+      const bPalette = ['#59748c', '#6b846b', '#b86544', '#c49042', '#7e6b84'];
+      [1.15, 2.15, 3.05].forEach((sy, rowIdx) => {
+        for (let bi = 0; bi < 4; bi++) {
+          addBox(shelf, 0.24, 0.72, 0.46, -0.45 + bi * 0.28, sy, 0.14, clay(bPalette[(bi + rowIdx) % bPalette.length], { rough: 0.84 }));
+        }
+      });
+      g.add(shelf);
+      buildDeskMonitor(g, 1.82, dk.topY, 0.35, -0.48, 1.45, 0.98, getMonitorMat('kb'));
+      addBox(g, 0.92, 0.22, 0.72, -0.2, dk.topY + 0.11, 0.95, clay('#59748c', { rough: 0.84 }));
+      animTick = (t, active) => {
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
       };
     } else if (sk === 'decision') {
-      addBox(g, 6.4, 2.2, 1.0, 0, 1.1, -1.7, darkM);
-      addBox(g, 6.4, 3.0, 0.45, 0, 3.7, -1.95, darkM);
-      addBox(g, 6.6, 0.55, 1.05, 0, 5.38, -1.75, clay('#facc15'));
-      addBox(g, 6.0, 1.85, 0.75, 0, 0.92, 0.25, woodM);
-      const targets = [];
-      for (let ti = 0; ti < 5; ti++) {
-        targets.push(addBox(g, 0.55, 1.12, 0.28, -2.2 + ti * 1.1, 2.86, -1.4, clay(ti % 2 === 0 ? '#ef4444' : '#facc15'), true));
-      }
-      addLanternPair(g, 4.75, -1.3);
+      const dk = buildClayDeskBase(g, sk);
+      buildDeskMonitor(g, -1.78, dk.topY, 0.58, 0.38, 1.75, 1.15, getMonitorMat('decision'));
+      // Spinning olive radar dial on left edge + tactile approval buttons on desk
+      const radarArm = new THREE.Group();
+      radarArm.position.set(-2.35, dk.topY + 1.55, -0.35);
+      addCyl(radarArm, 0.52, 0.52, 0.16, 0, 0, 0, clay('#4b6143', { rough: 0.82 }), 18).rotation.x = Math.PI * 0.5;
+      const needle = addBox(radarArm, 0.08, 0.42, 0.2, 0, 0.16, 0.06, clay('#f5e6c8', { rough: 0.7 }));
+      g.add(radarArm);
+      ['#6c966a', '#d9a653', '#c8644f'].forEach((bc, bi) => {
+        addCyl(g, 0.18, 0.2, 0.14, 1.35 + bi * 0.48, dk.topY + 0.09, 0.95, clay(bc, { rough: 0.78 }), 12);
+      });
       animTick = (t, active) => {
-        const downIdx = active ? (Math.floor(t * 2.2) % 5) : -1;
-        targets.forEach((tg, idx) => { tg.scale.y = idx === downIdx ? 0.25 : 1.0; });
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
+        radarArm.rotation.z = active ? -t * 2.2 : -t * 0.55;
+        void needle;
       };
     } else if (sk === 'stock') {
-      addBox(g, 4.6, 2.45, 2.7, 0, 1.22, -0.75, clay('#db2777'));
-      addBox(g, 4.4, 3.2, 2.5, 0, 4.05, -0.75, glassM);
-      const plushCols = ['#facc15', '#38bdf8', '#4ade80', '#fb923c', '#c084fc'];
-      for (let pl = 0; pl < 5; pl++) addSphere(g, 0.42, -1.4 + pl * 0.7, 2.9, -0.75 + (pl % 2) * 0.45, clay(plushCols[pl]), 12);
-      const claw = new THREE.Group();
-      addCyl(claw, 0.08, 0.08, 1.4, 0, 0.7, 0, clay('#cbd5e1', { metal: 0.5 }), 8);
-      addCyl(claw, 0.48, 0.16, 0.55, 0, 0, 0, clay('#cbd5e1', { metal: 0.5 }), 10);
-      claw.position.set(0, 4.4, -0.75);
-      g.add(claw);
-      addBox(g, 4.7, 0.62, 2.8, 0, 5.95, -0.75, clay('#0284c7', { emissive: '#38bdf8', emissiveInt: 0.45 }));
+      const dk = buildClayDeskBase(g, sk);
+      // Left-angled K-line dual display + ceramic mug + report stack
+      buildDeskMonitor(g, -1.92, dk.topY, 0.55, 0.42, 1.75, 1.16, getMonitorMat('stock'));
+      buildDeskMonitor(g,  2.15, dk.topY, 0.12, -0.62, 1.42, 0.98, getMonitorMat('stock'));
+      addCyl(g, 0.22, 0.2, 0.44, 1.4, dk.topY + 0.22, 1.05, clay('#b26346', { rough: 0.78 }), 14);
+      addBox(g, 1.0, 0.24, 0.78, -0.1, dk.topY + 0.12, 0.95, dk.creamM);
       animTick = (t, active) => {
-        const cx = active ? Math.sin(t * 2.1) * 1.35 : 0;
-        const drop = active ? (0.5 + 0.5 * Math.sin(t * 3.4)) * 1.15 : 0;
-        claw.position.set(cx, 4.55 - drop, -0.75);
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
       };
     } else if (sk === 'market') {
-      addBox(g, 6.2, 2.15, 2.7, 0, 1.08, -0.75, redM);
-      const tiles = [];
-      for (let mr = 0; mr < 3; mr++) {
-        for (let mc = 0; mc < 6; mc++) {
-          const tm = new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0x000000, roughness: 0.35 });
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.52), tm);
-          mesh.position.set(-2.2 + mc * 0.88, 2.25, -1.5 + mr * 0.72);
-          g.add(mesh);
-          tiles.push(tm);
-        }
-      }
-      addLanternPair(g, 4.2, -1.75);
+      const dk = buildClayDeskBase(g, sk);
+      buildDeskMonitor(g, -1.78, dk.topY, 0.62, 0.36, 1.65, 1.1, getMonitorMat('market'));
+      // Standing sector rotation wheel on screen-right back of desk
+      const wheelGroup = new THREE.Group();
+      wheelGroup.position.set(2.15, dk.topY + 1.08, 0.18);
+      wheelGroup.rotation.y = -0.35;
+      addCyl(wheelGroup, 0.14, 0.22, 0.9, 0, -0.58, 0, clay('#546b48', { rough: 0.84 }), 12);
+      const wheelSpin = new THREE.Group();
+      ['#c29148', '#5d7a58', '#59748c', '#b26346'].forEach((sc, si) => {
+        const ang = (si * Math.PI) / 2;
+        addBox(wheelSpin, 0.52, 0.52, 0.18, Math.cos(ang) * 0.32, Math.sin(ang) * 0.32, 0, clay(sc, { rough: 0.82 }));
+      });
+      wheelGroup.add(wheelSpin);
+      g.add(wheelGroup);
       animTick = (t, active) => {
-        const lit = active ? (Math.floor(t * 3.0) % tiles.length) : -1;
-        tiles.forEach((tm, idx) => {
-          tm.emissive.setHex(idx === lit ? 0xfacc15 : 0x000000);
-          tm.emissiveIntensity = idx === lit ? 1.1 : 0;
-        });
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
+        wheelSpin.rotation.z = t * (active ? 1.35 : 0.35);
       };
     } else if (sk === 'risk') {
-      addBox(g, 5.6, 2.25, 2.6, 0, 1.12, -0.7, clay('#eab308'));
-      addBox(g, 5.6, 2.2, 0.6, 0, 3.35, -1.75, redM);
-      const mPos = [[-1.5, -0.9], [0, -0.9], [1.5, -0.9], [-0.8, 0.0], [0.8, 0.0]];
-      const moles = [];
-      const moleM = clay('#854d27', { rough: 0.5 });
-      mPos.forEach(([mx, mz]) => {
-        addCyl(g, 0.44, 0.44, 0.12, mx, 2.28, mz, clay('#0f172a'), 12);
-        const mg = new THREE.Group();
-        addCyl(mg, 0.31, 0.31, 0.9, 0, 0.45, 0, moleM, 12);
-        addSphere(mg, 0.31, 0, 0.9, 0, moleM, 12);
-        mg.position.set(mx, 2.0, mz);
-        g.add(mg);
-        moles.push(mg);
-      });
-      addLanternPair(g, 4.65, -1.55);
+      const dk = buildClayDeskBase(g, sk);
+      buildDeskMonitor(g, -1.8, dk.topY, 0.6, 0.36, 1.72, 1.14, getMonitorMat('risk'));
+      // Matte traffic-light risk tower + tactile gauge dials on desk
+      addBox(g, 0.65, 1.48, 0.5, 2.05, dk.topY + 0.74, 0.22, clay('#4a5362', { rough: 0.82 }));
+      const gOk = addSphere(g, 0.17, 2.05, dk.topY + 1.15, 0.48, clay('#68b984', { emissive: '#4d8b55', emissiveInt: 0.38, rough: 0.65 }), 10);
+      const gWn = addSphere(g, 0.17, 2.05, dk.topY + 0.74, 0.48, clay('#e8a849', { emissive: '#c49042', emissiveInt: 0.2, rough: 0.65 }), 10);
+      addBox(g, 0.72, 0.84, 0.14, 0.25, dk.topY + 0.44, 0.88, clay('#6b846b', { rough: 0.82 })).rotation.x = -0.7;
       animTick = (t, active) => {
-        moles.forEach((mg, idx) => {
-          const pop = active ? Math.max(0, Math.sin(t * 5.2 + idx * 1.7)) : (idx % 2 === 0 ? 0.55 : 0);
-          mg.position.y = 1.65 + pop * 0.72;
-        });
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
+        void gOk;
+        gWn.scale.setScalar(active ? 1.0 + 0.12 * Math.sin(t * 4) : 1.0);
       };
     } else if (sk === 'platform') {
-      addBox(g, 6.2, 5.5, 0.8, 0, 2.75, -1.8, clay('#2563eb'));
-      const cells = [];
-      for (let sq = 0; sq < 9; sq++) {
-        const cm = new THREE.MeshStandardMaterial({ color: sq % 2 === 0 ? 0xf8fafc : 0xfde047, roughness: 0.35 });
-        const box = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.25, 0.16), cm);
-        box.position.set(-1.85 + (sq % 3) * 1.85, 4.1 - Math.floor(sq / 3) * 1.45, -1.35);
-        g.add(box);
-        cells.push({ box, cm, baseCol: sq % 2 === 0 ? 0xf8fafc : 0xfde047 });
-      }
-      addCyl(g, 0.65, 0.55, 1.25, 2.5, 0.65, 0.4, whiteM, 14);
-      addSphere(g, 0.25, 2.35, 1.42, 0.35, whiteM, 10);
-      addSphere(g, 0.25, 2.7, 1.42, 0.45, whiteM, 10);
-      addLanternPair(g, 5.6, -1.5);
+      const dk = buildClayDeskBase(g, sk);
+      // Matte charcoal ceramic mini-server cube + cream trim on back-left + interlocking clay gears on desk
+      addBox(g, 1.35, 2.15, 1.25, -2.05, dk.topY + 1.08, 0.38, clay('#454c54', { rough: 0.80 }));
+      addBox(g, 1.18, 0.22, 1.3, -2.05, dk.topY + 1.98, 0.38, clay('#efe5d4', { rough: 0.84 }));
+      const leds = [1.55, 1.15, 0.75].map((ly) =>
+        addBox(g, 0.75, 0.11, 0.08, -2.05, dk.topY + ly, 1.02, clay('#68b984', { emissive: '#528f5c', emissiveInt: 0.42, rough: 0.45 }), true)
+      );
+      const gearA = new THREE.Group();
+      gearA.position.set(1.85, dk.topY + 0.32, 0.75);
+      addCyl(gearA, 0.42, 0.42, 0.2, 0, 0, 0, clay('#52728a', { rough: 0.78 }), 8);
+      addCyl(gearA, 0.18, 0.18, 0.26, 0, 0, 0, clay('#efe5d4', { rough: 0.82 }), 10);
+      g.add(gearA);
       animTick = (t, active) => {
-        const hit = active ? (Math.floor(t * 2.0) % 9) : -1;
-        cells.forEach((c, idx) => { c.cm.color.setHex(idx === hit ? 0x1e293b : c.baseCol); });
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
+        gearA.rotation.y = t * (active ? 2.0 : 0.45);
+        leds.forEach((ld, li) => { ld.scale.x = active ? (0.75 + 0.25 * Math.sin(t * 5 + li * 1.4)) : 0.85; });
       };
     } else if (sk === 'intern') {
-      addCyl(g, 2.35, 2.45, 1.5, -0.5, 0.75, -0.8, clay('#06b6d4'), 22);
-      addCyl(g, 2.05, 2.05, 0.22, -0.5, 1.45, -0.8, clay('#38bdf8', { roughness: 0.18 }), 22);
-      const yCols = ['#f472b6', '#facc15', '#a78bfa', '#4ade80', '#fb923c'];
-      const yoyos = [];
-      for (let yi = 0; yi < 5; yi++) yoyos.push(addSphere(g, 0.4, -0.5, 1.85, -0.8, clay(yCols[yi], { roughness: 0.25 }), 12));
-      addBox(g, 1.3, 2.3, 1.4, 2.5, 1.15, -0.9, woodM);
-      addBox(g, 1.1, 0.22, 1.1, 2.5, 2.4, -0.9, whiteM);
-      addLanternPair(g, 4.3, -1.75);
+      // Lower cozy birch studio desk tailored for Shiba Inu TONG + open cream laptop + notebooks + Shiba water bowl
+      const dk = buildClayDeskBase(g, sk, { deskH: 1.42 });
+      const lap = new THREE.Group();
+      lap.position.set(-1.35, dk.topY + 0.06, 0.72);
+      lap.rotation.y = 0.34;
+      addBox(lap, 1.38, 0.1, 0.96, 0, 0.04, 0, dk.creamM);
+      const scrLid = addBox(lap, 1.38, 0.92, 0.08, 0, 0.48, -0.46, dk.creamM);
+      scrLid.rotation.x = -0.22;
+      const scrFace = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.76), getMonitorMat('intern'));
+      scrFace.position.set(0, 0.48, -0.4);
+      scrFace.rotation.x = -0.22;
+      lap.add(scrFace);
+      g.add(lap);
+      addBox(g, 1.0, 0.18, 0.76, 0.35, dk.topY + 0.1, 0.92, clay('#d99b58', { rough: 0.84 }));
+      addBox(g, 0.92, 0.14, 0.7, 0.38, dk.topY + 0.26, 0.9, dk.creamM);
+      // Cute terracotta Shiba treat & water bowl beside the desk
+      addCyl(g, 0.56, 0.68, 0.38, 2.42, 0.22, 1.38, clay('#c8644f', { rough: 0.78 }), 16);
+      addCyl(g, 0.46, 0.46, 0.06, 2.42, 0.4, 1.38, clay('#7ca8b5', { rough: 0.38 }), 14);
       animTick = (t, active) => {
-        yoyos.forEach((yo, yi) => {
-          const ang = yi * 1.25 + t * (active ? 0.95 : 0.28);
-          yo.position.set(-0.5 + Math.cos(ang) * 1.15, 1.85 + Math.sin(t * 3.8 + yi) * 0.14, -0.8 + Math.sin(ang) * 1.05);
-        });
+        dk.cardGroup.position.y = 5.25 + Math.sin(t * (active ? 2.4 : 1.2) + phaseOff) * 0.13;
       };
     }
 
-    // Status beacon post on corner of every workshop
-    addCyl(g, 0.2, 0.22, 1.4, -3.3, 0.7, 1.6, clay('#94a3b8', { metal: 0.4 }), 10);
-    addSphere(g, 0.34, -3.3, 1.55, 1.6, beaconMat, 14);
+    // Subtle matte-clay status indicator post on corner of every station
+    addCyl(g, 0.16, 0.18, 1.25, -3.15, 0.62, 1.48, clay('#cfc2ab', { rough: 0.82 }), 12);
+    addSphere(g, 0.3, -3.15, 1.38, 1.48, beaconMat, 14);
 
     workshops[agent.id] = { group: g, baseY, buildIdx: pos.buildIdx, beaconMat, animTick };
   }
@@ -748,7 +1022,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       new THREE.Vector3(to.x, 0.36, to.z)
     ];
     const g = new THREE.Group();
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x64748b, emissive: 0x000000, roughness: 0.35, metalness: 0.2 });
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x878d86, emissive: 0x000000, roughness: 0.68, metalness: 0.05 });
     for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1];
       const dist = a.distanceTo(b);
@@ -758,7 +1032,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
       g.add(seg);
     }
-    const pulseMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x4ade80, emissiveIntensity: 1.4, roughness: 0.1 });
+    const pulseMat = new THREE.MeshStandardMaterial({ color: 0x5f9968, emissive: 0x528f5c, emissiveIntensity: 0.65, roughness: 0.35 });
     const pulseOrb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 12), pulseMat);
     pulseOrb.visible = false;
     g.add(pulseOrb);
@@ -1053,7 +1327,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   function workStandPos(agentId) {
     const sp = STATION_POS[agentId] || { x: 0, z: 0 };
     if (agentId === 'foreman') return { x: sp.x, z: sp.z - 1.5 };
-    return { x: sp.x, z: sp.z + 1.55 };
+    return { x: sp.x, z: sp.z - 0.92 };
   }
 
   function buildCorridorPath(fromX, fromZ, toX, toZ) {
@@ -1136,7 +1410,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       stageText = '② 有工作指派！' + aName + ' 走到工頭前領取新任務 📋';
     } else if (elapsed < 10.2) {
       demo.desiredRole = 'working';
-      stageText = '③ 前往主題工作坊開工：' + aName + ' 展開角色專屬互動動作 🏮';
+      stageText = '③ 前往軟陶辦公桌開工：' + aName + ' 啟動專屬軟陶工作站 🛠️';
     } else if (elapsed < 14.4) {
       demo.desiredRole = 'reporting';
       stageText = '④ 工作完成！' + aName + ' 回到工頭前做成果匯報 📣';
@@ -1244,7 +1518,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   }
 
   // 360 Orbit Camera Controller (Zero External Dependency)
-  const DEFAULT_ORBIT = { tx: -6, ty: 2.0, tz: -6, theta: Math.PI * 0.25, phi: 0.96, dist: 98 };
+  const DEFAULT_ORBIT = { tx: -5.2, ty: 2.0, tz: -4.2, theta: Math.PI * 0.25, phi: 0.94, dist: 108 };
   const camCur = Object.assign({}, DEFAULT_ORBIT);
   const camDst = Object.assign({}, DEFAULT_ORBIT);
 
@@ -1315,7 +1589,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
 
   function onWheel(e) {
     e.preventDefault();
-    camDst.dist = clamp(camDst.dist * (e.deltaY > 0 ? 1.09 : 0.91), 22, 118);
+    camDst.dist = clamp(camDst.dist * (e.deltaY > 0 ? 1.09 : 0.91), 22, 135);
   }
 
   function onContextMenu(e) { e.preventDefault(); }
@@ -1342,8 +1616,9 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     (model.agents || []).forEach((a) => {
       const actor = actors[a.id];
       if (!actor) return;
-      const bubbleVec = new THREE.Vector3(actor.x, (actor.mesh.isDog ? 4.35 : 5.65), actor.z).project(camera);
-      const labelVec = new THREE.Vector3(actor.x, 0.25, actor.z + 1.55).project(camera);
+      const bubbleY = a.id === 'foreman' ? 4.85 : (actor.mesh.isDog ? 4.35 : 5.55);
+      const bubbleVec = new THREE.Vector3(actor.x, bubbleY, actor.z).project(camera);
+      const labelVec = new THREE.Vector3(actor.x, 0.08, actor.z + 1.85).project(camera);
       projList.push({
         agent: a, actor,
         inFront: bubbleVec.z < 1 && bubbleVec.z > -1,
@@ -1373,7 +1648,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       if (!labelEls[a.id]) {
         const lb = document.createElement('div');
         lb.className = 'sp-nameplate';
-        lb.textContent = a.id === 'intern-agent' ? '🐶 ' + a.name + '-TONG' : a.name;
+        lb.textContent = a.id === 'intern-agent' ? ('🐶 ' + (a.name.includes('TONG') ? a.name : a.name + '-TONG')) : a.name;
         overlayEl.appendChild(lb);
         labelEls[a.id] = lb;
       }
@@ -1410,7 +1685,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       const cx = clamp(item.bx, isCompact ? 24 : 84, Math.max(88, w - (isCompact ? 24 : 84)));
       let cy = clamp(item.by - 4, 34, Math.max(40, h - 34));
       if (vis) {
-        const minDx = isCompact ? 34 : 138, minDy = 24;
+        const minDx = isCompact ? 28 : 138, minDy = 24;
         for (let p = 0; p < placedCallouts.length; p++) {
           if (Math.abs(placedCallouts[p].x - cx) < minDx && Math.abs(placedCallouts[p].y - cy) < minDy) {
             cy = Math.max(30, placedCallouts[p].y - minDy);
@@ -1424,8 +1699,8 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       let ly = clamp(item.ly + 4, 24, Math.max(28, h - 22));
       if (lbVis) {
         for (let q = 0; q < placedLabels.length; q++) {
-          if (Math.abs(placedLabels[q].x - lx) < 76 && Math.abs(placedLabels[q].y - ly) < 19) {
-            ly = Math.min(h - 20, placedLabels[q].y + 19);
+          if (Math.abs(placedLabels[q].x - lx) < 70 && Math.abs(placedLabels[q].y - ly) < 20) {
+            ly = Math.min(h - 20, placedLabels[q].y + 20);
           }
         }
         placedLabels.push({ x: lx, y: ly });
@@ -1484,30 +1759,30 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     if (loungeAnim.bballMesh) {
       const arc = (t * 0.9) % 1;
       loungeAnim.bballMesh.position.set(
-        lerp(-29.5, -34.7, arc),
+        lerp(-30.0, -34.7, arc),
         2.1 + Math.sin(arc * Math.PI) * 5.2,
-        -18.4 + Math.sin(arc * Math.PI * 2) * 0.4
+        -18.2 + Math.sin(arc * Math.PI * 2) * 0.4
       );
     }
     loungeAnim.steamPuffs.forEach((p) => {
       const cyc = (t * 0.42 + p.phase) % 1;
       p.mesh.position.set(Math.sin(t * 2 + p.phase * 6) * 0.25, 2.75 + cyc * 2.5, Math.cos(t * 1.7 + p.phase * 5) * 0.18);
-      p.mat.opacity = (1 - cyc) * 0.42;
+      p.mat.opacity = (1 - cyc) * 0.36;
       p.mesh.scale.setScalar(0.75 + cyc * 0.7);
     });
 
     // MongoDB Core & Sign
-    const mongoCol = model.blockedCount > 0 ? 0xef4444 : (model.doingCount > 0 ? 0x34d399 : 0x38bdf8);
+    const mongoCol = model.blockedCount > 0 ? 0xc84b3e : (model.doingCount > 0 ? 0x528f5c : 0x6c8c7e);
     mongoOrbMat.color.setHex(mongoCol);
     mongoOrbMat.emissive.setHex(mongoCol);
-    mongoOrbMat.emissiveIntensity = 1.0 + 0.45 * Math.sin(t * 3.5);
+    mongoOrbMat.emissiveIntensity = 0.65 + 0.25 * Math.sin(t * 2.8);
     mongoLight.color.setHex(mongoCol);
-    mongoOrb.position.y = 7.15 + Math.sin(t * 2.5) * 0.15;
+    mongoOrb.position.y = 7.12 + Math.sin(t * 2.5) * 0.12;
     const signTxt = 'MONGO · REV #' + model.revision;
     if (signTxt !== lastMongoSignText) {
       lastMongoSignText = signTxt;
       if (mongoSignMat.map) mongoSignMat.map.dispose();
-      mongoSignMat.map = makeFloorLabelTex(signTxt, '#0f172a', '#4ade80', '#334155', false);
+      mongoSignMat.map = makeFloorLabelTex(signTxt, '#2e3630', '#edf3e8', '#546b48', false);
       mongoSignMat.needsUpdate = true;
     }
 
@@ -1522,9 +1797,10 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       const actor = actors[a.id];
       const isHere = a.id === 'foreman' || (actor && actor.pose === 'work');
       const isWorking = isHere && (info.isWorking || a.id === 'foreman');
-      const bHex = info.isBlocked ? 0xef4444 : (info.isWorking ? 0x22c55e : (info.isQueued ? 0xa78bfa : 0x38bdf8));
+      const bHex = info.isBlocked ? 0xc84b3e : (info.isWorking ? 0x4d8b55 : (info.isQueued ? 0x7d62a3 : 0x7b9882));
       ws.beaconMat.color.setHex(bHex);
       ws.beaconMat.emissive.setHex(bHex);
+      ws.beaconMat.emissiveIntensity = 0.45 + 0.15 * Math.sin(t * 2.5 + ws.buildIdx);
       if (ws.animTick) ws.animTick(t, isWorking);
 
       // Update conduit
@@ -1532,10 +1808,10 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       if (c) {
         const isHot = info.isWorking || info.isBlocked || info.isQueued || selectedAgentId === a.id;
         c.group.visible = !activeOnly || isHot;
-        const cHex = info.isBlocked ? 0xef4444 : (info.isWorking ? 0x22c55e : (info.isQueued ? 0x8b5cf6 : (info.isDone ? 0x3b82f6 : 0x64748b)));
+        const cHex = info.isBlocked ? 0xc84b3e : (info.isWorking ? 0x4d8b55 : (info.isQueued ? 0x7d62a3 : (info.isDone ? 0x5c8596 : 0x878d86)));
         c.pipeMat.color.setHex(cHex);
         c.pipeMat.emissive.setHex(isHot ? cHex : 0x000000);
-        c.pipeMat.emissiveIntensity = isHot ? 0.45 : 0;
+        c.pipeMat.emissiveIntensity = isHot ? 0.28 : 0;
         if (isHot && (info.isWorking || info.isBlocked || info.isQueued)) {
           c.pulseOrb.visible = true;
           const sp = info.isBlocked ? 0.72 : (info.isWorking ? 0.58 : 0.44);
@@ -1551,10 +1827,10 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
 
     if (conduits['__spine']) {
       const sc = conduits['__spine'];
-      const spineHex = model.blockedCount > 0 ? 0xef4444 : (model.doingCount > 0 ? 0x22c55e : 0xeab308);
+      const spineHex = model.blockedCount > 0 ? 0xc84b3e : (model.doingCount > 0 ? 0x4d8b55 : 0xc49042);
       sc.pipeMat.color.setHex(spineHex);
       sc.pipeMat.emissive.setHex(spineHex);
-      sc.pipeMat.emissiveIntensity = 0.55;
+      sc.pipeMat.emissiveIntensity = 0.32;
       sc.pulseOrb.visible = model.doingCount > 0 || model.blockedCount > 0 || model.queuedCount > 0;
       if (sc.pulseOrb.visible) {
         sc.pulseOrb.position.copy(samplePath3D(sc.pts, (t * 0.52) % 1));
@@ -1659,7 +1935,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       themeRefs.briefMat.needsUpdate = true;
       themeRefs.signMats.forEach((s) => {
         if (s.mat.map) s.mat.map.dispose();
-        s.mat.map = makeFloorLabelTex(s.text, null, isLight ? '#3a3e38' : '#e5ddd0', null, false);
+        s.mat.map = makeFloorLabelTex(s.text, null, isLight ? (s.lightCol || '#3a3e38') : (s.darkCol || '#e5ddd0'), null, false);
         s.mat.needsUpdate = true;
       });
     },
@@ -1679,7 +1955,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       if (demo) { demo = null; return false; }
       const d = stateData || { agents: [] };
       const targetId = (selectedAgentId && selectedAgentId !== 'foreman') ? selectedAgentId : 'portal-agent';
-      const lSlot = LOUNGE_SLOTS[targetId] || { x: -27.5, z: -14.2 };
+      const lSlot = LOUNGE_SLOTS[targetId] || { x: -24.8, z: -14.2 };
       if (actors[targetId]) {
         actors[targetId].x = lSlot.x; actors[targetId].z = lSlot.z;
         actors[targetId].pose = 'lounge'; actors[targetId].desiredRole = 'lounge';
