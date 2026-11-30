@@ -6,13 +6,13 @@ window.AGENT_DASHBOARD_DATA = {
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
     "updatedAt": "2026-11-30 19:38",
-    "revision": 287,
+    "revision": 288,
     "lastEvent": {
-      "kind": "sprint_increment",
-      "title": "🏆 彙整成果：3D 軟陶實驗室全面升級（白樺木辦公桌＋共用 Three.js 引擎）",
-      "message": "/ 預設改為 3D 軟陶實驗室，與 /spline 共用霧面軟陶工作室。",
+      "kind": "sprint_goal_updated",
+      "title": "🎯 更新目標 G-08",
+      "message": "3D 實驗室與 /spline 全面圓潤軟陶工作室化",
       "at": "2026-11-30 19:38",
-      "revision": 287
+      "revision": 288
     }
   },
   "sprint": {
@@ -631,9 +631,9 @@ window.AGENT_DASHBOARD_DATA = {
           "id": "G-08",
           "title": "3D 實驗室與 /spline 全面圓潤軟陶工作室化",
           "poRequest": "PO 指示 3D 實驗室動畫區塊全場景改為圓潤膠囊軟陶雕塑、白樺木軟陶辦公桌＋角色專屬道具，與 /spline 共用真 3D 軟陶引擎並設為 / 預設",
-          "status": "in_progress",
+          "status": "achieved",
           "dateLabel": "11/29",
-          "at": "2026-11-29 23:07"
+          "at": "2026-11-30 19:38"
         }
       ],
       "retro": {
@@ -900,9 +900,9 @@ window.AGENT_DASHBOARD_DATA = {
         }
       ],
       "goalCount": 8,
-      "achievedGoalCount": 7,
+      "achievedGoalCount": 8,
       "incrementCount": 7,
-      "updatedAt": "2026-11-29 23:07"
+      "updatedAt": "2026-11-30 19:38"
     }
   ],
   "members": [
