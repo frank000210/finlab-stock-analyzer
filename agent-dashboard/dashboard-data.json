@@ -4,349 +4,288 @@
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-29 22:30",
-    "revision": 280,
+    "updatedAt": "2026-11-30 19:38",
+    "revision": 287,
     "lastEvent": {
       "kind": "sprint_increment",
-      "title": "🏆 彙整成果：工作儀表板霧面軟陶人偶與暖米白雙主題上線",
-      "message": "以方案 C 混合雙軌完成 11 位成員（含小狗 TONG）霧面軟陶化，預設暖米白淺色並保留護眼深灰暖光切換。",
-      "at": "2026-11-29 22:30",
-      "revision": 280
+      "title": "🏆 彙整成果：3D 軟陶實驗室全面升級（白樺木辦公桌＋共用 Three.js 引擎）",
+      "message": "/ 預設改為 3D 軟陶實驗室，與 /spline 共用霧面軟陶工作室。",
+      "at": "2026-11-30 19:38",
+      "revision": 287
     }
   },
   "sprint": {
-    "sprintId": "S-2026W47-48",
-    "startDate": "2026-11-16",
-    "endDate": "2026-11-29",
-    "rangeLabel": "11/16 (一) - 11/29 (日) · 2週",
+    "sprintId": "S-2026W49-50",
+    "startDate": "2026-11-30",
+    "endDate": "2026-12-13",
+    "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
     "lengthDays": 14,
-    "daysLeft": 1,
-    "goal": "依 PO 交辦完成六大雙週目標，交付三套雲端看板、核心體驗優化與對外教學作品。",
+    "daysLeft": 14,
+    "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
     "goals": [
       {
         "id": "G-01",
-        "title": "建立 11 人 Agent 團隊與三套即時看板",
-        "poRequest": "建立工頭加專員編制，讓交辦工作第一時間上雲端看板，並改版一句式護眼閱讀。",
+        "title": "新增 Antigravity 零基礎入門、現有看板實戰與入列指南教學頁",
+        "poRequest": "涵蓋零基礎安裝熱身、工頭＋子代理實作，以現有儀表板作練習，並補齊跨廠牌與雲端 MongoDB 全課 5 張架構圖。",
         "status": "achieved",
-        "dateLabel": "11/19–11/28",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/28",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "G-02",
-        "title": "FinLab 讀庫省額度與全站體驗優化",
-        "poRequest": "改為讀庫優先節省 FinMind 額度，修掉風控圖表黑底，並跑通全站體驗測試。",
+        "title": "升級 /sprint 為多人多裝置協作版並提供統一入列指引",
+        "poRequest": "支援本人 PC／NB 換機接手、同事多裝置領單，並附跨 AI Client 統一 MD。",
         "status": "achieved",
-        "dateLabel": "11/19–11/26",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/28",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "G-03",
-        "title": "晨興聖言第 1–6 週重製與影音升級",
-        "poRequest": "重製第 1–3 週並補齊參考來源，完成第 6 週上線後加入配樂與動畫閱讀。",
+        "title": "新增 FinLab 三欄式「四關看盤台」(/ignition-desk)",
+        "poRequest": "研究「開工吧老爸」附圖 2 三欄右側交易介面並新增至 FinLab 網頁。",
         "status": "achieved",
-        "dateLabel": "11/19–11/27",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/29",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "G-04",
-        "title": "完成雙旗艦實戰課與自動化製課 Skill",
-        "poRequest": "產出 AI Agent 18 堂與電信重構 12 堂課程，並整理成自動化製課 Skill。",
+        "title": "FinLab 整併為「大盤一頁通」與「個股四關看盤台」雙一頁式入口並精簡側邊欄",
+        "poRequest": "針對大盤與個股各用一頁式呈現重大新聞、事件、30日行事曆、法人現貨期貨及支撐壓力，且 / 預設進大盤一頁通。",
         "status": "achieved",
-        "dateLabel": "11/22–11/23",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/29",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "G-05",
-        "title": "上線對外作品集 /portfolio/ 與動畫字卡",
-        "poRequest": "建立公開教學作品集並隔離內部連結，同時將雙入口字卡升級為五秒動畫。",
+        "title": "大盤一頁通圖表化、修復美股／新增台指夜盤與自選 ADR、三個月月曆及亞幣近月匯率折線圖",
+        "poRequest": "融資雙軸圖、查明美股為空並補夜盤與可自選台股ADR、法人期貨分色柱狀圖、新聞利多/利空/持平、上/本/次月行事曆與亞幣兌美元折線圖。",
         "status": "achieved",
-        "dateLabel": "11/23–11/27",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/29",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "G-06",
-        "title": "上線交流表單、宣傳短片與正職節奏調整",
-        "poRequest": "上線非同步技術交流表單與三支宣傳短片，再依正職時間移除企業顧問服務。",
-        "status": "achieved",
-        "dateLabel": "11/27–11/28",
-        "at": "2026-11-28 12:59"
-      },
-      {
-        "id": "G-07",
-        "title": "工作儀表板霧面軟陶人偶與暖米白雙主題升級",
-        "poRequest": "PO 確認方案 C 混合雙軌＋暖米白淺色預設，升級 /、/spline 與 /sprint 軟陶人偶與小狗 TONG",
+        "title": "大盤支撐壓力Ｋ線化與個股看盤台對齊整合升級",
+        "poRequest": "大盤一頁通最近支撐點與壓力點改用 K 線圖呈現；個股看盤整合參考大盤一頁通優化。",
         "status": "achieved",
         "dateLabel": "11/29",
-        "at": "2026-11-29 22:30"
+        "at": "2026-11-29 17:25"
       }
     ],
     "retro": {
       "good": [
         {
           "id": "good-01",
-          "text": "專員分區平行開發加上冒煙測試，兩週零回歸交付六大目標。",
-          "at": "2026-11-28 12:59"
-        },
-        {
-          "id": "good-02",
-          "text": "打通 Google Flow 與程式碼動畫流程，靜態頁面順利升級成動態展示。",
-          "at": "2026-11-28 12:59"
+          "text": "後端原子鎖單與跨機接手一次通過 TestClient 實測，並由本機 frank-pc 實機領單驗收 T-054。",
+          "at": "2026-11-29 17:25"
         }
       ],
-      "improve": [
-        {
-          "id": "improve-01",
-          "text": "Caddy 單檔掛載曾因 inode 替換 404，已用重建容器機制根治。",
-          "at": "2026-11-28 12:59"
-        },
-        {
-          "id": "improve-02",
-          "text": "早期看板只秀工單與冗長字句，現已改為一句式成果與護眼字體。",
-          "at": "2026-11-28 12:59"
-        }
-      ],
+      "improve": [],
       "tryNext": [
         {
           "id": "tryNext-01",
-          "text": "11/30 新雙週一開始，交辦第一時間即建一句式目標卡並於完工直連成果。",
-          "at": "2026-11-28 12:59"
+          "text": "新電腦加入或早晚切換 PC／NB 時，固定先執行 register 再查 queue／claim。",
+          "at": "2026-11-29 17:25"
         }
       ]
     },
     "increments": [
       {
         "id": "INC-07",
-        "goalId": "G-07",
-        "title": "工作儀表板霧面軟陶人偶與暖米白雙主題上線",
-        "summary": "以方案 C 混合雙軌完成 11 位成員（含小狗 TONG）霧面軟陶化，預設暖米白淺色並保留護眼深灰暖光切換。",
+        "goalId": "G-08",
+        "title": "3D 軟陶實驗室全面升級（白樺木辦公桌＋共用 Three.js 引擎）",
+        "summary": "/ 預設改為 3D 軟陶實驗室，與 /spline 共用霧面軟陶工作室。",
         "deliverables": [
-          "11 位軟陶去背人偶與圓頭像上線",
-          "/ 新增預設「🏺 軟陶微縮棚」2.5D 舞台",
-          "/spline 3D 軟陶雕塑人偶與暖光棚升級",
-          "/sprint 任務卡補齊成員軟陶頭像"
+          "10 座白樺木軟陶辦公桌與專屬道具",
+          "/ 與 /spline 共用 3D 引擎",
+          "E2E 與線上驗證通過"
         ],
         "links": [],
         "taskIds": [
-          "T-062"
+          "T-063"
         ],
-        "dateLabel": "11/29",
-        "at": "2026-11-29 22:30"
+        "dateLabel": "11/30",
+        "at": "2026-11-30 19:38"
       },
       {
         "id": "INC-01",
         "goalId": "G-01",
-        "title": "11 人團隊與三套雲端即時看板上線",
-        "summary": "完成工頭專員團隊與雲端 MongoDB 即時同步，並定案一句式護眼駕駛艙。",
+        "title": "Antigravity 零基礎教學、60s 置頂短片與 Google Flow 架構圖上線",
+        "summary": "完成 /share/antigravity-guide/ 60s 手繪筆記置頂導覽短片、7 章新手課、Google Flow 人物與元件系統架構圖（附燈箱）及 4 張互動 SVG。",
         "deliverables": [
-          "11 人團隊規範寫入永久外掛與週報流程",
-          "雲端 FastAPI、MongoDB 與通知機制即時同步",
-          "上線 3D 夜市、Spline 3D 與一句式護眼 /sprint"
+          "60 秒 Sketchnote 宣導短片（7.50MB MP4 + 封面 + 繁中 VTT）置頂於目錄前",
+          "Google Flow（Nano Banana 2.1）人物與元件系統架構 WebP ＋ 放大燈箱",
+          "現有看板 4 步 Lab 與文末 /api/onboarding.md 詳解（21 項 E2E 全過）"
         ],
         "links": [
           {
-            "label": "3D 夜市儀表板",
-            "url": "https://dashboard.43-133-44-216.sslip.io/"
+            "label": "Antigravity 零基礎課程",
+            "url": "https://43-133-44-216.sslip.io/share/antigravity-guide/"
           },
           {
-            "label": "Spline 3D 工作室",
-            "url": "https://dashboard.43-133-44-216.sslip.io/spline"
+            "label": "60 秒宣導短片 (MP4)",
+            "url": "https://43-133-44-216.sslip.io/share/media/antigravity-guide-promo.mp4"
           },
           {
-            "label": "Sprint 駕駛艙",
-            "url": "https://dashboard.43-133-44-216.sslip.io/sprint"
+            "label": "Google Flow 架構圖",
+            "url": "https://43-133-44-216.sslip.io/share/media/antigravity-system-arch.webp"
           }
         ],
         "taskIds": [
-          "T-001",
-          "T-002",
-          "T-003",
-          "T-018",
-          "T-022",
-          "T-028",
-          "T-029",
-          "T-036",
-          "T-037",
-          "T-043",
-          "T-048",
-          "T-049"
+          "T-052",
+          "T-053",
+          "T-054",
+          "T-055",
+          "T-056"
         ],
         "dateLabel": "11/28",
-        "at": "2026-11-28 12:59"
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "INC-02",
         "goalId": "G-02",
-        "title": "FinLab 省額度讀庫與全站體驗修復",
-        "summary": "個股分析改讀資料庫並上線白名單管理，同步修好風控圖表與全站體驗測試。",
+        "title": "/sprint 多人多裝置協作版與跨工具入列指南上線",
+        "summary": "支援本人 PC／NB 跨機接手與同事獨立金鑰領單，並提供三套 AI 工具統一入列指引。",
         "deliverables": [
-          "個股與評分改讀 md_*/od_* 並補齊後台白名單管理",
-          "修復風控 6 頁黑底圖表，ETF 急跌改虛線框提示",
-          "完成跨站體驗優化並通過 Playwright 冒煙測試"
+          "MongoDB 成員個人金鑰雜湊認證、原子鎖單與 30 分鐘租約",
+          "PC／NB 跨機 takeover 接手、release 交接與零相依 CLI",
+          "統一入列指南含 Antigravity、Claude Code 與 Copilot 範本"
         ],
         "links": [
           {
-            "label": "FinLab 主站",
-            "url": "https://finlab.43-133-44-216.sslip.io/"
+            "label": "Sprint 協作駕駛艙",
+            "url": "https://dashboard.43-133-44-216.sslip.io/sprint"
           },
           {
-            "label": "知識庫 kb-web",
-            "url": "https://kb.43-133-44-216.sslip.io/"
-          },
-          {
-            "label": "知識分享專欄",
-            "url": "https://43-133-44-216.sslip.io/share/"
+            "label": "入列指南 Markdown",
+            "url": "https://dashboard.43-133-44-216.sslip.io/api/onboarding.md"
           }
         ],
         "taskIds": [
-          "T-004",
-          "T-005",
-          "T-006",
-          "T-007",
-          "T-008",
-          "T-009",
-          "T-010",
-          "T-012",
-          "T-013",
-          "T-014",
-          "T-019",
-          "T-020",
-          "T-021",
-          "T-023",
-          "T-024",
-          "T-025",
-          "T-026",
-          "T-027",
-          "T-038"
+          "T-050",
+          "T-051"
         ],
-        "dateLabel": "11/26",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/28",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "INC-03",
         "goalId": "G-03",
-        "title": "晨興第 1–6 週重製與影音升級上線",
-        "summary": "完成第 1–3 週重製與第 6 週《伯特利的夢》，並加上原創配樂與主題動畫。",
+        "title": "FinLab 三欄式「四關看盤台」(/ignition-desk) 上線",
+        "summary": "仿照附圖 2 打造右側交易看盤台，整合 DB 優先掃描漏斗、EMA200/SSL/箱型/QQE MOD 雙圖與即時部位風控計算機。",
         "deliverables": [
-          "第 1–3 週重製與第 6 週四層樹狀圖上線並對齊恢復本經文",
-          "補入 Notion 信息綱要與生命讀經參考連結",
-          "整合 Flow Music 配樂與 Google Flow 動畫閱讀"
+          "後端 ignition_desk.py 新增 EMA200、SSL Channel、QQE MOD 與 4 關評分掃描 API",
+          "前端新增三欄式 /ignition-desk（大盤頂欄、4 分頁清單、Lightweight Charts 雙圖與風控試算＋日誌寫入）",
+          "通過 5 項後端單元/API 測試、8 項 E2E Playwright 測試與線上實機截圖驗證"
         ],
         "links": [
           {
-            "label": "晨興聖言網站",
-            "url": "https://43-133-44-216.sslip.io/morning-revival/"
+            "label": "四關看盤台 /ignition-desk",
+            "url": "https://finlab.43-133-44-216.sslip.io/ignition-desk"
+          },
+          {
+            "label": "掃描 API /scan",
+            "url": "https://finlab.43-133-44-216.sslip.io/api/v1/ignition-desk/scan"
           }
         ],
         "taskIds": [
-          "T-015",
-          "T-016",
-          "T-017",
-          "T-035",
-          "T-039"
+          "T-057"
         ],
-        "dateLabel": "11/27",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/29",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "INC-04",
         "goalId": "G-04",
-        "title": "雙旗艦實戰課與製課 Skill 上線",
-        "summary": "經雙 Agent 審查完成 AI Agent 18 堂與電信重構 12 堂，並產出複用製課 Skill。",
+        "title": "「大盤一頁通」首頁整合、個股看盤台 4 分頁補強與精簡雙核心側邊欄上線",
+        "summary": "以官方免費 TWSE FMTQIK/BFI82U/TWT48U_ALL 及 MIS 櫃買報價驅動大盤一頁通（/），並於 /ignition-desk 下方加入法人/防雷/行事曆/輿情 4 分頁，同時收合舊側邊欄分類。",
         "deliverables": [
-          "上線《AI Agent 18 堂課》，含互動追蹤與隨堂自檢",
-          "上線《電信系統重構 12 堂》，用 5G 新申裝貫穿全課",
-          "產出 course-digest-builder Skill 與晨興製作指南"
+          "大盤一頁通（/ 與 /market-hub）：支撐壓力階梯、近 5 日三大法人現貨＋台指期多空、融資、類股強弱、新聞 AI 整理與 30 天營收／除權息行事曆",
+          "個股看盤台（/ignition-desk）：圖表下方懶載入 4 分頁深度情資與除權息列表 ?symbol= 直連切股，並修正加權（39,308.08）與櫃買（285.77）官方報價",
+          "雙核心側邊欄精簡：固定「大盤一頁通」「個股看盤台」＋ 3 項常用釘選，5 大舊群組預設收合；後端 11 項＋E2E 19 項全過且線上實機驗證通過"
         ],
         "links": [
           {
-            "label": "AI Agent 18 堂",
-            "url": "https://43-133-44-216.sslip.io/ai-agents/"
+            "label": "大盤一頁通 /",
+            "url": "https://finlab.43-133-44-216.sslip.io/"
           },
           {
-            "label": "電信系統重構 12 堂",
-            "url": "https://43-133-44-216.sslip.io/telco-refactor/"
+            "label": "個股看盤台 /ignition-desk",
+            "url": "https://finlab.43-133-44-216.sslip.io/ignition-desk"
           },
           {
-            "label": "晨興製作指南",
-            "url": "https://43-133-44-216.sslip.io/share/morning-revival-guide/"
+            "label": "舊版首頁 /legacy-home",
+            "url": "https://finlab.43-133-44-216.sslip.io/legacy-home"
           }
         ],
         "taskIds": [
-          "T-030",
-          "T-031",
-          "T-033",
-          "T-034"
+          "T-058",
+          "T-059"
         ],
-        "dateLabel": "11/23",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/29",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "INC-05",
         "goalId": "G-05",
-        "title": "公開作品集與雙入口 Google Flow 字卡上線",
-        "summary": "上線嚴格隔離內網的 /portfolio/，並將入口頁與作品集全面升級為動畫字卡。",
+        "title": "大盤一頁通 v2：圖表化視覺、鉅亨／CBOE 美股夜盤自選 ADR、三個月月曆與亞幣匯率線上線",
+        "summary": "排查正式站 Yahoo 429 改接鉅亨網＋CBOE 官方 CSV 補齊美股、台指夜盤與可自選 ADR，並全面升級融資組合圖、法人/期貨柱狀圖、新聞多空標註、三個月月曆與四亞幣匯率線。",
         "deliverables": [
-          "公開作品集 /portfolio/ 上線且零內部連結外洩",
-          "雙入口服務卡全部升級為 Google Flow 動畫預覽",
-          "建好 Colab 回測、Deep Research 與 Jules 工作樣板"
+          "查明美股為空主因（VPS Yahoo 429）改接鉅亨網＋CBOE 官方 CSV（夜盤 39,153、費半 9,186.71、VIX 23.81）並支援可自選 ADR 與 /adr-quotes",
+          "新增融資金額折線＋增減%柱狀圖、法人現貨與台指期多空分色柱狀圖、新聞「利多/利空/持平」標籤及篩選",
+          "新增「上月／本月／次月」7 欄月曆表格（含 TWSE TWT49U）與台幣／韓幣／日幣／人民幣對美元近一個月匯率折線圖（16 項後端測試＋11 項 E2E 全過）"
         ],
         "links": [
           {
-            "label": "服務入口頁",
-            "url": "https://43-133-44-216.sslip.io/"
+            "label": "大盤一頁通 (新版上線)",
+            "url": "https://finlab.43-133-44-216.sslip.io/"
           },
           {
-            "label": "公開作品集 /portfolio/",
-            "url": "https://43-133-44-216.sslip.io/portfolio/"
+            "label": "總覽 API /overview",
+            "url": "https://finlab.43-133-44-216.sslip.io/api/v1/market-hub/overview"
+          },
+          {
+            "label": "ADR 自選 API",
+            "url": "https://finlab.43-133-44-216.sslip.io/api/v1/market-hub/adr-quotes?symbols=TSM,UMC,ASX,CHT"
           }
         ],
         "taskIds": [
-          "T-032",
-          "T-040",
-          "T-041",
-          "T-042",
-          "T-044",
-          "T-045"
+          "T-060"
         ],
-        "dateLabel": "11/27",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/29",
+        "at": "2026-11-29 17:25"
       },
       {
         "id": "INC-06",
         "goalId": "G-06",
-        "title": "交流表單、3 支宣傳短片與正職對齊版上線",
-        "summary": "上線技術交流表單與三支 30 秒宣傳短片，並移除企業服務區塊貼合正職節奏。",
+        "title": "大盤支撐壓力官方 OHLC K 線圖 ＋ 個股看盤台全寬 4 分頁整合升級上線",
+        "summary": "大盤支撐壓力改採證交所 MI_5MINS_HIST 官方 197 日 K 線與均線/支撐壓力虛線；個股看盤台對齊大盤視覺改採全寬法人柱狀圖、支撐壓力梯尺、三個月月曆與多空新聞篩選。",
         "deliverables": [
-          "/portfolio-promos/ 上線三支宣傳短片與試看頁",
-          "入口頁新增宣傳短片預覽字卡與直達連結",
-          "/portfolio/ 改為非同步技術交流表單且完成入庫測試"
+          "MarketKlineChart.vue 與 TWSE MI_5MINS_HIST 後端：日K 60/120/全期切換、MA5/20/60/200、最近壓力/支撐價位虛線與明細表切換",
+          "IgnitionDeskView.vue 頂部大盤一頁通捷徑 ＋ StockExtrasTabs.vue 全寬 4 分頁複用 InstBarChart 與 MarketCalendarMonth",
+          "通過後端 17 項 unittest、11 項 E2E 全過及正式站雙頁桌面與手機（390×844）零錯誤實拍驗證"
         ],
         "links": [
           {
-            "label": "3 風格短片試看頁",
-            "url": "https://43-133-44-216.sslip.io/portfolio-promos/"
+            "label": "大盤一頁通 (K線版)",
+            "url": "https://finlab.43-133-44-216.sslip.io/"
           },
           {
-            "label": "服務入口頁",
-            "url": "https://43-133-44-216.sslip.io/"
-          },
-          {
-            "label": "公開作品集 /portfolio/",
-            "url": "https://43-133-44-216.sslip.io/portfolio/"
+            "label": "個股看盤台 (整合升級版)",
+            "url": "https://finlab.43-133-44-216.sslip.io/ignition-desk"
           }
         ],
         "taskIds": [
-          "T-046",
-          "T-047"
+          "T-061"
         ],
-        "dateLabel": "11/28",
-        "at": "2026-11-28 12:59"
+        "dateLabel": "11/29",
+        "at": "2026-11-29 17:25"
       }
     ],
-    "goalCount": 7,
-    "achievedGoalCount": 7,
+    "goalCount": 6,
+    "achievedGoalCount": 6,
     "incrementCount": 7,
-    "updatedAt": "2026-11-29 22:30"
+    "updatedAt": "2026-11-30 19:38"
   },
   "sprints": [
     {
@@ -355,7 +294,7 @@
       "endDate": "2026-12-13",
       "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
       "lengthDays": 14,
-      "daysLeft": 15,
+      "daysLeft": 14,
       "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
       "goals": [
         {
@@ -425,6 +364,23 @@
         ]
       },
       "increments": [
+        {
+          "id": "INC-07",
+          "goalId": "G-08",
+          "title": "3D 軟陶實驗室全面升級（白樺木辦公桌＋共用 Three.js 引擎）",
+          "summary": "/ 預設改為 3D 軟陶實驗室，與 /spline 共用霧面軟陶工作室。",
+          "deliverables": [
+            "10 座白樺木軟陶辦公桌與專屬道具",
+            "/ 與 /spline 共用 3D 引擎",
+            "E2E 與線上驗證通過"
+          ],
+          "links": [],
+          "taskIds": [
+            "T-063"
+          ],
+          "dateLabel": "11/30",
+          "at": "2026-11-30 19:38"
+        },
         {
           "id": "INC-01",
           "goalId": "G-01",
@@ -602,8 +558,8 @@
       ],
       "goalCount": 6,
       "achievedGoalCount": 6,
-      "incrementCount": 6,
-      "updatedAt": "2026-11-29 17:25"
+      "incrementCount": 7,
+      "updatedAt": "2026-11-30 19:38"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -611,7 +567,7 @@
       "endDate": "2026-11-29",
       "rangeLabel": "11/16 (一) - 11/29 (日) · 2週",
       "lengthDays": 14,
-      "daysLeft": 1,
+      "daysLeft": 0,
       "goal": "依 PO 交辦完成六大雙週目標，交付三套雲端看板、核心體驗優化與對外教學作品。",
       "goals": [
         {
@@ -669,6 +625,14 @@
           "status": "achieved",
           "dateLabel": "11/29",
           "at": "2026-11-29 22:30"
+        },
+        {
+          "id": "G-08",
+          "title": "3D 實驗室與 /spline 全面圓潤軟陶工作室化",
+          "poRequest": "PO 指示 3D 實驗室動畫區塊全場景改為圓潤膠囊軟陶雕塑、白樺木軟陶辦公桌＋角色專屬道具，與 /spline 共用真 3D 軟陶引擎並設為 / 預設",
+          "status": "in_progress",
+          "dateLabel": "11/29",
+          "at": "2026-11-29 23:07"
         }
       ],
       "retro": {
@@ -934,10 +898,10 @@
           "at": "2026-11-28 12:59"
         }
       ],
-      "goalCount": 7,
+      "goalCount": 8,
       "achievedGoalCount": 7,
       "incrementCount": 7,
-      "updatedAt": "2026-11-29 22:30"
+      "updatedAt": "2026-11-29 23:07"
     }
   ],
   "members": [
@@ -977,7 +941,7 @@
       "roleTitle": "總管・調度與驗收",
       "zone": "command",
       "status": "idle",
-      "statusText": "待命中",
+      "statusText": "3D 軟陶實驗室驗收通過並已上線",
       "siteLabel": "全局管理",
       "siteUrl": "https://43-133-44-216.sslip.io",
       "paths": "docs/交接-入口網站網頁開發.md, docs/agent-dashboard/",
@@ -985,7 +949,7 @@
       "worktree": ".claude/worktrees/release-unified-e2e (feat/release-db-quota-risk)",
       "accentColor": "#E5A00D",
       "spriteKey": "foreman",
-      "updatedAt": "2026-11-29 22:30"
+      "updatedAt": "2026-11-30 19:38"
     },
     {
       "id": "portal-agent",
@@ -993,7 +957,7 @@
       "roleTitle": "入口頁 & 共用主題",
       "zone": "portal",
       "status": "idle",
-      "statusText": "待命中",
+      "statusText": "3D 軟陶實驗室已上線",
       "siteLabel": "入口頁 / & /theme/",
       "siteUrl": "https://43-133-44-216.sslip.io/",
       "paths": "deploy/portal/index.html, deploy/portal/theme/",
@@ -1001,7 +965,7 @@
       "worktree": "feat-google-ai-pro",
       "accentColor": "#12706C",
       "spriteKey": "portal",
-      "updatedAt": "2026-11-29 22:30"
+      "updatedAt": "2026-11-30 19:38"
     },
     {
       "id": "share-agent",
@@ -1149,6 +1113,30 @@
     }
   ],
   "tasks": [
+    {
+      "id": "T-063",
+      "title": "3D 實驗室與 /spline 共用真 3D 軟陶引擎並全面白樺木軟陶辦公桌化",
+      "description": "",
+      "agentId": "portal-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P1",
+      "site": "Agent 儀表板",
+      "branch": "feat/dashboard-clay-figurines",
+      "tags": [
+        "dashboard",
+        "clay",
+        "3D",
+        "Three.js"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-29 23:08",
+      "updatedAt": "2026-11-30 19:38",
+      "sprintId": "S-2026W47-48",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
     {
       "id": "T-062",
       "title": "工作儀表板霧面軟陶人偶改版（方案 C 混合雙軌＋暖米白預設）",
@@ -2423,6 +2411,56 @@
   ],
   "activityLog": [
     {
+      "time": "19:38",
+      "createdAt": "2026-11-30T19:38:27+08:00",
+      "agentId": "foreman",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "working",
+      "toStatus": "idle",
+      "message": "工頭 狀態更新為「待機」：3D 軟陶實驗室驗收通過並已上線"
+    },
+    {
+      "time": "19:38",
+      "createdAt": "2026-11-30T19:38:26+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-063",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-063「3D 實驗室與 /spline 共用真 3D 軟陶引擎並全面白樺木軟陶辦公桌化」：進行中 → 已完成（3D 實驗室與 /spline 已共用 Three.js 軟陶引擎，改為白樺木辦公桌與 10 位角色專屬道具，已部署並通過線上驗證）"
+    },
+    {
+      "time": "23:08",
+      "createdAt": "2026-11-29T23:08:02+08:00",
+      "agentId": "foreman",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "工頭 狀態更新為「作業中」：統籌 3D 軟陶實驗室共用引擎改造與全套 E2E 驗收"
+    },
+    {
+      "time": "23:08",
+      "createdAt": "2026-11-29T23:08:01+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "門面管家 狀態更新為「作業中」：重塑 10 座白樺木軟陶辦公桌並將 / 3D 實驗室接入 Three.js 共用引擎"
+    },
+    {
+      "time": "23:08",
+      "createdAt": "2026-11-29T23:08:00+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-063",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-063「3D 實驗室與 /spline 共用真 3D 軟陶引擎並全面白樺木軟陶辦公桌化」（指派：門面管家，狀態：進行中）"
+    },
+    {
       "time": "22:30",
       "createdAt": "2026-11-29T22:30:03+08:00",
       "agentId": "foreman",
@@ -3171,56 +3209,6 @@
       "fromStatus": "idle",
       "toStatus": "working",
       "message": "晨興書記 狀態更新為「作業中」：T-039：晨興聖言靜心配樂與意象短片元件＋第六週示範"
-    },
-    {
-      "time": "20:13",
-      "createdAt": "2026-11-26T20:13:30+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-039",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-039「Phase 1：晨興聖言加入 Flow Music 配樂與 Google Flow 意象短片」（指派：晨興書記，狀態：進行中）"
-    },
-    {
-      "time": "19:19",
-      "createdAt": "2026-11-26T19:19:26+08:00",
-      "agentId": "foreman",
-      "taskId": "T-038",
-      "action": "核准上線",
-      "fromStatus": null,
-      "toStatus": null,
-      "message": "T-038 驗收通過並已推 master（09386a8）與部署 finlab 正式站（E2E 472 passed）"
-    },
-    {
-      "time": "19:19",
-      "createdAt": "2026-11-26T19:19:25+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-038",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-038「個股走勢急跌區間改為虛線框」：進行中 → 已完成（commit 09386a8, E2E 472 passed / 1 skipped (empty queue), ship.sh finlab 已上線）"
-    },
-    {
-      "time": "18:56",
-      "createdAt": "2026-11-26T18:56:21+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "working",
-      "message": "個股分析 狀態更新為「作業中」：T-038：修正個股走勢急跌區間改為虛線框"
-    },
-    {
-      "time": "18:56",
-      "createdAt": "2026-11-26T18:56:21+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-038",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-038「個股走勢急跌區間改為虛線框」（指派：個股分析，狀態：進行中）"
     }
   ]
 }
