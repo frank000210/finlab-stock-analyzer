@@ -994,6 +994,10 @@
       var btnReplay = document.getElementById('btn-lab-replay');
       var btnActive = document.getElementById('btn-lab-active');
       if (btnDemo) btnDemo.addEventListener('click', function () { window.SIMULAB_STAGE.toggleLifecycleDemo(); });
+      var btnTour = document.getElementById('btn-lab-tour');
+      if (btnTour) btnTour.addEventListener('click', function () {
+        if (window.SIMULAB_STAGE.toggleTour) window.SIMULAB_STAGE.toggleTour();
+      });
       if (btnReset) btnReset.addEventListener('click', function () { window.SIMULAB_STAGE.resetView(); });
       if (btnReplay) btnReplay.addEventListener('click', function () { window.SIMULAB_STAGE.replayBuild(); });
       if (btnActive) btnActive.addEventListener('click', function () {

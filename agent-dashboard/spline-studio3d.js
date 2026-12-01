@@ -37,6 +37,23 @@ const FOREMAN_MEET_SLOTS = [
 
 const MONGO_POS = { x: 16, z: 16 };
 
+// Data-driven layout: studio-layout.json overrides the built-in defaults above (non-blocking; falls back silently).
+let layoutVersion = 0;
+fetch(new URL('./studio-layout.json', import.meta.url), { cache: 'no-store' })
+  .then((res) => (res.ok ? res.json() : null))
+  .then((layout) => {
+    if (!layout) return;
+    if (layout.mongo) Object.assign(MONGO_POS, layout.mongo);
+    if (layout.stations) Object.assign(STATION_POS, layout.stations);
+    if (layout.lounge) Object.assign(LOUNGE_SLOTS, layout.lounge);
+    if (Array.isArray(layout.foremanMeetSlots) && layout.foremanMeetSlots.length) {
+      FOREMAN_MEET_SLOTS.length = 0;
+      layout.foremanMeetSlots.forEach((s) => FOREMAN_MEET_SLOTS.push(s));
+    }
+    layoutVersion++;
+  })
+  .catch(() => { /* keep built-in defaults */ });
+
 function clamp(v, lo = 0, hi = 1) { return Math.max(lo, Math.min(hi, v)); }
 function lerp(a, b, t) { return a + (b - a) * t; }
 function backOut(t) {
@@ -1522,6 +1539,23 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   const camCur = Object.assign({}, DEFAULT_ORBIT);
   const camDst = Object.assign({}, DEFAULT_ORBIT);
 
+  const TOUR_SEG_SEC = 3.2;
+  let tour = null;
+  function buildTourStops() {
+    const stops = [{ tx: DEFAULT_ORBIT.tx, tz: DEFAULT_ORBIT.tz, dist: DEFAULT_ORBIT.dist, phi: DEFAULT_ORBIT.phi, theta: DEFAULT_ORBIT.theta }];
+    const order = ['foreman', 'portal-agent', 'share-agent', 'revival-agent', 'kb-agent', 'intern-agent',
+      'finlab-decision-agent', 'finlab-stock-agent', 'finlab-market-agent', 'finlab-risk-agent', 'finlab-platform-agent'];
+    order.forEach((id, i) => {
+      const sp = STATION_POS[id];
+      if (!sp) return;
+      stops.push({ tx: sp.x, tz: sp.z, dist: 38, phi: 0.88, theta: Math.PI * 0.2 + i * 0.12 });
+    });
+    stops.push({ tx: MONGO_POS.x, tz: MONGO_POS.z, dist: 42, phi: 0.9, theta: Math.PI * 0.35 });
+    stops.push({ tx: -25, tz: -24, dist: 44, phi: 0.95, theta: Math.PI * 0.3 });
+    stops.push({ tx: DEFAULT_ORBIT.tx, tz: DEFAULT_ORBIT.tz, dist: DEFAULT_ORBIT.dist, phi: DEFAULT_ORBIT.phi, theta: DEFAULT_ORBIT.theta });
+    return stops;
+  }
+
   let pointerState = { down: false, mode: 'orbit', moved: false, lastX: 0, lastY: 0, pinchDist: 0 };
   const raycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
@@ -1712,6 +1746,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
 
   let rafId = null;
   let lastMs = performance.now();
+  let appliedLayoutVersion = layoutVersion;
 
   function renderFrame(nowMs) {
     if (destroyed) return;
@@ -1728,10 +1763,32 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     if (camera.aspect !== w / h) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
 
     const model = computeModel();
+    if (appliedLayoutVersion !== layoutVersion) {
+      appliedLayoutVersion = layoutVersion;
+      builtAgentKey = '';
+      mongoGroup.position.set(MONGO_POS.x, 0, MONGO_POS.z);
+      mongoLight.position.set(MONGO_POS.x, 8.2, MONGO_POS.z);
+    }
     ensureWorldBuilt(model.agents);
     stepActors(model, nowMs, dtSec);
 
-    if (selectedAgentId && actors[selectedAgentId]) {
+    // Auto camera tour: glide through every station, lounge and Mongo core
+    if (tour) {
+      const elapsed = Math.max(0, (nowMs - tour.startMs) * 0.001);
+      const idx = Math.max(0, Math.floor(elapsed / TOUR_SEG_SEC));
+      if (idx >= tour.stops.length) {
+        tour = null;
+        Object.assign(camDst, DEFAULT_ORBIT);
+        if (callbacks && callbacks.onTourState) callbacks.onTourState(false);
+      } else {
+        const stop = tour.stops[idx];
+        const local = (elapsed - idx * TOUR_SEG_SEC) / TOUR_SEG_SEC;
+        camDst.tx = stop.tx; camDst.tz = stop.tz; camDst.ty = 2.0;
+        camDst.dist = stop.dist;
+        camDst.phi = stop.phi;
+        camDst.theta = stop.theta + local * 0.5;
+      }
+    } else if (selectedAgentId && actors[selectedAgentId]) {
       camDst.tx = actors[selectedAgentId].x;
       camDst.ty = 2.0;
       camDst.tz = actors[selectedAgentId].z;
@@ -1950,6 +2007,20 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     },
     setPaused(flag) {
       paused = !!flag;
+    },
+    toggleTour() {
+      if (tour) {
+        tour = null;
+        Object.assign(camDst, DEFAULT_ORBIT);
+        if (callbacks && callbacks.onTourState) callbacks.onTourState(false);
+        return false;
+      }
+      tour = { startMs: performance.now(), stops: buildTourStops() };
+      if (callbacks && callbacks.onTourState) callbacks.onTourState(true);
+      return true;
+    },
+    getTourDurationSec() {
+      return buildTourStops().length * TOUR_SEG_SEC;
     },
     toggleLifecycleDemo() {
       if (demo) { demo = null; return false; }

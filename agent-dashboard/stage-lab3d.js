@@ -54,6 +54,13 @@ import { createSplineStudio3D } from './spline-studio3d.js';
       },
       onDemoState: function (running, text) {
         updateDemoHud(running, text);
+      },
+      onTourState: function (running) {
+        const tbtn = document.getElementById('btn-lab-tour');
+        if (tbtn) {
+          tbtn.textContent = running ? '⏹ 停止漫遊' : '🎥 自動漫遊';
+          tbtn.classList.toggle('active', !!running);
+        }
       }
     });
 
@@ -153,6 +160,17 @@ import { createSplineStudio3D } from './spline-studio3d.js';
       if (studio && typeof studio.setTheme === 'function') {
         studio.setTheme(currentTheme);
       }
+    },
+
+    toggleTour: function () {
+      if (ensureStudio() && typeof studio.toggleTour === 'function') {
+        return studio.toggleTour();
+      }
+      return false;
+    },
+
+    getTourDurationSec: function () {
+      return (studio && studio.getTourDurationSec) ? studio.getTourDurationSec() : 0;
     },
 
     toggleLifecycleDemo: function () {

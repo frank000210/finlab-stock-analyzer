@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "mongo": { "x": 16, "z": 16 },
+  "stations": {
+    "foreman":               { "x": -4,  "z": -4,  "zone": "command", "buildIdx": 2 },
+    "portal-agent":          { "x": -26, "z": 4,   "zone": "portal",  "buildIdx": 3 },
+    "share-agent":           { "x": -11, "z": 14,  "zone": "portal",  "buildIdx": 4 },
+    "revival-agent":         { "x": -31, "z": 19,  "zone": "portal",  "buildIdx": 5 },
+    "kb-agent":              { "x": -16, "z": 28,  "zone": "portal",  "buildIdx": 6 },
+    "finlab-decision-agent": { "x": 4,   "z": -26, "zone": "finlab",  "buildIdx": 7 },
+    "finlab-stock-agent":    { "x": 14,  "z": -11, "zone": "finlab",  "buildIdx": 8 },
+    "finlab-market-agent":   { "x": 19,  "z": -31, "zone": "finlab",  "buildIdx": 9 },
+    "finlab-risk-agent":     { "x": 28,  "z": -16, "zone": "finlab",  "buildIdx": 10 },
+    "finlab-platform-agent": { "x": 24,  "z": -1,  "zone": "finlab",  "buildIdx": 11 },
+    "intern-agent":          { "x": 3,   "z": 13,  "zone": "portal",  "buildIdx": 12 }
+  },
+  "lounge": {
+    "finlab-market-agent":   { "x": -30.0, "z": -18.2, "activity": "basketball", "shooter": true },
+    "finlab-risk-agent":     { "x": -23.0, "z": -21.5, "activity": "basketball", "shooter": false },
+    "portal-agent":          { "x": -25.2, "z": -13.6, "activity": "basketball", "shooter": false },
+    "finlab-platform-agent": { "x": -35.8, "z": -31.2, "activity": "arcade" },
+    "finlab-decision-agent": { "x": -28.4, "z": -33.6, "activity": "arcade" },
+    "finlab-stock-agent":    { "x": -28.8, "z": -28.0, "activity": "gaming" },
+    "share-agent":           { "x": -20.8, "z": -34.2, "activity": "tea" },
+    "revival-agent":         { "x": -12.8, "z": -26.8, "activity": "tea" },
+    "kb-agent":              { "x": -20.2, "z": -22.6, "activity": "tea" },
+    "intern-agent":          { "x": -13.0, "z": -34.4, "activity": "tea" }
+  },
+  "foremanMeetSlots": [
+    { "x": -4.0, "z": 2.8 }, { "x": 1.2, "z": -0.2 }, { "x": -7.8, "z": 1.8 },
+    { "x": 2.4, "z": -4.6 }, { "x": -1.0, "z": 4.6 }, { "x": -6.2, "z": 5.4 },
+    { "x": 3.6, "z": 2.2 }, { "x": -9.5, "z": -1.5 }, { "x": 0.5, "z": 6.4 },
+    { "x": 4.0, "z": -1.8 }
+  ]
+}

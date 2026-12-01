@@ -124,6 +124,7 @@ STATIC_ALLOWLIST = {
     "simulab-materials.js",
     "stage-simulab.js",
     "stage-lab3d.js",
+    "studio-layout.json",
     "anatomy-inspector.js",
     "dashboard-data.js",
     "dashboard-data.json",

@@ -292,6 +292,13 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     await expect(labDemoBtn).toHaveText('🚶 演練派工流')
     await expect(page.locator('#lab-demo-banner')).toBeHidden()
 
+    // 自動漫遊鏡頭開關
+    const tourBtn = page.locator('#btn-lab-tour')
+    await tourBtn.click()
+    await expect(tourBtn).toHaveText('⏹ 停止漫遊')
+    await tourBtn.click()
+    await expect(tourBtn).toHaveText('🎥 自動漫遊')
+
     // 切換深色暖光與切換至 🏺 軟陶微縮棚（確認 11 位軟陶圖資載入完整）
     await page.locator('#pixel-theme-btn').click()
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark')
