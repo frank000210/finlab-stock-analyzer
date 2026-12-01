@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-11-30 19:38",
-    "revision": 288,
+    "updatedAt": "2026-12-01 08:16",
+    "revision": 294,
     "lastEvent": {
-      "kind": "sprint_goal_updated",
-      "title": "🎯 更新目標 G-08",
-      "message": "3D 實驗室與 /spline 全面圓潤軟陶工作室化",
-      "at": "2026-11-30 19:38",
-      "revision": 288
+      "kind": "sprint_increment",
+      "title": "🏆 彙整成果：3D 實驗室資料驅動佈局與自動漫遊錄影",
+      "message": "以 studio-layout.json 驅動工位／休息區座標，新增自動巡覽鏡頭與錄影腳本。",
+      "at": "2026-12-01 08:16",
+      "revision": 294
     }
   },
   "sprint": {
@@ -21,7 +21,7 @@ window.AGENT_DASHBOARD_DATA = {
     "endDate": "2026-12-13",
     "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
     "lengthDays": 14,
-    "daysLeft": 14,
+    "daysLeft": 13,
     "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
     "goals": [
       {
@@ -71,6 +71,14 @@ window.AGENT_DASHBOARD_DATA = {
         "status": "achieved",
         "dateLabel": "11/29",
         "at": "2026-11-29 17:25"
+      },
+      {
+        "id": "G-07",
+        "title": "3D 實驗室資料驅動佈局與自動漫遊影片",
+        "poRequest": "PO 指示依 Reel 啟發，3D 實驗室改為 layout.json 驅動，並新增自動漫遊與錄影",
+        "status": "achieved",
+        "dateLabel": "11/30",
+        "at": "2026-12-01 08:16"
       }
     ],
     "retro": {
@@ -91,6 +99,23 @@ window.AGENT_DASHBOARD_DATA = {
       ]
     },
     "increments": [
+      {
+        "id": "INC-08",
+        "goalId": "G-07",
+        "title": "3D 實驗室資料驅動佈局與自動漫遊錄影",
+        "summary": "以 studio-layout.json 驅動工位／休息區座標，新增自動巡覽鏡頭與錄影腳本。",
+        "deliverables": [
+          "agent-dashboard/studio-layout.json",
+          "🎥 自動漫遊按鈕",
+          "e2e/scripts/record-3d-tour.js"
+        ],
+        "links": [],
+        "taskIds": [
+          "T-064"
+        ],
+        "dateLabel": "12/01",
+        "at": "2026-12-01 08:16"
+      },
       {
         "id": "INC-07",
         "goalId": "G-08",
@@ -283,10 +308,10 @@ window.AGENT_DASHBOARD_DATA = {
         "at": "2026-11-29 17:25"
       }
     ],
-    "goalCount": 6,
-    "achievedGoalCount": 6,
-    "incrementCount": 7,
-    "updatedAt": "2026-11-30 19:38"
+    "goalCount": 7,
+    "achievedGoalCount": 7,
+    "incrementCount": 8,
+    "updatedAt": "2026-12-01 08:16"
   },
   "sprints": [
     {
@@ -295,7 +320,7 @@ window.AGENT_DASHBOARD_DATA = {
       "endDate": "2026-12-13",
       "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
       "lengthDays": 14,
-      "daysLeft": 14,
+      "daysLeft": 13,
       "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
       "goals": [
         {
@@ -345,6 +370,14 @@ window.AGENT_DASHBOARD_DATA = {
           "status": "achieved",
           "dateLabel": "11/29",
           "at": "2026-11-29 17:25"
+        },
+        {
+          "id": "G-07",
+          "title": "3D 實驗室資料驅動佈局與自動漫遊影片",
+          "poRequest": "PO 指示依 Reel 啟發，3D 實驗室改為 layout.json 驅動，並新增自動漫遊與錄影",
+          "status": "achieved",
+          "dateLabel": "11/30",
+          "at": "2026-12-01 08:16"
         }
       ],
       "retro": {
@@ -365,6 +398,23 @@ window.AGENT_DASHBOARD_DATA = {
         ]
       },
       "increments": [
+        {
+          "id": "INC-08",
+          "goalId": "G-07",
+          "title": "3D 實驗室資料驅動佈局與自動漫遊錄影",
+          "summary": "以 studio-layout.json 驅動工位／休息區座標，新增自動巡覽鏡頭與錄影腳本。",
+          "deliverables": [
+            "agent-dashboard/studio-layout.json",
+            "🎥 自動漫遊按鈕",
+            "e2e/scripts/record-3d-tour.js"
+          ],
+          "links": [],
+          "taskIds": [
+            "T-064"
+          ],
+          "dateLabel": "12/01",
+          "at": "2026-12-01 08:16"
+        },
         {
           "id": "INC-07",
           "goalId": "G-08",
@@ -557,10 +607,10 @@ window.AGENT_DASHBOARD_DATA = {
           "at": "2026-11-29 17:25"
         }
       ],
-      "goalCount": 6,
-      "achievedGoalCount": 6,
-      "incrementCount": 7,
-      "updatedAt": "2026-11-30 19:38"
+      "goalCount": 7,
+      "achievedGoalCount": 7,
+      "incrementCount": 8,
+      "updatedAt": "2026-12-01 08:16"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -958,7 +1008,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "入口頁 & 共用主題",
       "zone": "portal",
       "status": "idle",
-      "statusText": "3D 軟陶實驗室已上線",
+      "statusText": "layout.json 與 3D 自動漫遊已上線",
       "siteLabel": "入口頁 / & /theme/",
       "siteUrl": "https://43-133-44-216.sslip.io/",
       "paths": "deploy/portal/index.html, deploy/portal/theme/",
@@ -966,7 +1016,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "feat-google-ai-pro",
       "accentColor": "#12706C",
       "spriteKey": "portal",
-      "updatedAt": "2026-11-30 19:38"
+      "updatedAt": "2026-12-01 08:16"
     },
     {
       "id": "share-agent",
@@ -1114,6 +1164,30 @@ window.AGENT_DASHBOARD_DATA = {
     }
   ],
   "tasks": [
+    {
+      "id": "T-064",
+      "title": "3D 實驗室 layout.json 資料驅動＋自動漫遊鏡頭與錄影腳本",
+      "description": "",
+      "agentId": "portal-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P2",
+      "site": "Agent 儀表板",
+      "branch": "feat/dashboard-clay-figurines",
+      "tags": [
+        "dashboard",
+        "3D",
+        "layout",
+        "tour"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-11-30 19:39",
+      "updatedAt": "2026-12-01 08:16",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
     {
       "id": "T-063",
       "title": "3D 實驗室與 /spline 共用真 3D 軟陶引擎並全面白樺木軟陶辦公桌化",
@@ -2412,6 +2486,36 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "08:16",
+      "createdAt": "2026-12-01T08:16:11+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-064",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-064「3D 實驗室 layout.json 資料驅動＋自動漫遊鏡頭與錄影腳本」：進行中 → 已完成（3D 實驗室改為 studio-layout.json 資料驅動，並完成自動漫遊鏡頭（🎥 自動漫遊）與 Playwright 錄影腳本，實機錄製 7.06MB 漫遊影片通過）"
+    },
+    {
+      "time": "19:39",
+      "createdAt": "2026-11-30T19:39:14+08:00",
+      "agentId": "portal-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "門面管家 狀態更新為「作業中」：實作 layout.json 資料驅動佈局與 3D 自動漫遊"
+    },
+    {
+      "time": "19:39",
+      "createdAt": "2026-11-30T19:39:13+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-064",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-064「3D 實驗室 layout.json 資料驅動＋自動漫遊鏡頭與錄影腳本」（指派：門面管家，狀態：進行中）"
+    },
+    {
       "time": "19:38",
       "createdAt": "2026-11-30T19:38:27+08:00",
       "agentId": "foreman",
@@ -3180,36 +3284,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": "in_progress",
       "toStatus": "done",
       "message": "T-040「Phase 4：建立 Google Jules 非同步維護任務清單與 PR 驗收規範」：進行中 → 已完成（7 項低風險離線可測任務 + PR 強制驗收規範）"
-    },
-    {
-      "time": "20:16",
-      "createdAt": "2026-11-26T20:16:33+08:00",
-      "agentId": "finlab-platform-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "working",
-      "message": "平台總管 狀態更新為「作業中」：T-040：盤點 Jules 低風險非同步維護任務"
-    },
-    {
-      "time": "20:16",
-      "createdAt": "2026-11-26T20:16:32+08:00",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-040",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-040「Phase 4：建立 Google Jules 非同步維護任務清單與 PR 驗收規範」（指派：平台總管，狀態：進行中）"
-    },
-    {
-      "time": "20:13",
-      "createdAt": "2026-11-26T20:13:31+08:00",
-      "agentId": "revival-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "working",
-      "message": "晨興書記 狀態更新為「作業中」：T-039：晨興聖言靜心配樂與意象短片元件＋第六週示範"
     }
   ]
 };
