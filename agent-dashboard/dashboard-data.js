@@ -5,14 +5,14 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-12-01 08:16",
-    "revision": 294,
+    "updatedAt": "2026-12-02 22:43",
+    "revision": 308,
     "lastEvent": {
       "kind": "sprint_increment",
-      "title": "🏆 彙整成果：3D 實驗室資料驅動佈局與自動漫遊錄影",
-      "message": "以 studio-layout.json 驅動工位／休息區座標，新增自動巡覽鏡頭與錄影腳本。",
-      "at": "2026-12-01 08:16",
-      "revision": 294
+      "title": "🏆 彙整成果：晨興聖言第七週「蒙揀選、受對付、被破碎」上線",
+      "message": "完成 NotebookLM 匯入、雙講者逐字稿訂正、生命讀經原文核對與靜態＋雙版面截圖驗證並部署。",
+      "at": "2026-12-02 22:43",
+      "revision": 308
     }
   },
   "sprint": {
@@ -21,7 +21,7 @@ window.AGENT_DASHBOARD_DATA = {
     "endDate": "2026-12-13",
     "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
     "lengthDays": 14,
-    "daysLeft": 13,
+    "daysLeft": 12,
     "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
     "goals": [
       {
@@ -79,6 +79,14 @@ window.AGENT_DASHBOARD_DATA = {
         "status": "achieved",
         "dateLabel": "11/30",
         "at": "2026-12-01 08:16"
+      },
+      {
+        "id": "G-08",
+        "title": "晨興聖言第七週「蒙揀選、受對付、被破碎」上線",
+        "poRequest": "PO 交辦製作本週晨興聖言（2026-09 第七週）",
+        "status": "achieved",
+        "dateLabel": "12/02",
+        "at": "2026-12-02 22:43"
       }
     ],
     "retro": {
@@ -99,6 +107,23 @@ window.AGENT_DASHBOARD_DATA = {
       ]
     },
     "increments": [
+      {
+        "id": "INC-09",
+        "goalId": "G-08",
+        "title": "晨興聖言第七週「蒙揀選、受對付、被破碎」上線",
+        "summary": "完成 NotebookLM 匯入、雙講者逐字稿訂正、生命讀經原文核對與靜態＋雙版面截圖驗證並部署。",
+        "deliverables": [
+          "weeks/2026-09-w07.html",
+          "weeks.json 更新",
+          "知識庫 4 篇原始與逐字稿"
+        ],
+        "links": [],
+        "taskIds": [
+          "T-065"
+        ],
+        "dateLabel": "12/02",
+        "at": "2026-12-02 22:43"
+      },
       {
         "id": "INC-08",
         "goalId": "G-07",
@@ -308,10 +333,10 @@ window.AGENT_DASHBOARD_DATA = {
         "at": "2026-11-29 17:25"
       }
     ],
-    "goalCount": 7,
-    "achievedGoalCount": 7,
-    "incrementCount": 8,
-    "updatedAt": "2026-12-01 08:16"
+    "goalCount": 8,
+    "achievedGoalCount": 8,
+    "incrementCount": 9,
+    "updatedAt": "2026-12-02 22:43"
   },
   "sprints": [
     {
@@ -320,7 +345,7 @@ window.AGENT_DASHBOARD_DATA = {
       "endDate": "2026-12-13",
       "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
       "lengthDays": 14,
-      "daysLeft": 13,
+      "daysLeft": 12,
       "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
       "goals": [
         {
@@ -378,6 +403,14 @@ window.AGENT_DASHBOARD_DATA = {
           "status": "achieved",
           "dateLabel": "11/30",
           "at": "2026-12-01 08:16"
+        },
+        {
+          "id": "G-08",
+          "title": "晨興聖言第七週「蒙揀選、受對付、被破碎」上線",
+          "poRequest": "PO 交辦製作本週晨興聖言（2026-09 第七週）",
+          "status": "achieved",
+          "dateLabel": "12/02",
+          "at": "2026-12-02 22:43"
         }
       ],
       "retro": {
@@ -398,6 +431,23 @@ window.AGENT_DASHBOARD_DATA = {
         ]
       },
       "increments": [
+        {
+          "id": "INC-09",
+          "goalId": "G-08",
+          "title": "晨興聖言第七週「蒙揀選、受對付、被破碎」上線",
+          "summary": "完成 NotebookLM 匯入、雙講者逐字稿訂正、生命讀經原文核對與靜態＋雙版面截圖驗證並部署。",
+          "deliverables": [
+            "weeks/2026-09-w07.html",
+            "weeks.json 更新",
+            "知識庫 4 篇原始與逐字稿"
+          ],
+          "links": [],
+          "taskIds": [
+            "T-065"
+          ],
+          "dateLabel": "12/02",
+          "at": "2026-12-02 22:43"
+        },
         {
           "id": "INC-08",
           "goalId": "G-07",
@@ -607,10 +657,10 @@ window.AGENT_DASHBOARD_DATA = {
           "at": "2026-11-29 17:25"
         }
       ],
-      "goalCount": 7,
-      "achievedGoalCount": 7,
-      "incrementCount": 8,
-      "updatedAt": "2026-12-01 08:16"
+      "goalCount": 8,
+      "achievedGoalCount": 8,
+      "incrementCount": 9,
+      "updatedAt": "2026-12-02 22:43"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -968,6 +1018,19 @@ window.AGENT_DASHBOARD_DATA = {
       "onlineDeviceCount": 0,
       "createdAt": "2026-11-28 17:09",
       "updatedAt": "2026-11-28 17:09"
+    },
+    {
+      "id": "surface",
+      "name": "frank_nb",
+      "role": "開發",
+      "color": "#0EA5E9",
+      "active": true,
+      "hasToken": true,
+      "tokenHint": "agm_e59a...2360",
+      "deviceCount": 1,
+      "onlineDeviceCount": 0,
+      "createdAt": "2026-12-02 21:47",
+      "updatedAt": "2026-12-02 21:47"
     }
   ],
   "devices": [
@@ -982,6 +1045,19 @@ window.AGENT_DASHBOARD_DATA = {
       "lastSeenAt": "2026-11-28 22:01",
       "lastSeenIso": "2026-11-28T22:01:46+08:00",
       "createdAt": "2026-11-28 17:10",
+      "online": false
+    },
+    {
+      "id": "surface-nb",
+      "memberId": "surface",
+      "label": "surface-nb",
+      "clientType": "antigravity",
+      "osName": "",
+      "hostname": "",
+      "workspace": "",
+      "lastSeenAt": "2026-12-02 22:07",
+      "lastSeenIso": "2026-12-02T22:07:13+08:00",
+      "createdAt": "2026-12-02 21:54",
       "online": false
     }
   ],
@@ -1040,7 +1116,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "晨興聖言每週頁",
       "zone": "portal",
       "status": "idle",
-      "statusText": "σ«îµêÉµÖ¿ΦêêΦüûΦ¿Çτ¼¼6ΘÇ▒ Flow µäÅΦ▒íτƒ¡τëçΣ╕èτ╖Ü∩╝êT-039∩╝ë",
+      "statusText": "第七週晨興聖言已上線",
       "siteLabel": "晨興聖言 /morning-revival/",
       "siteUrl": "https://43-133-44-216.sslip.io/morning-revival/",
       "paths": "deploy/portal/morning-revival/",
@@ -1048,7 +1124,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": "feat-google-ai-pro",
       "accentColor": "#9B5DE5",
       "spriteKey": "revival",
-      "updatedAt": "2026-11-27 21:22"
+      "updatedAt": "2026-12-02 22:43"
     },
     {
       "id": "kb-agent",
@@ -1104,7 +1180,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "FinLab・關聯 & 輪動",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "已交付大盤一頁通 8 項視覺與資料源升級",
+      "statusText": "已交付 T-066 台股期貨外資與三大法人未平倉口數分析報告",
       "siteLabel": "FinLab 關聯 & 輪動",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/graph",
       "paths": "Graph/Rotation/Compare/MarketLights/Screener",
@@ -1112,7 +1188,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": ".claude/worktrees/feat-market-quota-opt (feat/market-quota-opt)",
       "accentColor": "#F59E0B",
       "spriteKey": "market",
-      "updatedAt": "2026-11-29 17:07"
+      "updatedAt": "2026-12-02 22:15"
     },
     {
       "id": "finlab-risk-agent",
@@ -1164,6 +1240,59 @@ window.AGENT_DASHBOARD_DATA = {
     }
   ],
   "tasks": [
+    {
+      "id": "T-065",
+      "title": "製作晨興聖言第七週網頁與 NotebookLM 雙講者核對",
+      "description": "",
+      "agentId": "revival-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P1",
+      "site": "晨興聖言",
+      "branch": "feat/dashboard-clay-figurines",
+      "tags": [
+        "morning-revival",
+        "2026-09-w07",
+        "notebooklm"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-12-02 22:03",
+      "updatedAt": "2026-12-02 22:43",
+      "sprintId": "S-2026W49-50",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
+    {
+      "id": "T-066",
+      "title": "台股期貨外資、三大法人，未平倉口數分析",
+      "description": "蒐集臺灣期貨交易所（TAIFEX）與 FinLab 最新台指期／小台／微台／電子／金融期貨三大法人（外資、投信、自營商）多空交易與未平倉口數及淨額資料，進行趨勢判讀、外資淨未平倉風險評估與操作觀察重點，產出完整 Markdown 分析報告。",
+      "agentId": "finlab-market-agent",
+      "assigneeId": "surface",
+      "status": "done",
+      "priority": "P1",
+      "site": "FinLab 關聯 & 輪動",
+      "branch": "surface-nb / research-report",
+      "tags": [
+        "台股期貨",
+        "外資未平倉",
+        "三大法人",
+        "籌碼分析"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-12-02 22:06",
+      "updatedAt": "2026-12-02 22:15",
+      "sprintId": "S-2026W49-50",
+      "size": "M",
+      "claimedAt": "2026-12-02 22:07",
+      "claimedByDevice": "surface-nb",
+      "claimedByMember": "surface",
+      "claimedClient": "antigravity",
+      "leaseExpiresAt": null,
+      "hasReport": true,
+      "reportUpdatedAt": "2026-12-02 22:15",
+      "completedByMember": "surface"
+    },
     {
       "id": "T-064",
       "title": "3D 實驗室 layout.json 資料驅動＋自動漫遊鏡頭與錄影腳本",
@@ -2486,6 +2615,86 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "22:43",
+      "createdAt": "2026-12-02T22:43:45+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-065",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-065「製作晨興聖言第七週網頁與 NotebookLM 雙講者核對」：進行中 → 已完成（晨興聖言第七週「蒙揀選、受對付、被破碎」已透過 NotebookLM 整理、雙講者逐字稿與生命讀經原文核對完成並部署上線（cdf4167））"
+    },
+    {
+      "time": "22:15",
+      "createdAt": "2026-12-02T22:15:38+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-066",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-066「台股期貨外資、三大法人，未平倉口數分析」：進行中 → 已完成（[surface-nb] 已完成 TAIFEX 近 15 日（2026/11/12–12/02）三大法人與外資台股期貨未平倉口數分析報告並上傳看板（外資 TX 淨未平倉 -108,075 口、單日回補 +2,509 口；投信 +104,449 口；自營商 -4,141 口；三大合計 -7,767 口）。）"
+    },
+    {
+      "time": "22:07",
+      "createdAt": "2026-12-02T22:07:13+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-066",
+      "action": "裝置領單",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "💻 frank_nb（surface-nb · antigravity）領取 T-066「台股期貨外資、三大法人，未平倉口數分析」（開始蒐集 TAIFEX 與 FinLab 最新三大法人台股期貨未平倉口數資料並產出分析報告）"
+    },
+    {
+      "time": "22:06",
+      "createdAt": "2026-12-02T22:06:15+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-066",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-066「台股期貨外資、三大法人，未平倉口數分析」（指派：關聯輪動，狀態：待辦）"
+    },
+    {
+      "time": "22:03",
+      "createdAt": "2026-12-02T22:03:07+08:00",
+      "agentId": "revival-agent",
+      "taskId": null,
+      "action": "成員狀態",
+      "fromStatus": "idle",
+      "toStatus": "working",
+      "message": "晨興書記 狀態更新為「作業中」：正在透過 NotebookLM 產出第七週鳥瞰、生活應用與逐字稿"
+    },
+    {
+      "time": "22:03",
+      "createdAt": "2026-12-02T22:03:07+08:00",
+      "agentId": "revival-agent",
+      "taskId": "T-065",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "in_progress",
+      "message": "新增工作 T-065「製作晨興聖言第七週網頁與 NotebookLM 雙講者核對」（指派：晨興書記，狀態：進行中）"
+    },
+    {
+      "time": "21:54",
+      "createdAt": "2026-12-02T21:54:00+08:00",
+      "agentId": "foreman",
+      "taskId": null,
+      "action": "裝置報到",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "💻 frank_nb 裝置「surface-nb」（surface-nb · antigravity）上線"
+    },
+    {
+      "time": "21:47",
+      "createdAt": "2026-12-02T21:47:42+08:00",
+      "agentId": "foreman",
+      "taskId": null,
+      "action": "成員管理",
+      "fromStatus": null,
+      "toStatus": null,
+      "message": "新增 Scrum 成員：frank_nb（surface）｜已核發個人金鑰"
+    },
+    {
       "time": "08:16",
       "createdAt": "2026-12-01T08:16:11+08:00",
       "agentId": "portal-agent",
@@ -3204,86 +3413,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": null,
       "toStatus": "done",
       "message": "新增工作 T-043「新增 Sprint 駕駛艙儀表板（/sprint，活潑貼紙風）」（指派：平台總管，狀態：已完成）"
-    },
-    {
-      "time": "21:22",
-      "createdAt": "2026-11-27T21:22:58+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-042",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-042「Phase 2：/portfolio/ 作品集展示短片與 /share/ 統一視覺封面」：進行中 → 已完成（Phase 2 σ»ªµÖ»ΘáÉΦª╜Φêç 4 σ╝╡ WebP σ░üΘ¥óσ╖▓Σ╕èτ╖Ü∩╝îHTTP 200 Θ⌐ùΦ¡ëΘÇÜΘüÄ）"
-    },
-    {
-      "time": "21:22",
-      "createdAt": "2026-11-27T21:22:58+08:00",
-      "agentId": "revival-agent",
-      "taskId": "T-039",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-039「Phase 1：晨興聖言加入 Flow Music 配樂與 Google Flow 意象短片」：進行中 → 已完成（Phase 1 ΦªûΦª║ΦêçµÆ¡µö╛µ₧╢µºïσ╖▓Σ╕èτ╖Ü∩╝îHTTP 200 Θ⌐ùΦ¡ëΘÇÜΘüÄ）"
-    },
-    {
-      "time": "20:18",
-      "createdAt": "2026-11-26T20:18:15+08:00",
-      "agentId": "portal-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "working",
-      "message": "門面管家 狀態更新為「作業中」：T-042：等待 Google 帳號登入後產製 /portfolio/ 與 /share/ 影音"
-    },
-    {
-      "time": "20:18",
-      "createdAt": "2026-11-26T20:18:14+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-042",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-042「Phase 2：/portfolio/ 作品集展示短片與 /share/ 統一視覺封面」（指派：門面管家，狀態：進行中）"
-    },
-    {
-      "time": "20:18",
-      "createdAt": "2026-11-26T20:18:13+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-041",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-041「Phase 3：建立 Colab 回測／Whisper 範本與 Deep Research 研究模板」：進行中 → 已完成（已建立 notebooks/*.ipynb 與 docs/deep-research-templates.md）"
-    },
-    {
-      "time": "20:17",
-      "createdAt": "2026-11-26T20:17:12+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "working",
-      "message": "個股分析 狀態更新為「作業中」：T-041：建置 Colab 範本與 Deep Research 模板"
-    },
-    {
-      "time": "20:17",
-      "createdAt": "2026-11-26T20:17:11+08:00",
-      "agentId": "finlab-stock-agent",
-      "taskId": "T-041",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "in_progress",
-      "message": "新增工作 T-041「Phase 3：建立 Colab 回測／Whisper 範本與 Deep Research 研究模板」（指派：個股分析，狀態：進行中）"
-    },
-    {
-      "time": "20:17",
-      "createdAt": "2026-11-26T20:17:10+08:00",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-040",
-      "action": "完工",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "message": "T-040「Phase 4：建立 Google Jules 非同步維護任務清單與 PR 驗收規範」：進行中 → 已完成（7 項低風險離線可測任務 + PR 強制驗收規範）"
     }
   ]
 };
