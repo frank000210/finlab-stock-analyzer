@@ -4,18 +4,15 @@
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-12-03 22:34",
-    "revision": 317,
+    "updatedAt": "2026-12-03 22:36",
+    "revision": 318,
     "lastEvent": {
-      "kind": "task_status",
-      "taskId": "T-069",
-      "agentId": "finlab-market-agent",
-      "fromStatus": "in_progress",
-      "toStatus": "done",
-      "title": "[完工] T-069 → 已完成",
-      "message": "關聯輪動：JARVIS 第二階段：修復 FinLab 大盤新聞過期與推回 GitHub master｜已修復 market_hub.py fetch_market_news 加入 when:7d 與日期降冪排序，線上 /api/v1/market-hub/overview 已驗證全部為 2026-12-03 最新新聞（c3a99cc）",
-      "at": "2026-12-03 22:34",
-      "revision": 317
+      "kind": "jarvis_check",
+      "agentId": "foreman",
+      "title": "🤖 JARVIS 自主巡檢完成",
+      "message": "Phase 2 推進中：FinLab 大盤新聞已恢復即時 (2026-12-03)、永久 2 小時 Sidecar 已建立，準備推回 origin/master 並清理舊 worktree。",
+      "at": "2026-12-03 22:36",
+      "revision": 318
     }
   },
   "sprint": {
@@ -3556,6 +3553,33 @@
     }
   ],
   "jarvisChecks": [
+    {
+      "id": "J-002",
+      "at": "2026-12-03 22:36",
+      "createdAt": "2026-12-03T22:36:33+08:00",
+      "summary": "Phase 2 推進中：FinLab 大盤新聞已恢復即時 (2026-12-03)、永久 2 小時 Sidecar 已建立，準備推回 origin/master 並清理舊 worktree。",
+      "sitesOk": "5/5 正常",
+      "diskInfo": "C 118GB / F 877GB",
+      "sslDays": 50.9,
+      "blindSpots": [
+        {
+          "title": "FinLab 大盤新聞已恢復即時",
+          "severity": "low",
+          "detail": "改用 when:7d 與日期降冪排序，線上前 5 則皆為 2026-12-03 最新台股新聞。"
+        },
+        {
+          "title": "永久兩小時背景 Sidecar 已建立",
+          "severity": "low",
+          "detail": "已建立 jarvis-patrol-2h/sidecar.json，重開機後每兩小時自動巡檢。"
+        },
+        {
+          "title": "推回 GitHub origin/master 與清理舊 worktree",
+          "severity": "medium",
+          "detail": "準備通過 pre-push E2E 檢查後推上 origin/master 並清理乾淨已合併的舊 worktree。"
+        }
+      ],
+      "actions": []
+    },
     {
       "id": "J-001",
       "at": "2026-12-03 21:17",
