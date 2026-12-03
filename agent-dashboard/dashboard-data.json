@@ -4,15 +4,18 @@
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-12-03 21:17",
-    "revision": 309,
+    "updatedAt": "2026-12-03 22:24",
+    "revision": 312,
     "lastEvent": {
-      "kind": "jarvis_check",
-      "agentId": "foreman",
-      "title": "🤖 JARVIS 自主巡檢完成",
-      "message": "五大站點 5/5 正常、C/F 磁碟與 SSL 憑證健康；抓到 FinLab 新聞過期與 60+ 筆本機提交未推上 GitHub。",
-      "at": "2026-12-03 21:17",
-      "revision": 309
+      "kind": "task_added",
+      "taskId": "T-068",
+      "agentId": "portal-agent",
+      "toStatus": "done",
+      "dispatch": "manual",
+      "title": "新增工作 T-068（P1）",
+      "message": "門面管家：儀表板新增 JARVIS 每兩小時自主巡檢與盲點牆（含 J-001 上線）",
+      "at": "2026-12-03 22:24",
+      "revision": 312
     }
   },
   "sprint": {
@@ -87,6 +90,14 @@
         "status": "achieved",
         "dateLabel": "12/02",
         "at": "2026-12-02 22:43"
+      },
+      {
+        "id": "G-09",
+        "title": "PC JARVIS 自主大腦、自我進化與儀表板盲點牆",
+        "poRequest": "PO 指示強化 PC 具備自主思考、盲點掃描、自我進化，並將巡檢盲點牆上線至儀表板",
+        "status": "achieved",
+        "dateLabel": "12/03",
+        "at": "2026-12-03 22:24"
       }
     ],
     "retro": {
@@ -333,10 +344,10 @@
         "at": "2026-11-29 17:25"
       }
     ],
-    "goalCount": 8,
-    "achievedGoalCount": 8,
+    "goalCount": 9,
+    "achievedGoalCount": 9,
     "incrementCount": 9,
-    "updatedAt": "2026-12-02 22:43"
+    "updatedAt": "2026-12-03 22:24"
   },
   "sprints": [
     {
@@ -411,6 +422,14 @@
           "status": "achieved",
           "dateLabel": "12/02",
           "at": "2026-12-02 22:43"
+        },
+        {
+          "id": "G-09",
+          "title": "PC JARVIS 自主大腦、自我進化與儀表板盲點牆",
+          "poRequest": "PO 指示強化 PC 具備自主思考、盲點掃描、自我進化，並將巡檢盲點牆上線至儀表板",
+          "status": "achieved",
+          "dateLabel": "12/03",
+          "at": "2026-12-03 22:24"
         }
       ],
       "retro": {
@@ -657,10 +676,10 @@
           "at": "2026-11-29 17:25"
         }
       ],
-      "goalCount": 8,
-      "achievedGoalCount": 8,
+      "goalCount": 9,
+      "achievedGoalCount": 9,
       "incrementCount": 9,
-      "updatedAt": "2026-12-02 22:43"
+      "updatedAt": "2026-12-03 22:24"
     },
     {
       "sprintId": "S-2026W47-48",
@@ -1240,6 +1259,48 @@
     }
   ],
   "tasks": [
+    {
+      "id": "T-068",
+      "title": "儀表板新增 JARVIS 每兩小時自主巡檢與盲點牆（含 J-001 上線）",
+      "description": "",
+      "agentId": "portal-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P1",
+      "site": "Agent 儀表板",
+      "branch": "feat/dashboard-clay-figurines",
+      "tags": [
+        "dashboard",
+        "jarvis",
+        "patrol",
+        "200b783"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-12-03 22:24",
+      "updatedAt": "2026-12-03 22:24",
+      "hasReport": false
+    },
+    {
+      "id": "T-067",
+      "title": "建立 JARVIS 自主思考大腦（jarvis-brain）與自我進化技能（jarvis-evolve）",
+      "description": "",
+      "agentId": "foreman",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P1",
+      "site": "JARVIS 核心",
+      "branch": "feat/dashboard-clay-figurines",
+      "tags": [
+        "jarvis",
+        "rules",
+        "evolve",
+        "schedule"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-12-03 22:24",
+      "updatedAt": "2026-12-03 22:24",
+      "hasReport": false
+    },
     {
       "id": "T-065",
       "title": "製作晨興聖言第七週網頁與 NotebookLM 雙講者核對",
@@ -2615,6 +2676,26 @@
   ],
   "activityLog": [
     {
+      "time": "22:24",
+      "createdAt": "2026-12-03T22:24:16+08:00",
+      "agentId": "portal-agent",
+      "taskId": "T-068",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "done",
+      "message": "新增工作 T-068「儀表板新增 JARVIS 每兩小時自主巡檢與盲點牆（含 J-001 上線）」（指派：門面管家，狀態：已完成）"
+    },
+    {
+      "time": "22:24",
+      "createdAt": "2026-12-03T22:24:15+08:00",
+      "agentId": "foreman",
+      "taskId": "T-067",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "done",
+      "message": "新增工作 T-067「建立 JARVIS 自主思考大腦（jarvis-brain）與自我進化技能（jarvis-evolve）」（指派：工頭，狀態：已完成）"
+    },
+    {
       "time": "22:43",
       "createdAt": "2026-12-02T22:43:45+08:00",
       "agentId": "revival-agent",
@@ -3393,26 +3474,6 @@
       "fromStatus": null,
       "toStatus": "done",
       "message": "新增工作 T-044「公開入口與 Frank 入口全面改版為實景預覽字卡」（指派：門面管家，狀態：已完成）"
-    },
-    {
-      "time": "22:34",
-      "createdAt": "2026-11-27T22:34:56+08:00",
-      "agentId": "finlab-platform-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "idle",
-      "message": "平台總管 狀態更新為「待機」：完成 Sprint 駕駛艙 (/sprint) 上線（T-043）"
-    },
-    {
-      "time": "22:34",
-      "createdAt": "2026-11-27T22:34:55+08:00",
-      "agentId": "finlab-platform-agent",
-      "taskId": "T-043",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "done",
-      "message": "新增工作 T-043「新增 Sprint 駕駛艙儀表板（/sprint，活潑貼紙風）」（指派：平台總管，狀態：已完成）"
     }
   ],
   "jarvisChecks": [
