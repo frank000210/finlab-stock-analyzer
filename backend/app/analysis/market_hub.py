@@ -1032,15 +1032,21 @@ async def fetch_margin_5d() -> dict[str, Any]:
 
 
 async def fetch_market_news() -> list[dict[str, Any]]:
-    key = "market_hub:news_v2"
+    key = "market_hub:news_v3"
     cached = mem_get(key)
     if cached is not None:
         return cached
     try:
         from .social_buzz import _fetch_google_news_rss
-        raw_articles = await _fetch_google_news_rss("台股 大盤 外資 台指期", limit=14)
+        raw_articles = await _fetch_google_news_rss("台股 大盤 外資 when:7d", limit=30)
+        if len(raw_articles) < 4:
+            raw_articles = await _fetch_google_news_rss("台股 大盤 when:30d", limit=30)
+        cutoff = (date.today() - timedelta(days=14)).isoformat()
+        fresh = [a for a in raw_articles if (a.get("published") or "") >= cutoff]
+        pool = fresh if fresh else raw_articles
+        pool.sort(key=lambda a: str(a.get("published") or ""), reverse=True)
         articles: list[dict[str, Any]] = []
-        for art in raw_articles:
+        for art in pool[:14]:
             sent, sent_lbl = classify_news_sentiment(art.get("title", ""))
             articles.append({**art, "sentiment": sent, "sentiment_label": sent_lbl})
         if articles:
