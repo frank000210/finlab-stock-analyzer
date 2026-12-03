@@ -239,6 +239,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       { title: '建站教學', href: `https://finlab.${BASE_HOST}/build-guide` },
       { title: '知識分享', href: '/share/' },
       { title: '晨興聖言', href: '/morning-revival/' },
+      { title: 'JARVIS 自主進化與技能', href: '/share/jarvis-evolution/' },
       { title: '知識庫 kb-web', href: `https://kb.${BASE_HOST}/` },
       { title: 'Agent 工作儀表板', href: `https://dashboard.${BASE_HOST}/` },
       { title: 'Sprint 駕駛艙', href: `https://dashboard.${BASE_HOST}/sprint` },
