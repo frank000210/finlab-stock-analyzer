@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS 新工作形態：自主進化與人機協作教學</title>
+<meta name="description" content="完整說明 Frank 與 Antigravity（JARVIS 模式）的新工作形態：自主規劃目標、系統自主進化、全天候定期巡檢修正、跨裝置多端同步，以及從錯誤與糾正中持續學習。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/share/share.css">
+<link rel="stylesheet" href="/theme/theme.css">
+<script src="/theme/theme.js"></script>
+<style>
+  body { font-size: 16px; line-height: 1.68; }
+  .lead-box {
+    background: var(--box);
+    border: 2px solid var(--box-line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin: 18px 0 26px;
+  }
+  .lead-box strong { color: var(--teal); }
+  .pillar-grid, .phase-grid, .skill-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 14px 0 28px;
+  }
+  .pillar-card, .phase-card, .skill-item {
+    background: var(--paper);
+    border: 2px solid var(--box-line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .pillar-card { background: var(--box); }
+  .pillar-card h3, .skill-item h3 {
+    margin: 0 0 8px;
+    font-size: 1.08rem;
+    color: var(--teal);
+  }
+  .pillar-card p, .skill-item p, .phase-card p { margin: 0; font-size: .96rem; }
+  .phase-card.done { border-color: #1c6e3b; }
+  .phase-card.active { border-color: #2563eb; }
+  .badge {
+    display: inline-block;
+    font-size: .82rem;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .badge.done { background: #dcfce7; color: #166534; }
+  .badge.active { background: #dbeafe; color: #1e40af; }
+  .badge.next { background: #fef3c7; color: #92400e; }
+  .step-ol li { margin-bottom: 12px; font-size: 1rem; }
+  .boundary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 28px;
+    background: var(--paper);
+    border: 2px solid var(--box-line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .boundary-table th, .boundary-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--box-line);
+    text-align: left;
+    vertical-align: top;
+  }
+  .boundary-table th {
+    background: var(--box);
+    color: var(--teal);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav class="crumbs"><a href="/">服務入口</a> › <a href="/share/">知識分享</a> › JARVIS 新工作形態教學</nav>
+  <header class="head" style="padding-right:0;min-height:0">
+    <h1>JARVIS 新工作形態：自主進化與人機協作教學</h1>
+    <p class="meta">Frank · 2026-12-03</p>
+  </header>
+
+  <div class="lead-box">
+    <strong>一句話結論：</strong>從「一問一答」升級為「有目標、會巡檢、能沉澱規則、跨電腦接力」的自主工程夥伴，讓系統在背景持續變好。
+  </div>
+
+  <h2>一、新工作形態的 5 大核心支柱</h2>
+  <div class="pillar-grid">
+    <div class="pillar-card">
+      <h3>1. 自主規劃目標</h3>
+      <p>對照投資紀律、入口品牌、每週晨興聖言與零風險維運四大目標，主動拆解待辦並排定優先順序。</p>
+    </div>
+    <div class="pillar-card">
+      <h3>2. 系統自主進化</h3>
+      <p>重複超過兩次的手動工作就寫成腳本或 Skill，不讓同樣的苦工一再重演。</p>
+    </div>
+    <div class="pillar-card">
+      <h3>3. 全天候定期巡檢修正</h3>
+      <p>透過背景 Sidecar 每 2 小時自動檢查五大站點、SSL、磁碟與未推分支，發現問題直接通報或修復。</p>
+    </div>
+    <div class="pillar-card">
+      <h3>4. 跨裝置多端同步</h3>
+      <p>重要決策、系統設計與進度全部同步進雲端知識庫 kb-web 與 MongoDB 看板，換台電腦也能無縫接手。</p>
+    </div>
+    <div class="pillar-card">
+      <h3>5. 從糾正與錯誤中學習</h3>
+      <p>只要被糾正一次排版、語氣或流程地雷，立刻寫進常駐規則或 Skill，下次開新對話一樣生效。</p>
+    </div>
+  </div>
+
+  <h2>二、安全邊界：什麼直接做、什麼先問你</h2>
+  <table class="boundary-table">
+    <thead>
+      <tr>
+        <th style="width:28%">行動類型</th>
+        <th>處理原則</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>可直接自動執行</strong></td>
+        <td>修復已知 Bug、補齊測試、同步看板與知識庫筆記、更新個人規則或 Skill、清理暫存檔（須先通過靜態或 E2E 檢查）。</td>
+      </tr>
+      <tr>
+        <td><strong>必須先請示才動手</strong></td>
+        <td>刪除線上資料、改寫核心架構、安裝須綁定新帳號的外掛，以及任何涉及金錢、交易或對外公開發信的動作。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>三、已經固化的 6 項實戰技能</h2>
+  <div class="skill-list">
+    <div class="skill-item">
+      <h3>1. 護眼極簡溝通（frank-reading-style）</h3>
+      <p>結論優先、單句條列不超過 45 字、大字高對比，完工必附可點擊覆核連結。</p>
+    </div>
+    <div class="skill-item">
+      <h3>2. 常駐大腦規則（jarvis-brain）</h3>
+      <p>每次啟動都讀入四大核心目標、決策偏好與三階段進化藍圖。</p>
+    </div>
+    <div class="skill-item">
+      <h3>3. 自我進化流程（jarvis-evolve）</h3>
+      <p>四步驟完成「歸因定位 → 寫入規則或 Skill → 驗證 → 精簡回報」。</p>
+    </div>
+    <div class="skill-item">
+      <h3>4. 晨興聖言自動化（morning-revival-weekly）</h3>
+      <p>串接 NotebookLM、雙講者逐字稿訂正、原文核對到網頁發布與靜態檢查。</p>
+    </div>
+    <div class="skill-item">
+      <h3>5. 台股紀律檢查（trading-discipline-check）</h3>
+      <p>進場前風控試算、部位上限檢查與交易覆盤，守住不攤平不報復交易。</p>
+    </div>
+    <div class="skill-item">
+      <h3>6. 雲端看板與盲點巡檢（dashboard_cli）</h3>
+      <p>任務完成自動結案並同步 Sprint 成果，每 2 小時更新巡檢盲點牆。</p>
+    </div>
+  </div>
+
+  <h2>四、三階段自我進化藍圖</h2>
+  <div class="phase-grid">
+    <div class="phase-card done">
+      <span class="badge done">第一階段 · 已完成</span>
+      <h3>常駐大腦與巡檢牆</h3>
+      <p>建立常駐大腦規則、自我進化 Skill、每 2 小時盲點排程、儀表板巡檢牆與知識庫跨裝置同步。</p>
+    </div>
+    <div class="phase-card active">
+      <span class="badge active">第二階段 · 執行中</span>
+      <h3>優先清除系統風險</h3>
+      <p>修復 FinLab 大盤新聞過期、推回 60+ 筆本機提交至 GitHub origin/master、清理舊 worktree 並升級永久背景 Sidecar。</p>
+    </div>
+    <div class="phase-card">
+      <span class="badge next">第三階段 · 規劃中</span>
+      <h3>入口與圖表體驗升級</h3>
+      <p>簡化服務入口頁卡片雜訊與放大字體，並為 FinLab 圖表加上動態結論標題與資料過期警示。</p>
+    </div>
+  </div>
+
+  <h2>五、日常操作 3 步驟</h2>
+  <ol class="step-ol">
+    <li><strong>隨時用一句話糾正：</strong>只要指出哪裡字太小、講太多或哪個流程卡住，JARVIS 就會把改法寫進常駐規則。</li>
+    <li><strong>打開儀表板看巡檢牆：</strong>在 <a href="https://dashboard.43-133-44-216.sslip.io/" target="_blank" rel="noopener">Agent 工作儀表板</a> 查看每 2 小時抓出的系統盲點與建議。</li>
+    <li><strong>換電腦直接接力：</strong>設計紀錄與開發筆記都在 <a href="https://kb.43-133-44-216.sslip.io/" target="_blank" rel="noopener">kb-web 知識庫</a>，任何裝置登入都能接著做。</li>
+  </ol>
+
+  <footer>Frank · 知識分享 · <a href="/share/">回知識分享列表</a></footer>
+</main>
+</body>
+</html>
