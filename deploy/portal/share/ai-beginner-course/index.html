@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 小白實戰營｜不寫程式，帶出你的第一個 AI 團隊（限時免費）</title>
+<meta name="description" content="專為 AI 小白設計的四階段實戰課：涵蓋上班族日常自動化、一人講師知識整理、與台股投資人 AI 紀律助手，目前全課程免費開放。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5235'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/theme/theme.css">
+<script src="/theme/theme.js"></script>
+<style>
+  :root {
+    --bg: #faf8f3;
+    --paper: #ffffff;
+    --ink: #1f2a24;
+    --muted: #4b5751;
+    --line: #e4e1d8;
+    --forest: #0f5235;
+    --mint: #248649;
+    --mint-soft: #e8f3ec;
+    --cta: #e8b730;
+    --cta-ink: #1f2a24;
+    --gold-soft: #f8efdc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.75 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    padding-bottom: 84px;
+  }
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+  }
+  nav.crumbs {
+    font-size: .95rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  nav.crumbs a { color: var(--forest); text-decoration: none; font-weight: 700; }
+  .eyebrow {
+    display: inline-block;
+    background: var(--mint-soft);
+    color: var(--forest);
+    font-weight: 700;
+    font-size: .9rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    line-height: 1.25;
+    font-weight: 900;
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .hl {
+    color: var(--forest);
+    background: linear-gradient(transparent 62%, #ffe679 62%);
+    padding: 0 4px;
+  }
+  .lede {
+    font-size: 1.12rem;
+    color: var(--muted);
+    margin: 0 0 22px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cta);
+    color: var(--cta-ink);
+    font-weight: 900;
+    font-size: 1.05rem;
+    padding: 13px 24px;
+    border-radius: 12px;
+    text-decoration: none;
+    border: 2px solid #cfa01e;
+    box-shadow: 0 4px 12px rgba(232,183,48,.28);
+  }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    color: var(--forest);
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 13px 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    border: 2px solid var(--forest);
+  }
+  section {
+    margin-top: 56px;
+  }
+  h2 {
+    font-size: clamp(24px, 3.8vw, 32px);
+    line-height: 1.3;
+    font-weight: 900;
+    margin: 0 0 14px;
+    color: var(--forest);
+  }
+  .card {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 16px;
+  }
+  /* 四階段圖表 */
+  .stage-bars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    align-items: end;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 24px 16px 18px;
+    margin: 18px 0;
+  }
+  @media (max-width: 620px) {
+    .stage-bars { grid-template-columns: 1fr 1fr; }
+  }
+  .bar-col { text-align: center; }
+  .bar-fill {
+    border-radius: 10px 10px 4px 4px;
+    margin: 0 auto 10px;
+    width: 100%;
+    max-width: 96px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 8px 4px;
+    font-weight: 900;
+    font-size: 1rem;
+  }
+  .b1 { height: 110px; background: #e8f3ec; color: #1f2a24; }
+  .b2 { height: 108px; background: #bfe0cb; color: #1f2a24; }
+  .b3 { height: 76px; background: #54a873; color: #ffffff; }
+  .b4 { height: 52px; background: #0f5235; color: #ffffff; }
+  .bar-title { font-weight: 800; font-size: .98rem; color: var(--ink); }
+  .bar-sub { font-size: .88rem; color: var(--muted); }
+
+  /* 三大實戰路線 */
+  .track-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .track-card {
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .track-tag {
+    display: inline-block;
+    font-size: .82rem;
+    font-weight: 700;
+    background: var(--gold-soft);
+    color: #8f5f0b;
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .track-card h3 { margin: 0 0 8px; font-size: 1.12rem; color: var(--forest); }
+  .track-card p { margin: 0; font-size: .96rem; color: var(--muted); }
+
+  /* 章節與免費單元 */
+  .chapter {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .chapter-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .chapter-head h3 { margin: 0; font-size: 1.18rem; color: var(--forest); }
+  .free-pill {
+    background: var(--mint-soft);
+    color: var(--forest);
+    font-size: .84rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .unit-list { list-style: none; padding: 0; margin: 0; }
+  .unit-list li {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+  }
+  .unit-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .unit-link {
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--forest);
+    text-decoration: none;
+    background: var(--mint-soft);
+    padding: 4px 12px;
+    border-radius: 8px;
+  }
+
+  /* 練習提示詞盒 */
+  .prompt-box {
+    background: #1f2a24;
+    color: #faf8f3;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: .92rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin: 10px 0;
+  }
+
+  /* FAQ */
+  details {
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
+  summary {
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  details p { margin: 10px 0 0; color: var(--muted); font-size: .98rem; }
+
+  /* 底部常駐 CTA */
+  .sticky-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: #1f2a24;
+    color: #ffffff;
+    padding: 12px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    z-index: 40;
+    box-shadow: 0 -4px 18px rgba(0,0,0,.18);
+  }
+  .sticky-bar span { font-size: .98rem; font-weight: 700; }
+  .sticky-bar .btn-primary { padding: 8px 18px; font-size: .96rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumbs"><a href="/">服務入口</a> › <a href="/share/">知識分享</a> › AI 小白實戰營</nav>
+
+  <header>
+    <span class="eyebrow">AI 小白實戰營｜限時全套免費開放</span>
+    <h1>不用會寫程式，讓 AI 從聊天機器人變成 <span class="hl">幫你幹活的團隊</span></h1>
+    <p class="lede">從會問、會寫、會交辦工具，到最後讓多個 AI 共用大腦自動運作。把上班工作、知識整理、台股投資一次打包帶走。</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#curriculum">免費開始上課（4 大章節）</a>
+      <a class="btn-secondary" href="#practice">領取「換你做」練習包</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>一、你的 AI 卡在哪一階？</h2>
+    <p>多數人每天用 AI，卻還是「自己問完再複製貼上」。這門課用四個階梯帶你往上走：</p>
+    <div class="stage-bars" aria-label="AI 應用四階段">
+      <div class="bar-col">
+        <div class="bar-fill b1">第 1 階</div>
+        <div class="bar-title">你問，AI 答</div>
+        <div class="bar-sub">把 AI 當顧問</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-fill b2">第 2 階</div>
+        <div class="bar-title">你說，AI 寫</div>
+        <div class="bar-sub">整理週報與簡報</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-fill b3">第 3 階</div>
+        <div class="bar-title">你交代，AI 做</div>
+        <div class="bar-sub">自動建站與產出工具</div>
+      </div>
+      <div class="bar-col">
+        <div class="bar-fill b4">第 4 階</div>
+        <div class="bar-title">定目標，團隊做</div>
+        <div class="bar-sub">共用大腦與自動巡檢</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、三大實戰路線，一次全包</h2>
+    <div class="track-grid">
+      <div class="track-card">
+        <span class="track-tag">路線 A · 上班族</span>
+        <h3>無程式自動做系統</h3>
+        <p>用自然語言請 AI 建好自己的工作看板、自動化表單與部署上線網站，全程不用學寫程式。</p>
+      </div>
+      <div class="track-card">
+        <span class="track-tag">路線 B · 一人品牌／講師</span>
+        <h3>知識整理與每週產出</h3>
+        <p>結合 NotebookLM 與個人風格規則，把長影片、會議錄音一鍵整理成網頁與教學筆記。</p>
+      </div>
+      <div class="track-card">
+        <span class="track-tag">路線 C · 台股投資人</span>
+        <h3>AI 投資紀律助手</h3>
+        <p>建立進場前風控檢查、部位試算、市場新聞彙整與交易覆盤，守住紀律不情緒下單。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="curriculum">
+    <h2>三、完整課程大綱（目前全部免費閱讀）</h2>
+
+    <div class="chapter">
+      <div class="chapter-head">
+        <h3>第一章：問對、寫得像你（第 1～2 階）</h3>
+        <span class="free-pill">免費開放</span>
+      </div>
+      <ul class="unit-list">
+        <li><span>1-1 為什麼「過程交給 AI，成果自己扛」</span><a class="unit-link" href="/share/antigravity-guide/">開啟教材</a></li>
+        <li><span>1-2 叫 AI 寫得像你：零 AI 味個人語氣設定法</span><a class="unit-link" href="/share/jarvis-evolution/">開啟教材</a></li>
+        <li><span>1-3 用讀書方法整理複雜知識：定義、規則與關聯圖</span><a class="unit-link" href="/share/math-study-method/">開啟教材</a></li>
+        <li><span>1-4 用 NotebookLM 把長影片與錄音變一頁筆記</span><a class="unit-link" href="/share/morning-revival-guide/">開啟教材</a></li>
+      </ul>
+    </div>
+
+    <div class="chapter">
+      <div class="chapter-head">
+        <h3>第二章：叫 AI 幫你建網站與工具（第 3 階）</h3>
+        <span class="free-pill">免費開放</span>
+      </div>
+      <ul class="unit-list">
+        <li><span>2-1 非 IT 背景也能懂：從 GitHub 到雲端主機上線</span><a class="unit-link" href="https://finlab.43-133-44-216.sslip.io/build-guide" target="_blank" rel="noopener">開啟教材</a></li>
+        <li><span>2-2 學習中心實戰：AI Agent 核心與規則設定</span><a class="unit-link" href="https://finlab.43-133-44-216.sslip.io/learn" target="_blank" rel="noopener">開啟教材</a></li>
+        <li><span>2-3 實戰案例：從零做出知識庫問答與知識分享站</span><a class="unit-link" href="https://kb.43-133-44-216.sslip.io/" target="_blank" rel="noopener">開啟系統</a></li>
+      </ul>
+    </div>
+
+    <div class="chapter">
+      <div class="chapter-head">
+        <h3>第三章：台股投資人 AI 實戰應用（第 3 階進階）</h3>
+        <span class="free-pill">免費開放</span>
+      </div>
+      <ul class="unit-list">
+        <li><span>3-1 進場前風控檢查：部位上限與停損紀律自動化</span><a class="unit-link" href="https://finlab.43-133-44-216.sslip.io/" target="_blank" rel="noopener">查看系統</a></li>
+        <li><span>3-2 盤後資料彙整與大盤新聞過濾，避免過期資訊誤判</span><a class="unit-link" href="https://finlab.43-133-44-216.sslip.io/" target="_blank" rel="noopener">查看系統</a></li>
+      </ul>
+    </div>
+
+    <div class="chapter">
+      <div class="chapter-head">
+        <h3>第四章：一個人帶一群 AI 團隊（第 4 階）</h3>
+        <span class="free-pill">免費開放</span>
+      </div>
+      <ul class="unit-list">
+        <li><span>4-1 建立「常駐大腦」與安全邊界，錯一次就永久修正</span><a class="unit-link" href="/share/jarvis-evolution/">開啟教材</a></li>
+        <li><span>4-2 多代理分工實戰：工頭＋子代理同步看板</span><a class="unit-link" href="/share/antigravity-guide/">開啟教材</a></li>
+        <li><span>4-3 全天候自動巡檢：讓 AI 每 2 小時主動回報系統盲點</span><a class="unit-link" href="https://dashboard.43-133-44-216.sslip.io/" target="_blank" rel="noopener">查看儀表板</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>四、換你做：直接複製這段話開始練習</h2>
+    <div class="card">
+      <p>把下面這段貼給你的 AI（ChatGPT、Gemini 或 Antigravity），10 分鐘就能體會第 2～3 階：</p>
+      <div class="prompt-box">我是完全不會寫程式的新手。請你扮演我的「AI 營運長」：
+1. 先問我 3 個問題，了解我每天最花時間的重複工作。
+2. 幫我挑出「今天就能省下 30 分鐘」的第一步。
+3. 不要一次丟給我長篇大論，每次只給我一個具體動作。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>五、常見問題（FAQ）</h2>
+    <details>
+      <summary>1. 我完全不會寫程式，真的學得會嗎？</summary>
+      <p>可以。整套課程不教寫程式語法，只教「怎麼把需求講清楚、怎麼檢查結果、哪裡該由人把關」。</p>
+    </details>
+    <details>
+      <summary>2. 為什麼現在全部免費？之後會收費嗎？</summary>
+      <p>第一階段先開放全部教材免費試讀與收集學員反饋，後續會上架正式付費平台並加入完整錄影與練習題庫。</p>
+    </details>
+    <details>
+      <summary>3. 需要另外花錢買很多 AI 帳號嗎？</summary>
+      <p>第 1～2 階用你手邊既有的免費或單一付費 AI（ChatGPT / Gemini）就能開始；需要讓 AI 自動操作專案與建站時再照步驟準備工具即可。</p>
+    </details>
+    <details>
+      <summary>4. 跟看一般免費教學影片有什麼差別？</summary>
+      <p>每一個單元都對應真實上線運作中的系統與實作步驟，不是只講概念，而是看完就能複製到自己的工作與投資流程。</p>
+    </details>
+  </section>
+</div>
+
+<div class="sticky-bar">
+  <span>AI 小白實戰營｜目前限時免費開放全部教材</span>
+  <a class="btn-primary" href="#curriculum">立即免費學習</a>
+</div>
+</body>
+</html>
