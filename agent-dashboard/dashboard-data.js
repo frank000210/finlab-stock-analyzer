@@ -5,14 +5,18 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-12-03 22:24",
-    "revision": 313,
+    "updatedAt": "2026-12-03 22:34",
+    "revision": 317,
     "lastEvent": {
-      "kind": "sprint_increment",
-      "title": "🏆 彙整成果：PC JARVIS 核心大腦、自我進化技能與儀表板巡檢盲點牆",
-      "message": "完成 jarvis-brain.md、jarvis-evolve 技能、每 2 小時盲點排程與儀表板巡檢牆上線。",
-      "at": "2026-12-03 22:24",
-      "revision": 313
+      "kind": "task_status",
+      "taskId": "T-069",
+      "agentId": "finlab-market-agent",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "title": "[完工] T-069 → 已完成",
+      "message": "關聯輪動：JARVIS 第二階段：修復 FinLab 大盤新聞過期與推回 GitHub master｜已修復 market_hub.py fetch_market_news 加入 when:7d 與日期降冪排序，線上 /api/v1/market-hub/overview 已驗證全部為 2026-12-03 最新新聞（c3a99cc）",
+      "at": "2026-12-03 22:34",
+      "revision": 317
     }
   },
   "sprint": {
@@ -1232,7 +1236,7 @@ window.AGENT_DASHBOARD_DATA = {
       "roleTitle": "FinLab・關聯 & 輪動",
       "zone": "finlab",
       "status": "idle",
-      "statusText": "已交付 T-066 台股期貨外資與三大法人未平倉口數分析報告",
+      "statusText": "大盤新聞已更新至 2026-12-03",
       "siteLabel": "FinLab 關聯 & 輪動",
       "siteUrl": "https://finlab.43-133-44-216.sslip.io/graph",
       "paths": "Graph/Rotation/Compare/MarketLights/Screener",
@@ -1240,7 +1244,7 @@ window.AGENT_DASHBOARD_DATA = {
       "worktree": ".claude/worktrees/feat-market-quota-opt (feat/market-quota-opt)",
       "accentColor": "#F59E0B",
       "spriteKey": "market",
-      "updatedAt": "2026-12-02 22:15"
+      "updatedAt": "2026-12-03 22:34"
     },
     {
       "id": "finlab-risk-agent",
@@ -1292,6 +1296,49 @@ window.AGENT_DASHBOARD_DATA = {
     }
   ],
   "tasks": [
+    {
+      "id": "T-069",
+      "title": "JARVIS 第二階段：修復 FinLab 大盤新聞過期與推回 GitHub master",
+      "description": "",
+      "agentId": "finlab-market-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P1",
+      "site": "FinLab 主站",
+      "branch": "feat/dashboard-clay-figurines",
+      "tags": [
+        "jarvis",
+        "stage2",
+        "finlab",
+        "git"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-12-03 22:28",
+      "updatedAt": "2026-12-03 22:34",
+      "completedByMember": "frank",
+      "leaseExpiresAt": null,
+      "hasReport": false
+    },
+    {
+      "id": "T-070",
+      "title": "同步 JARVIS 核心大腦與進化藍圖至雲端知識庫（跨裝置共用）",
+      "description": "",
+      "agentId": "kb-agent",
+      "assigneeId": "frank",
+      "status": "done",
+      "priority": "P1",
+      "site": "知識庫 kb-web",
+      "branch": "feat/dashboard-clay-figurines",
+      "tags": [
+        "jarvis",
+        "kb",
+        "sync"
+      ],
+      "dispatch": "manual",
+      "createdAt": "2026-12-03 22:32",
+      "updatedAt": "2026-12-03 22:32",
+      "hasReport": false
+    },
     {
       "id": "T-068",
       "title": "儀表板新增 JARVIS 每兩小時自主巡檢與盲點牆（含 J-001 上線）",
@@ -2709,6 +2756,46 @@ window.AGENT_DASHBOARD_DATA = {
   ],
   "activityLog": [
     {
+      "time": "22:34",
+      "createdAt": "2026-12-03T22:34:33+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-069",
+      "action": "完工",
+      "fromStatus": "in_progress",
+      "toStatus": "done",
+      "message": "T-069「JARVIS 第二階段：修復 FinLab 大盤新聞過期與推回 GitHub master」：進行中 → 已完成（已修復 market_hub.py fetch_market_news 加入 when:7d 與日期降冪排序，線上 /api/v1/market-hub/overview 已驗證全部為 2026-12-03 最新新聞（c3a99cc））"
+    },
+    {
+      "time": "22:32",
+      "createdAt": "2026-12-03T22:32:32+08:00",
+      "agentId": "kb-agent",
+      "taskId": "T-070",
+      "action": "新增工作",
+      "fromStatus": null,
+      "toStatus": "done",
+      "message": "新增工作 T-070「同步 JARVIS 核心大腦與進化藍圖至雲端知識庫（跨裝置共用）」（指派：圖書館員，狀態：已完成）"
+    },
+    {
+      "time": "22:28",
+      "createdAt": "2026-12-03T22:28:37+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-069",
+      "action": "開工",
+      "fromStatus": "todo",
+      "toStatus": "in_progress",
+      "message": "T-069「JARVIS 第二階段：修復 FinLab 大盤新聞過期與推回 GitHub master」：待辦 → 進行中"
+    },
+    {
+      "time": "22:28",
+      "createdAt": "2026-12-03T22:28:08+08:00",
+      "agentId": "finlab-market-agent",
+      "taskId": "T-069",
+      "action": "待派工",
+      "fromStatus": null,
+      "toStatus": "todo",
+      "message": "新增工作 T-069「JARVIS 第二階段：修復 FinLab 大盤新聞過期與推回 GitHub master」（指派：關聯輪動，狀態：待辦｜🚀 已加入工頭自動派工佇列）"
+    },
+    {
       "time": "22:24",
       "createdAt": "2026-12-03T22:24:16+08:00",
       "agentId": "portal-agent",
@@ -3467,46 +3554,6 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": null,
       "toStatus": null,
       "message": "📩 收到新企業洽談 INQ-20261128-34F9｜企業工作坊｜Legacy AI 重構實戰（NT$3.6 萬起）（團隊 11～30 人）"
-    },
-    {
-      "time": "23:08",
-      "createdAt": "2026-11-27T23:08:27+08:00",
-      "agentId": "portal-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "idle",
-      "message": "門面管家 狀態更新為「待機」：完成 / 與 /portfolio/ 字卡 Google Flow 動畫升級並部署上線（7f69d49）"
-    },
-    {
-      "time": "23:08",
-      "createdAt": "2026-11-27T23:08:25+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-045",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "done",
-      "message": "新增工作 T-045「Portal / 與 /portfolio/ 字卡上半部改為 Google Flow 摘要動畫」（指派：門面管家，狀態：已完成）"
-    },
-    {
-      "time": "22:34",
-      "createdAt": "2026-11-27T22:34:58+08:00",
-      "agentId": "portal-agent",
-      "taskId": null,
-      "action": "成員狀態",
-      "fromStatus": "idle",
-      "toStatus": "idle",
-      "message": "門面管家 狀態更新為「待機」：完成 / 與 /portfolio/ 全站實景字卡改版（T-044）"
-    },
-    {
-      "time": "22:34",
-      "createdAt": "2026-11-27T22:34:56+08:00",
-      "agentId": "portal-agent",
-      "taskId": "T-044",
-      "action": "新增工作",
-      "fromStatus": null,
-      "toStatus": "done",
-      "message": "新增工作 T-044「公開入口與 Frank 入口全面改版為實景預覽字卡」（指派：門面管家，狀態：已完成）"
     }
   ],
   "jarvisChecks": [
