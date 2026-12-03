@@ -5,14 +5,15 @@ window.AGENT_DASHBOARD_DATA = {
     "subtitle": "1 工頭 ＋ 9 專屬專員 ＋ 1 實習生（學習記錄與每週總結）",
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
-    "updatedAt": "2026-12-02 22:43",
-    "revision": 308,
+    "updatedAt": "2026-12-03 21:17",
+    "revision": 309,
     "lastEvent": {
-      "kind": "sprint_increment",
-      "title": "🏆 彙整成果：晨興聖言第七週「蒙揀選、受對付、被破碎」上線",
-      "message": "完成 NotebookLM 匯入、雙講者逐字稿訂正、生命讀經原文核對與靜態＋雙版面截圖驗證並部署。",
-      "at": "2026-12-02 22:43",
-      "revision": 308
+      "kind": "jarvis_check",
+      "agentId": "foreman",
+      "title": "🤖 JARVIS 自主巡檢完成",
+      "message": "五大站點 5/5 正常、C/F 磁碟與 SSL 憑證健康；抓到 FinLab 新聞過期與 60+ 筆本機提交未推上 GitHub。",
+      "at": "2026-12-03 21:17",
+      "revision": 309
     }
   },
   "sprint": {
@@ -21,7 +22,7 @@ window.AGENT_DASHBOARD_DATA = {
     "endDate": "2026-12-13",
     "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
     "lengthDays": 14,
-    "daysLeft": 12,
+    "daysLeft": 11,
     "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
     "goals": [
       {
@@ -345,7 +346,7 @@ window.AGENT_DASHBOARD_DATA = {
       "endDate": "2026-12-13",
       "rangeLabel": "11/30 (一) - 12/13 (日) · 2週",
       "lengthDays": 14,
-      "daysLeft": 12,
+      "daysLeft": 11,
       "goal": "上線 Antigravity 零基礎教學頁，並將 /sprint 升級為多人多裝置協作看板與跨工具入列指引。",
       "goals": [
         {
@@ -3413,6 +3414,39 @@ window.AGENT_DASHBOARD_DATA = {
       "fromStatus": null,
       "toStatus": "done",
       "message": "新增工作 T-043「新增 Sprint 駕駛艙儀表板（/sprint，活潑貼紙風）」（指派：平台總管，狀態：已完成）"
+    }
+  ],
+  "jarvisChecks": [
+    {
+      "id": "J-001",
+      "at": "2026-12-03 21:17",
+      "createdAt": "2026-12-03T21:17:44+08:00",
+      "summary": "五大站點 5/5 正常、C/F 磁碟與 SSL 憑證健康；抓到 FinLab 新聞過期與 60+ 筆本機提交未推上 GitHub。",
+      "sitesOk": "5/5 正常",
+      "diskInfo": "C 118GB / F 877GB",
+      "sslDays": 50.9,
+      "blindSpots": [
+        {
+          "title": "FinLab 大盤新聞停在 2026-08/09",
+          "severity": "high",
+          "detail": "/api/v1/market-hub/overview 新聞日期落後 3 個月，看盤容易誤判近期消息。"
+        },
+        {
+          "title": "本機 60+ 筆提交尚未推上 GitHub master",
+          "severity": "high",
+          "detail": "feat/dashboard-clay-figurines 與近期上線成果只存在這台 PC，硬碟異常有遺失風險。"
+        },
+        {
+          "title": "本機累積 28 個舊 worktree",
+          "severity": "medium",
+          "detail": "建議整併推回 origin/master 後清理已結案 worktree，避免日後誤開舊分支。"
+        }
+      ],
+      "actions": [
+        "修復 FinLab 大盤新聞抓取",
+        "合併分支推上 origin/master",
+        "清理 28 個舊 worktree"
+      ]
     }
   ]
 };
