@@ -280,6 +280,7 @@ test.describe('獨立 Spline 3D 工作儀表板 (/spline) 煙霧測試', () => {
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('light')
     await expect(page.locator('#lab-stage-wrap')).toBeVisible()
     await expect(page.locator('#lab-canvas')).toBeVisible()
+    await expect(page.locator('#jarvis-wall')).toBeVisible()
     await expect(page.locator('#lab-overlay')).not.toContainText('TONG-TONG')
 
     // 測試主頁 3D 軟陶實驗室演練派工流按鈕與橫幅

@@ -160,6 +160,7 @@ def ensure_indexes() -> None:
     db.members.create_index([("order", ASCENDING)])
     db.devices.create_index([("memberId", ASCENDING), ("lastSeenIso", DESCENDING)])
     db.activity_logs.create_index([("seq", DESCENDING)])
+    db.jarvis_checks.create_index([("seq", DESCENDING)])
     db.sprint_meta.create_index([("updatedAt", DESCENDING)])
     db.portfolio_inquiries.create_index([("createdAt", DESCENDING)])
     db.portfolio_inquiries.create_index([("status", ASCENDING), ("createdAt", DESCENDING)])
@@ -953,6 +954,11 @@ def get_state(auto_seed: bool = True, sprint_id: Optional[str] = None) -> dict[s
         .sort("seq", DESCENDING)
         .limit(80)
     )
+    jarvis_checks = list(
+        db.jarvis_checks.find({}, {"_id": 0, "seq": 0})
+        .sort("seq", DESCENDING)
+        .limit(12)
+    )
     return {
         "meta": meta,
         "sprint": get_sprint_state(db, sprint_id),
@@ -962,6 +968,7 @@ def get_state(auto_seed: bool = True, sprint_id: Optional[str] = None) -> dict[s
         "agents": agents,
         "tasks": tasks,
         "activityLog": logs,
+        "jarvisChecks": jarvis_checks,
     }
 
 
@@ -1522,6 +1529,63 @@ def add_log(
         send_windows_toast(f"📋 {event['title']}", event["message"])
 
     return {"revision": rev, "event": event}
+
+
+def add_jarvis_check(
+    *,
+    summary: str,
+    sites_ok: str = "5/5 正常",
+    disk_info: str = "",
+    ssl_days: Optional[float] = None,
+    blind_spots: Optional[list[dict[str, Any]]] = None,
+    actions: Optional[list[str]] = None,
+    notify: bool = False,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    """Record one JARVIS autonomous patrol + blind-spot check on the dashboard wall."""
+    ensure_indexes()
+    db = get_db()
+    ts = now_display()
+    latest = db.jarvis_checks.find_one({}, {"seq": 1}, sort=[("seq", DESCENDING)])
+    seq = int(latest["seq"]) + 1 if latest and "seq" in latest else 1
+    clean_spots: list[dict[str, str]] = []
+    for item in (blind_spots or [])[:8]:
+        if not isinstance(item, dict):
+            continue
+        title = str(item.get("title") or "").strip()[:120]
+        detail = str(item.get("detail") or "").strip()[:300]
+        sev = str(item.get("severity") or "medium").strip().lower()
+        if sev not in ("high", "medium", "low"):
+            sev = "medium"
+        if title:
+            clean_spots.append({"title": title, "severity": sev, "detail": detail})
+    clean_actions = [str(a).strip()[:180] for a in (actions or [])[:6] if str(a).strip()]
+    doc = {
+        "id": f"J-{seq:03d}",
+        "at": ts,
+        "createdAt": now_iso(),
+        "summary": summary.strip()[:300],
+        "sitesOk": sites_ok.strip()[:60] or "5/5 正常",
+        "diskInfo": disk_info.strip()[:120],
+        "sslDays": round(float(ssl_days), 1) if ssl_days is not None else None,
+        "blindSpots": clean_spots,
+        "actions": clean_actions,
+    }
+    db.jarvis_checks.insert_one({"seq": seq, **doc})
+    event = {
+        "kind": "jarvis_check",
+        "agentId": "foreman",
+        "title": "🤖 JARVIS 自主巡檢完成",
+        "message": doc["summary"],
+        "at": ts,
+    }
+    rev = _bump_meta(db, event)
+    event["revision"] = rev
+    if sync_cache:
+        export_local_cache()
+    if notify:
+        send_windows_toast(event["title"], doc["summary"])
+    return {"check": doc, "revision": rev, "event": event}
 
 
 def list_queued_tasks(

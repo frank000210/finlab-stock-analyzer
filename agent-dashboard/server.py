@@ -384,6 +384,16 @@ class CreateLogRequest(BaseModel):
     notify: bool = True
 
 
+class CreateJarvisCheckRequest(BaseModel):
+    summary: str = Field(..., min_length=1, max_length=300)
+    sitesOk: str = Field(default="5/5 正常", max_length=60)
+    diskInfo: str = Field(default="", max_length=120)
+    sslDays: Optional[float] = None
+    blindSpots: list[dict[str, Any]] = Field(default_factory=list)
+    actions: list[str] = Field(default_factory=list)
+    notify: bool = False
+
+
 class CreateInquiryRequest(BaseModel):
     name: str = Field(..., min_length=1, max_length=80)
     company: str = Field(default="", max_length=120)
@@ -909,6 +919,22 @@ async def api_create_log(payload: CreateLogRequest):
         action=payload.action,
         message=payload.message,
         task_id=payload.taskId,
+        notify=payload.notify,
+    )
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.post("/api/jarvis/check", dependencies=[Depends(require_write)])
+async def api_create_jarvis_check(payload: CreateJarvisCheckRequest):
+    result = await asyncio.to_thread(
+        db_store.add_jarvis_check,
+        summary=payload.summary,
+        sites_ok=payload.sitesOk,
+        disk_info=payload.diskInfo,
+        ssl_days=payload.sslDays,
+        blind_spots=payload.blindSpots,
+        actions=payload.actions,
         notify=payload.notify,
     )
     await _broadcast_state(force=True)

@@ -561,11 +561,60 @@
     if (prev) sel.value = prev;
   }
 
+  function renderJarvisWall() {
+    var box = document.getElementById('jarvis-wall');
+    if (!box) return;
+    var checks = (state.data && state.data.jarvisChecks) || [];
+    if (!checks.length) {
+      box.innerHTML =
+        '<div class="jw-head"><h3>🤖 JARVIS 自主巡檢與盲點牆</h3><span class="jw-meta">每 2 小時自動更新</span></div>' +
+        '<p class="jw-summary">尚無巡檢紀錄，下次兩小時喚醒後將自動寫入站點健康與盲點掃描。</p>';
+      return;
+    }
+    var latest = checks[0];
+    var spots = latest.blindSpots || [];
+    var acts = latest.actions || [];
+    var sevLabel = { high: '🔴 高風險', medium: '🟡 待注意', low: '🟢 正常' };
+    var spotsHtml = spots.map(function (s) {
+      var sev = (s.severity === 'high' || s.severity === 'medium' || s.severity === 'low') ? s.severity : 'medium';
+      return (
+        '<div class="jw-spot sev-' + esc(sev) + '">' +
+          '<div class="jw-spot-head"><span class="jw-sev">' + esc(sevLabel[sev] || '🟡 待注意') + '</span><strong>' + esc(s.title) + '</strong></div>' +
+          (s.detail ? '<div class="jw-spot-detail">' + esc(s.detail) + '</div>' : '') +
+        '</div>'
+      );
+    }).join('');
+    var actsHtml = acts.length
+      ? '<div class="jw-actions">' + acts.map(function (a) { return '<span class="jw-act-chip">💡 ' + esc(a) + '</span>'; }).join('') + '</div>'
+      : '';
+    var histHtml = checks.length > 1
+      ? '<details class="jw-hist"><summary>近期巡檢紀錄（共 ' + checks.length + ' 筆）</summary><ul>' +
+        checks.slice(1, 5).map(function (c) {
+          return '<li><code>' + esc(c.at) + '</code> — ' + esc(c.summary) + '</li>';
+        }).join('') + '</ul></details>'
+      : '';
+
+    box.innerHTML =
+      '<div class="jw-head">' +
+        '<div class="jw-title-row"><h3>🤖 JARVIS 自主巡檢與盲點牆</h3><span class="jw-time">更新：' + esc(latest.at) + '</span></div>' +
+        '<div class="jw-pills">' +
+          '<span class="pill">🌐 ' + esc(latest.sitesOk || '5/5 正常') + '</span>' +
+          (latest.diskInfo ? '<span class="pill">💾 ' + esc(latest.diskInfo) + '</span>' : '') +
+          (latest.sslDays != null ? '<span class="pill">🔒 SSL 剩 ' + esc(latest.sslDays) + ' 天</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<p class="jw-summary">' + esc(latest.summary) + '</p>' +
+      (spotsHtml ? '<div class="jw-spots">' + spotsHtml + '</div>' : '') +
+      actsHtml +
+      histHtml;
+  }
+
   function renderAll() {
     if (!state.data) return;
     applyTheme();
     renderStage();
     renderInspector();
+    renderJarvisWall();
     renderBoard();
     renderLogAndStats();
     populateAgentSelect();

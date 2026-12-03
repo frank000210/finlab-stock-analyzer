@@ -155,6 +155,15 @@ def main(argv: list[str] | None = None) -> int:
     p_log.add_argument("--task-id", default=None)
     p_log.add_argument("--no-notify", action="store_true")
 
+    p_jc = sub.add_parser("jarvis-check", help="寫入一筆 JARVIS 每兩小時自主巡檢與盲點發現")
+    p_jc.add_argument("--summary", required=True)
+    p_jc.add_argument("--sites-ok", default="5/5 正常")
+    p_jc.add_argument("--disk", default="")
+    p_jc.add_argument("--ssl-days", type=float, default=None)
+    p_jc.add_argument("--blind-spots-json", default="[]")
+    p_jc.add_argument("--actions", default="", help="以 | 分隔建議或已執行項目")
+    p_jc.add_argument("--notify", action="store_true")
+
     p_tn = sub.add_parser("test-notify", help="測試本機 Windows 桌面通知")
     p_tn.add_argument("--title", default="Agent 工作儀表板測試通知")
     p_tn.add_argument("--message", default="雲端 MongoDB 與桌面通知運作正常！")
@@ -279,6 +288,16 @@ def main(argv: list[str] | None = None) -> int:
                 "taskId": args.task_id, "notify": False,
             })
             _maybe_toast(not args.no_notify, res.get("event"))
+            _print_json(res)
+            return 0
+        if args.cmd == "jarvis-check":
+            spots_raw = Path(args.blind_spots_json[1:]).read_text(encoding="utf-8") if args.blind_spots_json.startswith("@") else args.blind_spots_json
+            spots = json.loads(spots_raw or "[]")
+            acts = [x.strip() for x in args.actions.split("|") if x.strip()] if args.actions else []
+            res = _remote_call(remote_url, write_token, "POST", "/api/jarvis/check", {
+                "summary": args.summary, "sitesOk": args.sites_ok, "diskInfo": args.disk,
+                "sslDays": args.ssl_days, "blindSpots": spots, "actions": acts, "notify": args.notify,
+            })
             _print_json(res)
             return 0
         if args.cmd == "report-save":
@@ -420,6 +439,15 @@ def main(argv: list[str] | None = None) -> int:
         _print_json(db_store.add_log(
             agent_id=args.agent, action=args.action, message=args.message,
             task_id=args.task_id, notify=not args.no_notify,
+        ))
+        return 0
+    if args.cmd == "jarvis-check":
+        spots_raw = Path(args.blind_spots_json[1:]).read_text(encoding="utf-8") if args.blind_spots_json.startswith("@") else args.blind_spots_json
+        spots = json.loads(spots_raw or "[]")
+        acts = [x.strip() for x in args.actions.split("|") if x.strip()] if args.actions else []
+        _print_json(db_store.add_jarvis_check(
+            summary=args.summary, sites_ok=args.sites_ok, disk_info=args.disk,
+            ssl_days=args.ssl_days, blind_spots=spots, actions=acts, notify=args.notify,
         ))
         return 0
     if args.cmd == "inquiries":
