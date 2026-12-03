@@ -6,17 +6,13 @@ window.AGENT_DASHBOARD_DATA = {
     "portalUrl": "https://43-133-44-216.sslip.io",
     "repoPath": "F:\\github\\finlab-stock-analyzer",
     "updatedAt": "2026-12-03 22:24",
-    "revision": 312,
+    "revision": 313,
     "lastEvent": {
-      "kind": "task_added",
-      "taskId": "T-068",
-      "agentId": "portal-agent",
-      "toStatus": "done",
-      "dispatch": "manual",
-      "title": "新增工作 T-068（P1）",
-      "message": "門面管家：儀表板新增 JARVIS 每兩小時自主巡檢與盲點牆（含 J-001 上線）",
+      "kind": "sprint_increment",
+      "title": "🏆 彙整成果：PC JARVIS 核心大腦、自我進化技能與儀表板巡檢盲點牆",
+      "message": "完成 jarvis-brain.md、jarvis-evolve 技能、每 2 小時盲點排程與儀表板巡檢牆上線。",
       "at": "2026-12-03 22:24",
-      "revision": 312
+      "revision": 313
     }
   },
   "sprint": {
@@ -119,6 +115,24 @@ window.AGENT_DASHBOARD_DATA = {
       ]
     },
     "increments": [
+      {
+        "id": "INC-10",
+        "goalId": "G-09",
+        "title": "PC JARVIS 核心大腦、自我進化技能與儀表板巡檢盲點牆",
+        "summary": "完成 jarvis-brain.md、jarvis-evolve 技能、每 2 小時盲點排程與儀表板巡檢牆上線。",
+        "deliverables": [
+          "jarvis-brain.md 常駐大腦",
+          "jarvis-evolve 自我進化技能",
+          "儀表板巡檢與盲點牆 (200b783)"
+        ],
+        "links": [],
+        "taskIds": [
+          "T-067",
+          "T-068"
+        ],
+        "dateLabel": "12/03",
+        "at": "2026-12-03 22:24"
+      },
       {
         "id": "INC-09",
         "goalId": "G-08",
@@ -347,7 +361,7 @@ window.AGENT_DASHBOARD_DATA = {
     ],
     "goalCount": 9,
     "achievedGoalCount": 9,
-    "incrementCount": 9,
+    "incrementCount": 10,
     "updatedAt": "2026-12-03 22:24"
   },
   "sprints": [
@@ -451,6 +465,24 @@ window.AGENT_DASHBOARD_DATA = {
         ]
       },
       "increments": [
+        {
+          "id": "INC-10",
+          "goalId": "G-09",
+          "title": "PC JARVIS 核心大腦、自我進化技能與儀表板巡檢盲點牆",
+          "summary": "完成 jarvis-brain.md、jarvis-evolve 技能、每 2 小時盲點排程與儀表板巡檢牆上線。",
+          "deliverables": [
+            "jarvis-brain.md 常駐大腦",
+            "jarvis-evolve 自我進化技能",
+            "儀表板巡檢與盲點牆 (200b783)"
+          ],
+          "links": [],
+          "taskIds": [
+            "T-067",
+            "T-068"
+          ],
+          "dateLabel": "12/03",
+          "at": "2026-12-03 22:24"
+        },
         {
           "id": "INC-09",
           "goalId": "G-08",
@@ -679,7 +711,7 @@ window.AGENT_DASHBOARD_DATA = {
       ],
       "goalCount": 9,
       "achievedGoalCount": 9,
-      "incrementCount": 9,
+      "incrementCount": 10,
       "updatedAt": "2026-12-03 22:24"
     },
     {
