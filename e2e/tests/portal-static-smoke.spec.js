@@ -240,7 +240,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       { title: '知識分享', href: '/share/' },
       { title: '晨興聖言', href: '/morning-revival/' },
       { title: 'JARVIS 自主進化與技能', href: '/share/jarvis-evolution/' },
-      { title: 'AI 小白實戰營（免費）', href: '/share/ai-beginner-course/' },
+      { title: '非工程師的 AI 實作筆記', href: '/share/ai-beginner-course/' },
       { title: '知識庫 kb-web', href: `https://kb.${BASE_HOST}/` },
       { title: 'Agent 工作儀表板', href: `https://dashboard.${BASE_HOST}/` },
       { title: 'Sprint 駕駛艙', href: `https://dashboard.${BASE_HOST}/sprint` },

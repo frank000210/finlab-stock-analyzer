@@ -3,51 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI 小白實戰營｜不寫程式，帶出你的第一個 AI 團隊（限時免費）</title>
-<meta name="description" content="專為 AI 小白設計的四階段實戰課：涵蓋上班族日常自動化、一人講師知識整理、與台股投資人 AI 紀律助手，目前全課程免費開放。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5235'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>非工程師的 AI 實作筆記｜從一句話到真實上線系統（限時免費）</title>
+<meta name="description" content="50+ 歲非本科實戰派的 AI 實作筆記：不背程式語法，用三部曲帶你立規矩、做出個人網站與台股風控工具，並把經驗沉澱成自動巡檢系統。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312706C'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/share/share.css">
 <link rel="stylesheet" href="/theme/theme.css">
 <script src="/theme/theme.js"></script>
 <style>
-  :root {
-    --bg: #faf8f3;
-    --paper: #ffffff;
-    --ink: #1f2a24;
-    --muted: #4b5751;
-    --line: #e4e1d8;
-    --forest: #0f5235;
-    --mint: #248649;
-    --mint-soft: #e8f3ec;
-    --cta: #e8b730;
-    --cta-ink: #1f2a24;
-    --gold-soft: #f8efdc;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font: 17px/1.75 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-    padding-bottom: 84px;
-  }
-  .wrap {
-    max-width: 780px;
-    margin: 0 auto;
-    padding: 24px 20px 48px;
-  }
-  /* 左上角回 Frank 主頁導覽列 */
+  body { font-size: 16.5px; line-height: 1.72; padding-bottom: 80px; }
   .topbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
   }
   .home-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--forest);
+    background: var(--teal);
     color: #ffffff;
     font-weight: 800;
     font-size: .95rem;
@@ -55,178 +30,94 @@
     border-radius: 999px;
     text-decoration: none;
   }
-  .home-btn:hover { background: #146c46; }
-  .crumb-link {
-    color: var(--forest);
-    font-weight: 700;
-    font-size: .95rem;
-    text-decoration: none;
-  }
-  .crumb-sep { color: var(--muted); font-size: .9rem; }
-
+  .home-btn:hover { opacity: .92; }
   .eyebrow {
     display: inline-block;
-    background: var(--mint-soft);
-    color: var(--forest);
+    background: var(--box);
+    border: 1.5px solid var(--box-line);
+    color: var(--teal);
     font-weight: 700;
     font-size: .9rem;
-    padding: 4px 12px;
+    padding: 3px 12px;
     border-radius: 999px;
-    margin-bottom: 12px;
-  }
-  h1 {
-    font-size: clamp(28px, 5vw, 44px);
-    line-height: 1.25;
-    font-weight: 900;
-    margin: 0 0 14px;
-    color: var(--ink);
-  }
-  .hl {
-    color: var(--forest);
-    background: linear-gradient(transparent 62%, #ffe679 62%);
-    padding: 0 4px;
-  }
-  .lede {
-    font-size: 1.12rem;
-    color: var(--muted);
-    margin: 0 0 22px;
+    margin-bottom: 10px;
   }
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 24px;
+    margin: 20px 0 28px;
   }
-  .btn-primary {
+  .btn-main {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--cta);
-    color: var(--cta-ink);
-    font-weight: 900;
-    font-size: 1.05rem;
-    padding: 13px 24px;
+    background: var(--teal);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 12px 22px;
     border-radius: 12px;
     text-decoration: none;
-    border: 2px solid #cfa01e;
-    box-shadow: 0 4px 12px rgba(232,183,48,.28);
   }
-  .btn-secondary {
+  .btn-sub {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background: var(--paper);
-    color: var(--forest);
+    color: var(--teal);
     font-weight: 700;
     font-size: 1rem;
-    padding: 13px 20px;
+    padding: 12px 20px;
     border-radius: 12px;
     text-decoration: none;
-    border: 2px solid var(--forest);
+    border: 2px solid var(--teal);
   }
-  section { margin-top: 52px; }
-  h2 {
-    font-size: clamp(24px, 3.8vw, 32px);
-    line-height: 1.3;
-    font-weight: 900;
-    margin: 0 0 14px;
-    color: var(--forest);
-  }
-  .card {
-    background: var(--paper);
-    border: 1.5px solid var(--line);
-    border-radius: 16px;
-    padding: 20px 22px;
-    margin-bottom: 16px;
-  }
-  /* 四階段圖表 */
-  .stage-bars {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    align-items: end;
-    background: var(--paper);
-    border: 1.5px solid var(--line);
-    border-radius: 16px;
-    padding: 24px 16px 18px;
-    margin: 18px 0;
-  }
-  @media (max-width: 620px) { .stage-bars { grid-template-columns: 1fr 1fr; } }
-  .bar-col { text-align: center; }
-  .bar-fill {
-    border-radius: 10px 10px 4px 4px;
-    margin: 0 auto 10px;
-    width: 100%;
-    max-width: 96px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 8px 4px;
-    font-weight: 900;
-    font-size: 1rem;
-  }
-  .b1 { height: 110px; background: #e8f3ec; color: #1f2a24; }
-  .b2 { height: 108px; background: #bfe0cb; color: #1f2a24; }
-  .b3 { height: 76px; background: #54a873; color: #ffffff; }
-  .b4 { height: 52px; background: #0f5235; color: #ffffff; }
-  .bar-title { font-weight: 800; font-size: .98rem; color: var(--ink); }
-  .bar-sub { font-size: .88rem; color: var(--muted); }
-
-  /* 三大實戰路線 */
-  .track-grid {
+  .trilogy-grid, .track-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 14px;
+    margin: 14px 0 28px;
   }
-  .track-card {
-    background: var(--paper);
-    border: 2px solid var(--line);
-    border-radius: 16px;
-    padding: 18px;
+  .info-card {
+    background: var(--box);
+    border: 1.5px solid var(--box-line);
+    border-radius: 14px;
+    padding: 16px 18px;
   }
-  .track-tag {
+  .info-card h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--teal); }
+  .info-card p { margin: 0; font-size: .96rem; }
+  .tag {
     display: inline-block;
     font-size: .82rem;
     font-weight: 700;
-    background: var(--gold-soft);
-    color: #8f5f0b;
+    background: var(--sticky);
+    color: var(--sticky-ink);
     padding: 2px 10px;
     border-radius: 999px;
     margin-bottom: 8px;
   }
-  .track-card h3 { margin: 0 0 8px; font-size: 1.12rem; color: var(--forest); }
-  .track-card p { margin: 0; font-size: .96rem; color: var(--muted); }
-
-  /* 章節與可展開的真實單元教材 */
-  .chapter {
+  .part-box {
     background: var(--paper);
-    border: 1.5px solid var(--line);
-    border-radius: 16px;
-    padding: 20px 22px;
+    border: 2px solid var(--box-line);
+    border-radius: 14px;
+    padding: 18px 20px;
     margin-bottom: 18px;
   }
-  .chapter-head {
+  .part-head {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-bottom: 14px;
     padding-bottom: 10px;
-    border-bottom: 1.5px solid var(--line);
+    margin-bottom: 12px;
+    border-bottom: 1.5px solid var(--rule);
   }
-  .chapter-head h3 { margin: 0; font-size: 1.18rem; color: var(--forest); }
-  .free-pill {
-    background: var(--mint-soft);
-    color: var(--forest);
-    font-size: .84rem;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
-  }
+  .part-head h3 { margin: 0; font-size: 1.16rem; color: var(--teal); }
   details.lesson {
-    background: #fcfbf8;
-    border: 1.5px solid var(--line);
+    background: var(--box);
+    border: 1.5px solid var(--box-line);
     border-radius: 12px;
     padding: 12px 16px;
     margin-bottom: 10px;
@@ -235,7 +126,6 @@
   details.lesson summary {
     font-weight: 800;
     cursor: pointer;
-    color: var(--ink);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -244,35 +134,34 @@
   details.lesson summary::-webkit-details-marker { display: none; }
   .open-tag {
     flex: none;
-    font-size: .84rem;
+    font-size: .82rem;
     font-weight: 700;
-    color: var(--forest);
-    background: var(--mint-soft);
+    color: var(--teal);
+    background: var(--paper);
+    border: 1px solid var(--box-line);
     padding: 2px 10px;
     border-radius: 8px;
   }
   .lesson-body {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--line);
-    font-size: .98rem;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--box-line);
+    font-size: .96rem;
   }
-  .lesson-body p { margin: 0 0 10px; }
-  .lesson-body ul { margin: 0 0 10px; padding-left: 20px; }
-  .lesson-body li { margin-bottom: 6px; }
-  .try-box {
-    background: var(--gold-soft);
-    border-left: 4px solid #cfa01e;
+  .lesson-body p { margin: 0 0 8px; }
+  .lesson-body ul { margin: 0 0 8px; padding-left: 20px; }
+  .lesson-body li { margin-bottom: 5px; }
+  .lab-box {
+    background: var(--paper);
+    border-left: 4px solid var(--teal);
     padding: 10px 14px;
     border-radius: 8px;
     font-size: .94rem;
     margin-top: 8px;
   }
-
-  /* 練習提示詞盒 */
   .prompt-box {
-    background: #1f2a24;
-    color: #faf8f3;
+    background: #23272e;
+    color: #f8fafc;
     border-radius: 12px;
     padding: 16px 18px;
     font-family: "Cascadia Mono", Consolas, monospace;
@@ -281,322 +170,255 @@
     white-space: pre-wrap;
     margin: 10px 0;
   }
-
-  /* FAQ */
   details.faq {
     background: var(--paper);
-    border: 1.5px solid var(--line);
+    border: 1.5px solid var(--box-line);
     border-radius: 12px;
     padding: 14px 18px;
     margin-bottom: 10px;
   }
-  details.faq summary {
-    font-weight: 800;
-    cursor: pointer;
-    color: var(--ink);
-  }
-  details.faq p { margin: 10px 0 0; color: var(--muted); font-size: .98rem; }
-
-  /* 底部常駐 CTA */
+  details.faq summary { font-weight: 800; cursor: pointer; }
+  details.faq p { margin: 10px 0 0; font-size: .96rem; }
   .sticky-bar {
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    background: #1f2a24;
-    color: #ffffff;
-    padding: 12px 18px;
+    background: var(--paper);
+    border-top: 2px solid var(--box-line);
+    padding: 10px 18px;
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 16px;
     flex-wrap: wrap;
     z-index: 40;
-    box-shadow: 0 -4px 18px rgba(0,0,0,.18);
+    box-shadow: 0 -4px 14px rgba(0,0,0,.08);
   }
-  .sticky-bar span { font-size: .98rem; font-weight: 700; }
-  .sticky-bar .btn-primary { padding: 8px 18px; font-size: .96rem; }
+  .sticky-bar span { font-size: .96rem; font-weight: 700; color: var(--ink); }
+  .sticky-bar .btn-main { padding: 8px 18px; font-size: .95rem; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<main>
   <nav class="topbar" aria-label="頁面導覽">
     <a class="home-btn" href="/">← 回 Frank 主頁</a>
-    <span class="crumb-sep">›</span>
-    <a class="crumb-link" href="/share/">知識分享</a>
-    <span class="crumb-sep">›</span>
-    <span>AI 小白實戰營</span>
+    <span>›</span>
+    <a href="/share/">知識分享</a>
+    <span>›</span>
+    <span>非工程師的 AI 實作筆記</span>
   </nav>
 
-  <header>
-    <span class="eyebrow">AI 小白實戰營｜限時全套免費開放</span>
-    <h1>不用會寫程式，讓 AI 從聊天機器人變成 <span class="hl">幫你幹活的團隊</span></h1>
-    <p class="lede">從會問、會寫、會交辦工具，到最後讓多個 AI 共用大腦自動運作。把上班工作、知識整理、台股投資一次打包帶走。</p>
+  <header class="head" style="padding-right:0;min-height:0">
+    <span class="eyebrow">非工程師的 AI 實作筆記｜全套免費閱讀</span>
+    <h1>不背程式語法，用對話把「想法」變成真實上線的工具</h1>
+    <p class="lede">我是 50+ 歲、非資訊本科的實作者。這份筆記記錄我如何從零開始，靠 AI 立好溝通規矩、做出個人知識庫與台股風控工具，最後讓系統每天自己巡檢運作。</p>
     <div class="hero-actions">
-      <a class="btn-primary" href="#curriculum">免費展開全部 12 堂課</a>
-      <a class="btn-secondary" href="#practice">複製「換你做」練習指令</a>
+      <a class="btn-main" href="#curriculum">展開三部曲共 9 堂筆記</a>
+      <a class="btn-sub" href="#practice">複製新手第一句指令</a>
     </div>
   </header>
 
   <section>
-    <h2>一、你的 AI 卡在哪一階？</h2>
-    <p>多數人每天用 AI，卻還是「自己問完再複製貼上」。這門課用四個階梯帶你往上走：</p>
-    <div class="stage-bars" aria-label="AI 應用四階段">
-      <div class="bar-col">
-        <div class="bar-fill b1">第 1 階</div>
-        <div class="bar-title">你問，AI 答</div>
-        <div class="bar-sub">把 AI 當顧問</div>
+    <h2>一、這套筆記的「三部曲」作法</h2>
+    <p>我不談抽象理論，只保留自己每天真的用得上的三個步驟：</p>
+    <div class="trilogy-grid">
+      <div class="info-card">
+        <span class="tag">第一步 · 立規矩</span>
+        <h3>讓 AI 照你的習慣說話</h3>
+        <p>把字體大小、結論放第一句、禁用空洞套話寫成規矩，不再每次重講。</p>
       </div>
-      <div class="bar-col">
-        <div class="bar-fill b2">第 2 階</div>
-        <div class="bar-title">你說，AI 寫</div>
-        <div class="bar-sub">整理週報與簡報</div>
+      <div class="info-card">
+        <span class="tag">第二步 · 建工具</span>
+        <h3>做得出、也看得到結果</h3>
+        <p>從個人頁面、知識庫問答到台股紀律試算表，先在測試區跑通再上線。</p>
       </div>
-      <div class="bar-col">
-        <div class="bar-fill b3">第 3 階</div>
-        <div class="bar-title">你交代，AI 做</div>
-        <div class="bar-sub">自動建站與產出工具</div>
-      </div>
-      <div class="bar-col">
-        <div class="bar-fill b4">第 4 階</div>
-        <div class="bar-title">定目標，團隊做</div>
-        <div class="bar-sub">共用大腦與自動巡檢</div>
+      <div class="info-card">
+        <span class="tag">第三步 · 留經驗</span>
+        <h3>錯一次就永久改掉</h3>
+        <p>把每次踩雷沉澱成規則檔與自動巡檢清單，換電腦一樣無縫接手。</p>
       </div>
     </div>
   </section>
 
   <section>
-    <h2>二、三大實戰路線，一次全包</h2>
+    <h2>二、適合哪三種實作需求</h2>
     <div class="track-grid">
-      <div class="track-card">
-        <span class="track-tag">路線 A · 上班族</span>
-        <h3>無程式自動做系統</h3>
-        <p>用自然語言請 AI 建好自己的工作看板、自動化表單與部署上線網站，全程不用學寫程式。</p>
+      <div class="info-card">
+        <span class="tag">應用 1 · 上班效率</span>
+        <h3>日常流程與網頁工具</h3>
+        <p>把重複整理、表單檢查與個人入口頁交給 AI 實作，人只做最後確認。</p>
       </div>
-      <div class="track-card">
-        <span class="track-tag">路線 B · 一人品牌／講師</span>
-        <h3>知識整理與每週產出</h3>
-        <p>結合 NotebookLM 與個人風格規則，把長影片、會議錄音一鍵整理成網頁與教學筆記。</p>
+      <div class="info-card">
+        <span class="tag">應用 2 · 知識沉澱</span>
+        <h3>長篇資料變結構筆記</h3>
+        <p>用定義、規則與出處核對整理會議、影片與教材，不讓 AI 亂編內容。</p>
       </div>
-      <div class="track-card">
-        <span class="track-tag">路線 C · 台股投資人</span>
-        <h3>AI 投資紀律助手</h3>
-        <p>建立進場前風控檢查、部位試算、市場新聞彙整與交易覆盤，守住紀律不情緒下單。</p>
+      <div class="info-card">
+        <span class="tag">應用 3 · 台股紀律</span>
+        <h3>進場前風控與覆盤</h3>
+        <p>用固定公式檢查單筆風險上限、停損位置與新聞時效，減少情緒下單。</p>
       </div>
     </div>
   </section>
 
   <section id="curriculum">
-    <h2>三、完整 12 堂課教材（點開單元直接學）</h2>
+    <h2>三、三部曲實戰筆記（點單元直接展開）</h2>
 
-    <div class="chapter">
-      <div class="chapter-head">
-        <h3>第一章：問對、寫得像你（第 1～2 階）</h3>
-        <span class="free-pill">點單元展開教材</span>
+    <div class="part-box">
+      <div class="part-head">
+        <h3>第一部：立規矩 — 讓 AI 聽懂人話、不亂編內容</h3>
+        <span class="pill">3 堂課</span>
       </div>
 
       <details class="lesson" open>
-        <summary><span>1-1 為什麼「過程交給 AI，成果自己扛」</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>1-1 為什麼你問十次，AI 每次口氣都不一樣？</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>核心觀念：</strong>新手卡關通常是「還沒開始就怕自己不會」。先把找資料、列大綱、寫初稿的過程全丟給 AI，不滿意就退回去重做；但要按下送出或對外發布前，必須由人親自檢查數字與承諾。</p>
+          <p><strong>問題根源：</strong>大多數人每次都只丟一句需求，沒有給角色、字數限制與檢查標準，AI 只好照預設的「長篇作文模式」回答。</p>
           <ul>
-            <li><strong>問法升級：</strong>不要只問「幫我寫一封信」，改講「你是資深主管，幫我寫給客戶的延期說明，語氣誠懇、限 150 字內」。</li>
-            <li><strong>反問防呆：</strong>在指令最後加上「動手前先問我 3 個你還缺的資訊」。</li>
+            <li><strong>三個必填條件：</strong>你要寫給誰看、最多幾句話、禁止出現哪些詞彙。</li>
+            <li><strong>先問再做：</strong>要求 AI 在動手前先反問 3 個缺漏資訊，大幅減少重寫次數。</li>
           </ul>
-          <div class="try-box"><strong>換你做：</strong>挑一件今天要回覆的難題信件，讓 AI 先問你 3 個問題，再產出 2 種語氣版本讓你挑。</div>
+          <div class="lab-box"><strong>實作練習：</strong>挑一封明天要寄出的工作信，要求 AI 限 120 字、結論放第一句，動手前先問你 3 個問題。</div>
         </div>
       </details>
 
       <details class="lesson">
-        <summary><span>1-2 叫 AI 寫得像你：零 AI 味個人語氣設定法</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>1-2 護眼與去 AI 味：把個人寫作規範存成範本</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>痛點解法：</strong>AI 預設文章常充滿「值得注意」「全面提升」「深入洞察」等空洞套話。只要建立一份屬於你的「寫作規則檔」，每次開新對話都貼上或設為常駐規則，AI 就會照你的口吻寫。</p>
+          <p><strong>實務做法：</strong>我自己近視加老花，最怕密密麻麻的小字和空洞形容詞。所以我直接寫死「一句式表達、不超過 45 字、結尾附覆核位置」三條鐵律。</p>
           <ul>
-            <li><strong>三條黃金規則：</strong>結論放第一句、每點只講一件事（不超過 40 字）、禁用空洞形容詞。</li>
-            <li><strong>餵入範例：</strong>貼上 2 篇你自己寫過的 Email 或貼文，請 AI 歸納你的句長與用詞習慣。</li>
+            <li><strong>餵入真實範例：</strong>把你過去寫過最滿意的 2 封信貼給 AI，請它歸納你的語氣特徵。</li>
           </ul>
-          <div class="try-box"><strong>換你做：</strong>貼上一段你最近寫的真實訊息給 AI，要求它整理成「3 條我的個人寫作規範」。</div>
+          <div class="lab-box"><strong>實作練習：</strong>把你平常寫得最好的一段話貼給 AI，請它整理成 3 條你的專屬寫作守則。</div>
         </div>
       </details>
 
       <details class="lesson">
-        <summary><span>1-3 用讀書方法整理複雜知識：定義、規則與關聯圖</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>1-3 拆解長影片與厚重文件：不憑印象、逐條核對出處</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>痛點解法：</strong>面對厚重法規、財報手冊或軟體說明書，直接叫 AI「幫我做摘要」只會得到流水帳。改用「定義 → 規則 → 例外條件 → 關聯圖」四層拆解，知識才不會看完就忘。</p>
+          <p><strong>防幻覺重點：</strong>長達一小時的影片或法規文件，別直接叫 AI「隨便幫我摘要」。把來源放進 NotebookLM，指定只根據來源回答並附上出處編號。</p>
           <ul>
-            <li><strong>步驟 1：</strong>請 AI 列出這份資料最重要的 5 個名詞定義。</li>
-            <li><strong>步驟 2：</strong>請它畫成「如果 A 發生 → 必須做 B」的條件判斷表。</li>
+            <li><strong>三層拆解：</strong>先抽核心定義 → 再列條件判斷表 → 最後才看延伸案例。</li>
           </ul>
-          <div class="try-box"><strong>換你做：</strong>把公司出差報帳規定或一篇專業文章丟給 AI，指定用「名詞表＋判斷表」輸出，限 1 頁看完。</div>
-        </div>
-      </details>
-
-      <details class="lesson">
-        <summary><span>1-4 用 NotebookLM 把長影片與錄音變一頁筆記</span><span class="open-tag">展開閱讀</span></summary>
-        <div class="lesson-body">
-          <p><strong>痛點解法：</strong>遇到 1 小時的 YouTube 講座或會議錄音，不用從頭聽到尾。把網址或錄音檔丟進免費的 NotebookLM，就能直接取出逐字稿、核心論點與對照出處。</p>
-          <ul>
-            <li><strong>防幻覺關鍵：</strong>NotebookLM 只根據你給的來源回答，每一句摘要都會附帶原文出處編號，可直接點開核對。</li>
-            <li><strong>延伸應用：</strong>可同時把 3 支相關影片丟進同一個筆記本，請它比較講者觀點的差異。</li>
-          </ul>
-          <div class="try-box"><strong>換你做：</strong>打開 NotebookLM，貼上一支 20 分鐘的教學影片網址，請它列出「今天就能執行的 3 個步驟」。</div>
+          <div class="lab-box"><strong>實作練習：</strong>找一支 20 分鐘以上的教學影片丟進 NotebookLM，請它列出 3 個有時間戳記的重點。</div>
         </div>
       </details>
     </div>
 
-    <div class="chapter">
-      <div class="chapter-head">
-        <h3>第二章：叫 AI 幫你建網站與工具（第 3 階）</h3>
-        <span class="free-pill">點單元展開教材</span>
+    <div class="part-box">
+      <div class="part-head">
+        <h3>第二部：建工具 — 不寫程式，也能做出真實上線系統</h3>
+        <span class="pill">3 堂課</span>
       </div>
 
       <details class="lesson">
-        <summary><span>2-1 非 IT 背景也能懂：從想法到網頁上線的 4 步流程</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>2-1 看懂上線四關卡：規格 → 沙盒測試 → 檢查 → 公開</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>打破恐懼：</strong>你不需要背 HTML 或伺服器指令，只要看懂這四個關卡的順序：寫出需求規格 → 請 AI 在測試區做出頁面 → 本機預覽確認無誤 → 推上雲端公開。</p>
+          <p><strong>安全心法：</strong>不需要會寫程式，但一定要知道保護線。所有修改都在測試區進行，畫面和連結自己點過沒問題，才准推上正式網站。</p>
           <ul>
-            <li><strong>安全防呆：</strong>永遠先在測試資料夾（沙盒）修改，確認畫面沒跑版再覆蓋正式網站。</li>
-            <li><strong>實戰對照：</strong>可參考實際上線的 <a href="https://finlab.43-133-44-216.sslip.io/build-guide" target="_blank" rel="noopener">非 IT 建站步驟指引</a>。</li>
+            <li><strong>線上實例：</strong><a href="https://finlab.43-133-44-216.sslip.io/build-guide" target="_blank" rel="noopener">非 IT 建站步驟指引</a> 就是照這套順序整理出來的。</li>
           </ul>
-          <div class="try-box"><strong>換你做：</strong>用 3 句白話寫下你想做的個人頁面（例如：個人簡介＋預約聯絡表），請 AI 產出單頁 HTML 檔案直接用瀏覽器打開。</div>
+          <div class="lab-box"><strong>實作練習：</strong>用白話寫 4 句需求（標題、說明、三個按鈕、聯絡方式），請 AI 產出單頁 HTML 在本機瀏覽器開啟。</div>
         </div>
       </details>
 
       <details class="lesson">
-        <summary><span>2-2 讓 AI 看懂你的電腦與專案：設定常駐規則檔</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>2-2 打造個人知識庫：讓筆記跨電腦都能查得到</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>關鍵升級：</strong>為什麼每次開新視窗，AI 就忘記你的習慣？只要在資料夾放一份常駐規則檔（例如字體要夠大、回報要先講結論、不能亂刪資料），AI 每次啟動都會自動先讀這份檔案。</p>
+          <p><strong>避免遺失：</strong>對話視窗關掉後，解法就散落在各處。把踩過的坑、常用指令與系統架構存進專屬知識庫，換電腦一樣一鍵查回。</p>
           <ul>
-            <li><strong>必寫三件事：</strong>你的身分與閱讀偏好、禁止碰觸的禁區（例如密碼與正式庫）、每次完工的檢查清單。</li>
+            <li><strong>線上實例：</strong><a href="https://kb.43-133-44-216.sslip.io/" target="_blank" rel="noopener">kb-web 知識庫</a> 與 <a href="/share/">知識分享目錄</a>。</li>
           </ul>
-          <div class="try-box"><strong>換你做：</strong>寫下 3 條你最希望 AI 永遠記住的規矩，存成一份文字檔，以後每次開新專案都放在第一位。</div>
+          <div class="lab-box"><strong>實作練習：</strong>整理你工作上最常被同事問的 5 個問題，做成一份可搜尋的 Q&amp;A 清單。</div>
         </div>
       </details>
 
       <details class="lesson">
-        <summary><span>2-3 實戰案例：打造自己的「知識庫」與「教學分享站」</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>2-3 台股投資人應用：進場前風控與新聞日期檢查</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>真實成果展示：</strong>把平常學到的筆記、提示詞與解決過的坑，統一存進專屬知識庫，再用「一鍵問答」找回過去的解法，換台電腦一樣接著用。</p>
+          <p><strong>守住紀律：</strong>不叫 AI 猜明天的漲跌，而是叫它當冷靜的檢核員——算清楚這筆停損最多賠總資金幾%、是否違反不攤平原則，並檢查新聞是不是過期舊聞。</p>
           <ul>
-            <li><strong>線上實例觀摩：</strong><a href="https://kb.43-133-44-216.sslip.io/" target="_blank" rel="noopener">kb-web 知識庫</a> 與 <a href="/share/">知識分享專欄</a> 就是照這套流程累積出來的真實網站。</li>
+            <li><strong>線上實例：</strong><a href="https://finlab.43-133-44-216.sslip.io/" target="_blank" rel="noopener">FinLab 選股與風控平台</a>。</li>
           </ul>
-          <div class="try-box"><strong>換你做：</strong>整理你最常被問的 5 個工作問題，讓 AI 幫你寫成一份 FAQ 網頁。</div>
+          <div class="lab-box"><strong>實作練習：</strong>下次買進前，把買價、停損價、總資金輸入給 AI，確認單筆風險是否低於 2%。</div>
         </div>
       </details>
     </div>
 
-    <div class="chapter">
-      <div class="chapter-head">
-        <h3>第三章：台股投資人 AI 實戰應用（第 3 階進階）</h3>
-        <span class="free-pill">點單元展開教材</span>
+    <div class="part-box">
+      <div class="part-head">
+        <h3>第三部：留經驗 — 把糾正變成系統能力，越用越穩</h3>
+        <span class="pill">3 堂課</span>
       </div>
 
       <details class="lesson">
-        <summary><span>3-1 進場前風控檢查：部位上限與停損紀律自動化</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>3-1 常駐規則檔：被糾正一次就永遠改掉</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>投資紀律重點：</strong>AI 不該替你預測明天漲跌，但最適合當「冷靜的風控官」。進場前把買價、停損價、總資金輸入給 AI，立刻幫你算出最多能買幾張、這筆最多賠多少。</p>
-          <ul>
-            <li><strong>防呆機制：</strong>設定「單筆最大虧損不超過總資金 2%」與「虧損時禁止向下攤平」，讓 AI 直接攔下情緒單。</li>
-            <li><strong>實戰系統參考：</strong><a href="https://finlab.43-133-44-216.sslip.io/" target="_blank" rel="noopener">FinLab 選股與風控平台</a> 的部位試算與紀律檢查邏輯。</li>
-          </ul>
-          <div class="try-box"><strong>換你做：</strong>下次想買股票前，先告訴 AI 你的總資金、進場價與停損價，請它檢查是否違反 2% 風控上限。</div>
+          <p><strong>核心習慣：</strong>只要發現 AI 字寫太小、引用錯連結或忘記檢查步驟，立刻把「下次該怎麼做」寫進常駐規則檔，不再只靠口頭提醒。</p>
+          <div class="lab-box"><strong>實作練習：</strong>列出你最討厭 AI 犯的 3 個錯，寫成三條「禁止事項」存在桌面記事本。</div>
         </div>
       </details>
 
       <details class="lesson">
-        <summary><span>3-2 盤後資料彙整與新聞過濾，避免過期資訊誤判</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>3-2 拆開執行與檢查：寫作歸寫作、審核歸審核</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>常見地雷：</strong>問 AI「今天大盤新聞」時，如果沒加上日期篩選，AI 常會拿幾個月前的舊新聞混充最新消息。學會要求 AI「強制標註新聞日期、只保留近 7 天、依日期新到舊排序」。</p>
-          <ul>
-            <li><strong>覆盤習慣：</strong>週末把這週的進出紀錄貼給 AI，請它統計「按紀律停損 vs 凹單」的損益差距。</li>
-          </ul>
-          <div class="try-box"><strong>換你做：</strong>貼上你最近 5 筆已平倉交易（日期、買賣價、進場理由），讓 AI 幫你抓出最容易賠錢的壞習慣。</div>
-        </div>
-      </details>
-    </div>
-
-    <div class="chapter">
-      <div class="chapter-head">
-        <h3>第四章：一個人帶一群 AI 團隊（第 4 階）</h3>
-        <span class="free-pill">點單元展開教材</span>
-      </div>
-
-      <details class="lesson">
-        <summary><span>4-1 建立「常駐大腦」與安全邊界，錯一次就永久修正</span><span class="open-tag">展開閱讀</span></summary>
-        <div class="lesson-body">
-          <p><strong>從人工監督到自動進化：</strong>只要 AI 踩過一次雷（例如字太小、推錯分支、忘記檢查），就把解法寫進常駐大腦規則。下次不論在哪個對話、哪個任務，AI 都會自動避開。</p>
-          <ul>
-            <li><strong>明確分工表：</strong>小修復與測試交給 AI 直接跑；刪資料、動金流、對外公開發布必須先問人。</li>
-          </ul>
-          <div class="try-box"><strong>換你做：</strong>回想一次你最受不了 AI 的錯誤，寫成一句「以後絕對不可以⋯⋯」，加入你的個人提示詞範本。</div>
+          <p><strong>品質關鍵：</strong>同一個對話窗口做太久容易盲點重重。讓一個視窗負責產出內容，再開另一個乾淨視窗專門扮演挑毛病的審查員。</p>
+          <div class="lab-box"><strong>實作練習：</strong>把 AI 剛寫好的文案貼進新視窗，只下一句：「請站在第一次看的讀者角度，挑出 3 個看不懂的地方」。</div>
         </div>
       </details>
 
       <details class="lesson">
-        <summary><span>4-2 多代理分工實戰：把一份工作拆給不同專長 AI</span><span class="open-tag">展開閱讀</span></summary>
+        <summary><span>3-3 自動巡檢清單：讓系統定期回報風險與進度</span><span class="open-tag">展開筆記</span></summary>
         <div class="lesson-body">
-          <p><strong>為什麼不靠單一對話做完所有事？</strong>把寫程式、看畫面檢查、寫文案拆給不同角色的 AI 分別負責，再用同一份任務看板同步進度，成品品質會比單一對話高很多。</p>
+          <p><strong>省力收尾：</strong>把每週或每兩小時要確認的事（網站有沒有斷線、檔案有沒有備份、看板任務有沒有結案）寫成固定檢查腳本，主動回報給你。</p>
           <ul>
-            <li><strong>真實範例：</strong>本課程頁面就是由檢視代理確認結構、NotebookLM 代理抽逐字稿、文案與開發流程寫完後再跑自動煙霧測試才上線。</li>
+            <li><strong>線上實例：</strong><a href="https://dashboard.43-133-44-216.sslip.io/" target="_blank" rel="noopener">Agent 工作儀表板</a>。</li>
           </ul>
-          <div class="try-box"><strong>換你做：</strong>用同一個題目，先讓 AI A 寫初稿，再開新視窗讓 AI B 扮演嚴格審稿人挑出 3 個缺點。</div>
-        </div>
-      </details>
-
-      <details class="lesson">
-        <summary><span>4-3 全天候自動巡檢：讓 AI 主動幫你找出系統盲點</span><span class="open-tag">展開閱讀</span></summary>
-        <div class="lesson-body">
-          <p><strong>第 4 階的終極型態：</strong>不用每次都等人想到才去檢查網站或備份。設定固定排程（例如每 2 小時），讓 AI 自動確認網站有沒有掛掉、憑證快沒過期、哪些工作還沒收尾，並主動整理成一頁盲點清單。</p>
-          <ul>
-            <li><strong>系統觀摩：</strong>可查看實際運作中的 <a href="https://dashboard.43-133-44-216.sslip.io/" target="_blank" rel="noopener">Agent 工作儀表板</a>。</li>
-          </ul>
-          <div class="try-box"><strong>換你做：</strong>列出你每週最常忘記檢查的 3 件事，做成每週五固定交給 AI 核對的檢查清單。</div>
+          <div class="lab-box"><strong>實作練習：</strong>列出你每週五下班前必查的 3 件事，做成固定週報檢查範本。</div>
         </div>
       </details>
     </div>
   </section>
 
   <section id="practice">
-    <h2>四、換你做：直接複製這段話開始練習</h2>
-    <div class="card">
-      <p>把下面這段貼給你的 AI（ChatGPT、Gemini 或 Claude），10 分鐘就能體會第 2～3 階：</p>
-      <div class="prompt-box">我是完全不會寫程式的新手。請你扮演我的「AI 營運長」：
-1. 先問我 3 個問題，了解我每天最花時間的重複工作。
-2. 幫我挑出「今天就能省下 30 分鐘」的第一步。
-3. 不要一次丟給我長篇大論，每次只給我一個具體動作。</div>
+    <h2>四、新手第一句練習指令（直接複製貼上）</h2>
+    <div class="info-card">
+      <p>把下面這段話貼給任何一個 AI（ChatGPT、Gemini 或 Claude），今天就開始第一步：</p>
+      <div class="prompt-box">我不是工程師，想用最簡單的方式把一個重複工作交給你整理。
+請你先問我 3 個短問題，弄清楚我最花時間的是哪一段；
+回答請用台灣繁體中文、每點不超過 40 字、先給一個今天就能做的小步驟。</div>
     </div>
   </section>
 
   <section>
     <h2>五、常見問題（Q&amp;A）</h2>
     <details class="faq">
-      <summary>1. 我完全不會寫程式，平常只會用 Word 和 LINE，真的學得會嗎？</summary>
-      <p>可以。這套課程不教寫程式語法，教的是「怎麼把需求講清楚、怎麼讓 AI 反問確認、以及哪裡一定要自己檢查」，用全中文對話就能操作。</p>
+      <summary>1. 完全不會寫程式、只會用 LINE 和 Word，真的看得懂嗎？</summary>
+      <p>可以。這裡不教任何程式語法，重點放在「怎麼講清楚需求、怎麼在測試區驗收畫面、以及哪裡必須由人最後確認」。</p>
     </details>
     <details class="faq">
-      <summary>2. 我需要付費買哪一套 AI？免費版可以用嗎？</summary>
-      <p>第一章（問對、整理筆記、NotebookLM）用免費版 ChatGPT、Gemini 與 NotebookLM 就能完成 90%；到了第二～四章需要長時間處理檔案與建站時，再視需求升級單一付費版即可。</p>
+      <summary>2. 要用哪一款 AI？一定要花錢訂閱嗎？</summary>
+      <p>第一部用免費版的 ChatGPT、Gemini 和 NotebookLM 就能完成；第二部之後需要長時間整理專案或建站時，再視個人需求決定是否訂閱單一付費版。</p>
     </details>
     <details class="faq">
-      <summary>3. 我每天上班很忙，一堂課大概要花多久？</summary>
-      <p>每個單元都拆成獨立小主題（約 5～15 分鐘即可讀完並做完「換你做」練習），不需要從頭追劇，今天工作卡在哪一題就直接點開那一堂。</p>
+      <summary>3. 上班很忙，每堂筆記大概要花多少時間？</summary>
+      <p>每堂筆記都獨立拆開，約 5 到 10 分鐘即可讀完並做完底下的「實作練習」，不用從頭追進度，哪裡卡關就點哪一堂。</p>
     </details>
     <details class="faq">
-      <summary>4. 現在全部免費，以後上架收費平台時，我看過的內容還會保留嗎？</summary>
-      <p>會。免費開放期間的文字教材與練習指令都留在這裡；未來上架正式收費平台後，新增的完整操作錄影、範例資料包與進階題庫才會區分收費方案。</p>
+      <summary>4. 現在全套免費，之後上架收費平台會有什麼差別？</summary>
+      <p>這份文字實作筆記會持續保留免費閱讀；未來上架外部課程平台時，才會加入完整操作錄影、範例檔案包與進階實作題庫作為付費內容。</p>
     </details>
     <details class="faq">
-      <summary>5. 把公司資料或個人投資紀錄交給 AI 安不安全？</summary>
-      <p>課堂會示範「去識別化與測試沙盒」原則：先移除帳號、密碼與客戶個資，並遵守各自公司的資安規範；所有涉及金錢或對外送出的動作，永遠停在「人工確認」前。</p>
-    </details>
-    <details class="faq">
-      <summary>6. 學完真的能用在我的工作或投資上，而不只是聽概念嗎？</summary>
-      <p>可以。整套教材都是從真實運作中的網站、知識庫與台股紀律檢查流程提煉出來的，每一堂都有「換你做」步驟，照著貼上就能馬上產出結果。</p>
+      <summary>5. 把公司文件或投資紀錄給 AI 處理安不安全？</summary>
+      <p>務必先刪除帳號密碼、客戶姓名與機密數字再貼上，並遵守公司資安規範；所有涉及金錢下單或對外寄出的動作，都必須保留人工作最後確認。</p>
     </details>
   </section>
-</div>
+
+  <footer>Frank · 非工程師的 AI 實作筆記 · <a href="/">← 回 Frank 主頁</a></footer>
+</main>
 
 <div class="sticky-bar">
-  <span>AI 小白實戰營｜目前限時免費開放全部 12 堂教材</span>
-  <a class="btn-primary" href="#curriculum">立即免費學習</a>
+  <span>非工程師的 AI 實作筆記｜三部曲共 9 堂免費閱讀</span>
+  <a class="btn-main" href="#curriculum">開始閱讀筆記</a>
 </div>
 </body>
 </html>
