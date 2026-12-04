@@ -22,6 +22,7 @@
     ? saved
     : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.dataset.theme = theme;
+  try { sessionStorage.setItem('frank.entryOrigin.v1', 'portfolio'); } catch (e) {}
 })();
 </script>
 <link rel="stylesheet" href="/portfolio/portfolio.css">

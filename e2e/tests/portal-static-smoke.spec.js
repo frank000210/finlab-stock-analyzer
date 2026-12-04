@@ -918,4 +918,38 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       expect(errors).toEqual([])
     })
   }
+
+  test('動態返回入口連結：從 Frank 主頁進入回 /，從公開作品集 /portfolio/ 進入回 /portfolio/', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+
+    // 1. 從 Frank 主頁 (/) 進入教學頁
+    await page.goto(`${baseUrl}/`)
+    await waitPageReady(page, '/')
+    await page.locator('a.card[href="/share/ai-beginner-course/"]').click()
+    await waitPageReady(page, '/share/ai-beginner-course/')
+    const homeBtn = page.locator('.topbar a.home-btn')
+    await expect(homeBtn).toHaveAttribute('href', '/')
+    await expect(homeBtn).toContainText('回 Frank 主頁')
+
+    // 2. 從公開作品集 (/portfolio/) 經 /share/ 進入教學頁，左上角應改回 /portfolio/
+    await page.goto(`${baseUrl}/portfolio/`)
+    await expect(page.locator('a.card-link[href="/share/"]')).toBeVisible()
+    await page.locator('a.card-link[href="/share/"]').click()
+    await waitPageReady(page, '/share/')
+    await expect(page.locator('nav.crumbs a[href="/portfolio/"]')).toHaveText('公開作品集')
+
+    await page.locator('a.card[href="/share/ai-beginner-course/"]').click()
+    await waitPageReady(page, '/share/ai-beginner-course/')
+    await expect(homeBtn).toHaveAttribute('href', '/portfolio/')
+    await expect(homeBtn).toHaveText('← 回公開作品集')
+
+    // 3. /ai-agents/ 同樣依來源回到 /portfolio/
+    await page.goto(`${baseUrl}/ai-agents/`)
+    await waitPageReady(page, '/ai-agents/')
+    await expect(page.locator('.crumbs a[href="/portfolio/"]')).toHaveText('← 回公開作品集')
+
+    expect(errors).toEqual([])
+  })
 })

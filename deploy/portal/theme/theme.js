@@ -25,6 +25,58 @@
 
   apply(current());
 
+  var ENTRY_KEY = 'frank.entryOrigin.v1';
+  function detectEntryOrigin() {
+    var path = window.location.pathname || '/';
+    var isPortfolio = path === '/portfolio' || path.indexOf('/portfolio/') === 0;
+    var isHome = path === '/' || path === '/index.html';
+    try {
+      var q = new URLSearchParams(window.location.search).get('from');
+      if (q === 'portfolio' || q === 'home') {
+        sessionStorage.setItem(ENTRY_KEY, q);
+        return q;
+      }
+      if (isPortfolio) {
+        sessionStorage.setItem(ENTRY_KEY, 'portfolio');
+        return 'portfolio';
+      }
+      if (isHome) {
+        sessionStorage.setItem(ENTRY_KEY, 'home');
+        return 'home';
+      }
+      if (document.referrer) {
+        var ref = new URL(document.referrer);
+        if (ref.origin === window.location.origin) {
+          if (ref.pathname === '/portfolio' || ref.pathname.indexOf('/portfolio/') === 0) {
+            sessionStorage.setItem(ENTRY_KEY, 'portfolio');
+            return 'portfolio';
+          }
+          if (ref.pathname === '/' || ref.pathname === '/index.html') {
+            sessionStorage.setItem(ENTRY_KEY, 'home');
+            return 'home';
+          }
+        }
+      }
+      return sessionStorage.getItem(ENTRY_KEY) || 'home';
+    } catch (e) {
+      return 'home';
+    }
+  }
+  detectEntryOrigin();
+
+  function applyEntryReturnLink() {
+    var path = window.location.pathname || '/';
+    if (path === '/' || path === '/index.html' || path === '/portfolio' || path.indexOf('/portfolio/') === 0) return;
+    if (detectEntryOrigin() !== 'portfolio') return;
+    var links = document.querySelectorAll('.topbar a.home-btn, .crumbs a[href="/"]');
+    Array.prototype.forEach.call(links, function (a) {
+      a.setAttribute('href', '/portfolio/');
+      var txt = (a.textContent || '').trim();
+      if (txt.indexOf('←') !== -1) a.textContent = '← 回公開作品集';
+      else a.textContent = '公開作品集';
+    });
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -92,6 +144,7 @@
     bar.appendChild(box);
     document.body.insertBefore(bar, document.body.firstChild);
     paintButton();
+    applyEntryReturnLink();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
