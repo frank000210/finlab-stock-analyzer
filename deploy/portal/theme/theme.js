@@ -68,7 +68,7 @@
     var path = window.location.pathname || '/';
     if (path === '/' || path === '/index.html' || path === '/portfolio' || path.indexOf('/portfolio/') === 0) return;
     if (detectEntryOrigin() !== 'portfolio') return;
-    var links = document.querySelectorAll('.topbar a.home-btn, .crumbs a[href="/"]');
+    var links = document.querySelectorAll('.topbar a.home-btn, .crumbs a[href="/"], footer a[href="/"]');
     Array.prototype.forEach.call(links, function (a) {
       a.setAttribute('href', '/portfolio/');
       var txt = (a.textContent || '').trim();
