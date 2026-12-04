@@ -818,7 +818,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await setupOfflineRoutes(page)
 
     await page.goto(`${baseUrl}/portfolio-promos/`)
-    await expect(page.locator('#video-grid .card')).toHaveCount(3)
+    await expect(page.locator('#video-grid .card')).toHaveCount(4)
 
     const html = await page.content()
     expect(html).not.toContain('{{')
@@ -841,7 +841,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       }
       return results
     })
-    expect(videoChecks).toHaveLength(3)
+    expect(videoChecks).toHaveLength(4)
     expect(videoChecks.every((x) => x.pOk && x.rStatus === 206)).toBe(true)
 
     // 切換單欄／三欄檢視模式
