@@ -818,7 +818,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await setupOfflineRoutes(page)
 
     await page.goto(`${baseUrl}/portfolio-promos/`)
-    await expect(page.locator('#video-grid .card')).toHaveCount(4)
+    await expect(page.locator('#video-grid .card')).toHaveCount(6)
 
     const html = await page.content()
     expect(html).not.toContain('{{')
@@ -828,7 +828,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('nav.top-nav a[href="/"]')).toBeVisible()
     await expect(page.locator('nav.top-nav a[href="/portfolio/"]')).toBeVisible()
 
-    // 驗證 3 支影片海報與 MP4（含 Range 206）均可存取
+    // 驗證 6 支影片海報與 MP4（含 Range 206）均可存取
     const videoChecks = await page.evaluate(async () => {
       const vids = Array.from(document.querySelectorAll('#video-grid video'))
       const results = []
@@ -841,7 +841,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       }
       return results
     })
-    expect(videoChecks).toHaveLength(4)
+    expect(videoChecks).toHaveLength(6)
     expect(videoChecks.every((x) => x.pOk && x.rStatus === 206)).toBe(true)
 
     // 切換單欄／三欄檢視模式
