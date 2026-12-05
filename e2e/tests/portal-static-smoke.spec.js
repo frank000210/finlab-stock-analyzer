@@ -991,6 +991,21 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     const lesson12Open = await page.locator('details.lesson').nth(1).evaluate((el) => el.open)
     expect(lesson12Open).toBe(true)
 
+    // 驗證 1920×1080 桌機上 Hero 與單元插圖皆採左右並排（消除右側大片空白）
+    const sideBySide = await page.evaluate(() => {
+      const heroCopy = document.querySelector('.hero-copy')?.getBoundingClientRect()
+      const heroMedia = document.querySelector('.hero-media')?.getBoundingClientRect()
+      const body = document.querySelector('details.lesson[open] .lesson-body')
+      const fig = body?.querySelector('figure')?.getBoundingClientRect()
+      const para = body?.querySelector('p')?.getBoundingClientRect()
+      return {
+        heroSideBySide: Boolean(heroCopy && heroMedia && heroMedia.left >= heroCopy.right - 2 && Math.abs(heroMedia.top - heroCopy.top) < 160),
+        lessonSideBySide: Boolean(fig && para && para.left >= fig.right - 2 && Math.abs(para.top - fig.top) < 40),
+      }
+    })
+    expect(sideBySide.heroSideBySide).toBe(true)
+    expect(sideBySide.lessonSideBySide).toBe(true)
+
     // 收合左側大綱後，右側主內容應撐寬並顯示展開按鈕
     await collapseBtn.click()
     await expect(shell).toHaveClass(/is-toc-collapsed/)
