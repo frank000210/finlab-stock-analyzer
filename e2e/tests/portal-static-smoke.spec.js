@@ -1079,9 +1079,27 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await page.getByTestId('toc-expand-btn').click()
     await expect(page.locator('.lesson-toc-aside')).toBeVisible()
 
+    // 3b. /share/antigravity-plugins/：16:9 雙欄大綱、兩張實圖載入、零雙左大括號與複製按鈕
+    await page.goto(`${baseUrl}/share/antigravity-plugins/`)
+    await waitPageReady(page, '/share/antigravity-plugins/')
+    expect(await page.content()).not.toContain('{{')
+    await expect(page.locator('h1')).toContainText('Antigravity Plugins 完全指南')
+    await expect(page.locator('.lesson-toc-aside')).toBeVisible()
+    expect(await page.locator('.lesson-toc-aside a.lesson-toc-link').count()).toBeGreaterThanOrEqual(8)
+    const pluginImgs = page.locator('main figure.share-figure img')
+    await expect(pluginImgs).toHaveCount(2)
+    for (let i = 0; i < 2; i++) {
+      await pluginImgs.nth(i).scrollIntoViewIfNeeded()
+      await expect.poll(() => pluginImgs.nth(i).evaluate((el) => el.complete && el.naturalWidth > 600)).toBeTruthy()
+    }
+    const firstCopyBtn = page.locator('.copy-btn[data-copy-target]').first()
+    await firstCopyBtn.scrollIntoViewIfNeeded()
+    await firstCopyBtn.click()
+    await expect(firstCopyBtn).toContainText('已複製')
+
     // 4. 手機寬度 390×844：所有新增教學頁與長課程均零水平溢位、0 pageerror
     await page.setViewportSize(MOBILE_VIEWPORT)
-    for (const mobilePath of ['/share/ai-beginner-course/', '/share/jarvis-evolution/', '/ai-agents/', '/telco-refactor/']) {
+    for (const mobilePath of ['/share/ai-beginner-course/', '/share/jarvis-evolution/', '/share/antigravity-plugins/', '/ai-agents/', '/telco-refactor/']) {
       await page.goto(`${baseUrl}${mobilePath}`)
       await waitPageReady(page, mobilePath)
       const metrics = await page.evaluate(() => ({
