@@ -9,11 +9,12 @@
 <link rel="stylesheet" href="/theme/theme.css?v=20261205c">
 <script src="/theme/theme.js?v=20261205e"></script>
 <style>
-  /* 16:9 Editorial Bento 服務入口：色票由 /theme/theme.css 依 data-theme 提供，此處為無 JS 預設。 */
+  /* OJO Design System 16:9 Editorial Hub：色票由 /theme/theme.css 依 data-theme 提供，此處為無 JS 預設。 */
   :root {
     --desk: #F4F1EA; --paper: #FFFDF7; --rule: #E4E1D8; --ink: #1F242D; --muted: #555D6B;
-    --teal: #12706C; --teal-deep: #0F4C4A; --accent-warm: #D97706; --red: #C03936;
-    --box: #F7F9FC; --box-line: #D4DCE8; --ok: #1C6E3B; --bad: #C03936;
+    --teal: #12706C; --teal-deep: #0F4C4A; --accent-warm: #D97706; --accent-warm-deep: #B45309;
+    --red: #C03936; --box: #F7F9FC; --box-line: #D4DCE8; --ok: #1C6E3B; --bad: #C03936;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -21,103 +22,161 @@
     margin: 0; background: var(--desk); color: var(--ink);
     font: 16px/1.6 "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
-  /* 16:9 寬螢幕 Bento 殼層 */
+  /* 16:9 寬螢幕主畫布：3 層表面層級（desk → paper → box）與微光邊緣 */
   main {
-    max-width: min(1600px, 94vw); margin: 16px auto 40px; padding: 32px 40px 40px;
-    background: var(--paper); border: 1px solid var(--box-line); border-radius: 20px;
-    box-shadow: 0 2px 6px rgba(0,0,0,.05), 0 18px 42px rgba(0,0,0,.08);
+    max-width: min(1600px, 94vw); margin: 14px auto 44px; padding: 36px 44px 44px;
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--box-line) 78%, transparent);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent),
+      0 2px 6px rgba(0, 0, 0, .04),
+      0 20px 48px rgba(0, 0, 0, .08);
   }
   @media (max-width: 1060px) {
-    main { max-width: none; margin: 12px 12px 28px; padding: 26px 24px 32px; }
+    main { max-width: none; margin: 12px 12px 28px; padding: 26px 24px 32px; border-radius: 20px; }
   }
   @media (max-width: 640px) {
-    main { margin: 10px 8px 20px; padding: 20px 16px 28px; border-radius: 16px; }
+    main { margin: 8px 8px 20px; padding: 20px 16px 28px; border-radius: 16px; }
   }
 
-  /* 頂部 Hero 雙欄：左側標題與快速導覽，右側即時健康檢查卡 */
+  /* 頂部 Hero 非對稱雙欄：左側識別與快速導覽，右側即時遙測健康卡 */
   header.hero {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
-    gap: 20px 32px; padding-bottom: 24px; border-bottom: 1px solid var(--rule);
+    display: grid; grid-template-columns: minmax(0, 1fr) 316px; align-items: stretch;
+    gap: 24px 36px; padding-bottom: 28px;
+    border-bottom: 1.5px solid var(--rule);
   }
-  .hero-copy { min-width: 0; }
+  .hero-copy { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+    margin: 0 0 10px; padding: 4px 12px; border-radius: 999px;
+    background: color-mix(in srgb, var(--teal) 10%, var(--paper));
+    border: 1px solid color-mix(in srgb, var(--teal) 26%, transparent);
+    color: var(--teal); font-size: .8125rem; font-weight: 700; letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-eyebrow::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--teal);
+  }
   h1 {
-    margin: 0; font-size: clamp(2rem, 2.5vw, 2.5rem); line-height: 1.2;
-    font-weight: 800; letter-spacing: -.015em; color: var(--ink);
+    margin: 0; font-size: clamp(2.15rem, 2.8vw, 2.75rem); line-height: 1.15;
+    font-weight: 800; letter-spacing: -.025em; color: var(--ink);
   }
   .hero-sub {
-    margin: 10px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; max-width: 68ch;
+    margin: 10px 0 0; color: var(--muted); font-size: 1.03125rem; line-height: 1.6; max-width: 62ch;
   }
   .hero-legend {
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
-    margin-top: 12px; font-size: .875rem; color: var(--muted);
+    margin-top: 14px; font-size: .875rem; color: var(--muted);
   }
-  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
   .legend-dot { display: inline-block; width: 10px; height: 10px; flex: none; }
   .legend-dot.is-ok { border-radius: 50%; background: var(--ok); }
   .legend-dot.is-down { border-radius: 2px; background: var(--bad); transform: rotate(45deg) scale(.9); }
   .legend-dot.is-wait { border-radius: 50%; border: 2px dashed var(--muted); }
 
-  .quick-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  /* 快速導覽膠囊列：OJO 8-state 觸感與 active tonal state */
+  .quick-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
   .nav-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
-    background: var(--box); border: 1px solid var(--box-line); color: var(--ink);
-    font-size: .875rem; font-weight: 600; text-decoration: none;
-    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+    display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 15px;
+    border-radius: 999px; background: var(--box);
+    border: 1px solid color-mix(in srgb, var(--box-line) 80%, transparent);
+    color: var(--ink); font-size: .90625rem; font-weight: 600; text-decoration: none;
+    transition: transform 160ms var(--ease-out), border-color 160ms ease, color 160ms ease, background-color 160ms ease;
   }
-  .nav-pill:hover { border-color: var(--teal); color: var(--teal); }
+  .nav-pill .pill-n {
+    font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    padding: 1px 7px; border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--muted);
+  }
+  .nav-pill:hover {
+    transform: translateY(-1px); border-color: var(--teal); color: var(--teal);
+    background: color-mix(in srgb, var(--teal) 8%, var(--paper));
+  }
+  .nav-pill:active { transform: scale(.98); transition-duration: 50ms; }
+  .nav-pill[aria-current="true"] {
+    background: color-mix(in srgb, var(--teal) 12%, var(--paper));
+    border-color: var(--teal); color: var(--teal); font-weight: 700;
+  }
+  .nav-pill[aria-current="true"] .pill-n {
+    background: var(--teal); color: var(--paper);
+  }
   .nav-pill:focus-visible { outline: 2.5px solid var(--teal); outline-offset: 2px; }
 
+  /* 右側遙測健康卡：tabular-nums 大數字 ＋ 即時進度條 ＋ 暖琥珀強調 CTA */
   .health-card {
-    min-width: 232px; padding: 16px 22px; text-align: center;
-    background: var(--box); border: 1.5px solid var(--box-line); border-radius: 16px;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 20px 22px; background: var(--box);
+    border: 1.5px solid color-mix(in srgb, var(--box-line) 85%, transparent);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent), 0 4px 14px rgba(0, 0, 0, .05);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
   }
-  .health-status { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .health-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .health-kicker {
+    font-size: .8125rem; font-weight: 700; letter-spacing: .04em; color: var(--muted);
+  }
+  .health-status { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   .health-card .big {
-    margin: 0; font-size: 2.25rem; line-height: 1.1; font-weight: 800;
-    font-variant-numeric: tabular-nums; color: var(--teal);
+    margin: 0; font-size: 2.35rem; line-height: 1.05; font-weight: 800;
+    letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--teal);
   }
-  .health-card small { display: block; font-size: .9375rem; font-weight: 700; color: var(--ink); }
+  .health-card small { display: block; font-size: .95rem; font-weight: 700; color: var(--ink); }
+  .health-meter {
+    width: 100%; height: 6px; border-radius: 999px; overflow: hidden;
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  .health-meter-fill {
+    display: block; height: 100%; width: 0%; border-radius: 999px;
+    background: var(--ok); transition: width 280ms var(--ease-out), background-color 200ms ease;
+  }
+  .health-meter-fill.has-down { background: var(--bad); }
   .retest-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    margin-top: 6px; min-height: 38px; padding: 6px 18px; border-radius: 999px;
-    background: transparent; color: var(--teal); border: 1.5px solid var(--teal);
-    font: inherit; font-size: .90625rem; font-weight: 700; cursor: pointer;
-    transition: background-color .15s ease, color .15s ease, transform .15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    width: 100%; min-height: 44px; padding: 8px 18px; border-radius: 12px;
+    background: var(--accent-warm); color: #ffffff; border: 1.5px solid transparent;
+    font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, .24);
+    transition: transform 160ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
   }
-  .retest-btn:hover:not(:disabled) { background: var(--teal); color: var(--paper); }
-  .retest-btn:focus-visible { outline: 2.5px solid var(--teal); outline-offset: 2px; }
-  .retest-btn:disabled { opacity: .7; cursor: wait; }
-  @media (max-width: 900px) {
-    header.hero { grid-template-columns: 1fr; gap: 18px; }
-    .health-card {
-      width: 100%; min-width: 0; flex-direction: row; justify-content: space-between;
-      text-align: left; padding: 14px 18px;
-    }
-    .health-status { align-items: flex-start; }
-    .retest-btn { margin-top: 0; }
+  .retest-btn:hover:not(:disabled) {
+    background: var(--accent-warm-deep); transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(180, 83, 9, .28);
   }
-  @media (max-width: 480px) {
-    .health-card { flex-direction: column; align-items: stretch; text-align: center; }
-    .health-status { align-items: center; }
+  .retest-btn:active:not(:disabled) { transform: scale(.98); transition-duration: 50ms; }
+  .retest-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .retest-btn:disabled { opacity: .72; cursor: wait; transform: none; box-shadow: none; }
+
+  @media (max-width: 960px) {
+    header.hero { grid-template-columns: 1fr; gap: 20px; }
+    .health-card { width: 100%; }
   }
 
-  /* 分區標題與 Bento 格線 */
-  section { margin-top: 36px; scroll-margin-top: 20px; }
+  /* 分區標題與模組格線：48px 宏觀留白節奏 */
+  section { margin-top: 44px; scroll-margin-top: 20px; }
   .sec-head {
     display: flex; align-items: center; gap: 12px;
-    margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid var(--rule);
+    margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
+  }
+  .sec-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 30px; height: 26px; padding: 0 7px; border-radius: 8px;
+    background: color-mix(in srgb, var(--teal) 12%, var(--paper));
+    color: var(--teal); font-size: .8125rem; font-weight: 800;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums; flex: none;
   }
   h2 {
-    margin: 0; padding-left: 12px; border-left: 4px solid var(--teal);
-    font-size: 1.375rem; line-height: 1.3; font-weight: 800; color: var(--ink);
+    margin: 0; font-size: 1.4375rem; line-height: 1.25; font-weight: 800;
+    letter-spacing: -.015em; color: var(--ink);
   }
   .sec-count {
-    margin-left: auto; padding: 3px 11px; border-radius: 999px;
-    background: var(--box); border: 1px solid var(--box-line);
-    color: var(--muted); font-size: .8125rem; font-weight: 700; white-space: nowrap;
+    margin-left: auto; padding: 4px 12px; border-radius: 999px;
+    background: var(--box); border: 1px solid color-mix(in srgb, var(--box-line) 80%, transparent);
+    color: var(--muted); font-size: .84375rem; font-weight: 700;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   .grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
@@ -128,49 +187,65 @@
     .grid--2 { grid-template-columns: 1fr; }
   }
 
-  /* 服務卡片：上半部 16:9 預覽，下半部標題／簡介／標籤／網址 */
+  /* 服務卡片：上半部 16:9 預覽，下半部高對比文字與底部網域導向 */
   a.card {
     position: relative; display: flex; flex-direction: column; padding: 0;
-    background: var(--box); border: 1.5px solid var(--box-line); border-radius: 16px;
-    overflow: hidden; color: inherit; text-decoration: none;
-    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    background: var(--box);
+    border: 1.5px solid color-mix(in srgb, var(--box-line) 82%, transparent);
+    border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent), 0 2px 6px rgba(0, 0, 0, .04);
+    transition: transform 200ms var(--ease-out), border-color 180ms ease, box-shadow 200ms var(--ease-out);
   }
   a.card:hover {
     transform: translateY(-3px); border-color: var(--teal);
-    box-shadow: 0 12px 26px rgba(0,0,0,.10);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .11), 0 0 0 1px color-mix(in srgb, var(--teal) 24%, transparent);
   }
+  a.card:active { transform: translateY(-1px) scale(.99); transition-duration: 50ms; }
   a.card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  a.card[data-state="down"] { border-color: var(--bad); }
+
   .card-preview-wrap {
     position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
     border-bottom: 1px solid var(--rule); background: var(--paper);
   }
   .card-preview {
     display: block; width: 100%; height: 100%; object-fit: cover; object-position: center;
-    pointer-events: none; transition: transform .25s ease;
+    pointer-events: none; transition: transform 320ms var(--ease-out);
   }
   a.card:hover .card-preview { transform: scale(1.03); }
+
   .body {
-    min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 10px;
-    padding: 18px 20px 20px;
+    min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 11px;
+    padding: 20px 22px 20px;
   }
-  .icon { font-size: 1.2rem; line-height: 1; flex: none; }
+  .icon { font-size: 1.15rem; line-height: 1; flex: none; }
   .desc, .host { display: block; }
   .title {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
-    font-weight: 700; font-size: 1.15rem; line-height: 1.35; color: var(--ink);
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px;
+    font-weight: 700; font-size: 1.1875rem; line-height: 1.35; color: var(--ink);
+    letter-spacing: -.01em;
   }
-  .desc { color: var(--muted); font-size: .95rem; line-height: 1.6; margin: 0; }
+  .desc { color: var(--muted); font-size: .96875rem; line-height: 1.6; margin: 0; }
   .keywords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .kw-pill {
     display: inline-block; padding: 3px 10px; border-radius: 999px;
-    font-size: .8125rem; font-weight: 600; background: var(--paper);
-    color: var(--teal); border: 1px solid var(--box-line);
+    font-size: .8125rem; font-weight: 600;
+    background: color-mix(in srgb, var(--teal) 8%, var(--paper));
+    color: var(--teal);
+    border: 1px solid color-mix(in srgb, var(--teal) 22%, var(--box-line));
   }
   .host {
-    color: var(--muted); font-size: .8125rem; margin-top: auto; padding-top: 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    color: var(--muted); font-size: .84375rem; margin-top: auto; padding-top: 10px;
     border-top: 1px solid var(--rule);
     font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere;
   }
+  .host::after {
+    content: "↗"; flex: none; font-family: system-ui, sans-serif; font-size: .95rem;
+    font-weight: 700; color: var(--teal); opacity: .72;
+    transition: transform 180ms var(--ease-out), opacity 180ms ease;
+  }
+  a.card:hover .host::after { transform: translate(2px, -2px); opacity: 1; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
@@ -195,20 +270,21 @@
     50% { opacity: .45; transform: scale(.82); }
   }
   .status-badge {
-    margin-left: auto; padding: 2px 9px; border-radius: 999px; flex: none;
+    margin-left: auto; padding: 2px 10px; border-radius: 999px; flex: none;
     font-size: .8125rem; font-weight: 700; line-height: 1.4;
     background: var(--paper); color: var(--bad); border: 1.5px solid var(--bad);
   }
   .status-badge[hidden] { display: none; }
 
   footer {
-    margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--rule);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule);
     color: var(--muted); font-size: .875rem;
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    a.card, .retest-btn, .card-preview, .nav-pill { transition: none; }
-    a.card:hover, a.card:hover .card-preview { transform: none; }
+    a.card, .retest-btn, .card-preview, .nav-pill, .host::after, .health-meter-fill { transition: none; }
+    a.card:hover, a.card:active, a.card:hover .card-preview, a.card:hover .host::after { transform: none; }
     .dot { animation: none; }
   }
 </style>
@@ -217,33 +293,39 @@
 <main>
   <header class="hero">
     <div class="hero-copy">
-      <h1>服務入口</h1>
-      <p class="hero-sub">自架主機上的全部服務與教學專區，點卡片即可前往。</p>
-      <div class="hero-legend" aria-label="狀態圖例">
-        <span class="legend-item"><span class="legend-dot is-ok" aria-hidden="true"></span>運作正常</span>
-        <span class="legend-item"><span class="legend-dot is-down" aria-hidden="true"></span>異常（附「連不上」標籤）</span>
-        <span class="legend-item"><span class="legend-dot is-wait" aria-hidden="true"></span>偵測中</span>
+      <div>
+        <p class="hero-eyebrow">FRANK SELF-HOSTED HUB · 6 大領域 · 17 項服務</p>
+        <h1>服務入口</h1>
+        <p class="hero-sub">自架主機上的全部服務與教學專區，點卡片即可前往。</p>
+        <div class="hero-legend" aria-label="狀態圖例">
+          <span class="legend-item"><span class="legend-dot is-ok" aria-hidden="true"></span>運作正常</span>
+          <span class="legend-item"><span class="legend-dot is-down" aria-hidden="true"></span>異常（附「連不上」標籤）</span>
+          <span class="legend-item"><span class="legend-dot is-wait" aria-hidden="true"></span>偵測中</span>
+        </div>
       </div>
       <nav class="quick-nav" aria-label="快速跳轉分區">
-        <a class="nav-pill" href="#sec-finlab">選股分析</a>
-        <a class="nav-pill" href="#sec-portfolio">作品集與短片</a>
-        <a class="nav-pill" href="#sec-courses">教學</a>
-        <a class="nav-pill" href="#sec-share">知識分享</a>
-        <a class="nav-pill" href="#sec-kb">知識庫與儀表板</a>
-        <a class="nav-pill" href="#sec-food">訂餐系統</a>
+        <a class="nav-pill" href="#sec-finlab" aria-current="true">選股分析 <span class="pill-n">2</span></a>
+        <a class="nav-pill" href="#sec-portfolio">作品集與短片 <span class="pill-n">2</span></a>
+        <a class="nav-pill" href="#sec-courses">教學 <span class="pill-n">4</span></a>
+        <a class="nav-pill" href="#sec-share">知識分享 <span class="pill-n">4</span></a>
+        <a class="nav-pill" href="#sec-kb">知識庫與儀表板 <span class="pill-n">3</span></a>
+        <a class="nav-pill" href="#sec-food">訂餐系統 <span class="pill-n">2</span></a>
       </nav>
     </div>
     <aside class="health-card" aria-label="即時服務狀態摘要">
       <div class="health-status" aria-live="polite">
+        <span class="health-kicker">即時服務狀態</span>
         <p class="big" id="up-count">…</p>
         <small id="up-label">服務檢查中</small>
       </div>
-      <button type="button" class="retest-btn" id="retest-btn" aria-label="重新偵測全部服務狀態">↻ 重測</button>
+      <div class="health-meter" aria-hidden="true"><span class="health-meter-fill" id="health-meter-fill"></span></div>
+      <button type="button" class="retest-btn" id="retest-btn" aria-label="重新偵測全部服務狀態">↻ 重測全部服務</button>
     </aside>
   </header>
 
   <section id="sec-finlab">
     <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">01</span>
       <h2>選股分析</h2>
       <span class="sec-count">2 項服務</span>
     </div>
@@ -267,6 +349,7 @@
 
   <section id="sec-portfolio">
     <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">02</span>
       <h2>個人作品與宣傳短片</h2>
       <span class="sec-count">2 項服務</span>
     </div>
@@ -290,6 +373,7 @@
 
   <section id="sec-courses">
     <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">03</span>
       <h2>教學</h2>
       <span class="sec-count">4 項服務</span>
     </div>
@@ -327,6 +411,7 @@
 
   <section id="sec-share">
     <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">04</span>
       <h2>知識分享</h2>
       <span class="sec-count">4 項服務</span>
     </div>
@@ -364,6 +449,7 @@
 
   <section id="sec-kb">
     <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">05</span>
       <h2>知識庫與工頭儀表板</h2>
       <span class="sec-count">3 項服務</span>
     </div>
@@ -394,6 +480,7 @@
 
   <section id="sec-food">
     <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">06</span>
       <h2>訂餐系統</h2>
       <span class="sec-count">2 項服務</span>
     </div>
@@ -415,7 +502,10 @@
     </div>
   </section>
 
-  <footer>騰訊雲 Lighthouse · Docker Compose · Caddy</footer>
+  <footer>
+    <span>騰訊雲 Lighthouse · Docker Compose · Caddy</span>
+    <span>OJO Design System · 6 套明暗主題</span>
+  </footer>
 </main>
 <script>
   // 跨子網域讀不到回應內容（CORS），用 no-cors：連得上就 resolve，連不上才 reject。
@@ -423,6 +513,7 @@
   const upCountEl = document.getElementById('up-count');
   const upLabelEl = document.getElementById('up-label');
   const retestBtn = document.getElementById('retest-btn');
+  const meterFillEl = document.getElementById('health-meter-fill');
   let activeRunId = 0;
 
   function setCardState(card, state) {
@@ -430,6 +521,7 @@
     const sr = dot && dot.querySelector('.sr-only');
     const badge = card.querySelector('.status-badge');
     if (!dot) return;
+    card.dataset.state = state;
     dot.classList.remove('ok', 'down');
     if (state === 'ok') {
       dot.classList.add('ok');
@@ -467,6 +559,10 @@
     cards.forEach((card) => setCardState(card, 'checking'));
     upCountEl.textContent = '…';
     upLabelEl.textContent = '服務檢查中';
+    if (meterFillEl) {
+      meterFillEl.style.width = '0%';
+      meterFillEl.classList.remove('has-down');
+    }
     if (retestBtn) {
       retestBtn.disabled = true;
       retestBtn.setAttribute('aria-busy', 'true');
@@ -482,6 +578,10 @@
       done += 1;
       if (ok) up += 1;
       upCountEl.textContent = up + ' / ' + cards.length;
+      if (meterFillEl) {
+        meterFillEl.style.width = Math.round((done / cards.length) * 100) + '%';
+        meterFillEl.classList.toggle('has-down', up < done);
+      }
       if (done < cards.length) {
         upLabelEl.textContent = '服務檢查中';
       } else {
@@ -489,7 +589,7 @@
         if (retestBtn) {
           retestBtn.disabled = false;
           retestBtn.removeAttribute('aria-busy');
-          retestBtn.textContent = '↻ 重測';
+          retestBtn.textContent = '↻ 重測全部服務';
         }
       }
     });
@@ -499,6 +599,29 @@
     retestBtn.addEventListener('click', runHealthChecks);
   }
   runHealthChecks();
+
+  // 快速導覽分區同步高亮（OJO Tonal Active State）
+  const navPills = Array.from(document.querySelectorAll('.quick-nav .nav-pill'));
+  const sections = navPills
+    .map((pill) => document.querySelector(pill.getAttribute('href')))
+    .filter(Boolean);
+  if (navPills.length > 0 && sections.length > 0 && 'IntersectionObserver' in window) {
+    const setActivePill = (id) => {
+      navPills.forEach((pill) => {
+        if (pill.getAttribute('href') === '#' + id) pill.setAttribute('aria-current', 'true');
+        else pill.removeAttribute('aria-current');
+      });
+    };
+    navPills.forEach((pill) => {
+      pill.addEventListener('click', () => setActivePill(pill.getAttribute('href').slice(1)));
+    });
+    const secObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActivePill(entry.target.id);
+      });
+    }, { rootMargin: '-18% 0px -65% 0px', threshold: 0 });
+    sections.forEach((sec) => secObserver.observe(sec));
+  }
 
   // 進入視口才播放 Google Flow 主題動畫，離開即暫停；尊重減少動態偏好
   const prefersReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
