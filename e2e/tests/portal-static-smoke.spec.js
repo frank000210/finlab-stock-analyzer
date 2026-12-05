@@ -953,6 +953,52 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     expect(errors).toEqual([])
   })
 
+  test('動態返回入口連結：從 LinkGoods（?from=linkgoods 或 Referer）進入導回 https://linkgoods.com/frank210', async ({ browser }) => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+
+    // 1. 以 ?from=linkgoods 開啟教學頁，左上角與頁尾返回連結皆改回 LinkGoods
+    await page.goto(`${baseUrl}/share/ai-beginner-course/?from=linkgoods`)
+    await waitPageReady(page, '/share/ai-beginner-course/')
+    const homeBtn = page.locator('.topbar a.home-btn')
+    await expect(homeBtn).toHaveAttribute('href', 'https://linkgoods.com/frank210')
+    await expect(homeBtn).toHaveText('← 回 LinkGoods')
+    const footerLink = page.locator('footer a')
+    await expect(footerLink).toHaveAttribute('href', 'https://linkgoods.com/frank210')
+    await expect(footerLink).toHaveText('← 回 LinkGoods')
+    expect(await page.evaluate(() => sessionStorage.getItem('frank.entryOrigin.v1'))).toBe('linkgoods')
+
+    // 2. 同分頁後續切換至 /share/ 與 /ai-agents/，應透過 sessionStorage 維持導回 LinkGoods
+    await page.goto(`${baseUrl}/share/`)
+    await waitPageReady(page, '/share/')
+    await expect(page.locator('nav.crumbs a[href="https://linkgoods.com/frank210"]')).toHaveText('LinkGoods')
+
+    await page.goto(`${baseUrl}/ai-agents/`)
+    await waitPageReady(page, '/ai-agents/')
+    await expect(page.locator('.crumbs a[href="https://linkgoods.com/frank210"]')).toHaveText('← 回 LinkGoods')
+
+    expect(errors).toEqual([])
+    await context.close()
+
+    // 3. 全新 context 透過 document.referrer（Referer: https://linkgoods.com/frank210）進入 /share/
+    const refContext = await browser.newContext()
+    const refPage = await refContext.newPage()
+    const refErrors = []
+    refPage.on('pageerror', (e) => refErrors.push(String(e)))
+    await setupOfflineRoutes(refPage)
+
+    await refPage.goto(`${baseUrl}/share/`, { referer: 'https://linkgoods.com/frank210' })
+    await waitPageReady(refPage, '/share/')
+    await expect(refPage.locator('nav.crumbs a[href="https://linkgoods.com/frank210"]')).toHaveText('LinkGoods')
+    expect(await refPage.evaluate(() => sessionStorage.getItem('frank.entryOrigin.v1'))).toBe('linkgoods')
+
+    expect(refErrors).toEqual([])
+    await refContext.close()
+  })
+
   test('16:9 寬螢幕配置與教學頁左側可縮合課程大綱：桌面 1920×1080、展開單元與手機無溢位', async ({ page }) => {
     const errors = []
     page.on('pageerror', (e) => errors.push(String(e)))

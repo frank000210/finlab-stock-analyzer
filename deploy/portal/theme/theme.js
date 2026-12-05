@@ -32,7 +32,7 @@
     var isHome = path === '/' || path === '/index.html';
     try {
       var q = new URLSearchParams(window.location.search).get('from');
-      if (q === 'portfolio' || q === 'home') {
+      if (q === 'portfolio' || q === 'home' || q === 'linkgoods') {
         sessionStorage.setItem(ENTRY_KEY, q);
         return q;
       }
@@ -46,6 +46,10 @@
       }
       if (document.referrer) {
         var ref = new URL(document.referrer);
+        if (ref.hostname === 'linkgoods.com' || ref.hostname.slice(-14) === '.linkgoods.com') {
+          sessionStorage.setItem(ENTRY_KEY, 'linkgoods');
+          return 'linkgoods';
+        }
         if (ref.origin === window.location.origin) {
           if (ref.pathname === '/portfolio' || ref.pathname.indexOf('/portfolio/') === 0) {
             sessionStorage.setItem(ENTRY_KEY, 'portfolio');
@@ -67,13 +71,17 @@
   function applyEntryReturnLink() {
     var path = window.location.pathname || '/';
     if (path === '/' || path === '/index.html' || path === '/portfolio' || path.indexOf('/portfolio/') === 0) return;
-    if (detectEntryOrigin() !== 'portfolio') return;
+    var originEntry = detectEntryOrigin();
+    if (originEntry !== 'portfolio' && originEntry !== 'linkgoods') return;
+    var targetHref = originEntry === 'linkgoods' ? 'https://linkgoods.com/frank210' : '/portfolio/';
+    var arrowLabel = originEntry === 'linkgoods' ? '← 回 LinkGoods' : '← 回公開作品集';
+    var plainLabel = originEntry === 'linkgoods' ? 'LinkGoods' : '公開作品集';
     var links = document.querySelectorAll('.topbar a.home-btn, .crumbs a[href="/"], footer a[href="/"]');
     Array.prototype.forEach.call(links, function (a) {
-      a.setAttribute('href', '/portfolio/');
+      a.setAttribute('href', targetHref);
       var txt = (a.textContent || '').trim();
-      if (txt.indexOf('←') !== -1) a.textContent = '← 回公開作品集';
-      else a.textContent = '公開作品集';
+      if (txt.indexOf('←') !== -1) a.textContent = arrowLabel;
+      else a.textContent = plainLabel;
     });
   }
 
