@@ -10,7 +10,7 @@ a { color: var(--teal); }
 .muted { color: var(--muted); }
 .kai, h1, h2.week-title, .verse-text { font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "Noto Serif TC", serif; }
 
-.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; max-width: 1320px; margin: 0 auto; padding: 16px; }
+.layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; max-width: min(1720px, 96vw); margin: 0 auto; padding: 16px; }
 
 /* ===== 左欄 ===== */
 .side {
@@ -324,7 +324,7 @@ figure.sketch .legend svg { width: 40px; height: 12px; overflow: visible; displa
 
 /* ===== 窄螢幕 ===== */
 @media (max-width: 900px) {
-  .layout, .layout.collapsed { grid-template-columns: 1fr; padding: 8px; gap: 10px; }
+  .layout, .layout.collapsed { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 10px; }
   .layout.collapsed .side { display: block; }
   .side-collapse, .layout.collapsed .side-expand { display: none; }
   .side { position: static; max-height: none; padding: 12px 14px; }

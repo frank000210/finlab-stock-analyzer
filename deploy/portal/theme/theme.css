@@ -98,3 +98,170 @@ html[data-theme="dark"] { --ok: #3CCF91; --bad: #F56F6C; }
 html[data-theme="nord"] { --ok: #B0CA9A; --bad: #F9A3A9; }
 html[data-theme="dracula"] { --ok: #50FA7B; --bad: #FF7D7D; }
 html[data-theme="gruvbox"] { --ok: #B8BB26; --bad: #FF7864; }
+
+/* ===== 教學頁統一雙欄結構：左側可縮合課程大綱 ＋ 右側 16:9 教學內容（theme.js 自動掛載） ===== */
+.lesson-shell {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 20px;
+  max-width: min(1660px, 95vw);
+  margin: 20px auto 32px;
+  align-items: start;
+}
+.lesson-shell > main {
+  margin: 0;
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+}
+.lesson-shell > main::before {
+  left: -18px;
+}
+.lesson-shell [id] {
+  scroll-margin-top: 20px;
+}
+.lesson-shell.is-toc-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lesson-shell.is-toc-collapsed .lesson-toc-aside {
+  display: none;
+}
+.lesson-toc-aside {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--box-line);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+  min-width: 0;
+}
+.lesson-toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px dashed var(--rule);
+  flex: none;
+}
+.lesson-toc-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--teal);
+  letter-spacing: .02em;
+}
+.lesson-toc-collapse,
+.lesson-toc-expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--box-line);
+  background: var(--box);
+  color: var(--ink);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.lesson-toc-collapse:hover,
+.lesson-toc-expand:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.lesson-toc-collapse:focus-visible,
+.lesson-toc-expand:focus-visible,
+.lesson-toc-link:focus-visible {
+  outline: 2.5px solid var(--teal);
+  outline-offset: 2px;
+}
+.lesson-toc-expand {
+  display: none;
+  position: fixed;
+  top: 10px;
+  left: 16px;
+  z-index: 45;
+  background: var(--paper);
+  border-color: var(--ink);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .18);
+}
+.lesson-shell.is-toc-collapsed .lesson-toc-expand {
+  display: inline-flex;
+}
+.lesson-toc-nav {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+.lesson-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.lesson-toc-list li {
+  margin: 0;
+}
+.lesson-toc-link {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: .94rem;
+  line-height: 1.48;
+  overflow-wrap: anywhere;
+}
+.lesson-toc-link.is-h2 {
+  font-weight: 700;
+}
+.lesson-toc-link.is-sub {
+  padding-left: 20px;
+  font-size: .9rem;
+}
+.lesson-toc-link:hover {
+  background: var(--box);
+  color: var(--teal);
+}
+.lesson-toc-link.is-active {
+  background: var(--box);
+  border-left-color: var(--teal);
+  color: var(--teal);
+  font-weight: 700;
+}
+@media (max-width: 1024px) {
+  .lesson-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    max-width: 100%;
+    margin: 8px auto 20px;
+    padding: 0 8px;
+  }
+  .lesson-shell > main {
+    margin: 0;
+  }
+  .lesson-shell > main::before {
+    display: none;
+  }
+  .lesson-toc-aside {
+    position: static;
+    max-height: 55vh;
+  }
+  .lesson-toc-expand {
+    position: static;
+    width: fit-content;
+    max-width: 100%;
+  }
+}

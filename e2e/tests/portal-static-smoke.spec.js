@@ -952,4 +952,87 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
 
     expect(errors).toEqual([])
   })
+
+  test('16:9 寬螢幕配置與教學頁左側可縮合課程大綱：桌面 1920×1080、展開單元與手機無溢位', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+    await page.setViewportSize({ width: 1920, height: 1080 })
+
+    // 1. 入口頁 / 在 1920×1080 應善用 16:9 寬螢幕（main >= 1300px）
+    await page.goto(`${baseUrl}/`)
+    await waitPageReady(page, '/')
+    const portalMainWidth = await page.locator('main').evaluate((el) => el.getBoundingClientRect().width)
+    expect(portalMainWidth).toBeGreaterThanOrEqual(1300)
+
+    // 2. /share/ai-beginner-course/ 具 16:9 雙欄殼層、左側可縮合大綱，點擊大綱可展開對應 <details>
+    await page.goto(`${baseUrl}/share/ai-beginner-course/`)
+    await waitPageReady(page, '/share/ai-beginner-course/')
+
+    const shell = page.locator('.lesson-shell')
+    const aside = page.locator('.lesson-toc-aside')
+    const collapseBtn = page.getByTestId('toc-collapse-btn')
+    const expandBtn = page.getByTestId('toc-expand-btn')
+
+    await expect(shell).toBeVisible()
+    await expect(aside).toBeVisible()
+    await expect(expandBtn).toBeHidden()
+
+    const shellWidth = await shell.evaluate((el) => el.getBoundingClientRect().width)
+    const expandedMainWidth = await page.locator('main').evaluate((el) => el.getBoundingClientRect().width)
+    expect(shellWidth).toBeGreaterThanOrEqual(1300)
+    expect(expandedMainWidth).toBeGreaterThanOrEqual(1300)
+
+    // 點擊預設收合的 1-2 單元，應自動打開對應 <details>
+    const lesson12Link = aside.locator('a.lesson-toc-link', { hasText: '1-2 護眼與去 AI 味' })
+    await expect(lesson12Link).toBeVisible()
+    await lesson12Link.click()
+    await expect(lesson12Link).toHaveClass(/is-active/)
+    const lesson12Open = await page.locator('details.lesson').nth(1).evaluate((el) => el.open)
+    expect(lesson12Open).toBe(true)
+
+    // 收合左側大綱後，右側主內容應撐寬並顯示展開按鈕
+    await collapseBtn.click()
+    await expect(shell).toHaveClass(/is-toc-collapsed/)
+    await expect(aside).toBeHidden()
+    await expect(expandBtn).toBeVisible()
+    const collapsedMainWidth = await page.locator('main').evaluate((el) => el.getBoundingClientRect().width)
+    expect(collapsedMainWidth).toBeGreaterThan(expandedMainWidth + 200)
+
+    // 重新整理後仍記住收合狀態，再點擊展開恢復
+    await page.reload()
+    await waitPageReady(page, '/share/ai-beginner-course/')
+    await expect(aside).toBeHidden()
+    await expect(expandBtn).toBeVisible()
+    await expandBtn.click()
+    await expect(aside).toBeVisible()
+    await expect(expandBtn).toBeHidden()
+
+    // 3. /share/jarvis-evolution/ 同樣自動掛載左側可縮合大綱且大綱點選可捲動定位
+    await page.goto(`${baseUrl}/share/jarvis-evolution/`)
+    await waitPageReady(page, '/share/jarvis-evolution/')
+    await expect(page.locator('.lesson-toc-aside')).toBeVisible()
+    expect(await page.locator('.lesson-toc-aside a.lesson-toc-link').count()).toBeGreaterThanOrEqual(5)
+    await page.getByTestId('toc-collapse-btn').click()
+    await expect(page.locator('.lesson-toc-aside')).toBeHidden()
+    await page.getByTestId('toc-expand-btn').click()
+    await expect(page.locator('.lesson-toc-aside')).toBeVisible()
+
+    // 4. 手機寬度 390×844：所有新增教學頁與長課程均零水平溢位、0 pageerror
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    for (const mobilePath of ['/share/ai-beginner-course/', '/share/jarvis-evolution/', '/ai-agents/', '/telco-refactor/']) {
+      await page.goto(`${baseUrl}${mobilePath}`)
+      await waitPageReady(page, mobilePath)
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }))
+      expect(
+        metrics.scrollWidth,
+        `${mobilePath} 在 390×844 水平溢位：scrollWidth=${metrics.scrollWidth}, clientWidth=${metrics.clientWidth}`,
+      ).toBeLessThanOrEqual(metrics.clientWidth)
+    }
+
+    expect(errors).toEqual([])
+  })
 })
