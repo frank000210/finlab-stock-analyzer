@@ -299,14 +299,42 @@
 
   function renderInspector() {
     var box = document.getElementById('inspector-strip');
+    var fsBox = document.getElementById('lab-fs-inspector');
     if (!state.selectedAgentId) {
       box.classList.remove('visible');
+      if (fsBox) { fsBox.classList.remove('visible'); fsBox.innerHTML = ''; }
       return;
     }
     var agent = (state.data.agents || []).find(function (a) { return a.id === state.selectedAgentId; });
-    if (!agent) { box.classList.remove('visible'); return; }
+    if (!agent) {
+      box.classList.remove('visible');
+      if (fsBox) { fsBox.classList.remove('visible'); fsBox.innerHTML = ''; }
+      return;
+    }
     var c = countAgentTasks(agent.id);
     box.classList.add('visible');
+
+    if (fsBox) {
+      fsBox.classList.add('visible');
+      fsBox.innerHTML =
+        '<div class="lab-fs-insp-info">' +
+          '<div class="lab-fs-insp-title">' + esc(agent.name) + '（' + esc(agent.roleTitle) + '）</div>' +
+          '<div class="lab-fs-insp-status">狀態：' + esc(agent.statusText || '待命中') + '</div>' +
+        '</div>' +
+        '<div class="lab-fs-insp-actions">' +
+          '<span class="pill doing">進行中 ' + (c.in_progress + c.blocked) + '</span>' +
+          '<span class="pill todo">待辦 ' + c.todo + '</span>' +
+          '<span class="pill done">已完成 ' + c.done + '</span>' +
+          '<button class="ctrl-btn lab-btn" id="lab-fs-clear-agent" type="button">✕ 取消選取</button>' +
+        '</div>';
+      var fsClearBtn = document.getElementById('lab-fs-clear-agent');
+      if (fsClearBtn) {
+        fsClearBtn.addEventListener('click', function () {
+          state.selectedAgentId = null;
+          renderAll();
+        });
+      }
+    }
 
     var editHtml = '';
     if (state.apiConnected) {
@@ -1063,9 +1091,94 @@
       });
     }
 
+    var labWrap = document.getElementById('lab-stage-wrap');
+    var btnLabFs = document.getElementById('btn-lab-fullscreen');
+    function getNativeFsEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    function isLabFullscreen() {
+      if (!labWrap) return false;
+      return getNativeFsEl() === labWrap || labWrap.classList.contains('is-fullscreen');
+    }
+    function syncLabFullscreenUI() {
+      var active = isLabFullscreen();
+      if (btnLabFs) {
+        btnLabFs.textContent = active ? '✕ 退出全螢幕' : '⛶ 全螢幕';
+        btnLabFs.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btnLabFs.setAttribute('title', active ? '退出全螢幕模式（或按 Esc）' : '進入 3D 工作室全螢幕模式');
+        btnLabFs.classList.toggle('is-active', active);
+      }
+      document.body.classList.toggle('lab-fullscreen-lock', active);
+      if (window.SIMULAB_STAGE && typeof window.SIMULAB_STAGE.resize === 'function') {
+        window.SIMULAB_STAGE.resize();
+        requestAnimationFrame(function () {
+          if (window.SIMULAB_STAGE && typeof window.SIMULAB_STAGE.resize === 'function') {
+            window.SIMULAB_STAGE.resize();
+          }
+        });
+      }
+    }
+    function enterCssFullscreen() {
+      if (!labWrap) return;
+      labWrap.classList.add('is-fullscreen');
+      syncLabFullscreenUI();
+    }
+    function exitLabFullscreen() {
+      if (!labWrap) return;
+      var nativeEl = getNativeFsEl();
+      labWrap.classList.remove('is-fullscreen');
+      if (nativeEl === labWrap) {
+        try {
+          var p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } catch (_) {}
+      }
+      syncLabFullscreenUI();
+    }
+    function enterLabFullscreen() {
+      if (!labWrap) return;
+      var req = labWrap.requestFullscreen || labWrap.webkitRequestFullscreen;
+      if (typeof req === 'function') {
+        try {
+          var p = req.call(labWrap);
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              syncLabFullscreenUI();
+            }).catch(function () {
+              enterCssFullscreen();
+            });
+            return;
+          }
+          syncLabFullscreenUI();
+          return;
+        } catch (_) {
+          enterCssFullscreen();
+          return;
+        }
+      }
+      enterCssFullscreen();
+    }
+    if (btnLabFs && labWrap) {
+      btnLabFs.addEventListener('click', function () {
+        if (isLabFullscreen()) {
+          exitLabFullscreen();
+        } else {
+          enterLabFullscreen();
+        }
+      });
+      document.addEventListener('fullscreenchange', syncLabFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncLabFullscreenUI);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && labWrap.classList.contains('is-fullscreen')) {
+          exitLabFullscreen();
+        }
+      });
+    }
+
     var btnStyleClay = document.getElementById('btn-style-clay');
     if (btnStyleClay) {
       btnStyleClay.addEventListener('click', function () {
+        if (isLabFullscreen()) exitLabFullscreen();
         state.style = 'clay';
         localStorage.setItem(LS_STYLE, 'clay');
         renderAll();
@@ -1080,11 +1193,13 @@
       });
     }
     document.getElementById('btn-style-pixel').addEventListener('click', function () {
+      if (isLabFullscreen()) exitLabFullscreen();
       state.style = 'pixel';
       localStorage.setItem(LS_STYLE, 'pixel');
       renderAll();
     });
     document.getElementById('btn-style-notebook').addEventListener('click', function () {
+      if (isLabFullscreen()) exitLabFullscreen();
       state.style = 'notebook';
       localStorage.setItem(LS_STYLE, 'notebook');
       renderAll();

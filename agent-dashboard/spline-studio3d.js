@@ -296,6 +296,47 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     });
   }
 
+  let lastW = 0;
+  let lastH = 0;
+
+  function syncSize(forceRender) {
+    if (destroyed) return;
+    const rect = canvasEl.getBoundingClientRect();
+    const w = Math.max(1, Math.round(canvasEl.clientWidth || rect.width || 1024));
+    const h = Math.max(1, Math.round(canvasEl.clientHeight || rect.height || 540));
+    if (w !== lastW || h !== lastH || forceRender) {
+      lastW = w;
+      lastH = h;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      if (forceRender && !paused) {
+        renderer.render(scene, camera);
+        const agents = (stateData && stateData.agents) || [];
+        syncOverlay(agents, w, h);
+      }
+    }
+    return { w, h };
+  }
+
+  function onViewportChange() {
+    syncSize(true);
+    requestAnimationFrame(() => syncSize(true));
+  }
+
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(() => {
+      syncSize(true);
+    });
+    resizeObserver.observe(canvasEl);
+    if (canvasEl.parentElement) resizeObserver.observe(canvasEl.parentElement);
+  }
+  window.addEventListener('resize', onViewportChange);
+  document.addEventListener('fullscreenchange', onViewportChange);
+  document.addEventListener('webkitfullscreenchange', onViewportChange);
+
   function renderFrame(nowMs) {
     if (destroyed) return;
     rafId = requestAnimationFrame(renderFrame);
@@ -305,10 +346,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     lastMs = nowMs;
     const t = nowMs * 0.001;
 
-    const w = canvasEl.clientWidth || 1024;
-    const h = canvasEl.clientHeight || 540;
-    renderer.setSize(w, h, false);
-    if (camera.aspect !== w / h) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    const { w, h } = syncSize(false) || { w: lastW || 1024, h: lastH || 540 };
 
     // Smooth entrance drop on replayBuild
     const buildProg = clamp((nowMs - buildStartMs) / 700, 0, 1);
@@ -438,9 +476,16 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       if (callbacks && callbacks.onSimState) callbacks.onSimState(simMode);
       return simMode;
     },
+    resize() {
+      syncSize(true);
+    },
     destroy() {
       destroyed = true;
       if (rafId) cancelAnimationFrame(rafId);
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener('resize', onViewportChange);
+      document.removeEventListener('fullscreenchange', onViewportChange);
+      document.removeEventListener('webkitfullscreenchange', onViewportChange);
       canvasEl.removeEventListener('pointerdown', onPointerDown);
       canvasEl.removeEventListener('pointermove', onPointerMove);
       canvasEl.removeEventListener('pointerup', onPointerUp);

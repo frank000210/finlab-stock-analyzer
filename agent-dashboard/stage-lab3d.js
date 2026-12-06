@@ -210,6 +210,12 @@ import { createSplineStudio3D } from './spline-studio3d.js';
       if (ensureStudio() && typeof studio.focusCamera === 'function') {
         studio.focusCamera(opts);
       }
+    },
+
+    resize: function () {
+      if (studio && typeof studio.resize === 'function') {
+        studio.resize();
+      }
     }
   };
 
