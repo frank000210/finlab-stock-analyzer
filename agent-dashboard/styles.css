@@ -2549,8 +2549,20 @@ html[data-theme="dark"] .dhd-occluder {
 @media (max-width: 720px) {
   .lab-stage-wrap[data-studio-mode="hd"] {
     min-height: 290px;
-    padding-top: 44px;
+    padding-top: 8px;
     padding-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lab-stage-wrap[data-studio-mode="hd"] .lab-hud-top {
+    position: static;
+    padding: 0 8px;
+  }
+  .lab-stage-wrap[data-studio-mode="hd"] .diorama-hd-wrap {
+    position: relative;
+    inset: auto;
+    width: 100%;
   }
   .dhd-pill {
     padding: 3px 9px;
