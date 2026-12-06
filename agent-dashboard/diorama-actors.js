@@ -32,10 +32,10 @@ export const IDLE_SLOTS = [
 export const DOG_IDLE_SLOT = { x: -7.55, y: 0.16, z: 2.65, rotY: 0.38, pose: 'dog_rest' };
 
 export const REVIEW_SLOTS = [
-  { x: 10.6, y: 1.08, z: -3.40, rotY: Math.PI, pose: 'stand', elevated: true },
-  { x: 12.1, y: 1.08, z: -3.40, rotY: Math.PI, pose: 'stand', elevated: true },
-  { x:  9.1, y: 1.08, z: -3.20, rotY: Math.PI, pose: 'stand', elevated: true },
-  { x: 10.8, y: 0,    z:  3.65, rotY: Math.PI, pose: 'sit', laptopIdx: 7 }
+  { x: 11.35, y: 1.08, z: -3.45, rotY: Math.PI, pose: 'sit', elevated: true },
+  { x:  9.10, y: 1.08, z: -3.20, rotY: Math.PI, pose: 'stand', elevated: true },
+  { x: 13.05, y: 1.08, z: -2.85, rotY: Math.PI, pose: 'stand', elevated: true },
+  { x: 10.80, y: 0,    z:  3.65, rotY: Math.PI, pose: 'sit', laptopIdx: 7 }
 ];
 
 export const BLOCKED_SLOTS = [
@@ -410,7 +410,7 @@ export function stepActorMotion(actor, dtSec, t) {
 export function getSimStatus(agentId, phaseIdx) {
   const patterns = [
     { 'foreman': 'done', 'portal-agent': 'working', 'share-agent': 'working', 'finlab-decision-agent': 'working', 'finlab-stock-agent': 'working', 'finlab-risk-agent': 'blocked', 'finlab-platform-agent': 'done', 'kb-agent': 'idle', 'revival-agent': 'idle', 'finlab-market-agent': 'working', 'intern-agent': 'idle' },
-    { 'foreman': 'working', 'portal-agent': 'done', 'share-agent': 'idle', 'finlab-decision-agent': 'done', 'finlab-stock-agent': 'working', 'finlab-risk-agent': 'working', 'finlab-platform-agent': 'working', 'kb-agent': 'working', 'revival-agent': 'working', 'finlab-market-agent': 'blocked', 'intern-agent': 'working' },
+    { 'foreman': 'done', 'portal-agent': 'done', 'share-agent': 'idle', 'finlab-decision-agent': 'done', 'finlab-stock-agent': 'working', 'finlab-risk-agent': 'working', 'finlab-platform-agent': 'working', 'kb-agent': 'working', 'revival-agent': 'working', 'finlab-market-agent': 'blocked', 'intern-agent': 'working' },
     { 'foreman': 'done', 'portal-agent': 'working', 'share-agent': 'done', 'finlab-decision-agent': 'idle', 'finlab-stock-agent': 'done', 'finlab-risk-agent': 'done', 'finlab-platform-agent': 'idle', 'kb-agent': 'working', 'revival-agent': 'idle', 'finlab-market-agent': 'working', 'intern-agent': 'done' }
   ];
   const map = patterns[phaseIdx % patterns.length];

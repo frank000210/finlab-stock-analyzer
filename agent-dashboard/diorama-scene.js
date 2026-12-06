@@ -467,6 +467,8 @@ export function buildDioramaScene(scene) {
     mScr.position.set(mx, platY + 2.35, -5.19);
     root.add(mScr);
   });
+  // Executive swivel chair for Foreman centered in front of the dual-monitor command desk
+  buildChair(root, 11.35, platY, -3.45, Math.PI, true);
 
   // Glowing "總控管理" Wall Pill Sign on right control-room wall
   const ctrlSignTex = makePillSignTex('☁️', '總控管理', '#2563eb', '#1e3a8a');

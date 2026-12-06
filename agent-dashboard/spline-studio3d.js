@@ -15,6 +15,7 @@ function escHtml(s) {
 }
 
 const DEFAULT_ORBIT = { tx: 0.4, ty: 2.1, tz: 0.2, theta: -0.04, phi: 1.09, dist: 38.5 };
+const HIDDEN_3D_AGENTS = new Set(['finlab-risk-agent']);
 const TOUR_SEG_SEC = 3.8;
 const TOUR_STOPS = [
   { tx: -9.5, ty: 2.0, tz: 1.0,  theta:  0.32, phi: 1.12, dist: 19.5 },
@@ -155,6 +156,8 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   canvasEl.addEventListener('contextmenu', onContextMenu);
 
   function resolveAgentStatus(agent, tasks, nowMs) {
+    // Foreman stays seated at the elevated control-room command chair permanently
+    if (agent.id === 'foreman') return 'done';
     if (demo && demo.agentId === agent.id) {
       const sec = ((nowMs - demo.startMs) * 0.001) % 22;
       if (sec < 4.5) {
@@ -316,7 +319,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       camera.updateProjectionMatrix();
       if (forceRender && !paused) {
         renderer.render(scene, camera);
-        const agents = (stateData && stateData.agents) || [];
+        const agents = ((stateData && stateData.agents) || []).filter((a) => !HIDDEN_3D_AGENTS.has(a.id));
         syncOverlay(agents, w, h);
       }
     }
@@ -362,7 +365,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
     diorama.clockHands.minHand.rotation.z = -(now.getMinutes() / 60) * Math.PI * 2;
     diorama.clockHands.hourHand.rotation.z = -((now.getHours() % 12 + now.getMinutes() / 60) / 12) * Math.PI * 2;
 
-    const agents = (stateData && stateData.agents) || [];
+    const agents = ((stateData && stateData.agents) || []).filter((a) => !HIDDEN_3D_AGENTS.has(a.id));
     const tasks = (stateData && stateData.tasks) || [];
     ensureActors(agents);
     assignSlotsAndStep(agents, tasks, nowMs, dtSec, t);
