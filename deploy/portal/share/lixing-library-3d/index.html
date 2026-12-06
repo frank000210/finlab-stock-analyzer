@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>臺北市立圖書館力行分館 3D 預覽｜Chrome 線上逛館</title>
+<meta name="description" content="臺北市立圖書館力行分館（文山區一壽街 22 號 5–8 樓）互動式 3D 逛館預覽與台北日照模擬，還原臺灣文學館藏特色區、兒童奇幻閱讀城堡與 196 席自修室。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M7 9h18v14H7zM16 9v14' stroke='%23f5b942' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css?v=20261206b">
+<script src="/theme/theme.js?v=20261205e"></script>
+</head>
+<body>
+  <div id="canvas-host" aria-label="臺北市立圖書館力行分館 3D 互動預覽畫布"></div>
+  <div id="hotspot-layer" aria-label="空間導覽熱點"></div>
+
+  <!-- 左上角館舍資訊卡 -->
+  <header class="brand-card">
+    <div class="brand-top">
+      <a class="back-link" href="/share/">← 返回知識分享</a>
+      <button type="button" class="info-btn" id="btn-info-modal">館務・交通資訊</button>
+    </div>
+    <h1 class="brand-title">臺北市立圖書館・力行分館</h1>
+    <p class="brand-sub">一壽街 22 號 5–8 樓｜館藏特色：臺灣文學</p>
+    <div class="sun-pill">
+      <span class="sun-time">☀️ <span id="hud-time">14:30</span></span>
+      <span class="sun-mood" id="hud-mood">午後暖陽</span>
+    </div>
+    <p class="sun-meta" id="hud-sun-meta">北緯 25.0° 台北日照 ・ 仰角 48.2° ・ 館高 31.8m</p>
+  </header>
+
+  <!-- 正上方單層剖面狀態列 -->
+  <div class="floor-banner" id="floor-banner" hidden>
+    <span id="floor-banner-text">正在檢視樓層剖面</span>
+    <button type="button" id="btn-restore-exterior">恢復全棟外觀</button>
+  </div>
+
+  <!-- 展開控制面板按鈕（收合時顯示） -->
+  <button type="button" class="open-panel-btn" id="btn-open-panel" hidden>⚙ 控制面板</button>
+
+  <!-- 右側互動控制面板 -->
+  <aside class="control-panel" id="control-panel" aria-label="3D 預覽互動控制面板">
+    <div class="panel-head">
+      <span>✦ 力行分館 3D 互動控制</span>
+      <button type="button" class="panel-close" id="btn-toggle-panel" title="收合面板">›</button>
+    </div>
+    <div class="panel-body">
+      <!-- 1. 日照與採光模擬 -->
+      <section>
+        <div class="sec-head">
+          <span>☀️ 日照與採光模擬</span>
+          <button type="button" class="mini-btn" id="btn-sun-play">▶ 動態模擬</button>
+        </div>
+        <div class="slider-row">
+          <span>時間（06:00 – 21:00）</span>
+          <strong id="sun-time-readout">14:30</strong>
+        </div>
+        <input type="range" id="sun-slider" min="6" max="21" step="0.25" value="14.5" aria-label="日照時間滑桿">
+        <div class="btn-grid-3">
+          <button type="button" class="ctrl-btn" data-season="summer">夏至<small>6/21</small></button>
+          <button type="button" class="ctrl-btn is-active" data-season="equinox">春分/秋分<small>3/21</small></button>
+          <button type="button" class="ctrl-btn" data-season="winter">冬至<small>12/21</small></button>
+        </div>
+      </section>
+
+      <!-- 2. 真實樓層剖面（5F-8F） -->
+      <section>
+        <div class="sec-head">
+          <span>🏢 樓層剖面與 3D 格局</span>
+        </div>
+        <div class="btn-grid-2">
+          <button type="button" class="ctrl-btn full is-active" data-floor="exterior">全棟外觀（一壽街＋景美溪畔）</button>
+          <button type="button" class="ctrl-btn" data-floor="5F">5F 兒童室<small>服務台・報紙・檢索</small></button>
+          <button type="button" class="ctrl-btn" data-floor="6F">6F 一般書庫<small>中文圖書・閱覽室</small></button>
+          <button type="button" class="ctrl-btn" data-floor="7F">7F 臺灣文學<small>特色館藏・筆電區</small></button>
+          <button type="button" class="ctrl-btn" data-floor="8F">8F 自修室<small>196 席・活動室</small></button>
+        </div>
+        <label class="check-row"><input type="checkbox" id="chk-hotspots" checked> 顯示空間導覽熱點標示</label>
+        <label class="check-row"><input type="checkbox" id="chk-neighbors" checked> 顯示周邊白模鄰房（檢視採光）</label>
+      </section>
+
+      <!-- 3. 逛館視角模式與自動導覽 -->
+      <section>
+        <div class="sec-head">
+          <span>🚶 逛館模式與導覽</span>
+          <button type="button" class="mini-btn" id="btn-tour">🎬 自動導覽</button>
+        </div>
+        <div class="btn-grid-2">
+          <button type="button" class="ctrl-btn is-active" data-mode="orbit">模型環視<small>左鍵旋轉・滾輪縮放</small></button>
+          <button type="button" class="ctrl-btn" data-mode="walk">第一人稱漫遊<small>點地板走動・WASD</small></button>
+        </div>
+      </section>
+
+      <!-- 4. 立面質感檢視與 3D 模型匯出 -->
+      <section>
+        <div class="sec-head"><span>🎨 建築立面檢視模式</span></div>
+        <div class="btn-grid-3">
+          <button type="button" class="ctrl-btn is-active" data-style="realistic">白磁磚原貌</button>
+          <button type="button" class="ctrl-btn" data-style="warm-wood">溫潤木質</button>
+          <button type="button" class="ctrl-btn" data-style="xray">透明結構</button>
+        </div>
+      </section>
+
+      <section>
+        <button type="button" class="export-btn" id="btn-export-glb">⬇ 匯出 3D 模型 (.glb)</button>
+      </section>
+    </div>
+  </aside>
+
+  <!-- 左下角 2D 迷你平面圖 -->
+  <div class="minimap-wrap" id="minimap-wrap" hidden>
+    <div class="minimap-title" id="minimap-title">5F 平面導覽圖</div>
+    <svg id="minimap-svg" viewBox="0 0 220 140" aria-label="樓層迷你平面圖"></svg>
+  </div>
+
+  <!-- 互動熱點詳情卡（含北市圖官方實景照片對照） -->
+  <article class="hotspot-card" id="hotspot-card" hidden>
+    <div class="hc-head">
+      <h3 id="hc-title">空間名稱</h3>
+      <button type="button" class="panel-close" id="btn-close-hotspot" aria-label="關閉詳情">✕</button>
+    </div>
+    <p class="hc-sub" id="hc-sub"></p>
+    <div class="hc-photo-wrap">
+      <img id="hc-photo" src="" alt="力行分館實景照片">
+      <div class="hc-caption" id="hc-caption"></div>
+    </div>
+    <p class="hc-desc" id="hc-desc"></p>
+    <div class="hc-tags" id="hc-tags"></div>
+    <button type="button" class="hc-walk-btn" id="btn-walk-to-hotspot">🚶 切換第一人稱走進此區</button>
+  </article>
+
+  <!-- 自動導覽字幕條 -->
+  <div class="tour-bar" id="tour-bar" hidden>
+    <div>
+      <h4 id="tour-title">自動導覽</h4>
+      <p id="tour-desc"></p>
+    </div>
+    <div class="tour-actions">
+      <button type="button" id="btn-tour-next">下一站 ›</button>
+      <button type="button" id="btn-tour-stop">結束</button>
+    </div>
+  </div>
+
+  <!-- 第一人稱操作提示 -->
+  <div class="walk-hint" id="walk-hint" hidden>滑鼠拖曳環視四周 ・ 點擊地板平滑走過去 ・ WASD / 方向鍵自由散步</div>
+
+  <!-- 底部快速視角列 -->
+  <nav class="bottom-dock" aria-label="快速視角切換">
+    <button type="button" class="dock-btn" data-quick="aerial">全區鳥瞰</button>
+    <button type="button" class="dock-btn" data-quick="street">街道仰望</button>
+    <span class="dock-sep"></span>
+    <button type="button" class="dock-btn" data-quick="5F">5F 兒童城堡</button>
+    <button type="button" class="dock-btn" data-quick="6F">6F 書庫閱覽</button>
+    <button type="button" class="dock-btn" data-quick="7F">7F 臺灣文學</button>
+    <button type="button" class="dock-btn" data-quick="8F">8F 自修室</button>
+    <span class="dock-sep"></span>
+    <button type="button" class="dock-btn" data-quick="sunset">🌅 夕陽</button>
+    <button type="button" class="dock-btn" data-quick="night">🌙 夜讀</button>
+    <button type="button" class="dock-btn" data-quick="fullscreen">⛶ 全螢幕</button>
+  </nav>
+
+  <!-- 館務與交通資訊彈窗 -->
+  <div class="modal-backdrop" id="info-modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="hc-head">
+        <h2 id="info-modal-title">臺北市立圖書館・力行分館 館務資訊</h2>
+        <button type="button" class="panel-close" id="btn-close-info" aria-label="關閉視窗">✕</button>
+      </div>
+      <p><strong>地址：</strong><span id="info-address"></span></p>
+      <p><strong>電話：</strong><span id="info-phone"></span></p>
+      <p><strong>館藏特色：</strong><span id="info-specialty"></span></p>
+      <p><strong>沿革：</strong><span id="info-opened"></span></p>
+      <h3>開放時間</h3>
+      <ul id="info-hours"></ul>
+      <h3>交通位置</h3>
+      <ul id="info-transit"></ul>
+      <h3>無障礙設施</h3>
+      <p id="info-access"></p>
+      <p style="margin-top:14px"><a id="info-official-link" href="#" target="_blank" rel="noopener">↗ 前往臺北市立圖書館力行分館官方簡介頁</a></p>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js?v=20261206b"></script>
+</body>
+</html>
