@@ -204,6 +204,12 @@ import { createSplineStudio3D } from './spline-studio3d.js';
         return studio.toggleSimMode();
       }
       return false;
+    },
+
+    focusCamera: function (opts) {
+      if (ensureStudio() && typeof studio.focusCamera === 'function') {
+        studio.focusCamera(opts);
+      }
     }
   };
 

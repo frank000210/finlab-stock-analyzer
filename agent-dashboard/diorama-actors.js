@@ -1,56 +1,52 @@
-// Stylized Matte-Clay 3D Agent Figurines & State-Driven Aisle/Stair Movement
+// 1:1 Matte-Clay 3D Agent Figurines & State-Driven Aisle/Stair Movement
+// Replicates assets/clay/fig-*.webp figurines inside the architectural diorama
 import * as THREE from './three.module.min.js';
-
-// Distinct business-casual outfits & hairstyles matching the reference image's clean palette
-const AGENT_STYLE = {
-  'foreman':               { top: 0xffffff, pants: 0xc8ae8a, hair: 0x262220, style: 'ponytail', skin: 0xf7d5b8, lanyard: 0x2563eb },
-  'portal-agent':          { top: 0x2563eb, pants: 0x334155, hair: 0x1e2024, style: 'short',    skin: 0xf4cfb0 },
-  'share-agent':           { top: 0x7dd3fc, pants: 0x475569, hair: 0x3b2a20, style: 'bob',      skin: 0xf8d8be },
-  'revival-agent':         { top: 0xf8fafc, pants: 0x64748b, hair: 0x4a3123, style: 'ponytail', skin: 0xf7d4b6 },
-  'kb-agent':              { top: 0x64748b, pants: 0x1e293b, hair: 0x23252a, style: 'short',    skin: 0xf2caa8 },
-  'finlab-decision-agent': { top: 0xfacc15, pants: 0x334155, hair: 0x272320, style: 'short',    skin: 0xf5d1b2 },
-  'finlab-stock-agent':    { top: 0x60a5fa, pants: 0x374151, hair: 0x202226, style: 'side',     skin: 0xf3cca9 },
-  'finlab-market-agent':   { top: 0x94a3b8, pants: 0x334155, hair: 0x1f2228, style: 'short',    skin: 0xf5d0b0 },
-  'finlab-risk-agent':     { top: 0x38bdf8, pants: 0x1e293b, hair: 0x2c2420, style: 'side',     skin: 0xf4ceb0 },
-  'finlab-platform-agent': { top: 0x93c5fd, pants: 0x334155, hair: 0x1e2126, style: 'short',    skin: 0xf6d3b4 },
-  'intern-agent':          { isDog: true, coat: 0xf2c98a, belly: 0xfff8ec, scarf: 0x2563eb }
-};
+import { makeSoftShadowTex } from './diorama-textures.js';
+import {
+  CLAY_ROLES, clayMat, addPart, buildClayHair, buildClayProp, buildShibaTong
+} from './diorama-clay-parts.js';
 
 // Zone Slots (aligned cleanly with diorama-scene.js chairs, desks, and elevated control room)
 export const WORK_SLOTS = [
-  { x: -4.55, y: 0, z: 3.1,  rotY: Math.PI, pose: 'sit', laptopIdx: 1 },
+  { x: -4.55, y: 0, z: 3.10, rotY: Math.PI, pose: 'sit', laptopIdx: 1 },
   { x: -3.15, y: 0, z: 3.17, rotY: Math.PI, pose: 'sit', laptopIdx: 2 },
-  { x: -1.85, y: 0, z: 3.1,  rotY: Math.PI, pose: 'sit', laptopIdx: 3 },
-  { x:  1.20, y: 0, z: 3.1,  rotY: Math.PI, pose: 'sit', laptopIdx: 4 },
+  { x: -1.85, y: 0, z: 3.10, rotY: Math.PI, pose: 'sit', laptopIdx: 3 },
+  { x:  1.20, y: 0, z: 3.10, rotY: Math.PI, pose: 'sit', laptopIdx: 4 },
   { x:  2.60, y: 0, z: 3.17, rotY: Math.PI, pose: 'sit', laptopIdx: 5 },
-  { x:  3.90, y: 0, z: 3.1,  rotY: Math.PI, pose: 'sit', laptopIdx: 6 },
+  { x:  3.90, y: 0, z: 3.10, rotY: Math.PI, pose: 'sit', laptopIdx: 6 },
   { x:  2.20, y: 0, z: -3.6, rotY: -0.45,   pose: 'present' }
 ];
 
 export const IDLE_SLOTS = [
-  { x: -11.55, y: 0, z:  2.1,  rotY:  Math.PI / 2, pose: 'sit', laptopIdx: 0 },
-  { x: -10.8,  y: 0, z: -4.4,  rotY:  0.6,         pose: 'stand' },
-  { x:  -7.8,  y: 0, z: -4.6,  rotY:  0.25,        pose: 'stand' },
-  { x:  -5.0,  y: 0, z: -3.6,  rotY:  0.15,        pose: 'stand' },
-  { x: -11.4,  y: 0, z: -1.3,  rotY:  0.9,         pose: 'stand' },
-  { x:  -8.0,  y: 0, z: -1.4,  rotY:  0.3,         pose: 'stand' },
-  { x:  -7.2,  y: 0, z:  2.8,  rotY: -0.5,         pose: 'stand' },
-  { x: -10.2,  y: 0, z:  5.0,  rotY:  0.3,         pose: 'stand' },
-  { x:  -4.8,  y: 0, z: -0.8,  rotY:  0.1,         pose: 'stand' }
+  { x: -11.55, y: 0, z:  2.10, rotY:  Math.PI / 2, pose: 'sit', laptopIdx: 0 },
+  { x: -10.8,  y: 0, z: -4.40, rotY:  0.52,        pose: 'stand' },
+  { x:  -7.8,  y: 0, z: -4.60, rotY:  0.22,        pose: 'stand' },
+  { x:  -5.0,  y: 0, z: -3.60, rotY:  0.14,        pose: 'stand' },
+  { x: -11.4,  y: 0, z: -1.30, rotY:  0.75,        pose: 'stand' },
+  { x:  -8.0,  y: 0, z: -1.40, rotY:  0.26,        pose: 'stand' },
+  { x:  -7.2,  y: 0, z:  2.80, rotY: -0.35,        pose: 'stand' },
+  { x: -10.2,  y: 0, z:  5.00, rotY:  0.28,        pose: 'stand' },
+  { x:  -4.8,  y: 0, z: -0.80, rotY:  0.12,        pose: 'stand' }
 ];
 
 export const REVIEW_SLOTS = [
-  { x: 10.6, y: 1.08, z: -3.4, rotY: Math.PI, pose: 'stand', elevated: true },
-  { x: 12.1, y: 1.08, z: -3.4, rotY: Math.PI, pose: 'stand', elevated: true },
-  { x:  9.1, y: 1.08, z: -3.2, rotY: Math.PI, pose: 'stand', elevated: true },
+  { x: 10.6, y: 1.08, z: -3.40, rotY: Math.PI, pose: 'stand', elevated: true },
+  { x: 12.1, y: 1.08, z: -3.40, rotY: Math.PI, pose: 'stand', elevated: true },
+  { x:  9.1, y: 1.08, z: -3.20, rotY: Math.PI, pose: 'stand', elevated: true },
   { x: 10.8, y: 0,    z:  3.65, rotY: Math.PI, pose: 'sit', laptopIdx: 7 }
 ];
 
 export const BLOCKED_SLOTS = [
-  { x:  6.4, y: 0, z:  2.8, rotY: 0, pose: 'blocked' },
-  { x:  7.8, y: 0, z:  4.5, rotY: 0, pose: 'blocked' },
-  { x:  5.2, y: 0, z:  4.5, rotY: 0, pose: 'blocked' }
+  { x:  6.4, y: 0, z:  2.80, rotY: 0, pose: 'blocked' },
+  { x:  7.8, y: 0, z:  4.50, rotY: 0, pose: 'blocked' },
+  { x:  5.2, y: 0, z:  4.50, rotY: 0, pose: 'blocked' }
 ];
+
+let _shadowTex = null;
+function getContactShadowTex() {
+  if (!_shadowTex) _shadowTex = makeSoftShadowTex();
+  return _shadowTex;
+}
 
 function lerp(a, b, t) { return a + (b - a) * t; }
 function lerpAngle(a, b, t) {
@@ -58,209 +54,199 @@ function lerpAngle(a, b, t) {
   return a + d * t;
 }
 
-function makeFaceTex(skinHex) {
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#' + skinHex.toString(16).padStart(6, '0');
-  ctx.fillRect(0, 0, 128, 128);
-  // Subtle friendly eyes & gentle smile on front face (+Z)
-  ctx.fillStyle = '#24292f';
-  ctx.beginPath(); ctx.arc(50, 62, 4.2, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(78, 62, 4.2, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = 'rgba(244, 143, 143, 0.35)';
-  ctx.beginPath(); ctx.ellipse(42, 72, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(86, 72, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#9a5a48';
-  ctx.lineWidth = 2.4;
-  ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(64, 71, 7, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
 export function createAgentMesh(agent) {
-  const st = AGENT_STYLE[agent.id] || {
-    top: parseInt((agent.accentColor || '#3b82f6').replace('#', ''), 16),
-    pants: 0x334155, hair: 0x24262b, style: 'short', skin: 0xf5d0b0
-  };
+  const role = CLAY_ROLES[agent.id] || CLAY_ROLES['foreman'];
   const group = new THREE.Group();
   const bodyGroup = new THREE.Group();
   group.add(bodyGroup);
 
+  // Soft studio contact AO shadow under feet
+  const aoDisc = new THREE.Mesh(
+    new THREE.PlaneGeometry(role.isDog ? 1.55 : 1.75, role.isDog ? 1.55 : 1.75),
+    new THREE.MeshBasicMaterial({ map: getContactShadowTex(), transparent: true, opacity: 0.72, depthWrite: false })
+  );
+  aoDisc.rotation.x = -Math.PI / 2;
+  aoDisc.position.y = 0.035;
+  group.add(aoDisc);
+
   // Selection ring on floor
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide, transparent: true, opacity: 0.78 });
-  const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.82, 28), ringMat);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x2563eb, side: THREE.DoubleSide, transparent: true, opacity: 0.82 });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.88, 28), ringMat);
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.04;
+  ring.position.y = 0.045;
   ring.visible = false;
   group.add(ring);
 
   // Blocked warning diamond above head
   const blockedCue = new THREE.Group();
   const cueMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xef4444, emissiveIntensity: 0.65, roughness: 0.35 });
-  const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), cueMat);
-  blockedCue.add(diamond);
-  blockedCue.position.y = st.isDog ? 2.5 : 3.75;
+  blockedCue.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), cueMat));
+  blockedCue.position.y = role.isDog ? 2.55 : 3.58;
   blockedCue.visible = false;
   group.add(blockedCue);
 
-  if (st.isDog) {
-    // Stylized Matte Architectural Shiba Puppy for Intern TONG
-    const coatMat = new THREE.MeshStandardMaterial({ color: st.coat, roughness: 0.72 });
-    const bellyMat = new THREE.MeshStandardMaterial({ color: st.belly, roughness: 0.78 });
-    const scarfMat = new THREE.MeshStandardMaterial({ color: st.scarf, roughness: 0.6 });
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
-
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.55, 8, 16), coatMat);
-    torso.rotation.x = Math.PI / 2;
-    torso.position.set(0, 0.62, 0);
-    torso.castShadow = true;
-    bodyGroup.add(torso);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 14), coatMat);
-    head.position.set(0, 1.06, 0.42);
-    head.castShadow = true;
-    bodyGroup.add(head);
-
-    const snout = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), bellyMat);
-    snout.scale.set(1, 0.8, 1.15);
-    snout.position.set(0, 0.98, 0.7);
-    bodyGroup.add(snout);
-
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), darkMat);
-    nose.position.set(0, 1.02, 0.85);
-    bodyGroup.add(nose);
-
-    [-0.18, 0.18].forEach((ex) => {
-      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 10), coatMat);
-      ear.position.set(ex, 1.38, 0.36);
-      ear.rotation.z = ex < 0 ? 0.22 : -0.22;
-      bodyGroup.add(ear);
-    });
-
-    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.06, 8, 18), scarfMat);
-    scarf.rotation.x = Math.PI / 2;
-    scarf.position.set(0, 0.84, 0.28);
-    bodyGroup.add(scarf);
-
-    const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.28, 6, 10), coatMat);
-    tail.position.set(0, 0.86, -0.48);
-    tail.rotation.x = -0.65;
-    bodyGroup.add(tail);
-
-    const legs = [];
-    [[-0.18, 0.26], [0.18, 0.26], [-0.18, -0.26], [0.18, -0.26]].forEach(([lx, lz]) => {
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.32, 6, 10), bellyMat);
-      leg.position.set(lx, 0.26, lz);
-      leg.castShadow = true;
-      bodyGroup.add(leg);
-      legs.push(leg);
-    });
-
-    const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.8, 10), new THREE.MeshBasicMaterial({ visible: false }));
-    hit.position.y = 0.9;
+  // 1) Intern TONG Matte-Clay Shiba Inu Puppy
+  if (role.isDog) {
+    const shiba = buildShibaTong(bodyGroup);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 2.2, 10), new THREE.MeshBasicMaterial({ visible: false }));
+    hit.position.y = 1.1;
     hit.userData.agentId = agent.id;
     group.add(hit);
-    return { group, bodyGroup, ring, blockedCue, isDog: true, tail, legs, head, hitMesh: hit };
+    return {
+      group, bodyGroup, ring, blockedCue, isDog: true,
+      headGroup: shiba.headGroup, tail: shiba.tail, legs: shiba.legs, miniBook: shiba.miniBook,
+      hitMesh: hit
+    };
   }
 
-  // Stylized Matte Architectural Human Figurine (~3.1 units tall)
-  const skinMat = new THREE.MeshStandardMaterial({ color: st.skin, roughness: 0.66 });
-  const faceMat = new THREE.MeshStandardMaterial({ map: makeFaceTex(st.skin), roughness: 0.64 });
-  const topMat = new THREE.MeshStandardMaterial({ color: st.top, roughness: 0.72 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: st.pants, roughness: 0.76 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: st.hair, roughness: 0.68 });
+  // 2) 1:3.6 Sculpted Matte-Clay Human Figurine (~3.05 units tall)
+  const skinMat = clayMat(0xebc4a3, { rough: 0.78 });
+  const blushMat = clayMat(0xe5a191, { rough: 0.84, opacity: 0.42 });
+  const eyeMat = clayMat(0x2d221c, { rough: 0.38 });
+  const catchMat = clayMat(0xffffff, { rough: 0.12 });
+  const hairMat = clayMat(role.hair, { rough: 0.86 });
+  const outfitMat = clayMat(role.outfit, { rough: 0.84 });
+  const sleeveMat = clayMat(role.sleeves || role.outfit, { rough: 0.84 });
+  const shirtMat = clayMat(role.shirt || 0xf4ede0, { rough: 0.82 });
+  const pantsMat = clayMat(role.pants || 0x404242, { rough: 0.86 });
+  const shoeMat = clayMat(role.shoe || 0x453932, { rough: 0.76 });
+  const btnMat = clayMat(0x4b4c4a, { rough: 0.72 });
 
-  // Torso (smooth tapered capsule)
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.62, 10, 18), topMat);
-  torso.scale.set(1.06, 1, 0.76);
-  torso.position.y = 1.66;
-  torso.castShadow = true;
-  bodyGroup.add(torso);
-
-  if (st.lanyard) {
-    const lan = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.16, 0.04), new THREE.MeshStandardMaterial({ color: st.lanyard, roughness: 0.5 }));
-    lan.position.set(0, 1.72, 0.26);
-    bodyGroup.add(lan);
-  }
-
-  // Neck + Head
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.2, 12), skinMat);
-  neck.position.y = 2.24;
-  bodyGroup.add(neck);
-
-  const headGroup = new THREE.Group();
-  headGroup.position.y = 2.58;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.31, 20, 16), faceMat);
-  head.scale.set(0.96, 1.05, 0.98);
-  head.rotation.y = -Math.PI / 2;
-  head.castShadow = true;
-  headGroup.add(head);
-
-  // Sculpted Hair
-  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.335, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-  hairCap.position.set(0, 0.05, -0.02);
-  hairCap.rotation.x = -0.22;
-  hairCap.castShadow = true;
-  headGroup.add(hairCap);
-  if (st.style === 'ponytail') {
-    const pony = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.34, 6, 10), hairMat);
-    pony.position.set(0, -0.04, -0.34);
-    pony.rotation.x = 0.32;
-    headGroup.add(pony);
-  } else if (st.style === 'bob') {
-    const back = new THREE.Mesh(new THREE.SphereGeometry(0.31, 14, 12), hairMat);
-    back.scale.set(1.06, 0.88, 0.82);
-    back.position.set(0, -0.08, -0.1);
-    headGroup.add(back);
-  }
-  bodyGroup.add(headGroup);
-
-  // Articulated Arms
-  const makeArm = (side) => {
-    const pivot = new THREE.Group();
-    pivot.position.set(side * 0.42, 2.02, 0);
-    const sleeve = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.54, 6, 12), topMat);
-    sleeve.position.y = -0.32;
-    sleeve.castShadow = true;
-    pivot.add(sleeve);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), skinMat);
-    hand.position.y = -0.66;
-    pivot.add(hand);
-    bodyGroup.add(pivot);
-    return pivot;
-  };
-  const armL = makeArm(-1);
-  const armR = makeArm(1);
-
-  // Articulated Legs + White Sneakers
+  // Articulated Legs + Rounded Matte-Clay Shoes
   const makeLeg = (side) => {
     const pivot = new THREE.Group();
-    pivot.position.set(side * 0.16, 1.12, 0);
-    const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.78, 6, 12), pantsMat);
-    leg.position.y = -0.48;
-    leg.castShadow = true;
-    pivot.add(leg);
-    const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.105, 0.18, 6, 10), shoeMat);
-    shoe.rotation.x = Math.PI / 2;
-    shoe.position.set(0, -0.98, 0.08);
-    shoe.castShadow = true;
-    pivot.add(shoe);
+    pivot.position.set(side * 0.21, 0.98, 0);
+    addPart(pivot, new THREE.CylinderGeometry(0.145, 0.138, 0.72, 16), pantsMat, 0, -0.38, 0);
+    if (role.flats) {
+      addPart(pivot, new THREE.CylinderGeometry(0.11, 0.11, 0.14, 12), skinMat, 0, -0.78, 0, false);
+    }
+    const shoe = addPart(pivot, new THREE.SphereGeometry(0.165, 14, 12), shoeMat, 0, -0.88, 0.06);
+    shoe.scale.set(0.95, 0.56, 1.38);
     bodyGroup.add(pivot);
     return pivot;
   };
   const legL = makeLeg(-1);
   const legR = makeLeg(1);
 
-  const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3.1, 10), new THREE.MeshBasicMaterial({ visible: false }));
-  hit.position.y = 1.55;
+  // Tapered Matte-Clay Torso + Rounded Shoulders + Tailored Outfit Details
+  const torso = addPart(bodyGroup, new THREE.CylinderGeometry(0.41, 0.46, 0.94, 24), outfitMat, 0, 1.44, 0);
+  torso.scale.set(1.06, 1, 0.78);
+  const shoulders = addPart(bodyGroup, new THREE.SphereGeometry(0.44, 20, 14), outfitMat, 0, 1.84, 0);
+  shoulders.scale.set(1.10, 0.44, 0.78);
+
+  // Cream collared shirt V-front + angled 3D collar flaps
+  const shirtFront = addPart(bodyGroup, new THREE.CylinderGeometry(0.20, 0.10, 0.46, 14), shirtMat, 0, 1.72, 0.25);
+  shirtFront.scale.set(1.0, 1.0, 0.55);
+  [-1, 1].forEach((s) => {
+    const flap = addPart(bodyGroup, new THREE.BoxGeometry(0.14, 0.09, 0.06), shirtMat, s * 0.12, 1.94, 0.24, false);
+    flap.rotation.z = s * -0.45;
+    flap.rotation.y = s * -0.25;
+  });
+
+  // Outfit-specific 3D tailoring (blazer lapels / cardigan buttons / tie / bowtie / belt)
+  if (role.outfitType === 'blazer') {
+    [-1, 1].forEach((s) => {
+      const lapel = addPart(bodyGroup, new THREE.BoxGeometry(0.13, 0.42, 0.06), outfitMat, s * 0.20, 1.70, 0.31, false);
+      lapel.rotation.z = s * 0.22;
+      addPart(bodyGroup, new THREE.BoxGeometry(0.16, 0.04, 0.04), clayMat(role.outfit, { rough: 0.90 }), s * 0.26, 1.18, 0.34, false);
+    });
+    if (role.belt) {
+      addPart(bodyGroup, new THREE.BoxGeometry(0.84, 0.09, 0.68), clayMat(0x4b3b30), 0, 1.01, 0.01, false);
+      addPart(bodyGroup, new THREE.BoxGeometry(0.12, 0.10, 0.06), clayMat(0x9ca3af, { rough: 0.4, metal: 0.5 }), 0, 1.01, 0.35, false);
+    }
+    if (role.lapelPin) {
+      addPart(bodyGroup, new THREE.SphereGeometry(0.032, 8, 8), clayMat(0xc8a962, { rough: 0.4, metal: 0.4 }), 0.23, 1.78, 0.35, false);
+    }
+  } else if (role.outfitType === 'cardigan') {
+    if (role.openCardigan) {
+      addPart(bodyGroup, new THREE.BoxGeometry(0.28, 0.86, 0.06), shirtMat, 0, 1.44, 0.33, false);
+    } else if (role.buttons) {
+      for (let i = 0; i < role.buttons; i++) {
+        addPart(bodyGroup, new THREE.SphereGeometry(0.032, 8, 8), btnMat, 0, 1.44 - i * 0.17, 0.36, false);
+      }
+    }
+  }
+  if (role.tie) {
+    addPart(bodyGroup, new THREE.BoxGeometry(0.09, 0.46, 0.05), clayMat(role.tie), 0, 1.54, 0.36, false);
+    addPart(bodyGroup, new THREE.SphereGeometry(0.055, 10, 8), clayMat(role.tie), 0, 1.82, 0.35, false);
+  }
+  if (role.bowtie) {
+    const bowM = clayMat(role.bowtie);
+    const bL = addPart(bodyGroup, new THREE.ConeGeometry(0.075, 0.14, 10), bowM, -0.08, 1.87, 0.34, false);
+    bL.rotation.z = -Math.PI / 2;
+    const bR = addPart(bodyGroup, new THREE.ConeGeometry(0.075, 0.14, 10), bowM,  0.08, 1.87, 0.34, false);
+    bR.rotation.z =  Math.PI / 2;
+    addPart(bodyGroup, new THREE.SphereGeometry(0.042, 8, 8), bowM, 0, 1.87, 0.35, false);
+  }
+
+  // Articulated Arms + Cuffs + Peach Clay Hands
+  const makeArm = (side) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.54, 1.79, 0);
+    addPart(pivot, new THREE.CapsuleGeometry(0.132, 0.46, 8, 14), sleeveMat, 0, -0.28, 0);
+    addPart(pivot, new THREE.SphereGeometry(0.118, 12, 10), skinMat, 0, -0.60, 0);
+    bodyGroup.add(pivot);
+    return pivot;
+  };
+  const armL = makeArm(-1);
+  const armR = makeArm(1);
+
+  // Role-specific miniature 3D prop (hidden while seated typing at laptop)
+  const { propGroup, propGroupL } = buildClayProp(role.prop, armR, armL);
+
+  // Neck + Iconic 1:3.6 Sculpted Matte-Clay Head
+  addPart(bodyGroup, new THREE.CylinderGeometry(0.14, 0.16, 0.24, 14), skinMat, 0, 2.02, 0);
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0, 2.48, 0);
+  const head = addPart(headGroup, new THREE.SphereGeometry(0.52, 28, 22), skinMat, 0, 0, 0);
+  head.scale.set(0.96, 1.01, 0.91);
+
+  // Protruding cute matte-clay side ears
+  [-1, 1].forEach((s) => {
+    const ear = addPart(headGroup, new THREE.SphereGeometry(0.115, 14, 12), skinMat, s * 0.50, -0.02, -0.02);
+    ear.scale.set(0.84, 1.0, 0.72);
+  });
+
+  // Sculpted tiny 3D button nose
+  addPart(headGroup, new THREE.CapsuleGeometry(0.026, 0.036, 6, 10), skinMat, 0, -0.035, 0.48, false);
+
+  // Glossy-matte bead eyes + specular catchlight dots + sculpted horizontal eyebrows + subtle clay blush
+  [-1, 1].forEach((s) => {
+    addPart(headGroup, new THREE.SphereGeometry(0.050, 14, 12), eyeMat, s * 0.175, 0.015, 0.445, false);
+    addPart(headGroup, new THREE.SphereGeometry(0.015, 8, 8), catchMat, s * 0.175 + 0.018, 0.032, 0.488, false);
+    const brow = addPart(headGroup, new THREE.CapsuleGeometry(0.016, 0.072, 6, 8), hairMat, s * 0.175, 0.125, 0.44, false);
+    brow.rotation.z = Math.PI / 2;
+    const blush = addPart(headGroup, new THREE.SphereGeometry(0.072, 10, 8), blushMat, s * 0.275, -0.085, 0.395, false);
+    blush.scale.set(1.2, 0.75, 0.4);
+  });
+
+  // Optional 3D round thin-rim glasses (share, kb, stock, platform)
+  if (role.glasses) {
+    const frameM = clayMat(0x463529, { rough: 0.45, metal: 0.25 });
+    const lensM = clayMat(0xffffff, { rough: 0.1, opacity: 0.14 });
+    [-1, 1].forEach((s) => {
+      addPart(headGroup, new THREE.TorusGeometry(0.132, 0.017, 10, 24), frameM, s * 0.18, 0.015, 0.485, false);
+      addPart(headGroup, new THREE.CircleGeometry(0.12, 18), lensM, s * 0.18, 0.015, 0.482, false);
+      const temple = addPart(headGroup, new THREE.BoxGeometry(0.02, 0.02, 0.42), frameM, s * 0.36, 0.02, 0.27, false);
+      temple.rotation.y = s * -0.22;
+    });
+    addPart(headGroup, new THREE.BoxGeometry(0.10, 0.022, 0.022), frameM, 0, 0.02, 0.485, false);
+  }
+
+  // Sculpted Multi-Volume Clay Hair
+  buildClayHair(headGroup, role.hairStyle, hairMat);
+  bodyGroup.add(headGroup);
+
+  const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 3.15, 10), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.y = 1.58;
   hit.userData.agentId = agent.id;
   group.add(hit);
 
-  return { group, bodyGroup, headGroup, armL, armR, legL, legR, ring, blockedCue, isDog: false, hitMesh: hit };
+  return {
+    group, bodyGroup, headGroup, armL, armR, legL, legR,
+    propGroup, propGroupL, ring, blockedCue, isDog: false, hitMesh: hit
+  };
 }
 
 // Aisle & Stair-aware Waypoint Pathfinding (respects glass partition & elevated room stairs)
@@ -271,9 +257,9 @@ export function computeWaypoints(cur, dst) {
   if (curElev && !dstElev) {
     pts.push({ x: 7.4, y: 1.08, z: -1.45 });
     pts.push({ x: 5.8, y: 0,    z: -1.45 });
-    pts.push({ x: 5.6, y: 0,    z:  4.6 });
+    pts.push({ x: 5.6, y: 0,    z:  4.60 });
   } else if (!curElev && dstElev) {
-    pts.push({ x: 5.6, y: 0,    z:  4.6 });
+    pts.push({ x: 5.6, y: 0,    z:  4.60 });
     pts.push({ x: 5.8, y: 0,    z: -1.45 });
     pts.push({ x: 7.4, y: 1.08, z: -1.45 });
   } else if (!curElev && !dstElev && Math.hypot(dst.x - cur.x, dst.z - cur.z) > 4.5) {
@@ -291,7 +277,6 @@ export function stepActorMotion(actor, dtSec, t) {
   if (actor.waypoints.length > 0) {
     const wp = actor.waypoints[0];
     const dx = wp.x - actor.x;
-    const dy = wp.y - actor.y;
     const dz = wp.z - actor.z;
     const dist = Math.hypot(dx, dz);
     if (dist < 0.14) {
@@ -316,59 +301,67 @@ export function stepActorMotion(actor, dtSec, t) {
   m.bodyGroup.rotation.y = actor.rotY;
 
   if (m.isDog) {
-    m.bodyGroup.position.y = walking ? Math.abs(Math.sin(actor.walkPhase)) * 0.16 : Math.sin(t * 2.4) * 0.02;
-    m.tail.rotation.z = Math.sin(t * (walking ? 14 : 7)) * 0.45;
+    m.bodyGroup.position.y = walking ? Math.abs(Math.sin(actor.walkPhase)) * 0.15 : Math.sin(t * 2.2) * 0.015;
+    m.tail.rotation.z = Math.sin(t * (walking ? 14 : 6.5)) * 0.42;
+    m.headGroup.rotation.y = walking ? 0 : Math.sin(t * 1.1) * 0.16;
+    m.headGroup.rotation.z = walking ? 0 : Math.sin(t * 0.8) * 0.06;
+    if (m.miniBook) m.miniBook.visible = !walking;
     m.legs.forEach((lg, i) => {
-      lg.rotation.x = walking ? Math.sin(actor.walkPhase + (i % 2 ? Math.PI : 0)) * 0.42 : 0;
+      lg.rotation.x = walking ? Math.sin(actor.walkPhase + (i % 2 ? Math.PI : 0)) * 0.45 : 0;
     });
     return;
   }
 
   const pose = walking ? 'walk' : actor.target.pose;
+  const showProps = pose !== 'sit';
+  if (m.propGroup) m.propGroup.visible = showProps;
+  if (m.propGroupL) m.propGroupL.visible = showProps;
+
   if (pose === 'walk') {
-    const stride = Math.sin(actor.walkPhase) * 0.48;
-    m.bodyGroup.position.y = Math.abs(Math.sin(actor.walkPhase)) * 0.12;
+    const stride = Math.sin(actor.walkPhase) * 0.42;
+    m.bodyGroup.position.y = Math.abs(Math.sin(actor.walkPhase)) * 0.10;
     m.legL.rotation.x = stride;
     m.legR.rotation.x = -stride;
-    m.armL.rotation.x = -stride * 0.85;
-    m.armR.rotation.x = stride * 0.85;
-    m.armL.rotation.z = 0.06;
-    m.armR.rotation.z = -0.06;
+    m.armL.rotation.x = -stride * 0.72;
+    m.armR.rotation.x = -0.35 + stride * 0.35;
+    m.armL.rotation.z = 0.08;
+    m.armR.rotation.z = -0.08;
+    m.headGroup.rotation.y = 0;
   } else if (pose === 'sit') {
-    // Natural seated typing posture on office swivel chair
-    m.bodyGroup.position.y = -0.34;
+    // Seated cleanly on swivel chair (seat top y=0.80, hip at 0.98 - 0.14 = 0.84)
+    m.bodyGroup.position.y = -0.14;
     m.legL.rotation.x = -1.32;
     m.legR.rotation.x = -1.32;
-    m.armL.rotation.x = -0.88 + Math.sin(t * 7.5 + actor.seed) * 0.08;
-    m.armR.rotation.x = -0.88 + Math.cos(t * 7.5 + actor.seed) * 0.08;
+    m.armL.rotation.x = -0.82 + Math.sin(t * 7.5 + actor.seed) * 0.07;
+    m.armR.rotation.x = -0.82 + Math.cos(t * 7.5 + actor.seed) * 0.07;
     m.armL.rotation.z = -0.14;
     m.armR.rotation.z = 0.14;
-    m.headGroup.rotation.y = Math.sin(t * 1.1 + actor.seed) * 0.08;
+    m.headGroup.rotation.y = Math.sin(t * 1.1 + actor.seed) * 0.09;
   } else if (pose === 'present') {
-    m.bodyGroup.position.y = Math.sin(t * 2.0) * 0.025;
+    m.bodyGroup.position.y = Math.sin(t * 2.0) * 0.02;
     m.legL.rotation.x = 0; m.legR.rotation.x = 0;
-    m.armL.rotation.x = -0.1; m.armL.rotation.z = 0.08;
-    m.armR.rotation.x = -1.15 + Math.sin(t * 2.6) * 0.18;
-    m.armR.rotation.z = -0.35;
-    m.headGroup.rotation.y = Math.sin(t * 1.4) * 0.18;
+    m.armL.rotation.x = -0.15; m.armL.rotation.z = 0.10;
+    m.armR.rotation.x = -0.85 + Math.sin(t * 2.4) * 0.14;
+    m.armR.rotation.z = -0.22;
+    m.headGroup.rotation.y = Math.sin(t * 1.3) * 0.16;
   } else if (pose === 'blocked') {
-    m.bodyGroup.position.y = Math.abs(Math.sin(t * 3.8)) * 0.08;
+    m.bodyGroup.position.y = Math.abs(Math.sin(t * 3.8)) * 0.07;
     m.legL.rotation.x = 0; m.legR.rotation.x = 0;
-    m.armL.rotation.x = -0.1; m.armL.rotation.z = 0.1;
-    m.armR.rotation.x = -2.35 + Math.sin(t * 5.5) * 0.14;
-    m.armR.rotation.z = -0.28;
+    m.armL.rotation.x = -0.2; m.armL.rotation.z = 0.12;
+    m.armR.rotation.x = -2.2 + Math.sin(t * 5.2) * 0.14;
+    m.armR.rotation.z = -0.24;
   } else {
-    // Relaxed standing standby
-    m.bodyGroup.position.y = Math.sin(t * 1.9 + actor.seed) * 0.02;
+    // Relaxed standing showcase holding role prop cleanly in front
+    m.bodyGroup.position.y = Math.sin(t * 1.8 + actor.seed) * 0.018;
     m.legL.rotation.x = 0; m.legR.rotation.x = 0;
-    m.armL.rotation.x = Math.sin(t * 1.3 + actor.seed) * 0.05;
-    m.armR.rotation.x = -Math.sin(t * 1.3 + actor.seed) * 0.05;
-    m.armL.rotation.z = 0.08; m.armR.rotation.z = -0.08;
-    m.headGroup.rotation.y = Math.sin(t * 0.9 + actor.seed) * 0.14;
+    m.armL.rotation.x = -0.12 + Math.sin(t * 1.2 + actor.seed) * 0.04;
+    m.armR.rotation.x = -0.42 + Math.sin(t * 1.2 + actor.seed) * 0.04;
+    m.armL.rotation.z = 0.10; m.armR.rotation.z = -0.10;
+    m.headGroup.rotation.y = Math.sin(t * 0.85 + actor.seed) * 0.14;
   }
 }
 
-// Local-only Simulation Preview statuses (cycles every 6.5s when enabled, never writes to backend)
+// Local-only Simulation Preview statuses (cycles every 7s when enabled, never writes to backend)
 export function getSimStatus(agentId, phaseIdx) {
   const patterns = [
     { 'foreman': 'done', 'portal-agent': 'working', 'share-agent': 'working', 'finlab-decision-agent': 'working', 'finlab-stock-agent': 'working', 'finlab-risk-agent': 'blocked', 'finlab-platform-agent': 'done', 'kb-agent': 'idle', 'revival-agent': 'idle', 'finlab-market-agent': 'working', 'intern-agent': 'idle' },

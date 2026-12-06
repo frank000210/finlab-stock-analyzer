@@ -114,6 +114,7 @@ STATIC_ALLOWLIST = {
     "spline-studio3d.js",
     "diorama-textures.js",
     "diorama-scene.js",
+    "diorama-clay-parts.js",
     "diorama-actors.js",
     "sprint.html",
     "sprint.css",

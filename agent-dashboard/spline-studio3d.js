@@ -144,7 +144,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
   }
   function onWheel(e) {
     e.preventDefault();
-    camDst.dist = clamp(camDst.dist + e.deltaY * 0.022, 16, 48);
+    camDst.dist = clamp(camDst.dist + e.deltaY * 0.022, 7.5, 48);
   }
   function onContextMenu(e) { e.preventDefault(); }
 
@@ -285,7 +285,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       const actor = actors[a.id];
       const np = overlayNodes[a.id];
       if (!actor || !np) return;
-      const headH = actor.mesh.isDog ? 1.95 : (actor.target.pose === 'sit' && actor.waypoints.length === 0 ? 2.85 : 3.35);
+      const headH = actor.mesh.isDog ? 2.25 : (actor.target.pose === 'sit' && actor.waypoints.length === 0 ? 3.02 : 3.38);
       projVec.set(actor.x, actor.y + headH, actor.z).project(camera);
       if (projVec.z > 1) { np.style.display = 'none'; return; }
       const sx = (projVec.x * 0.5 + 0.5) * w;
@@ -369,8 +369,22 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       stateData = nextData;
       selectedAgentId = nextSelectedId || null;
       if (selectedAgentId && actors[selectedAgentId]) {
-        camDst.dist = clamp(camDst.dist, 22, 32);
+        camDst.dist = clamp(camDst.dist, 12, 22);
       }
+    },
+    focusCamera(opts) {
+      if (!opts) return;
+      if (opts.agentId && actors[opts.agentId]) {
+        const a = actors[opts.agentId];
+        camDst.tx = a.x; camDst.ty = a.y + (a.mesh.isDog ? 1.1 : 1.75); camDst.tz = a.z;
+      }
+      if (opts.tx != null) camDst.tx = opts.tx;
+      if (opts.ty != null) camDst.ty = opts.ty;
+      if (opts.tz != null) camDst.tz = opts.tz;
+      if (opts.theta != null) camDst.theta = opts.theta;
+      if (opts.phi != null) camDst.phi = opts.phi;
+      if (opts.dist != null) camDst.dist = opts.dist;
+      if (opts.instant) Object.assign(camCur, camDst);
     },
     setTheme(theme) {
       currentTheme = theme === 'dark' ? 'dark' : 'light';
