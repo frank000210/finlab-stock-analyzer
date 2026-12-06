@@ -116,6 +116,7 @@ STATIC_ALLOWLIST = {
     "diorama-scene.js",
     "diorama-clay-parts.js",
     "diorama-actors.js",
+    "diorama-hd-stage.js",
     "sprint.html",
     "sprint.css",
     "sprint-app.js",
@@ -1217,6 +1218,21 @@ async def serve_spline_dashboard():
 @app.get("/sprint")
 async def serve_sprint_dashboard():
     return FileResponse(BASE_DIR / "sprint.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/assets/diorama-hd/{filepath:path}")
+async def serve_diorama_hd_asset(filepath: str):
+    if not re.fullmatch(r"(?:actors/)?[a-z0-9_-]+\.webp", filepath):
+        raise HTTPException(status_code=404, detail="Not found")
+    hd_dir = (BASE_DIR / "assets" / "diorama-hd").resolve()
+    path = (hd_dir / filepath).resolve()
+    try:
+        path.relative_to(hd_dir)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Not found")
+    if not path.exists() or not path.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(path, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/assets/clay/{filename}")

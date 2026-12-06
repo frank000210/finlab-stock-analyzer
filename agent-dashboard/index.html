@@ -59,23 +59,29 @@
     <section class="office-stage" aria-label="Agent 虛擬辦公室">
       <div class="clay-stage-wrap" id="clay-stage-wrap"></div>
 
-      <div class="lab-stage-wrap" id="lab-stage-wrap">
+      <div class="lab-stage-wrap" id="lab-stage-wrap" data-studio-mode="hd">
+        <div class="diorama-hd-wrap" id="diorama-hd-wrap" aria-label="95% 還原建築微縮實景工作室"></div>
         <canvas id="lab-canvas" aria-label="3D 等距 Agent 模擬實驗室"></canvas>
         <div class="lab-overlay" id="lab-overlay"></div>
         <div class="lab-hud-top">
-          <span class="lab-badge">🏛️ 3D 建築微縮工作室 · 即時狀態驅動移動</span>
+          <span class="lab-badge" id="lab-stage-badge">🏛️ 建築微縮實景工作室 · 即時狀態驅動移動</span>
           <div class="lab-hud-btns">
+            <span class="lab-mode-switch" role="group" aria-label="切換工作室視圖模式">
+              <button class="ctrl-btn lab-btn lab-mode-btn active" id="btn-lab-mode-hd" type="button" title="95% 還原攝影棚級建築微縮實景">🏛️ 高質感實景</button>
+              <button class="ctrl-btn lab-btn lab-mode-btn" id="btn-lab-mode-3d" type="button" title="切換為可自由旋轉的 Three.js 3D 場景">🌐 自由旋轉 3D</button>
+            </span>
             <button class="ctrl-btn lab-btn" id="btn-lab-sim" type="button" title="本機預覽全體 Agent 依工作狀態跨區走動（不影響後端資料）">🎭 模擬狀態移動</button>
-            <button class="ctrl-btn lab-btn" id="btn-lab-demo" type="button" title="演練：待命準備 → 實作協作 → 總控驗收 → 返回待命">🚶 演練派工流</button>
-            <button class="ctrl-btn lab-btn" id="btn-lab-tour" type="button" title="鏡頭自動巡覽三大空間">🎥 自動漫遊</button>
-            <button class="ctrl-btn lab-btn" id="btn-lab-reset" type="button" title="回到全局等距視角">🌐 全局視角</button>
-            <button class="ctrl-btn lab-btn" id="btn-lab-replay" type="button" title="重播工作室入場動畫">🎬 重播組裝</button>
-            <button class="ctrl-btn lab-btn lab-fs-btn" id="btn-lab-fullscreen" type="button" aria-pressed="false" title="進入 3D 工作室全螢幕模式">⛶ 全螢幕</button>
+            <button class="ctrl-btn lab-btn lab-hd-only active" id="btn-lab-parallax" type="button" title="開關滑鼠微視差立體傾斜效果">✨ 視差開</button>
+            <button class="ctrl-btn lab-btn lab-3d-only" id="btn-lab-demo" type="button" title="演練：待命準備 → 實作協作 → 總控驗收 → 返回待命">🚶 演練派工流</button>
+            <button class="ctrl-btn lab-btn lab-3d-only" id="btn-lab-tour" type="button" title="鏡頭自動巡覽三大空間">🎥 自動漫遊</button>
+            <button class="ctrl-btn lab-btn" id="btn-lab-reset" type="button" title="回到全局預設視角">🌐 重置視角</button>
+            <button class="ctrl-btn lab-btn lab-3d-only" id="btn-lab-replay" type="button" title="重播工作室入場動畫">🎬 重播組裝</button>
+            <button class="ctrl-btn lab-btn lab-fs-btn" id="btn-lab-fullscreen" type="button" aria-pressed="false" title="進入工作室全螢幕模式">⛶ 全螢幕</button>
           </div>
         </div>
         <div class="lab-demo-banner" id="lab-demo-banner" style="display:none;"></div>
         <div class="lab-fs-inspector" id="lab-fs-inspector" aria-live="polite"></div>
-        <div class="lab-hud-hint">💻 左區待命準備 · 👥 中區實作協作 · ☁️ 右架高總控管理室 · 拖曳旋轉 / 滾輪縮放 / 點擊人物檢視任務</div>
+        <div class="lab-hud-hint" id="lab-hud-hint">💻 左區待命準備 · 👥 中區實作協作 · ☁️ 右架高總控管理室 · 移動滑鼠微視差 / 滾輪縮放 / 點擊人物檢視任務</div>
       </div>
 
       <div class="classic-stage-wrap" id="classic-stage-wrap">
