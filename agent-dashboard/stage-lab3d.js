@@ -1,7 +1,7 @@
 // Dual-Mode Studio Stage Bridge for Main Dashboard (/)
 // Default: 95%-Fidelity 2.5D Architectural Miniature Diorama (diorama-hd-stage.js)
 // Optional Tab: Interactive Free-Orbit Three.js 3D Studio (spline-studio3d.js)
-import { createDioramaHDStage } from './diorama-hd-stage.js?v=20261206c';
+import { createDioramaHDStage } from './diorama-hd-stage.js?v=20261206d';
 import { createSplineStudio3D } from './spline-studio3d.js';
 
 (function () {

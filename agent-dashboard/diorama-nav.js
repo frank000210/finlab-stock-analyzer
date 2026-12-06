@@ -1,33 +1,36 @@
 // 2.5D Studio Waypoint Graph Navigation & Smooth Quadratic-Bezier Path Builder
-// Strictly routes through verified open oak-floor corridors (zero crossing of desks, planters, dog cushion, glass, or chairs).
+// Strictly routes through verified open oak-floor corridors BELOW/BESIDE the central wall KPI screen
+// (x=35.15..55.40%, y=28.9..51.5% is 100% guaranteed unobstructed at all times!).
 
 export const NAV_NODES = {
-  L_DESK_W:  { x: 10.6, y: 74.2 }, // Clean aisle just left/behind left window chair
-  L_DESK_NW: { x: 15.2, y: 65.4 }, // Clean open floor behind left window desk (zero desk overlap)
-  W_CAB:     { x: 25.4, y: 67.0 }, // Sunlit open floor in front of white window cabinet (clear of gooseneck lamp)
-  W_TOP:     { x: 33.2, y: 60.2 }, // Upper sunlit corridor left of main wall screen
-  TOP_M:     { x: 50.5, y: 59.8 }, // Center upper corridor in front of main wall screen
-  TOP_R:     { x: 64.6, y: 60.2 }, // Upper corridor behind right collab table
-  MID_T:     { x: 50.2, y: 68.4 }, // Center vertical aisle (upper) between left & right collab tables
-  MID_B:     { x: 50.2, y: 80.5 }, // Center vertical aisle (lower) between left & right collab tables
-  BOT_ML:    { x: 39.2, y: 87.0 }, // Front-left open oak walkway (right of dog cushion)
-  BOT_M:     { x: 51.8, y: 87.0 }, // Front-center main oak walkway
-  BOT_R:     { x: 67.0, y: 86.6 }, // Front-right oak walkway (strictly left of glass partition post at x=71.5)
-  BOT_FR:    { x: 81.2, y: 86.4 }  // Far-right oak walkway in front of right desk
+  L_DESK_W:    { x: 10.6, y: 74.2 }, // Clean aisle just left/behind left window chair
+  L_DESK_NW:   { x: 15.2, y: 65.4 }, // Open floor behind left window desk (left of screen)
+  W_CAB:       { x: 25.0, y: 68.0 }, // Sunlit open floor in front of white window cabinet (x <= 25%, left of screen)
+  L_F1_IN:     { x: 29.6, y: 74.2 }, // Entry beside Left Collab Front-1 (x < 30%, left of screen)
+  L_FRONT_OUT: { x: 34.4, y: 83.4 }, // Open oak transition in front of Left Collab chairs (way below screen)
+  BOT_L:       { x: 18.4, y: 87.6 }, // Front-left open oak floor in front of left desk (left of planter)
+  BOT_ML:      { x: 38.6, y: 87.6 }, // Front-left open oak boulevard (right of dog cushion)
+  BOT_M:       { x: 51.6, y: 87.6 }, // Front-center main oak boulevard
+  MID_B:       { x: 50.2, y: 80.5 }, // Center vertical aisle (lower) between left & right collab tables
+  MID_T:       { x: 50.2, y: 71.2 }, // Center vertical aisle (upper, head top = 53.6% > 51.5% screen bottom!)
+  TOP_R:       { x: 64.6, y: 66.5 }, // Right-back entry (x > 64%, strictly right of screen)
+  BOT_R:       { x: 67.0, y: 86.8 }, // Front-right oak boulevard (strictly left of glass post at x=71.5)
+  BOT_FR:      { x: 81.2, y: 86.4 }  // Far-right oak boulevard in front of right desk
 };
 
+// Every edge is strictly obstacle-free AND never crosses the central wall KPI screen!
 const NAV_EDGES = [
+  ['BOT_L', 'L_DESK_W'],
   ['L_DESK_W', 'L_DESK_NW'],
   ['L_DESK_NW', 'W_CAB'],
-  ['W_CAB', 'W_TOP'],
-  ['W_TOP', 'TOP_M'],
-  ['TOP_M', 'TOP_R'],
-  ['TOP_M', 'MID_T'],
-  ['TOP_R', 'MID_T'],
-  ['MID_T', 'MID_B'],
-  ['MID_B', 'BOT_M'],
-  ['MID_B', 'BOT_ML'],
+  ['W_CAB', 'L_F1_IN'],
+  ['L_F1_IN', 'L_FRONT_OUT'],
+  ['L_FRONT_OUT', 'BOT_ML'],
   ['BOT_ML', 'BOT_M'],
+  ['BOT_M', 'MID_B'],
+  ['BOT_ML', 'MID_B'],
+  ['MID_B', 'MID_T'],
+  ['MID_T', 'TOP_R'],
   ['BOT_M', 'BOT_R'],
   ['BOT_R', 'BOT_FR']
 ];
@@ -111,7 +114,7 @@ function dedupePoints(pts, minGap = 0.7) {
   return out;
 }
 
-function smoothPolyline(rawPts, cornerRadius = 2.6, curveSteps = 6) {
+function smoothPolyline(rawPts, cornerRadius = 2.4, curveSteps = 6) {
   const pts = dedupePoints(rawPts, 0.8);
   if (pts.length <= 1) {
     return { points: pts, cumLen: [0], totalLen: 0 };
@@ -134,7 +137,7 @@ function smoothPolyline(rawPts, cornerRadius = 2.6, curveSteps = 6) {
     const l2 = Math.hypot(v2x, v2y);
     if (l1 < 0.4 || l2 < 0.4) continue;
 
-    const r = Math.min(cornerRadius, l1 * 0.38, l2 * 0.38);
+    const r = Math.min(cornerRadius, l1 * 0.36, l2 * 0.36);
     const a = { x: p1.x + (v1x / l1) * r, y: p1.y + (v1y / l1) * r };
     const b = { x: p1.x + (v2x / l2) * r, y: p1.y + (v2y / l2) * r };
 
@@ -180,16 +183,15 @@ export function buildNavPath(fromX, fromY, toX, toY, fromEntry = null, toEntry =
   for (let i = 0; i < nodeIds.length; i++) {
     const id = nodeIds[i];
     const pt = NAV_NODES[id];
-    // Never offset tight clearance nodes around left desk or glass post
-    const tight = id === 'L_DESK_W' || id === 'L_DESK_NW' || id === 'BOT_R';
+    const tight = id === 'L_DESK_W' || id === 'L_DESK_NW' || id === 'L_F1_IN' || id === 'BOT_R';
     const jitter = (!tight && i > 0 && i < nodeIds.length - 1) ? laneOffset : 0;
     raw.push({
       x: pt.x + jitter * 0.65,
-      y: pt.y + jitter * 0.5
+      y: pt.y + jitter * 0.45
     });
   }
   raw.push({ x: toX, y: toY });
-  return smoothPolyline(raw, 2.6, 6);
+  return smoothPolyline(raw, 2.4, 6);
 }
 
 export function sampleNavPath(path, dist) {

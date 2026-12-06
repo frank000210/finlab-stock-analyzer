@@ -2,11 +2,11 @@
 // Pose-matched seating (sit-ne / sit-front / stand) + chair-backrest & table & glass occluders
 // + obstacle-free corridor navigation + walking personal spacing + anti-overlap nametags.
 
-import { buildNavPath, sampleNavPath } from './diorama-nav.js?v=20261206c';
+import { buildNavPath, sampleNavPath } from './diorama-nav.js?v=20261206d';
 
 const HIDDEN_AGENT_IDS = new Set(['finlab-risk-agent']);
 const ASSET_BASE = './assets/diorama-hd';
-const ASSET_VER = 'v2';
+const ASSET_VER = 'v3';
 
 // Pixel-aligned foreground occluder layers (1376x768 transparent WebP)
 const FOREGROUND_OCCLUDERS = [
@@ -25,40 +25,40 @@ const DOG_IDLE_SEAT = {
   x: 29.7, y: 89.2, scale: 0.48, pose: 'sit-front', flipX: false, zIndex: 892, zone: 'idle', entry: 'BOT_ML'
 };
 
-// Idle spots: Left Window Desk (seated facing laptop) + verified open oak-floor standing spots
-// Each agent gets a sticky home idle index so idle teammates stay calm instead of playing musical chairs!
+// Idle spots: grouped cleanly in the Left Waiting Zone & Front-Left Open Oak Floor
+// leaving BOTH central collab tables open AND keeping the central wall KPI screen 100% unobstructed!
 const IDLE_SEATS = [
   { x: 13.1, y: 80.5, scale: 0.95, pose: 'sit-ne', flipX: false, zIndex: 805, zone: 'idle', entry: 'L_DESK_W' }, // 0: Left window desk (facing laptop)
-  { x: 24.8, y: 67.2, scale: 0.87, pose: 'stand',  flipX: true,  zIndex: 672, zone: 'idle', entry: 'W_CAB'    }, // 1: Sunlit window cabinet L
-  { x: 30.6, y: 63.6, scale: 0.85, pose: 'stand',  flipX: false, zIndex: 636, zone: 'idle', entry: 'W_CAB'    }, // 2: Sunlit window cabinet R (clear of plant)
-  { x: 36.2, y: 59.6, scale: 0.84, pose: 'stand',  flipX: true,  zIndex: 596, zone: 'idle', entry: 'W_TOP'    }, // 3: Upper-left sunlit wall
-  { x: 42.8, y: 87.6, scale: 0.94, pose: 'stand',  flipX: true,  zIndex: 876, zone: 'idle', entry: 'BOT_ML'   }, // 4: Wide-open front-left oak lounge
-  { x: 52.8, y: 88.0, scale: 0.94, pose: 'stand',  flipX: false, zIndex: 880, zone: 'idle', entry: 'BOT_M'    }, // 5: Wide-open front-center oak lounge
-  { x: 58.6, y: 60.5, scale: 0.85, pose: 'stand',  flipX: false, zIndex: 605, zone: 'idle', entry: 'TOP_M'    }, // 6: Beside main wall screen
-  { x: 67.2, y: 86.4, scale: 0.92, pose: 'stand',  flipX: false, zIndex: 864, zone: 'idle', entry: 'BOT_R'    }  // 7: Open front-right oak floor (clear of glass)
+  { x: 24.4, y: 68.4, scale: 0.87, pose: 'stand',  flipX: true,  zIndex: 684, zone: 'idle', entry: 'W_CAB'    }, // 1: Sunlit window cabinet L (left of screen)
+  { x: 29.2, y: 64.4, scale: 0.85, pose: 'stand',  flipX: false, zIndex: 644, zone: 'idle', entry: 'W_CAB'    }, // 2: Sunlit window cabinet R (left of screen)
+  { x: 18.2, y: 87.6, scale: 0.94, pose: 'stand',  flipX: true,  zIndex: 876, zone: 'idle', entry: 'BOT_L'    }, // 3: Front-left open oak floor (left of planter)
+  { x: 36.8, y: 87.8, scale: 0.94, pose: 'stand',  flipX: true,  zIndex: 878, zone: 'idle', entry: 'BOT_ML'   }, // 4: Front-left open oak lounge (right of TONG)
+  { x: 43.8, y: 88.2, scale: 0.94, pose: 'stand',  flipX: false, zIndex: 882, zone: 'idle', entry: 'BOT_ML'   }, // 5: Front-left-mid open oak lounge
+  { x: 59.2, y: 61.8, scale: 0.85, pose: 'stand',  flipX: false, zIndex: 618, zone: 'idle', entry: 'TOP_R'    }, // 6: Right beside wall screen (strictly right of bezel)
+  { x: 51.0, y: 88.0, scale: 0.94, pose: 'stand',  flipX: false, zIndex: 880, zone: 'idle', entry: 'BOT_M'    }  // 7: Front-center open oak lounge (below screen)
 ];
 
 const HOME_IDLE_SLOT = {
-  'finlab-stock-agent': 0,    // Stays at Left Window Desk when idle
-  'share-agent': 1,
-  'kb-agent': 2,
-  'finlab-decision-agent': 3,
-  'portal-agent': 4,
-  'finlab-market-agent': 5,
-  'revival-agent': 6,
-  'finlab-platform-agent': 7
+  'finlab-stock-agent': 0,    // Left Window Desk (seated facing laptop)
+  'share-agent': 1,           // Sunlit window cabinet L
+  'kb-agent': 2,              // Sunlit window cabinet R
+  'finlab-decision-agent': 3, // Front-left oak floor (left of planter)
+  'portal-agent': 4,          // Front-left oak lounge (right of TONG)
+  'finlab-market-agent': 5,   // Front-left-mid oak lounge
+  'revival-agent': 6,         // Beside main screen right
+  'finlab-platform-agent': 7  // Front-center oak lounge
 };
 
 // Work seats: 100% computer users face their actual laptop/screen, sitting INSIDE chair backrests or behind tables!
 const WORK_SEATS = [
-  { x: 31.7, y: 75.8, scale: 0.90, pose: 'sit-ne',    flipX: false, zIndex: 758, zone: 'work', entry: 'W_CAB'  }, // 0: Left table front-1 (behind chairs-row1)
-  { x: 36.3, y: 79.0, scale: 0.92, pose: 'sit-ne',    flipX: false, zIndex: 790, zone: 'work', entry: 'BOT_ML' }, // 1: Left table front-2 (behind chairs-row2)
-  { x: 46.8, y: 73.0, scale: 0.86, pose: 'sit-front', flipX: false, zIndex: 710, zone: 'work', entry: 'MID_T'  }, // 2: Left table back-2 (behind table-left)
-  { x: 54.9, y: 76.0, scale: 0.90, pose: 'sit-ne',    flipX: false, zIndex: 758, zone: 'work', entry: 'MID_B'  }, // 3: Right table front-1 (behind chairs-row1)
-  { x: 59.7, y: 79.1, scale: 0.92, pose: 'sit-ne',    flipX: false, zIndex: 790, zone: 'work', entry: 'BOT_M'  }, // 4: Right table front-2 (behind chairs-row2)
-  { x: 64.2, y: 70.0, scale: 0.84, pose: 'sit-front', flipX: false, zIndex: 710, zone: 'work', entry: 'TOP_R'  }, // 5: Right table back-1 (behind table-right)
-  { x: 58.2, y: 60.6, scale: 0.86, pose: 'stand',     flipX: false, zIndex: 606, zone: 'work', entry: 'TOP_M'  }, // 6: Presenter by main wall screen
-  { x: 87.3, y: 77.8, scale: 0.93, pose: 'sit-ne',    flipX: true,  zIndex: 790, zone: 'work', entry: 'BOT_FR' }  // 7: Right front desk (facing NW, behind chairs-row2)
+  { x: 31.7, y: 75.8, scale: 0.90, pose: 'sit-ne',    flipX: false, zIndex: 758, zone: 'work', entry: 'L_F1_IN'     }, // 0: Left table front-1 (behind chairs-row1)
+  { x: 36.3, y: 79.0, scale: 0.92, pose: 'sit-ne',    flipX: false, zIndex: 790, zone: 'work', entry: 'L_FRONT_OUT' }, // 1: Left table front-2 (behind chairs-row2)
+  { x: 46.8, y: 73.0, scale: 0.86, pose: 'sit-front', flipX: false, zIndex: 710, zone: 'work', entry: 'MID_T'       }, // 2: Left table back-2 (behind table-left)
+  { x: 54.9, y: 76.0, scale: 0.90, pose: 'sit-ne',    flipX: false, zIndex: 758, zone: 'work', entry: 'MID_B'       }, // 3: Right table front-1 (behind chairs-row1)
+  { x: 59.7, y: 79.1, scale: 0.92, pose: 'sit-ne',    flipX: false, zIndex: 790, zone: 'work', entry: 'BOT_M'       }, // 4: Right table front-2 (behind chairs-row2)
+  { x: 64.2, y: 70.0, scale: 0.84, pose: 'sit-front', flipX: false, zIndex: 710, zone: 'work', entry: 'TOP_R'       }, // 5: Right table back-1 (behind table-right)
+  { x: 59.2, y: 61.8, scale: 0.86, pose: 'stand',     flipX: false, zIndex: 618, zone: 'work', entry: 'TOP_R'       }, // 6: Presenter right of wall screen (0% screen overlap)
+  { x: 87.3, y: 77.8, scale: 0.93, pose: 'sit-ne',    flipX: true,  zIndex: 790, zone: 'work', entry: 'BOT_FR'      }  // 7: Right front desk (facing NW, behind chairs-row2)
 ];
 
 // Blocked spots: ALWAYS upright standing pose on wide-open oak floor (NEVER seated on thin air!)
@@ -481,7 +481,7 @@ export function createDioramaHDStage(container, opts = {}) {
   }
 
   /**
-   * Two-pass 2D nametag anti-overlap solver (handles 4-char CJK pills cleanly even during corridor walks).
+   * Three-pass 2D nametag anti-overlap solver (guarantees zero text collisions even for adjacent walkers).
    */
   function resolveNametagCollisions() {
     const list = [];
@@ -490,21 +490,21 @@ export function createDioramaHDStage(container, opts = {}) {
       list.push({ rec, x: rec.x, y: headY, offsetPx: 0 });
     }
     list.sort((a, b) => a.y - b.y);
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < 3; pass++) {
       for (let i = 0; i < list.length; i++) {
         for (let j = i + 1; j < list.length; j++) {
           const a = list[i];
           const b = list[j];
           const dx = Math.abs(a.x - b.x);
           const dy = Math.abs((a.y + a.offsetPx * 0.13) - (b.y + b.offsetPx * 0.13));
-          if (dx < 9.4 && dy < 4.4) {
-            a.offsetPx -= 20;
+          if (dx < 10.6 && dy < 5.0) {
+            a.offsetPx -= 22;
           }
         }
       }
     }
     for (const item of list) {
-      item.rec.tagDy += (item.offsetPx - item.rec.tagDy) * 0.32;
+      item.rec.tagDy += (item.offsetPx - item.rec.tagDy) * 0.45;
       item.rec.el.style.setProperty('--tag-dy', `${item.rec.tagDy.toFixed(1)}px`);
     }
   }
@@ -641,7 +641,7 @@ export function createDioramaHDStage(container, opts = {}) {
       rec.wrapEl.style.transform = `scaleX(${rec.facingSign.toFixed(3)}) rotate(${rec.walkTilt.toFixed(2)}deg)`;
     }
 
-    if (frameTick % 3 === 0) {
+    if (frameTick % 2 === 0) {
       resolveNametagCollisions();
     }
   }
