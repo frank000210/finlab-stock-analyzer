@@ -1028,7 +1028,7 @@
       var labCanvas = document.getElementById('lab-canvas');
       var labOverlay = document.getElementById('lab-overlay');
       if (labCanvas && labOverlay) {
-        window.SIMULAB_STAGE.mount(labCanvas, labOverlay, {
+        var labMountOpts = {
           onSelectAgent: function (id) {
             state.selectedAgentId = (id && state.selectedAgentId === id) ? null : id;
             renderAll();
@@ -1036,12 +1036,18 @@
           getBubbleMeta: function (agent) {
             return taskBubbleMeta(pickFeaturedTask(agent.id), agent);
           }
-        });
+        };
+        window.__LAB_STAGE_MOUNT = { canvas: labCanvas, overlay: labOverlay, opts: labMountOpts };
+        window.SIMULAB_STAGE.mount(labCanvas, labOverlay, labMountOpts);
       }
+      var btnSim = document.getElementById('btn-lab-sim');
       var btnDemo = document.getElementById('btn-lab-demo');
       var btnReset = document.getElementById('btn-lab-reset');
       var btnReplay = document.getElementById('btn-lab-replay');
       var btnActive = document.getElementById('btn-lab-active');
+      if (btnSim) btnSim.addEventListener('click', function () {
+        if (window.SIMULAB_STAGE.toggleSimMode) window.SIMULAB_STAGE.toggleSimMode();
+      });
       if (btnDemo) btnDemo.addEventListener('click', function () { window.SIMULAB_STAGE.toggleLifecycleDemo(); });
       var btnTour = document.getElementById('btn-lab-tour');
       if (btnTour) btnTour.addEventListener('click', function () {

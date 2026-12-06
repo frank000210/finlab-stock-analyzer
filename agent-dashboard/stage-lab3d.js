@@ -35,6 +35,13 @@ import { createSplineStudio3D } from './spline-studio3d.js';
     if (studio) return true;
     if (useLegacy || !canvasEl || !overlayEl) return false;
 
+    // Replace canvas with a clean clone if legacy 2D stage already acquired a 2d context
+    if (canvasEl.parentNode) {
+      const fresh = canvasEl.cloneNode(false);
+      canvasEl.parentNode.replaceChild(fresh, canvasEl);
+      canvasEl = fresh;
+    }
+
     const created = createSplineStudio3D(canvasEl, overlayEl, {
       onSelectAgent: function (agentId) {
         if (callbacks && typeof callbacks.onSelectAgent === 'function') {
@@ -60,6 +67,13 @@ import { createSplineStudio3D } from './spline-studio3d.js';
         if (tbtn) {
           tbtn.textContent = running ? '⏹ 停止漫遊' : '🎥 自動漫遊';
           tbtn.classList.toggle('active', !!running);
+        }
+      },
+      onSimState: function (running) {
+        const sbtn = document.getElementById('btn-lab-sim');
+        if (sbtn) {
+          sbtn.textContent = running ? '⏹ 停止模擬' : '🎭 模擬狀態移動';
+          sbtn.classList.toggle('active', !!running);
         }
       }
     });
@@ -176,13 +190,32 @@ import { createSplineStudio3D } from './spline-studio3d.js';
     toggleLifecycleDemo: function () {
       if (ensureStudio()) {
         const running = studio.toggleLifecycleDemo();
-        updateDemoHud(running, running ? '① 工頭後方大休息區：演練派工流程啟動中…' : '');
+        updateDemoHud(running, running ? '① 待命準備區：演練派工流程啟動中…' : '');
         return running;
       }
       if (useLegacy && legacyStage && typeof legacyStage.toggleLifecycleDemo === 'function') {
         return legacyStage.toggleLifecycleDemo();
       }
       return false;
+    },
+
+    toggleSimMode: function () {
+      if (ensureStudio() && typeof studio.toggleSimMode === 'function') {
+        return studio.toggleSimMode();
+      }
+      return false;
     }
   };
+
+  // Auto-handoff if app.js ran before this ES module finished loading
+  if (window.__LAB_STAGE_MOUNT) {
+    if (legacyStage && typeof legacyStage.stop === 'function') {
+      try { legacyStage.stop(); } catch (_) {}
+    }
+    const m = window.__LAB_STAGE_MOUNT;
+    window.SIMULAB_STAGE.mount(m.canvas, m.overlay, m.opts);
+    if (document.documentElement.getAttribute('data-style') === 'lab') {
+      window.SIMULAB_STAGE.start(window.AGENT_DASHBOARD_DATA || null, null);
+    }
+  }
 })();

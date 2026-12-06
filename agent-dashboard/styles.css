@@ -938,16 +938,17 @@ html[data-style="notebook"] .st-btn.st-dispatch {
 }
 
 
-/* === Mode C: Shared 3D Matte-Clay Lab Studio + Anatomy Precision Inspector === */
+/* === Mode C: Architectural Soft-Daylight 3D Isometric Studio === */
 html[data-style="lab"] .office-stage {
   padding: 0;
-  border: 2px solid var(--border);
-  border-radius: 16px;
-  background: radial-gradient(circle at 50% 42%, #faf5ea 0%, #ede4d3 100%);
-  box-shadow: var(--shadow);
+  border: 1.5px solid #dbe6f5;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #EDF3FC 0%, #F8FBFF 100%);
+  box-shadow: 0 12px 32px rgba(30, 58, 138, 0.08);
 }
 html[data-style="lab"][data-theme="dark"] .office-stage {
-  background: radial-gradient(circle at 50% 34%, #2d343e 0%, #1c222a 100%);
+  border-color: rgba(148, 163, 184, 0.22);
+  background: radial-gradient(circle at 50% 34%, #242e3d 0%, #151c26 100%);
 }
 .lab-stage-wrap {
   display: none;
@@ -1168,9 +1169,60 @@ html[data-style="lab"][data-theme="light"] .lab-overlay .sp-nameplate {
 }
 .lab-nameplate.selected,
 .lab-overlay .sp-nameplate.selected {
-  background: #f5e2ba;
-  color: #5a3c0c;
-  border-color: #c49042;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.25), 0 4px 12px rgba(30, 58, 138, 0.14);
+}
+.lab-overlay .sp-nameplate.diorama-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1e293b;
+  border: 1.5px solid #cbd5e1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.11);
+  transition: transform 0.12s, border-color 0.15s;
+}
+html[data-style="lab"][data-theme="dark"] .lab-overlay .sp-nameplate.diorama-pill {
+  background: rgba(30, 41, 59, 0.92);
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+.lab-overlay .sp-nameplate.diorama-pill .np-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+  flex-shrink: 0;
+}
+.lab-overlay .sp-nameplate.diorama-pill.status-working {
+  border-color: #10b981;
+}
+.lab-overlay .sp-nameplate.diorama-pill.status-working .np-dot {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+}
+.lab-overlay .sp-nameplate.diorama-pill.status-done {
+  border-color: #3b82f6;
+}
+.lab-overlay .sp-nameplate.diorama-pill.status-done .np-dot {
+  background: #2563eb;
+}
+.lab-overlay .sp-nameplate.diorama-pill.status-blocked {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+}
+.lab-overlay .sp-nameplate.diorama-pill.status-blocked .np-dot {
+  background: #ef4444;
 }
 
 /* Anatomy Precision SVG Telemetry Card in Inspector */
