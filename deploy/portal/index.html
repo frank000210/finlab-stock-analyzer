@@ -195,10 +195,10 @@
     background: linear-gradient(90deg, #2dd4bf 0%, #f59e0b 100%);
   }
 
-  /* STAGE 03 數位書房：左右木質三層書架（17 本書）＋中央曲面螢幕預覽卡 */
+  /* STAGE 03 數位書房：左右木質三層陳列架（17 件書房專屬物件）＋中央曲面螢幕預覽卡 */
   .parallax-act[data-act="3"] {
-    width: min(96vw, 1660px);
-    max-height: calc(100vh - 128px);
+    width: min(96vw, 1680px);
+    max-height: calc(100vh - 118px);
     text-align: left;
     text-shadow: none;
     pointer-events: none;
@@ -208,8 +208,8 @@
   }
   .study-stage-grid {
     display: grid;
-    grid-template-columns: minmax(300px, 1.08fr) minmax(340px, 1.06fr) minmax(300px, 1.08fr);
-    gap: 18px;
+    grid-template-columns: minmax(320px, 1.12fr) minmax(330px, 1.0fr) minmax(320px, 1.12fr);
+    gap: 16px;
     align-items: center;
     width: 100%;
   }
@@ -219,48 +219,50 @@
     gap: 10px;
     padding: 12px 13px 11px;
     border-radius: 16px;
-    background: linear-gradient(180deg, rgba(44, 29, 18, .86) 0%, rgba(26, 17, 11, .92) 100%);
-    border: 1.5px solid rgba(226, 178, 118, .38);
+    background: linear-gradient(180deg, rgba(44, 29, 18, .88) 0%, rgba(24, 15, 9, .94) 100%);
+    border: 1.5px solid rgba(226, 178, 118, .40);
     box-shadow:
-      inset 0 1px 0 rgba(255, 232, 196, .24),
-      inset 0 -10px 22px rgba(0, 0, 0, .38),
-      0 18px 38px rgba(0, 0, 0, .48);
+      inset 0 1px 0 rgba(255, 232, 196, .26),
+      inset 0 -10px 22px rgba(0, 0, 0, .42),
+      0 18px 38px rgba(0, 0, 0, .50);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
   .shelf-tier {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
   }
   .shelf-tier-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 0 3px;
+    padding: 0 4px;
   }
   .shelf-tier-title {
-    font-size: .84rem;
+    font-size: .85rem;
     font-weight: 800;
     letter-spacing: .05em;
     color: #f6d59c;
   }
   .shelf-tier-count {
-    font-size: .74rem;
+    font-size: .75rem;
     font-weight: 700;
     padding: 1px 8px;
     border-radius: 999px;
     background: rgba(255, 240, 214, .12);
     color: #fde68a;
-    border: 1px solid rgba(253, 230, 138, .26);
+    border: 1px solid rgba(253, 230, 138, .28);
     font-variant-numeric: tabular-nums;
   }
   .shelf-row {
     position: relative;
-    padding: 7px 6px 0;
-    border-radius: 8px 8px 0 0;
-    background: radial-gradient(ellipse 88% 46% at 50% 0%, rgba(255, 206, 122, .18) 0%, transparent 74%);
+    padding: 8px 6px 2px;
+    border-radius: 10px 10px 0 0;
+    background:
+      radial-gradient(ellipse 90% 52% at 50% 0%, rgba(255, 208, 128, .22) 0%, transparent 74%),
+      linear-gradient(180deg, rgba(16, 10, 6, .22) 0%, rgba(16, 10, 6, .42) 100%);
   }
   .shelf-books {
     display: flex;
@@ -268,112 +270,136 @@
     gap: 7px;
   }
   .shelf-plank {
-    height: 10px;
+    height: 11px;
     width: 100%;
     border-radius: 3px 3px 6px 6px;
-    background: linear-gradient(180deg, #cf9757 0%, #9b6734 50%, #6b411c 100%);
-    border-top: 1px solid rgba(255, 238, 202, .56);
-    box-shadow: 0 6px 14px rgba(0, 0, 0, .54), 0 1px 0 rgba(255, 214, 150, .18);
+    background: linear-gradient(180deg, #d7a05e 0%, #9f6a35 48%, #693f1a 100%);
+    border-top: 1px solid rgba(255, 240, 206, .62);
+    box-shadow: 0 7px 14px rgba(0, 0, 0, .58), 0 1px 0 rgba(255, 214, 150, .20);
   }
   a.shelf-book {
     position: relative;
     flex: 1 1 0;
     min-width: 0;
-    min-height: 92px;
+    min-height: 98px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 6px;
-    padding: 11px 6px 9px 14px;
-    border-radius: 4px 8px 4px 3px;
+    padding: 6px 3px 5px;
+    border-radius: 10px;
     color: #fffdf7;
     text-decoration: none;
     text-align: center;
-    background: linear-gradient(140deg, var(--book-bg1, #166a66) 0%, var(--book-bg2, #0d4442) 100%);
-    border: 1px solid rgba(255, 245, 224, .24);
-    border-bottom: none;
-    box-shadow:
-      inset 0 2px 0 rgba(255, 248, 232, .26),
-      inset -2px 0 6px rgba(0, 0, 0, .28),
-      2px 4px 10px rgba(0, 0, 0, .44);
+    background: transparent;
+    border: 1px solid transparent;
     transform-origin: bottom center;
-    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 180ms ease;
-  }
-  a.shelf-book::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 9px;
-    border-radius: 4px 0 0 3px;
-    background: linear-gradient(90deg, rgba(0, 0, 0, .40) 0%, rgba(255, 255, 255, .18) 46%, rgba(0, 0, 0, .28) 100%);
-    border-right: 1px solid rgba(255, 232, 185, .22);
-    pointer-events: none;
+    transition: transform 220ms var(--ease-out), filter 220ms var(--ease-out);
   }
   a.shelf-book::after {
     content: "";
     position: absolute;
-    left: 12px; right: 6px; top: 6px; bottom: 6px;
-    border-top: 1px solid var(--book-foil, rgba(251, 211, 141, .45));
-    border-bottom: 1px solid var(--book-foil, rgba(251, 211, 141, .45));
+    left: 14%;
+    right: 14%;
+    bottom: -2px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .24) 55%, transparent 76%);
     pointer-events: none;
-    opacity: .72;
+    transition: transform 220ms var(--ease-out), opacity 220ms ease;
   }
   a.shelf-book:hover,
   a.shelf-book:focus-visible,
   a.shelf-book.is-active {
-    transform: translateY(-8px) scale(1.04);
-    z-index: 4;
-    border-color: #fbbf24;
-    box-shadow:
-      inset 0 2px 0 rgba(255, 250, 235, .42),
-      0 14px 26px rgba(0, 0, 0, .58),
-      0 0 0 2px rgba(251, 191, 36, .9),
-      0 0 22px rgba(251, 191, 36, .38);
+    transform: translateY(-8px) scale(1.06);
+    z-index: 5;
     outline: none;
   }
-  a.shelf-book[data-domain="finlab"] { --book-bg1: #166a66; --book-bg2: #0d4442; --book-foil: rgba(246, 196, 101, .52); }
-  a.shelf-book[data-domain="portfolio"] { --book-bg1: #9b3d2f; --book-bg2: #6c271d; --book-foil: rgba(253, 215, 154, .52); }
-  a.shelf-book[data-domain="courses"] { --book-bg1: #2d4c8f; --book-bg2: #1c3161; --book-foil: rgba(147, 197, 253, .52); }
-  a.shelf-book[data-domain="share"] { --book-bg1: #27684b; --book-bg2: #184430; --book-foil: rgba(167, 243, 208, .52); }
-  a.shelf-book[data-domain="kb"] { --book-bg1: #6f492a; --book-bg2: #4b301a; --book-foil: rgba(252, 211, 77, .52); }
-  a.shelf-book[data-domain="food"] { --book-bg1: #9a5519; --book-bg2: #6b390e; --book-foil: rgba(253, 230, 138, .55); }
+  a.shelf-book:hover::after,
+  a.shelf-book:focus-visible::after,
+  a.shelf-book.is-active::after {
+    transform: translateY(6px) scaleX(.84);
+    opacity: .42;
+  }
+  a.shelf-book[data-domain="finlab"] { --obj-glow: rgba(45, 212, 191, .52); }
+  a.shelf-book[data-domain="portfolio"] { --obj-glow: rgba(251, 191, 36, .55); }
+  a.shelf-book[data-domain="courses"] { --obj-glow: rgba(96, 165, 250, .52); }
+  a.shelf-book[data-domain="share"] { --obj-glow: rgba(52, 211, 153, .52); }
+  a.shelf-book[data-domain="kb"] { --obj-glow: rgba(251, 191, 36, .52); }
+  a.shelf-book[data-domain="food"] { --obj-glow: rgba(251, 146, 60, .55); }
   .book-icon {
-    font-size: 1.5rem;
-    line-height: 1;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .45));
+    width: 54px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .52));
+    transition: filter 220ms var(--ease-out);
+  }
+  .book-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  a.shelf-book:hover .book-icon,
+  a.shelf-book:focus-visible .book-icon,
+  a.shelf-book.is-active .book-icon {
+    filter:
+      drop-shadow(0 10px 14px rgba(0, 0, 0, .58))
+      drop-shadow(0 0 14px var(--obj-glow, rgba(251, 191, 36, .55)));
   }
   .book-name {
-    font-size: .85rem;
+    width: 100%;
+    padding: 3px 5px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(24, 15, 9, .86) 0%, rgba(12, 8, 5, .94) 100%);
+    border: 1px solid rgba(240, 196, 128, .36);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 200, .18), 0 3px 8px rgba(0, 0, 0, .42);
+    font-size: .875rem;
     font-weight: 800;
     line-height: 1.24;
-    color: #ffffff;
+    color: #fffef8;
     letter-spacing: .01em;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .65);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  }
+  a.shelf-book:hover .book-name,
+  a.shelf-book:focus-visible .book-name,
+  a.shelf-book.is-active .book-name {
+    background: linear-gradient(180deg, rgba(46, 29, 16, .95) 0%, rgba(22, 14, 8, .98) 100%);
+    border-color: #fbbf24;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 214, .34),
+      0 0 0 1.5px rgba(251, 191, 36, .75),
+      0 6px 14px rgba(0, 0, 0, .55);
   }
   .book-dot {
     position: absolute;
-    top: 8px;
-    right: 7px;
-    width: 8px;
-    height: 8px;
+    top: 4px;
+    right: 4px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: #fbbf24;
-    box-shadow: 0 0 0 1.5px rgba(15, 20, 28, .55);
+    box-shadow: 0 0 0 2px rgba(20, 13, 8, .82);
+    z-index: 2;
   }
   .book-dot.ok {
     background: #34d399;
-    box-shadow: 0 0 8px rgba(52, 211, 153, .92), 0 0 0 1.5px rgba(15, 20, 28, .55);
+    box-shadow: 0 0 9px rgba(52, 211, 153, .95), 0 0 0 2px rgba(20, 13, 8, .82);
   }
   .book-dot.down {
     background: #f87171;
     border-radius: 2px;
     transform: rotate(45deg);
-    box-shadow: 0 0 8px rgba(248, 113, 113, .92), 0 0 0 1.5px rgba(15, 20, 28, .55);
+    box-shadow: 0 0 9px rgba(248, 113, 113, .95), 0 0 0 2px rgba(20, 13, 8, .82);
   }
 
   /* 正中央曲面螢幕預覽卡 */
@@ -455,9 +481,19 @@
     gap: 12px;
   }
   .monitor-icon {
-    font-size: 2.05rem;
-    line-height: 1;
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .48));
+  }
+  .monitor-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
   }
   .monitor-title {
     margin: 0;
@@ -533,9 +569,9 @@
     .study-monitor { grid-area: monitor; min-height: 0; padding: 14px 16px; gap: 8px; }
     .shelf-cabinet--left { grid-area: left; }
     .shelf-cabinet--right { grid-area: right; }
-    a.shelf-book { min-height: 76px; padding: 8px 5px 7px 12px; }
-    .book-icon { font-size: 1.25rem; }
-    .book-name { font-size: .78rem; }
+    a.shelf-book { min-height: 86px; padding: 5px 3px 4px; gap: 5px; }
+    .book-icon { width: 46px; height: 44px; }
+    .book-name { font-size: .82rem; padding: 2px 4px; }
   }
 
   @media (max-width: 767px) {
@@ -567,7 +603,7 @@
       border-radius: 13px;
     }
     .monitor-title { font-size: 1.05rem; }
-    .monitor-icon { font-size: 1.35rem; }
+    .monitor-icon { width: 34px; height: 34px; }
     .monitor-desc { font-size: .82rem; line-height: 1.45; }
     .monitor-tags, .monitor-foot { display: none; }
     .shelf-cabinet {
@@ -575,8 +611,8 @@
       gap: 7px;
       border-radius: 13px;
     }
-    .shelf-tier-title { font-size: .76rem; }
-    .shelf-row { padding: 5px 3px 0; }
+    .shelf-tier-title { font-size: .78rem; }
+    .shelf-row { padding: 5px 4px 3px; }
     .shelf-books {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -584,16 +620,36 @@
     }
     a.shelf-book {
       flex-direction: row;
+      align-items: center;
       justify-content: flex-start;
       text-align: left;
-      min-height: 44px;
-      padding: 7px 18px 7px 13px;
+      min-height: 50px;
+      padding: 5px 18px 5px 7px;
       gap: 7px;
+      background: linear-gradient(180deg, rgba(28, 18, 11, .76) 0%, rgba(15, 10, 6, .88) 100%);
+      border: 1px solid rgba(240, 196, 128, .32);
+      border-radius: 9px;
     }
-    a.shelf-book::before { width: 7px; }
     a.shelf-book::after { display: none; }
-    .book-icon { font-size: 1.1rem; flex: none; }
-    .book-name { font-size: .78rem; -webkit-line-clamp: 2; }
+    .book-icon { width: 36px; height: 36px; flex: none; }
+    .book-name {
+      width: auto;
+      flex: 1 1 auto;
+      padding: 0;
+      background: none;
+      border: none;
+      box-shadow: none;
+      font-size: .84rem;
+      line-height: 1.22;
+      -webkit-line-clamp: 2;
+    }
+    a.shelf-book:hover .book-name,
+    a.shelf-book:focus-visible .book-name,
+    a.shelf-book.is-active .book-name {
+      background: none;
+      border: none;
+      box-shadow: none;
+    }
     .book-dot { top: 6px; right: 6px; width: 7px; height: 7px; }
     .shelf-plank { height: 7px; }
   }
@@ -911,14 +967,14 @@
               <span class="monitor-status"><span class="monitor-status-dot" id="monitor-status-dot" aria-hidden="true"></span><span id="monitor-status-text">服務偵測中…</span></span>
             </div>
             <div class="monitor-title-row">
-              <span class="monitor-icon" id="monitor-icon" aria-hidden="true">📚</span>
-              <h2 class="monitor-title" id="monitor-title">數位書房 · 17 本書架入口</h2>
+              <span class="monitor-icon" id="monitor-icon" aria-hidden="true"></span>
+              <h2 class="monitor-title" id="monitor-title">數位書房 · 17 件書房物件入口</h2>
             </div>
-            <p class="monitor-desc" id="monitor-desc">點選左右書架任一本書直達 17 項服務，滑鼠移入或鍵盤聚焦可於此預覽簡介與即時狀態。</p>
+            <p class="monitor-desc" id="monitor-desc">點選左右木質陳列架任一物件直達 17 項服務，滑鼠移入或鍵盤聚焦可於此預覽簡介與即時狀態。</p>
             <div class="monitor-tags" id="monitor-tags"></div>
             <div class="monitor-foot">
-              <span class="monitor-host" id="monitor-host">6 大領域 · 左右三層木質書架</span>
-              <span class="monitor-cta" id="monitor-cta">點選書本直達服務 ↗</span>
+              <span class="monitor-host" id="monitor-host">6 大領域 · 左右三層木質陳列架</span>
+              <span class="monitor-cta" id="monitor-cta">點選物件直達服務 ↗</span>
             </div>
           </aside>
           <nav class="shelf-cabinet shelf-cabinet--right" id="study-shelf-right" aria-label="數位書房右側書架（9 項服務）"></nav>
@@ -1152,6 +1208,7 @@
     <span>視差滾動序列幀 · 6 套明暗主題</span>
   </footer>
 </main>
+<script src="/shelf-objects.js?v=20261206a"></script>
 <script>
   // 跨子網域讀不到回應內容（CORS），用 no-cors：連得上就 resolve，連不上才 reject。
   const cards = Array.from(document.querySelectorAll('a.card[data-check]'));
@@ -1225,6 +1282,15 @@
       },
     ];
 
+    const SHELF_SVGS = window.STUDY_SHELF_OBJECTS || {};
+    function renderSvgIcon(el, svgMarkup, fallbackText) {
+      if (svgMarkup) {
+        el.innerHTML = svgMarkup;
+      } else {
+        el.textContent = fallbackText || '📘';
+      }
+    }
+
     const cardToBook = new Map();
     const allBookLinks = [];
     let previewedEntry = null;
@@ -1235,14 +1301,14 @@
       allBookLinks.forEach((b) => b.classList.remove('is-active'));
       monitorEl.classList.add('is-default');
       kickerEl.textContent = 'STAGE 03 · 數位書房導覽';
-      iconEl.textContent = '📚';
-      titleEl.textContent = '數位書房 · 17 本書架入口';
-      descEl.textContent = '點選左右書架任一本書直達 17 項服務，滑鼠移入或鍵盤聚焦可於此螢幕預覽詳情。';
-      hostEl.textContent = '6 大領域 · 左右三層木質書架';
-      ctaEl.textContent = '點選書本直達服務 ↗';
+      renderSvgIcon(iconEl, SHELF_SVGS.__default, '📚');
+      titleEl.textContent = '數位書房 · 17 件書房物件入口';
+      descEl.textContent = '點選左右木質陳列架任一物件直達 17 項服務，滑鼠移入或鍵盤聚焦可於此螢幕預覽詳情。';
+      hostEl.textContent = '6 大領域 · 左右三層木質陳列架';
+      ctaEl.textContent = '點選物件直達服務 ↗';
 
       tagsEl.textContent = '';
-      ['左架 8 本：選股 / 作品 / 教學', '右架 9 本：分享 / 知識庫 / 訂餐'].forEach((txt) => {
+      ['左架 8 件：選股 / 作品 / 教學', '右架 9 件：分享 / 知識庫 / 訂餐'].forEach((txt) => {
         const span = document.createElement('span');
         span.className = 'monitor-tag';
         span.textContent = txt;
@@ -1274,11 +1340,11 @@
       allBookLinks.forEach((b) => b.classList.toggle('is-active', b === entry.bookEl));
       monitorEl.classList.remove('is-default');
       kickerEl.textContent = entry.category;
-      iconEl.textContent = entry.icon;
+      renderSvgIcon(iconEl, entry.svg, entry.icon);
       titleEl.textContent = entry.fullTitle;
       descEl.textContent = entry.desc;
       hostEl.textContent = entry.host;
-      ctaEl.textContent = '點擊書本立即前往 ↗';
+      ctaEl.textContent = '點擊物件立即前往 ↗';
 
       tagsEl.textContent = '';
       entry.keywords.forEach((kw) => {
@@ -1316,7 +1382,7 @@
         labelEl.textContent = tierCfg.label;
         const countEl = document.createElement('span');
         countEl.className = 'shelf-tier-count';
-        countEl.textContent = secCards.length + ' 本';
+        countEl.textContent = secCards.length + ' 件';
         headEl.appendChild(labelEl);
         headEl.appendChild(countEl);
         tierEl.appendChild(headEl);
@@ -1352,10 +1418,11 @@
           dotEl.className = 'book-dot';
           dotEl.setAttribute('aria-hidden', 'true');
 
+          const svgMarkup = SHELF_SVGS[fullTitle] || SHELF_SVGS.__default || '';
           const bIcon = document.createElement('span');
           bIcon.className = 'book-icon';
           bIcon.setAttribute('aria-hidden', 'true');
-          bIcon.textContent = iconText;
+          renderSvgIcon(bIcon, svgMarkup, iconText);
 
           const bName = document.createElement('span');
           bName.className = 'book-name';
@@ -1371,6 +1438,7 @@
             dotEl,
             category: tierCfg.label,
             icon: iconText,
+            svg: svgMarkup,
             fullTitle,
             shortTitle,
             desc,
