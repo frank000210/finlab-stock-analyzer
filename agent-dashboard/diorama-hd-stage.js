@@ -5,7 +5,7 @@ const HIDDEN_AGENT_IDS = new Set(['finlab-risk-agent']);
 const ASSET_BASE = './assets/diorama-hd';
 
 // Calibrated percentage anchors (x%, y% at character foot-center) matching studio-base.webp (1376x768)
-const FOREMAN_SEAT = { x: 83.2, y: 49.0, scale: 0.78, flipX: true, zone: 'review' };
+const FOREMAN_SEAT = { x: 82.5, y: 49.8, scale: 0.72, flipX: true, zone: 'review' };
 const DOG_IDLE_SEAT = { x: 29.6, y: 88.8, scale: 0.46, flipX: false, zone: 'idle' };
 
 const IDLE_SEATS = [

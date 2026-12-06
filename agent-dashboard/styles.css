@@ -2122,7 +2122,7 @@ html[data-theme="dark"] .lab-mode-switch {
 .lab-stage-wrap[data-studio-mode="hd"] {
   height: auto;
   min-height: 460px;
-  background: linear-gradient(180deg, #e1ecfa 0%, #eef4fc 55%, #f4f8fe 100%);
+  background: linear-gradient(180deg, #dce5f2 0%, #e7eef8 60%, #edf2fa 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2157,7 +2157,7 @@ html[data-style="lab"] .lab-stage-wrap[data-studio-mode="hd"] {
 .dhd-viewport {
   position: relative;
   width: 100%;
-  max-width: 1260px;
+  max-width: 100%;
   aspect-ratio: 1376 / 768;
   max-height: 100%;
   display: flex;
@@ -2453,8 +2453,8 @@ html[data-theme="dark"] .dhd-plane .dhd-bg {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 1.8%;
-  height: 12%;
+  bottom: 4.8%;
+  height: 11%;
   pointer-events: none;
   z-index: 950;
 }
