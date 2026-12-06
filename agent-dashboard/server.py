@@ -116,6 +116,7 @@ STATIC_ALLOWLIST = {
     "diorama-scene.js",
     "diorama-clay-parts.js",
     "diorama-actors.js",
+    "diorama-nav.js",
     "diorama-hd-stage.js",
     "sprint.html",
     "sprint.css",
@@ -1222,7 +1223,7 @@ async def serve_sprint_dashboard():
 
 @app.get("/assets/diorama-hd/{filepath:path}")
 async def serve_diorama_hd_asset(filepath: str):
-    if not re.fullmatch(r"(?:actors/)?[a-z0-9_-]+\.webp", filepath):
+    if not re.fullmatch(r"(?:(?:actors|occluders)/)?[a-z0-9_-]+\.webp", filepath):
         raise HTTPException(status_code=404, detail="Not found")
     hd_dir = (BASE_DIR / "assets" / "diorama-hd").resolve()
     path = (hd_dir / filepath).resolve()
