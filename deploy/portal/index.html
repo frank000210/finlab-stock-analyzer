@@ -195,6 +195,349 @@
     background: linear-gradient(90deg, #2dd4bf 0%, #f59e0b 100%);
   }
 
+  /* STAGE 03 數位書房：左右木質三層書架（17 本書）＋中央曲面螢幕預覽卡 */
+  .parallax-act[data-act="3"] {
+    width: min(96vw, 1660px);
+    max-height: calc(100vh - 128px);
+    text-align: left;
+    text-shadow: none;
+    pointer-events: none;
+  }
+  .parallax-act[data-act="3"].is-interactive {
+    pointer-events: auto;
+  }
+  .study-stage-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 1.08fr) minmax(340px, 1.06fr) minmax(300px, 1.08fr);
+    gap: 18px;
+    align-items: center;
+    width: 100%;
+  }
+  .shelf-cabinet {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 13px 11px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(44, 29, 18, .86) 0%, rgba(26, 17, 11, .92) 100%);
+    border: 1.5px solid rgba(226, 178, 118, .38);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 232, 196, .24),
+      inset 0 -10px 22px rgba(0, 0, 0, .38),
+      0 18px 38px rgba(0, 0, 0, .48);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .shelf-tier {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .shelf-tier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 3px;
+  }
+  .shelf-tier-title {
+    font-size: .84rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    color: #f6d59c;
+  }
+  .shelf-tier-count {
+    font-size: .74rem;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(255, 240, 214, .12);
+    color: #fde68a;
+    border: 1px solid rgba(253, 230, 138, .26);
+    font-variant-numeric: tabular-nums;
+  }
+  .shelf-row {
+    position: relative;
+    padding: 7px 6px 0;
+    border-radius: 8px 8px 0 0;
+    background: radial-gradient(ellipse 88% 46% at 50% 0%, rgba(255, 206, 122, .18) 0%, transparent 74%);
+  }
+  .shelf-books {
+    display: flex;
+    align-items: flex-end;
+    gap: 7px;
+  }
+  .shelf-plank {
+    height: 10px;
+    width: 100%;
+    border-radius: 3px 3px 6px 6px;
+    background: linear-gradient(180deg, #cf9757 0%, #9b6734 50%, #6b411c 100%);
+    border-top: 1px solid rgba(255, 238, 202, .56);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .54), 0 1px 0 rgba(255, 214, 150, .18);
+  }
+  a.shelf-book {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 6px 9px 14px;
+    border-radius: 4px 8px 4px 3px;
+    color: #fffdf7;
+    text-decoration: none;
+    text-align: center;
+    background: linear-gradient(140deg, var(--book-bg1, #166a66) 0%, var(--book-bg2, #0d4442) 100%);
+    border: 1px solid rgba(255, 245, 224, .24);
+    border-bottom: none;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 248, 232, .26),
+      inset -2px 0 6px rgba(0, 0, 0, .28),
+      2px 4px 10px rgba(0, 0, 0, .44);
+    transform-origin: bottom center;
+    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 180ms ease;
+  }
+  a.shelf-book::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 9px;
+    border-radius: 4px 0 0 3px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .40) 0%, rgba(255, 255, 255, .18) 46%, rgba(0, 0, 0, .28) 100%);
+    border-right: 1px solid rgba(255, 232, 185, .22);
+    pointer-events: none;
+  }
+  a.shelf-book::after {
+    content: "";
+    position: absolute;
+    left: 12px; right: 6px; top: 6px; bottom: 6px;
+    border-top: 1px solid var(--book-foil, rgba(251, 211, 141, .45));
+    border-bottom: 1px solid var(--book-foil, rgba(251, 211, 141, .45));
+    pointer-events: none;
+    opacity: .72;
+  }
+  a.shelf-book:hover,
+  a.shelf-book:focus-visible,
+  a.shelf-book.is-active {
+    transform: translateY(-8px) scale(1.04);
+    z-index: 4;
+    border-color: #fbbf24;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 250, 235, .42),
+      0 14px 26px rgba(0, 0, 0, .58),
+      0 0 0 2px rgba(251, 191, 36, .9),
+      0 0 22px rgba(251, 191, 36, .38);
+    outline: none;
+  }
+  a.shelf-book[data-domain="finlab"] { --book-bg1: #166a66; --book-bg2: #0d4442; --book-foil: rgba(246, 196, 101, .52); }
+  a.shelf-book[data-domain="portfolio"] { --book-bg1: #9b3d2f; --book-bg2: #6c271d; --book-foil: rgba(253, 215, 154, .52); }
+  a.shelf-book[data-domain="courses"] { --book-bg1: #2d4c8f; --book-bg2: #1c3161; --book-foil: rgba(147, 197, 253, .52); }
+  a.shelf-book[data-domain="share"] { --book-bg1: #27684b; --book-bg2: #184430; --book-foil: rgba(167, 243, 208, .52); }
+  a.shelf-book[data-domain="kb"] { --book-bg1: #6f492a; --book-bg2: #4b301a; --book-foil: rgba(252, 211, 77, .52); }
+  a.shelf-book[data-domain="food"] { --book-bg1: #9a5519; --book-bg2: #6b390e; --book-foil: rgba(253, 230, 138, .55); }
+  .book-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .45));
+  }
+  .book-name {
+    font-size: .85rem;
+    font-weight: 800;
+    line-height: 1.24;
+    color: #ffffff;
+    letter-spacing: .01em;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .book-dot {
+    position: absolute;
+    top: 8px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 0 1.5px rgba(15, 20, 28, .55);
+  }
+  .book-dot.ok {
+    background: #34d399;
+    box-shadow: 0 0 8px rgba(52, 211, 153, .92), 0 0 0 1.5px rgba(15, 20, 28, .55);
+  }
+  .book-dot.down {
+    background: #f87171;
+    border-radius: 2px;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px rgba(248, 113, 113, .92), 0 0 0 1.5px rgba(15, 20, 28, .55);
+  }
+
+  /* 正中央曲面螢幕預覽卡 */
+  .study-monitor {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 280px;
+    padding: 22px 24px 20px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(11, 18, 28, .92) 0%, rgba(16, 28, 40, .90) 58%, rgba(10, 20, 28, .94) 100%);
+    border: 1.5px solid rgba(148, 163, 184, .34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .20),
+      0 22px 48px rgba(0, 0, 0, .58),
+      0 0 38px rgba(45, 212, 191, .14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f8fafc;
+    overflow: hidden;
+  }
+  .study-monitor::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2dd4bf 0%, #f59e0b 100%);
+  }
+  .monitor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .monitor-kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, .14);
+    border: 1px solid rgba(45, 212, 191, .34);
+    color: #5eead4;
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+  }
+  .monitor-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #f8fafc;
+    font-size: .84rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .monitor-status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #fbbf24;
+  }
+  .monitor-status-dot.ok {
+    background: #34d399;
+    box-shadow: 0 0 9px rgba(52, 211, 153, .9);
+  }
+  .monitor-status-dot.down {
+    background: #f87171;
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+  .monitor-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .monitor-icon {
+    font-size: 2.05rem;
+    line-height: 1;
+    flex: none;
+  }
+  .monitor-title {
+    margin: 0;
+    font-size: clamp(1.28rem, 1.75vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.25;
+    color: #ffffff;
+    letter-spacing: -.01em;
+  }
+  .monitor-desc {
+    margin: 0;
+    font-size: .98rem;
+    line-height: 1.6;
+    color: #dbe6f2;
+  }
+  .monitor-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .monitor-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, .09);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #e2e8f0;
+  }
+  .monitor-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+    flex-wrap: wrap;
+  }
+  .monitor-host {
+    font-size: .82rem;
+    color: #94a3b8;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+  .monitor-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(217, 119, 6, .92);
+    color: #ffffff;
+    font-size: .84rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .study-monitor.is-default .monitor-cta {
+    background: rgba(255, 255, 255, .12);
+    color: #fde68a;
+    border: 1px solid rgba(253, 230, 138, .28);
+  }
+
+  @media (max-width: 1120px) {
+    .study-stage-grid {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "monitor monitor"
+        "left right";
+      gap: 12px;
+      align-items: stretch;
+    }
+    .study-monitor { grid-area: monitor; min-height: 0; padding: 14px 16px; gap: 8px; }
+    .shelf-cabinet--left { grid-area: left; }
+    .shelf-cabinet--right { grid-area: right; }
+    a.shelf-book { min-height: 76px; padding: 8px 5px 7px 12px; }
+    .book-icon { font-size: 1.25rem; }
+    .book-name { font-size: .78rem; }
+  }
+
   @media (max-width: 767px) {
     .parallax-stage { height: 200vh; }
     .parallax-hud { top: 14px; left: 12px; right: 64px; }
@@ -203,6 +546,56 @@
     .hud-skip { font-size: .8rem; padding: 6px 11px; }
     .parallax-footer-bar { left: 14px; right: 14px; bottom: 18px; }
     .parallax-rail { flex-basis: 140px; }
+
+    .parallax-act[data-act="3"] {
+      width: calc(100vw - 20px);
+      max-height: calc(100vh - 114px);
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+    .study-stage-grid {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "monitor"
+        "left"
+        "right";
+      gap: 8px;
+    }
+    .study-monitor {
+      padding: 11px 13px;
+      gap: 6px;
+      border-radius: 13px;
+    }
+    .monitor-title { font-size: 1.05rem; }
+    .monitor-icon { font-size: 1.35rem; }
+    .monitor-desc { font-size: .82rem; line-height: 1.45; }
+    .monitor-tags, .monitor-foot { display: none; }
+    .shelf-cabinet {
+      padding: 9px 9px 8px;
+      gap: 7px;
+      border-radius: 13px;
+    }
+    .shelf-tier-title { font-size: .76rem; }
+    .shelf-row { padding: 5px 3px 0; }
+    .shelf-books {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    a.shelf-book {
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
+      min-height: 44px;
+      padding: 7px 18px 7px 13px;
+      gap: 7px;
+    }
+    a.shelf-book::before { width: 7px; }
+    a.shelf-book::after { display: none; }
+    .book-icon { font-size: 1.1rem; flex: none; }
+    .book-name { font-size: .78rem; -webkit-line-clamp: 2; }
+    .book-dot { top: 6px; right: 6px; width: 7px; height: 7px; }
+    .shelf-plank { height: 7px; }
   }
 
   /* 卡片進場微動效（GSAP 風格 Scroll Reveal） */
@@ -479,8 +872,8 @@
     .parallax-sticky { position: relative; height: 70vh; }
     .scroll-cue-arrow, .dot { animation: none; }
     .reveal-ready { opacity: 1; transform: none; }
-    a.card, .retest-btn, .card-preview, .nav-pill, .host::after, .health-meter-fill { transition: none; }
-    a.card:hover, a.card:active, a.card:hover .card-preview, a.card:hover .host::after { transform: none; }
+    a.card, .retest-btn, .card-preview, .nav-pill, .host::after, .health-meter-fill, a.shelf-book { transition: none; }
+    a.card:hover, a.card:active, a.card:hover .card-preview, a.card:hover .host::after, a.shelf-book:hover, a.shelf-book:focus-visible { transform: none; }
   }
 </style>
 </head>
@@ -509,11 +902,27 @@
         <p class="act-title-zh">選股量化、AI 教學、知識庫與晨興聖言</p>
         <div class="act-live-pill"><span class="hud-brand-dot" aria-hidden="true"></span><span id="hud-live-status">即時服務偵測中…</span></div>
       </div>
-      <div class="parallax-act" data-act="3">
-        <span class="act-kicker">COMMAND STUDIO READY</span>
-        <p class="act-display">BEGIN AGAIN.</p>
-        <p class="act-title-zh">已進入數位書房，繼續往下選擇服務</p>
-        <p class="act-desc">每張卡片皆附即時連線狀態與主題預覽動畫，點擊立即前往。</p>
+      <div class="parallax-act" data-act="3" id="study-stage-act" aria-hidden="true">
+        <div class="study-stage-grid" id="study-stage-grid">
+          <nav class="shelf-cabinet shelf-cabinet--left" id="study-shelf-left" aria-label="數位書房左側書架（8 項服務）"></nav>
+          <aside class="study-monitor is-default" id="study-monitor" aria-live="polite">
+            <div class="monitor-head">
+              <span class="monitor-kicker" id="monitor-kicker">STAGE 03 · 數位書房導覽</span>
+              <span class="monitor-status"><span class="monitor-status-dot" id="monitor-status-dot" aria-hidden="true"></span><span id="monitor-status-text">服務偵測中…</span></span>
+            </div>
+            <div class="monitor-title-row">
+              <span class="monitor-icon" id="monitor-icon" aria-hidden="true">📚</span>
+              <h2 class="monitor-title" id="monitor-title">數位書房 · 17 本書架入口</h2>
+            </div>
+            <p class="monitor-desc" id="monitor-desc">點選左右書架任一本書直達 17 項服務，滑鼠移入或鍵盤聚焦可於此預覽簡介與即時狀態。</p>
+            <div class="monitor-tags" id="monitor-tags"></div>
+            <div class="monitor-foot">
+              <span class="monitor-host" id="monitor-host">6 大領域 · 左右三層木質書架</span>
+              <span class="monitor-cta" id="monitor-cta">點選書本直達服務 ↗</span>
+            </div>
+          </aside>
+          <nav class="shelf-cabinet shelf-cabinet--right" id="study-shelf-right" aria-label="數位書房右側書架（9 項服務）"></nav>
+        </div>
       </div>
     </div>
     <div class="parallax-footer-bar">
@@ -753,12 +1162,286 @@
   const hudLiveStatusEl = document.getElementById('hud-live-status');
   let activeRunId = 0;
 
+  // STAGE 03 數位書房：從下方 17 張服務卡片動態同步建置左右木質三層書架
+  const studyBookshelf = (function initStudyBookshelf() {
+    const leftEl = document.getElementById('study-shelf-left');
+    const rightEl = document.getElementById('study-shelf-right');
+    const gridEl = document.getElementById('study-stage-grid');
+    const monitorEl = document.getElementById('study-monitor');
+    if (!leftEl || !rightEl || !monitorEl) {
+      return {
+        syncCardState() {},
+        syncSummary() {},
+        setInteractive() {},
+      };
+    }
+
+    const kickerEl = document.getElementById('monitor-kicker');
+    const statusDotEl = document.getElementById('monitor-status-dot');
+    const statusTextEl = document.getElementById('monitor-status-text');
+    const iconEl = document.getElementById('monitor-icon');
+    const titleEl = document.getElementById('monitor-title');
+    const descEl = document.getElementById('monitor-desc');
+    const tagsEl = document.getElementById('monitor-tags');
+    const hostEl = document.getElementById('monitor-host');
+    const ctaEl = document.getElementById('monitor-cta');
+
+    const SHORT_NAMES = {
+      'FinLab 選股分析': 'FinLab 選股',
+      'FinLab 後台': 'FinLab 後台',
+      'Frank 個人作品集（公開版）': '個人作品集',
+      '企業顧問宣傳短片（3 風格試看）': '顧問宣傳短片',
+      '電信系統 AI 重構實戰': '電信 AI 重構',
+      'AI Agent 18 堂課筆記': 'AI Agent 18 課',
+      '學習中心': '學習中心',
+      '建站教學': '建站教學',
+      '知識分享': '知識分享',
+      '晨興聖言': '晨興聖言',
+      'JARVIS 自主進化與技能': 'JARVIS 進化',
+      '非工程師的 AI 實作筆記': 'AI 實作筆記',
+      '知識庫 kb-web': '知識庫 kb',
+      'Agent 工作儀表板': '工作儀表板',
+      'Sprint 駕駛艙': 'Sprint 駕駛艙',
+      '訂餐前台': '訂餐前台',
+      '訂餐後台': '訂餐後台',
+    };
+
+    const SHELF_CONFIG = [
+      {
+        target: leftEl,
+        tiers: [
+          { sectionId: 'sec-finlab', domain: 'finlab', label: '01 選股分析' },
+          { sectionId: 'sec-portfolio', domain: 'portfolio', label: '02 個人作品與短片' },
+          { sectionId: 'sec-courses', domain: 'courses', label: '03 教學' },
+        ],
+      },
+      {
+        target: rightEl,
+        tiers: [
+          { sectionId: 'sec-share', domain: 'share', label: '04 知識分享' },
+          { sectionId: 'sec-kb', domain: 'kb', label: '05 知識庫與工頭儀表板' },
+          { sectionId: 'sec-food', domain: 'food', label: '06 訂餐系統' },
+        ],
+      },
+    ];
+
+    const cardToBook = new Map();
+    const allBookLinks = [];
+    let previewedEntry = null;
+    let latestSummary = { up: 0, done: 0, total: cards.length };
+
+    function renderDefaultMonitor() {
+      previewedEntry = null;
+      allBookLinks.forEach((b) => b.classList.remove('is-active'));
+      monitorEl.classList.add('is-default');
+      kickerEl.textContent = 'STAGE 03 · 數位書房導覽';
+      iconEl.textContent = '📚';
+      titleEl.textContent = '數位書房 · 17 本書架入口';
+      descEl.textContent = '點選左右書架任一本書直達 17 項服務，滑鼠移入或鍵盤聚焦可於此螢幕預覽詳情。';
+      hostEl.textContent = '6 大領域 · 左右三層木質書架';
+      ctaEl.textContent = '點選書本直達服務 ↗';
+
+      tagsEl.textContent = '';
+      ['左架 8 本：選股 / 作品 / 教學', '右架 9 本：分享 / 知識庫 / 訂餐'].forEach((txt) => {
+        const span = document.createElement('span');
+        span.className = 'monitor-tag';
+        span.textContent = txt;
+        tagsEl.appendChild(span);
+      });
+
+      updateDefaultStatusBadge();
+    }
+
+    function updateDefaultStatusBadge() {
+      if (previewedEntry) return;
+      const { up, done, total } = latestSummary;
+      statusDotEl.classList.remove('ok', 'down');
+      if (done === 0) {
+        statusTextEl.textContent = '即時服務偵測中…';
+      } else if (done < total) {
+        statusTextEl.textContent = up + ' / ' + total + ' 檢查中…';
+      } else if (up === total) {
+        statusDotEl.classList.add('ok');
+        statusTextEl.textContent = up + ' / ' + total + ' 服務正常';
+      } else {
+        statusDotEl.classList.add('down');
+        statusTextEl.textContent = up + ' / ' + total + '（' + (total - up) + ' 項異常）';
+      }
+    }
+
+    function renderBookMonitor(entry) {
+      previewedEntry = entry;
+      allBookLinks.forEach((b) => b.classList.toggle('is-active', b === entry.bookEl));
+      monitorEl.classList.remove('is-default');
+      kickerEl.textContent = entry.category;
+      iconEl.textContent = entry.icon;
+      titleEl.textContent = entry.fullTitle;
+      descEl.textContent = entry.desc;
+      hostEl.textContent = entry.host;
+      ctaEl.textContent = '點擊書本立即前往 ↗';
+
+      tagsEl.textContent = '';
+      entry.keywords.forEach((kw) => {
+        const span = document.createElement('span');
+        span.className = 'monitor-tag';
+        span.textContent = kw;
+        tagsEl.appendChild(span);
+      });
+
+      const st = entry.card.dataset.state || 'checking';
+      statusDotEl.classList.remove('ok', 'down');
+      if (st === 'ok') {
+        statusDotEl.classList.add('ok');
+        statusTextEl.textContent = '運作正常';
+      } else if (st === 'down') {
+        statusDotEl.classList.add('down');
+        statusTextEl.textContent = '暫時連不上';
+      } else {
+        statusTextEl.textContent = '偵測中…';
+      }
+    }
+
+    SHELF_CONFIG.forEach((shelf) => {
+      shelf.tiers.forEach((tierCfg) => {
+        const sec = document.getElementById(tierCfg.sectionId);
+        if (!sec) return;
+        const secCards = Array.from(sec.querySelectorAll('a.card'));
+        const tierEl = document.createElement('div');
+        tierEl.className = 'shelf-tier';
+
+        const headEl = document.createElement('div');
+        headEl.className = 'shelf-tier-head';
+        const labelEl = document.createElement('span');
+        labelEl.className = 'shelf-tier-title';
+        labelEl.textContent = tierCfg.label;
+        const countEl = document.createElement('span');
+        countEl.className = 'shelf-tier-count';
+        countEl.textContent = secCards.length + ' 本';
+        headEl.appendChild(labelEl);
+        headEl.appendChild(countEl);
+        tierEl.appendChild(headEl);
+
+        const rowEl = document.createElement('div');
+        rowEl.className = 'shelf-row';
+        const booksWrap = document.createElement('div');
+        booksWrap.className = 'shelf-books';
+
+        secCards.forEach((card) => {
+          const href = card.getAttribute('href') || '#';
+          const iconText = (card.querySelector('.icon')?.textContent || '📘').trim();
+          const titleSpans = Array.from(card.querySelectorAll('.title > span'));
+          const titleNode = titleSpans.find(
+            (sp) => !sp.classList.contains('dot') && !sp.classList.contains('icon') && !sp.classList.contains('status-badge'),
+          );
+          const fullTitle = (titleNode?.textContent || '').trim();
+          const shortTitle = SHORT_NAMES[fullTitle] || fullTitle;
+          const desc = (card.querySelector('.desc')?.textContent || '').trim();
+          const host = (card.querySelector('.host')?.textContent || '').trim();
+          const keywords = Array.from(card.querySelectorAll('.kw-pill')).map((p) => p.textContent.trim());
+
+          const bookEl = document.createElement('a');
+          bookEl.className = 'shelf-book';
+          bookEl.href = href;
+          bookEl.dataset.domain = tierCfg.domain;
+          bookEl.dataset.state = 'checking';
+          bookEl.setAttribute('aria-label', fullTitle + '（' + tierCfg.label + '）');
+          bookEl.title = fullTitle;
+          bookEl.tabIndex = -1;
+
+          const dotEl = document.createElement('span');
+          dotEl.className = 'book-dot';
+          dotEl.setAttribute('aria-hidden', 'true');
+
+          const bIcon = document.createElement('span');
+          bIcon.className = 'book-icon';
+          bIcon.setAttribute('aria-hidden', 'true');
+          bIcon.textContent = iconText;
+
+          const bName = document.createElement('span');
+          bName.className = 'book-name';
+          bName.textContent = shortTitle;
+
+          bookEl.appendChild(dotEl);
+          bookEl.appendChild(bIcon);
+          bookEl.appendChild(bName);
+
+          const entry = {
+            card,
+            bookEl,
+            dotEl,
+            category: tierCfg.label,
+            icon: iconText,
+            fullTitle,
+            shortTitle,
+            desc,
+            host,
+            keywords,
+          };
+          cardToBook.set(card, entry);
+          allBookLinks.push(bookEl);
+
+          bookEl.addEventListener('mouseenter', () => renderBookMonitor(entry));
+          bookEl.addEventListener('focus', () => renderBookMonitor(entry));
+
+          booksWrap.appendChild(bookEl);
+        });
+
+        rowEl.appendChild(booksWrap);
+        const plankEl = document.createElement('div');
+        plankEl.className = 'shelf-plank';
+        plankEl.setAttribute('aria-hidden', 'true');
+        tierEl.appendChild(rowEl);
+        tierEl.appendChild(plankEl);
+        shelf.target.appendChild(tierEl);
+      });
+    });
+
+    if (gridEl) {
+      gridEl.addEventListener('mouseleave', () => {
+        if (!gridEl.contains(document.activeElement)) {
+          renderDefaultMonitor();
+        }
+      });
+      gridEl.addEventListener('focusout', () => {
+        window.setTimeout(() => {
+          if (!gridEl.contains(document.activeElement) && !gridEl.matches(':hover')) {
+            renderDefaultMonitor();
+          }
+        }, 0);
+      });
+    }
+
+    renderDefaultMonitor();
+
+    return {
+      syncCardState(card, state) {
+        const entry = cardToBook.get(card);
+        if (!entry) return;
+        entry.bookEl.dataset.state = state;
+        entry.dotEl.classList.remove('ok', 'down');
+        if (state === 'ok') entry.dotEl.classList.add('ok');
+        else if (state === 'down') entry.dotEl.classList.add('down');
+        if (previewedEntry === entry) renderBookMonitor(entry);
+      },
+      syncSummary(up, done, total) {
+        latestSummary = { up, done, total };
+        updateDefaultStatusBadge();
+      },
+      setInteractive(isActive) {
+        allBookLinks.forEach((b) => {
+          b.tabIndex = isActive ? 0 : -1;
+        });
+      },
+    };
+  })();
+
   function setCardState(card, state) {
     const dot = card.querySelector('.dot');
     const sr = dot && dot.querySelector('.sr-only');
     const badge = card.querySelector('.status-badge');
     if (!dot) return;
     card.dataset.state = state;
+    studyBookshelf.syncCardState(card, state);
     dot.classList.remove('ok', 'down');
     if (state === 'ok') {
       dot.classList.add('ok');
@@ -794,6 +1477,7 @@
     }
 
     cards.forEach((card) => setCardState(card, 'checking'));
+    studyBookshelf.syncSummary(0, 0, cards.length);
     upCountEl.textContent = '…';
     upLabelEl.textContent = '服務檢查中';
     if (meterFillEl) {
@@ -815,6 +1499,7 @@
       done += 1;
       if (ok) up += 1;
       upCountEl.textContent = up + ' / ' + cards.length;
+      studyBookshelf.syncSummary(up, done, cards.length);
       if (hudLiveStatusEl) {
         hudLiveStatusEl.textContent = up + ' / ' + cards.length + ' 項服務在線';
       }
@@ -988,6 +1673,12 @@
         const sc = 0.96 + alpha * 0.04;
         actEl.style.opacity = alpha.toFixed(3);
         actEl.style.transform = 'translate(-50%, calc(-50% + ' + shiftY.toFixed(1) + 'px)) scale(' + sc.toFixed(3) + ')';
+        if (i === 2) {
+          const isStudyInteractive = p >= 0.72;
+          actEl.classList.toggle('is-interactive', isStudyInteractive);
+          actEl.setAttribute('aria-hidden', isStudyInteractive ? 'false' : 'true');
+          studyBookshelf.setInteractive(isStudyInteractive);
+        }
       });
     }
 
