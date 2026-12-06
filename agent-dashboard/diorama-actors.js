@@ -18,16 +18,18 @@ export const WORK_SLOTS = [
 ];
 
 export const IDLE_SLOTS = [
-  { x: -11.55, y: 0, z:  2.10, rotY:  Math.PI / 2, pose: 'sit', laptopIdx: 0 },
-  { x: -10.8,  y: 0, z: -4.40, rotY:  0.52,        pose: 'stand' },
-  { x:  -7.8,  y: 0, z: -4.60, rotY:  0.22,        pose: 'stand' },
-  { x:  -5.0,  y: 0, z: -3.60, rotY:  0.14,        pose: 'stand' },
-  { x: -11.4,  y: 0, z: -1.30, rotY:  0.75,        pose: 'stand' },
-  { x:  -8.0,  y: 0, z: -1.40, rotY:  0.26,        pose: 'stand' },
-  { x:  -7.2,  y: 0, z:  2.80, rotY: -0.35,        pose: 'stand' },
-  { x: -10.2,  y: 0, z:  5.00, rotY:  0.28,        pose: 'stand' },
-  { x:  -4.8,  y: 0, z: -0.80, rotY:  0.12,        pose: 'stand' }
+  { x: -11.55, y: 0, z:  2.10, rotY:  Math.PI / 2, pose: 'sit_idle', laptopIdx: 0 },
+  { x: -11.00, y: 0, z: -1.35, rotY:  0.28,        pose: 'sit_idle' },
+  { x:  -9.35, y: 0, z: -1.35, rotY:  0.14,        pose: 'sit_idle' },
+  { x:  -7.70, y: 0, z: -1.35, rotY:  0.04,        pose: 'sit_idle' },
+  { x:  -6.05, y: 0, z: -1.35, rotY: -0.06,        pose: 'sit_idle' },
+  { x: -11.00, y: 0, z: -4.55, rotY:  0.24,        pose: 'sit_idle' },
+  { x:  -9.35, y: 0, z: -4.55, rotY:  0.12,        pose: 'sit_idle' },
+  { x:  -7.70, y: 0, z: -4.55, rotY:  0.04,        pose: 'sit_idle' },
+  { x:  -6.05, y: 0, z: -4.55, rotY: -0.04,        pose: 'sit_idle' }
 ];
+
+export const DOG_IDLE_SLOT = { x: -7.55, y: 0.16, z: 2.65, rotY: 0.38, pose: 'dog_rest' };
 
 export const REVIEW_SLOTS = [
   { x: 10.6, y: 1.08, z: -3.40, rotY: Math.PI, pose: 'stand', elevated: true },
@@ -263,9 +265,21 @@ export function computeWaypoints(cur, dst) {
     pts.push({ x: 5.8, y: 0,    z: -1.45 });
     pts.push({ x: 7.4, y: 1.08, z: -1.45 });
   } else if (!curElev && !dstElev && Math.hypot(dst.x - cur.x, dst.z - cur.z) > 4.5) {
-    const aisleZ = (cur.z < -0.5 && dst.z < -0.5) ? -2.2 : 4.75;
-    pts.push({ x: cur.x, y: 0, z: aisleZ });
-    pts.push({ x: dst.x, y: 0, z: aisleZ });
+    if (cur.x < -5.5 && cur.z < -0.5 && dst.z > 0.5) {
+      // Leave left waiting lounge via clean corridor before heading to center desks
+      pts.push({ x: -5.2, y: 0, z: -0.2 });
+      pts.push({ x: -5.2, y: 0, z: 4.75 });
+      pts.push({ x: dst.x, y: 0, z: 4.75 });
+    } else if (cur.z > 0.5 && dst.x < -5.5 && dst.z < -0.5) {
+      // Return from center desks to left waiting lounge cleanly
+      pts.push({ x: cur.x, y: 0, z: 4.75 });
+      pts.push({ x: -5.2, y: 0, z: 4.75 });
+      pts.push({ x: -5.2, y: 0, z: -0.2 });
+    } else {
+      const aisleZ = (cur.z < -0.5 && dst.z < -0.5) ? -2.95 : 4.75;
+      pts.push({ x: cur.x, y: 0, z: aisleZ });
+      pts.push({ x: dst.x, y: 0, z: aisleZ });
+    }
   }
   pts.push({ x: dst.x, y: dst.y, z: dst.z });
   return pts;
@@ -301,25 +315,35 @@ export function stepActorMotion(actor, dtSec, t) {
   m.bodyGroup.rotation.y = actor.rotY;
 
   if (m.isDog) {
-    m.bodyGroup.position.y = walking ? Math.abs(Math.sin(actor.walkPhase)) * 0.15 : Math.sin(t * 2.2) * 0.015;
-    m.tail.rotation.z = Math.sin(t * (walking ? 14 : 6.5)) * 0.42;
-    m.headGroup.rotation.y = walking ? 0 : Math.sin(t * 1.1) * 0.16;
-    m.headGroup.rotation.z = walking ? 0 : Math.sin(t * 0.8) * 0.06;
+    const isResting = !walking && actor.target.pose === 'dog_rest';
+    m.bodyGroup.position.y = walking
+      ? Math.abs(Math.sin(actor.walkPhase)) * 0.15
+      : (isResting ? -0.10 + Math.sin(t * 2.0) * 0.014 : Math.sin(t * 2.2) * 0.015);
+    m.tail.rotation.z = Math.sin(t * (walking ? 14 : (isResting ? 4.8 : 6.5))) * (isResting ? 0.32 : 0.42);
+    m.headGroup.rotation.y = walking ? 0 : Math.sin(t * 0.95) * (isResting ? 0.24 : 0.16);
+    m.headGroup.rotation.z = walking ? 0 : Math.sin(t * 0.75) * 0.07;
     if (m.miniBook) m.miniBook.visible = !walking;
     m.legs.forEach((lg, i) => {
-      lg.rotation.x = walking ? Math.sin(actor.walkPhase + (i % 2 ? Math.PI : 0)) * 0.45 : 0;
+      if (walking) {
+        lg.rotation.x = Math.sin(actor.walkPhase + (i % 2 ? Math.PI : 0)) * 0.45;
+      } else if (isResting) {
+        lg.rotation.x = i < 2 ? -0.65 : 0.55;
+      } else {
+        lg.rotation.x = 0;
+      }
     });
     return;
   }
 
   const pose = walking ? 'walk' : actor.target.pose;
-  const showProps = pose !== 'sit';
+  const showProps = pose !== 'sit' && pose !== 'sit_idle';
   if (m.propGroup) m.propGroup.visible = showProps;
   if (m.propGroupL) m.propGroupL.visible = showProps;
 
   if (pose === 'walk') {
     const stride = Math.sin(actor.walkPhase) * 0.42;
     m.bodyGroup.position.y = Math.abs(Math.sin(actor.walkPhase)) * 0.10;
+    m.bodyGroup.rotation.x = 0;
     m.legL.rotation.x = stride;
     m.legR.rotation.x = -stride;
     m.armL.rotation.x = -stride * 0.72;
@@ -327,9 +351,11 @@ export function stepActorMotion(actor, dtSec, t) {
     m.armL.rotation.z = 0.08;
     m.armR.rotation.z = -0.08;
     m.headGroup.rotation.y = 0;
+    m.headGroup.rotation.z = 0;
   } else if (pose === 'sit') {
-    // Seated cleanly on swivel chair (seat top y=0.80, hip at 0.98 - 0.14 = 0.84)
+    // Active working seated posture leaning slightly forward at laptop desk
     m.bodyGroup.position.y = -0.14;
+    m.bodyGroup.rotation.x = 0.05;
     m.legL.rotation.x = -1.32;
     m.legR.rotation.x = -1.32;
     m.armL.rotation.x = -0.82 + Math.sin(t * 7.5 + actor.seed) * 0.07;
@@ -337,27 +363,46 @@ export function stepActorMotion(actor, dtSec, t) {
     m.armL.rotation.z = -0.14;
     m.armR.rotation.z = 0.14;
     m.headGroup.rotation.y = Math.sin(t * 1.1 + actor.seed) * 0.09;
+    m.headGroup.rotation.z = 0;
+  } else if (pose === 'sit_idle') {
+    // Relaxed standby seated posture on lounge chair (feet off floor cleanly, gentle breathing & looking around)
+    m.bodyGroup.position.y = -0.14 + Math.sin(t * 1.85 + actor.seed) * 0.012;
+    m.bodyGroup.rotation.x = -0.04;
+    m.legL.rotation.x = -1.26;
+    m.legR.rotation.x = -1.26;
+    m.armL.rotation.x = -0.40 + Math.sin(t * 1.35 + actor.seed) * 0.04;
+    m.armR.rotation.x = -0.40 + Math.cos(t * 1.25 + actor.seed) * 0.04;
+    m.armL.rotation.z = 0.08;
+    m.armR.rotation.z = -0.08;
+    m.headGroup.rotation.y = Math.sin(t * 0.82 + actor.seed * 1.7) * 0.24;
+    m.headGroup.rotation.z = Math.sin(t * 0.58 + actor.seed) * 0.045;
   } else if (pose === 'present') {
     m.bodyGroup.position.y = Math.sin(t * 2.0) * 0.02;
+    m.bodyGroup.rotation.x = 0;
     m.legL.rotation.x = 0; m.legR.rotation.x = 0;
     m.armL.rotation.x = -0.15; m.armL.rotation.z = 0.10;
     m.armR.rotation.x = -0.85 + Math.sin(t * 2.4) * 0.14;
     m.armR.rotation.z = -0.22;
     m.headGroup.rotation.y = Math.sin(t * 1.3) * 0.16;
+    m.headGroup.rotation.z = 0;
   } else if (pose === 'blocked') {
     m.bodyGroup.position.y = Math.abs(Math.sin(t * 3.8)) * 0.07;
+    m.bodyGroup.rotation.x = 0;
     m.legL.rotation.x = 0; m.legR.rotation.x = 0;
     m.armL.rotation.x = -0.2; m.armL.rotation.z = 0.12;
     m.armR.rotation.x = -2.2 + Math.sin(t * 5.2) * 0.14;
     m.armR.rotation.z = -0.24;
+    m.headGroup.rotation.z = 0;
   } else {
     // Relaxed standing showcase holding role prop cleanly in front
     m.bodyGroup.position.y = Math.sin(t * 1.8 + actor.seed) * 0.018;
+    m.bodyGroup.rotation.x = 0;
     m.legL.rotation.x = 0; m.legR.rotation.x = 0;
     m.armL.rotation.x = -0.12 + Math.sin(t * 1.2 + actor.seed) * 0.04;
     m.armR.rotation.x = -0.42 + Math.sin(t * 1.2 + actor.seed) * 0.04;
     m.armL.rotation.z = 0.10; m.armR.rotation.z = -0.10;
     m.headGroup.rotation.y = Math.sin(t * 0.85 + actor.seed) * 0.14;
+    m.headGroup.rotation.z = 0;
   }
 }
 

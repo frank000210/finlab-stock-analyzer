@@ -1169,7 +1169,7 @@
       document.addEventListener('fullscreenchange', syncLabFullscreenUI);
       document.addEventListener('webkitfullscreenchange', syncLabFullscreenUI);
       document.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Escape' && labWrap.classList.contains('is-fullscreen')) {
+        if (ev.key === 'Escape' && isLabFullscreen()) {
           exitLabFullscreen();
         }
       });

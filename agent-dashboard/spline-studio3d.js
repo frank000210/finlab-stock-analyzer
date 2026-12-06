@@ -3,7 +3,7 @@ import * as THREE from './three.module.min.js';
 import { createStudioEnvMap, paintMainBoard } from './diorama-textures.js';
 import { buildDioramaScene } from './diorama-scene.js';
 import {
-  WORK_SLOTS, IDLE_SLOTS, REVIEW_SLOTS, BLOCKED_SLOTS,
+  WORK_SLOTS, IDLE_SLOTS, DOG_IDLE_SLOT, REVIEW_SLOTS, BLOCKED_SLOTS,
   createAgentMesh, computeWaypoints, stepActorMotion, getSimStatus
 } from './diorama-actors.js';
 
@@ -189,7 +189,9 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       const mesh = createAgentMesh(a);
       actorsGroup.add(mesh.group);
       hitMeshes.push(mesh.hitMesh);
-      const initSlot = a.id === 'foreman' ? REVIEW_SLOTS[0] : IDLE_SLOTS[idx % IDLE_SLOTS.length];
+      const initSlot = a.id === 'foreman'
+        ? REVIEW_SLOTS[0]
+        : (a.id === 'intern-agent' ? DOG_IDLE_SLOT : IDLE_SLOTS[idx % IDLE_SLOTS.length]);
       actors[a.id] = {
         id: a.id,
         mesh,
@@ -234,7 +236,7 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
         slot = a.id === 'foreman' ? REVIEW_SLOTS[0] : REVIEW_SLOTS[1 + (rIdx++ % (REVIEW_SLOTS.length - 1))];
         doneCount++;
       } else {
-        slot = IDLE_SLOTS[iIdx++ % IDLE_SLOTS.length];
+        slot = a.id === 'intern-agent' ? DOG_IDLE_SLOT : IDLE_SLOTS[iIdx++ % IDLE_SLOTS.length];
         idleCount++;
       }
 
@@ -285,7 +287,8 @@ export function createSplineStudio3D(canvasEl, overlayEl, callbacks) {
       const actor = actors[a.id];
       const np = overlayNodes[a.id];
       if (!actor || !np) return;
-      const headH = actor.mesh.isDog ? 2.25 : (actor.target.pose === 'sit' && actor.waypoints.length === 0 ? 3.02 : 3.38);
+      const isSeated = (actor.target.pose === 'sit' || actor.target.pose === 'sit_idle') && actor.waypoints.length === 0;
+      const headH = actor.mesh.isDog ? 2.25 : (isSeated ? 3.02 : 3.38);
       projVec.set(actor.x, actor.y + headH, actor.z).project(camera);
       if (projVec.z > 1) { np.style.display = 'none'; return; }
       const sx = (projVec.x * 0.5 + 0.5) * w;

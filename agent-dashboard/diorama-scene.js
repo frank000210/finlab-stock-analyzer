@@ -99,6 +99,145 @@ function buildChair(parent, x, y, z, rotY, darkSeat = false) {
   return g;
 }
 
+// Soft-Daylight Waiting Lounge Chair (matte-white rounded shell + light oak splayed legs)
+function buildLoungeChair(parent, x, y, z, rotY) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  g.rotation.y = rotY;
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.58, metalness: 0.02 });
+  const cushionMat = new THREE.MeshStandardMaterial({ color: 0xe6edf6, roughness: 0.76 });
+  const oakLegMat = new THREE.MeshStandardMaterial({ color: 0xdfb988, roughness: 0.54 });
+  const braceMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.36, metalness: 0.55 });
+
+  // Four splayed light-oak legs (y=0..0.72)
+  const legOffsets = [
+    [-0.36, -0.34,  0.10, -0.10],
+    [ 0.36, -0.34, -0.10, -0.10],
+    [-0.36,  0.34,  0.10,  0.10],
+    [ 0.36,  0.34, -0.10,  0.10]
+  ];
+  legOffsets.forEach(([lx, lz, rz, rx]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.74, 10), oakLegMat);
+    leg.position.set(lx, 0.37, lz);
+    leg.rotation.set(rx, 0, rz);
+    leg.castShadow = true;
+    leg.receiveShadow = true;
+    g.add(leg);
+  });
+
+  // Crossed slender metal wire braces
+  const braceA = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.86, 8), braceMat);
+  braceA.position.set(0, 0.36, 0);
+  braceA.rotation.set(0, Math.PI / 4, Math.PI / 2);
+  g.add(braceA);
+  const braceB = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.86, 8), braceMat);
+  braceB.position.set(0, 0.36, 0);
+  braceB.rotation.set(0, -Math.PI / 4, Math.PI / 2);
+  g.add(braceB);
+
+  // Rounded matte-white molded seat shell (top at y ~ 0.79)
+  const seatGeo = new THREE.ExtrudeGeometry(roundedRectShape(0.96, 0.90, 0.20), {
+    depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3
+  });
+  seatGeo.rotateX(Math.PI / 2);
+  const seat = new THREE.Mesh(seatGeo, shellMat);
+  seat.position.set(0, 0.76, 0.02);
+  seat.castShadow = true;
+  seat.receiveShadow = true;
+  g.add(seat);
+
+  // Soft seat pad on top (top at y = 0.80)
+  const padGeo = new THREE.ExtrudeGeometry(roundedRectShape(0.80, 0.74, 0.16), {
+    depth: 0.04, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 2
+  });
+  padGeo.rotateX(Math.PI / 2);
+  const pad = new THREE.Mesh(padGeo, cushionMat);
+  pad.position.set(0, 0.80, 0.03);
+  pad.receiveShadow = true;
+  g.add(pad);
+
+  // Gently reclined rounded backrest
+  const backGeo = new THREE.ExtrudeGeometry(roundedRectShape(0.90, 0.76, 0.22), {
+    depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3
+  });
+  const back = new THREE.Mesh(backGeo, shellMat);
+  back.position.set(0, 1.18, -0.44);
+  back.rotation.x = -0.14;
+  back.castShadow = true;
+  back.receiveShadow = true;
+  g.add(back);
+
+  parent.add(g);
+  return g;
+}
+
+// Low warm-oak coffee side table for the standby lounge
+function buildLoungeTable(parent, x, y, z) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const topMat = new THREE.MeshStandardMaterial({ color: 0xebd0a7, roughness: 0.52 });
+  const legMat = new THREE.MeshStandardMaterial({ color: 0xd8b582, roughness: 0.56 });
+  const cupMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+  const coffeeMat = new THREE.MeshStandardMaterial({ color: 0x6f4e37, roughness: 0.35 });
+
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.66, 0.09, 24), topMat);
+  top.position.y = 0.88;
+  top.castShadow = true;
+  top.receiveShadow = true;
+  g.add(top);
+
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2 + 0.4;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.032, 0.88, 10), legMat);
+    leg.position.set(Math.cos(a) * 0.36, 0.44, Math.sin(a) * 0.36);
+    leg.rotation.set(Math.sin(a) * 0.12, 0, -Math.cos(a) * 0.12);
+    leg.castShadow = true;
+    g.add(leg);
+  }
+
+  // Tiny ceramic coffee mug on table
+  const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.14, 14), cupMat);
+  mug.position.set(0.20, 0.99, 0.12);
+  mug.castShadow = true;
+  g.add(mug);
+  const brew = new THREE.Mesh(new THREE.CircleGeometry(0.072, 12), coffeeMat);
+  brew.rotation.x = -Math.PI / 2;
+  brew.position.set(0.20, 1.062, 0.12);
+  g.add(brew);
+
+  parent.add(g);
+  return g;
+}
+
+// Warm Round Pet Cushion for Shiba Inu Intern TONG
+function buildDogCushion(parent, x, y, z) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0xe3be92, roughness: 0.86 });
+  const innerMat = new THREE.MeshStandardMaterial({ color: 0xfbf4e8, roughness: 0.90 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.88, 0.14, 28), rimMat);
+  base.position.y = 0.07;
+  base.castShadow = true;
+  base.receiveShadow = true;
+  g.add(base);
+
+  const bolster = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.13, 12, 28), rimMat);
+  bolster.rotation.x = Math.PI / 2;
+  bolster.position.y = 0.15;
+  bolster.castShadow = true;
+  bolster.receiveShadow = true;
+  g.add(bolster);
+
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.70, 0.12, 24), innerMat);
+  pad.position.y = 0.11;
+  pad.receiveShadow = true;
+  g.add(pad);
+
+  parent.add(g);
+  return g;
+}
+
 function buildLaptop(parent, x, y, z, rotY, screenList) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
@@ -224,6 +363,21 @@ export function buildDioramaScene(scene) {
   buildLaptop(root, -10.1, 1.58, 2.1, -Math.PI / 2, laptopScreens);
   buildChair(root, -11.55, 0.02, 2.1, Math.PI / 2, true);
   buildPlant(root, -8.5, 0.02, 5.2, 1.0, true);
+
+  // Left Standby Waiting Lounge: 8 Matte-White Lounge Chairs + Low Oak Coffee Table + Shiba Cushion
+  const standbyLoungeChairs = [
+    { x: -11.00, z: -1.35, rotY:  0.28 },
+    { x:  -9.35, z: -1.35, rotY:  0.14 },
+    { x:  -7.70, z: -1.35, rotY:  0.04 },
+    { x:  -6.05, z: -1.35, rotY: -0.06 },
+    { x: -11.00, z: -4.55, rotY:  0.24 },
+    { x:  -9.35, z: -4.55, rotY:  0.12 },
+    { x:  -7.70, z: -4.55, rotY:  0.04 },
+    { x:  -6.05, z: -4.55, rotY: -0.04 }
+  ];
+  standbyLoungeChairs.forEach((c) => buildLoungeChair(root, c.x, 0.02, c.z, c.rotY));
+  buildLoungeTable(root, -8.52, 0.02, -2.95);
+  buildDogCushion(root, -7.55, 0.02, 2.65);
 
   // 4. Center Back Wall: Live Sprint Board + 2 Linear Wall-Washer Lights + Animated Clock + Bookshelf
   const mainBoard = makeMainBoardCanvas();
