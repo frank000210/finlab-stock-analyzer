@@ -23,11 +23,203 @@
     font: 16px/1.6 "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+
+  /* Apple / TikTok 教學風格：首尾幀抽幀＋滾動進度錨定視差舞台 */
+  .parallax-stage {
+    position: relative;
+    width: 100%;
+    height: 250vh;
+    background: #0d1117;
+  }
+  .parallax-sticky {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #0d1117;
+  }
+  #parallax-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #0d1117;
+  }
+  .parallax-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(10, 14, 20, .58) 0%, rgba(10, 14, 20, .14) 28%, rgba(10, 14, 20, .28) 72%, rgba(10, 14, 20, .72) 100%),
+      radial-gradient(ellipse at center, transparent 42%, rgba(10, 14, 20, .46) 100%);
+  }
+  .parallax-bottom-fade {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 110px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, var(--desk) 100%);
+  }
+  .parallax-hud {
+    position: absolute;
+    top: 22px; left: 28px; right: 86px;
+    z-index: 4;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+  }
+  .hud-brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(15, 20, 28, .54);
+    border: 1px solid rgba(255, 255, 255, .2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f8fafc; font-size: .84rem; font-weight: 700; letter-spacing: .06em;
+  }
+  .hud-brand-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, .85);
+  }
+  .hud-right {
+    display: inline-flex; align-items: center; gap: 10px; pointer-events: auto;
+  }
+  .hud-room {
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(15, 20, 28, .58);
+    border: 1px solid rgba(255, 255, 255, .2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f8fafc; font-size: .82rem; font-weight: 700;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: .05em; font-variant-numeric: tabular-nums;
+  }
+  .hud-skip {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 36px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(217, 119, 6, .92); color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, .28);
+    font-size: .86rem; font-weight: 700; text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .28);
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+  }
+  .hud-skip:hover { background: #b45309; transform: translateY(-1px); }
+  .hud-skip:focus-visible { outline: 2.5px solid #ffffff; outline-offset: 2px; }
+
+  .parallax-acts {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .parallax-act {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: min(92vw, 1120px);
+    text-align: center;
+    color: #ffffff;
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(.96);
+    will-change: transform, opacity;
+    text-shadow: 0 6px 30px rgba(0, 0, 0, .58);
+  }
+  .parallax-act[data-act="1"] { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .act-kicker {
+    display: inline-block; margin: 0 0 12px; padding: 5px 15px; border-radius: 999px;
+    background: rgba(15, 20, 28, .56); border: 1px solid rgba(255, 255, 255, .26);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-size: .88rem; font-weight: 700; letter-spacing: .12em; color: #fde68a;
+  }
+  .act-display {
+    margin: 0;
+    font-size: clamp(2.5rem, 6.2vw, 5.4rem);
+    font-weight: 900; line-height: 1.06; letter-spacing: -.03em;
+    color: #ffffff;
+  }
+  .act-title-zh {
+    margin: 14px 0 0;
+    font-size: clamp(1.35rem, 2.4vw, 2.15rem);
+    font-weight: 800; line-height: 1.35; letter-spacing: .01em;
+    color: #f8fafc;
+  }
+  .act-desc {
+    margin: 12px auto 0; max-width: 52ch;
+    font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.6; font-weight: 500;
+    color: rgba(248, 250, 252, .92);
+  }
+  .act-live-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 18px; padding: 8px 18px; border-radius: 999px;
+    background: rgba(15, 20, 28, .66); border: 1px solid rgba(255, 255, 255, .28);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-size: 1rem; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums;
+  }
+
+  .parallax-footer-bar {
+    position: absolute;
+    left: 28px; right: 28px; bottom: 26px;
+    z-index: 4;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    pointer-events: none;
+  }
+  .scroll-cue {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(15, 20, 28, .58); border: 1px solid rgba(255, 255, 255, .22);
+    color: #f8fafc; font-size: .88rem; font-weight: 600;
+    transition: opacity 280ms ease;
+  }
+  .scroll-cue-arrow {
+    display: inline-block; animation: cue-bob 1.5s ease-in-out infinite;
+  }
+  @keyframes cue-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  .parallax-rail {
+    flex: 0 1 260px; display: flex; align-items: center; gap: 10px;
+    color: #f8fafc; font-size: .8rem; font-weight: 700;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+  }
+  .parallax-rail-track {
+    flex: 1; height: 5px; border-radius: 999px; overflow: hidden;
+    background: rgba(255, 255, 255, .24);
+  }
+  .parallax-rail-fill {
+    display: block; height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #2dd4bf 0%, #f59e0b 100%);
+  }
+
+  @media (max-width: 767px) {
+    .parallax-stage { height: 200vh; }
+    .parallax-hud { top: 14px; left: 12px; right: 64px; }
+    .hud-brand { font-size: .75rem; padding: 6px 10px; }
+    .hud-room { display: none; }
+    .hud-skip { font-size: .8rem; padding: 6px 11px; }
+    .parallax-footer-bar { left: 14px; right: 14px; bottom: 18px; }
+    .parallax-rail { flex-basis: 140px; }
+  }
+
+  /* 卡片進場微動效（GSAP 風格 Scroll Reveal） */
+  .reveal-ready {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .reveal-ready.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
   }
 
   /* 16:9 寬螢幕主畫布：3 層表面層級（desk → paper → box）與微光邊緣 */
   main {
-    max-width: min(1600px, 94vw); margin: 14px auto 44px; padding: 36px 44px 44px;
+    position: relative; z-index: 2;
+    max-width: min(1600px, 94vw); margin: -24px auto 44px; padding: 36px 44px 44px;
     background: var(--paper);
     border: 1px solid color-mix(in srgb, var(--box-line) 78%, transparent);
     border-radius: 24px;
@@ -283,14 +475,58 @@
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .parallax-stage { height: 70vh; }
+    .parallax-sticky { position: relative; height: 70vh; }
+    .scroll-cue-arrow, .dot { animation: none; }
+    .reveal-ready { opacity: 1; transform: none; }
     a.card, .retest-btn, .card-preview, .nav-pill, .host::after, .health-meter-fill { transition: none; }
     a.card:hover, a.card:active, a.card:hover .card-preview, a.card:hover .host::after { transform: none; }
-    .dot { animation: none; }
   }
 </style>
 </head>
 <body>
-<main>
+<section class="parallax-stage" id="parallax-stage" aria-label="視差滾動開場舞台">
+  <div class="parallax-sticky">
+    <canvas id="parallax-canvas" aria-hidden="true"></canvas>
+    <div class="parallax-vignette" aria-hidden="true"></div>
+    <div class="parallax-hud">
+      <div class="hud-brand"><span class="hud-brand-dot" aria-hidden="true"></span><span>FRANK DIGITAL HUB</span></div>
+      <div class="hud-right">
+        <span class="hud-room" id="hud-room">STAGE 01 / 03 · 入口玄關</span>
+        <a class="hud-skip" href="#hub-main">直達服務 ↓</a>
+      </div>
+    </div>
+    <div class="parallax-acts">
+      <div class="parallax-act" data-act="1">
+        <span class="act-kicker">SCROLL-REACTIVE PARALLAX · 48 FRAMES</span>
+        <p class="act-display">FRANK HUB</p>
+        <p class="act-title-zh">推開門，走進自架數位中樞</p>
+        <p class="act-desc">往下滾動滑鼠，鏡頭隨捲動進度從晨光玄關推進至指揮書房。</p>
+      </div>
+      <div class="parallax-act" data-act="2">
+        <span class="act-kicker">6 大領域 · 17 項自架服務</span>
+        <p class="act-display">SEE BEYOND.</p>
+        <p class="act-title-zh">選股量化、AI 教學、知識庫與晨興聖言</p>
+        <div class="act-live-pill"><span class="hud-brand-dot" aria-hidden="true"></span><span id="hud-live-status">即時服務偵測中…</span></div>
+      </div>
+      <div class="parallax-act" data-act="3">
+        <span class="act-kicker">COMMAND STUDIO READY</span>
+        <p class="act-display">BEGIN AGAIN.</p>
+        <p class="act-title-zh">已進入數位書房，繼續往下選擇服務</p>
+        <p class="act-desc">每張卡片皆附即時連線狀態與主題預覽動畫，點擊立即前往。</p>
+      </div>
+    </div>
+    <div class="parallax-footer-bar">
+      <div class="scroll-cue" id="scroll-cue"><span class="scroll-cue-arrow" aria-hidden="true">↓</span><span>往下滾動推進鏡頭</span></div>
+      <div class="parallax-rail" aria-hidden="true">
+        <span id="parallax-pct">0%</span>
+        <span class="parallax-rail-track"><span class="parallax-rail-fill" id="parallax-rail-fill"></span></span>
+      </div>
+    </div>
+    <div class="parallax-bottom-fade" aria-hidden="true"></div>
+  </div>
+</section>
+<main id="hub-main">
   <header class="hero">
     <div class="hero-copy">
       <div>
@@ -504,7 +740,7 @@
 
   <footer>
     <span>騰訊雲 Lighthouse · Docker Compose · Caddy</span>
-    <span>OJO Design System · 6 套明暗主題</span>
+    <span>視差滾動序列幀 · 6 套明暗主題</span>
   </footer>
 </main>
 <script>
@@ -514,6 +750,7 @@
   const upLabelEl = document.getElementById('up-label');
   const retestBtn = document.getElementById('retest-btn');
   const meterFillEl = document.getElementById('health-meter-fill');
+  const hudLiveStatusEl = document.getElementById('hud-live-status');
   let activeRunId = 0;
 
   function setCardState(card, state) {
@@ -578,6 +815,9 @@
       done += 1;
       if (ok) up += 1;
       upCountEl.textContent = up + ' / ' + cards.length;
+      if (hudLiveStatusEl) {
+        hudLiveStatusEl.textContent = up + ' / ' + cards.length + ' 項服務在線';
+      }
       if (meterFillEl) {
         meterFillEl.style.width = Math.round((done / cards.length) * 100) + '%';
         meterFillEl.classList.toggle('has-down', up < done);
@@ -639,6 +879,193 @@
       });
     }, { rootMargin: '80px 0px', threshold: 0.15 });
     previewVideos.forEach((v) => vidObserver.observe(v));
+  }
+
+  // Apple / TikTok 教學風格：48 幀首尾推進序列幀 ＋ 滑鼠滾動進度錨定引擎
+  (function initScrollParallaxStage() {
+    const stageEl = document.getElementById('parallax-stage');
+    const canvas = document.getElementById('parallax-canvas');
+    if (!stageEl || !canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    const TOTAL_FRAMES = 48;
+    const frames = new Array(TOTAL_FRAMES);
+    const acts = Array.from(document.querySelectorAll('.parallax-act'));
+    const hudRoomEl = document.getElementById('hud-room');
+    const railFillEl = document.getElementById('parallax-rail-fill');
+    const pctEl = document.getElementById('parallax-pct');
+    const scrollCueEl = document.getElementById('scroll-cue');
+
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let lastDrawnIndex = -1;
+    let rafId = 0;
+
+    function frameUrl(idx) {
+      const n = String(idx + 1).padStart(3, '0');
+      return '/parallax-frames/frame_' + n + '.webp';
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        lastDrawnIndex = -1;
+      }
+      drawFrame(Math.round(currentProgress * (TOTAL_FRAMES - 1)), true);
+    }
+
+    function findNearestLoaded(idx) {
+      if (frames[idx] && frames[idx].complete && frames[idx].naturalWidth > 0) return frames[idx];
+      for (let d = 1; d < TOTAL_FRAMES; d += 1) {
+        const prev = frames[idx - d];
+        if (prev && prev.complete && prev.naturalWidth > 0) return prev;
+        const next = frames[idx + d];
+        if (next && next.complete && next.naturalWidth > 0) return next;
+      }
+      return null;
+    }
+
+    function drawFrame(idx, force) {
+      const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, idx));
+      if (!force && clamped === lastDrawnIndex) return;
+      const img = findNearestLoaded(clamped);
+      if (!img) return;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (cw - dw) * 0.5;
+      const dy = (ch - dh) * 0.5;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      lastDrawnIndex = clamped;
+    }
+
+    function computeProgress() {
+      const rect = stageEl.getBoundingClientRect();
+      const scrollable = Math.max(1, stageEl.offsetHeight - window.innerHeight);
+      const scrolled = Math.max(0, Math.min(scrollable, -rect.top));
+      return scrolled / scrollable;
+    }
+
+    function bellCurve(p, start, peakStart, peakEnd, end) {
+      if (p <= start || p >= end) return 0;
+      if (p >= peakStart && p <= peakEnd) return 1;
+      if (p < peakStart) return (p - start) / Math.max(0.001, peakStart - start);
+      return (end - p) / Math.max(0.001, end - peakEnd);
+    }
+
+    function updateOverlay(p) {
+      const pct = Math.round(p * 100);
+      if (railFillEl) railFillEl.style.width = pct + '%';
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (scrollCueEl) scrollCueEl.style.opacity = p > 0.08 ? '0' : '1';
+      if (hudRoomEl) {
+        if (p < 0.36) hudRoomEl.textContent = 'STAGE 01 / 03 · 入口玄關';
+        else if (p < 0.72) hudRoomEl.textContent = 'STAGE 02 / 03 · 穿門推進';
+        else hudRoomEl.textContent = 'STAGE 03 / 03 · 數位書房';
+      }
+
+      const windows = [
+        [ -0.05, 0.00, 0.22, 0.36 ],
+        [ 0.32, 0.44, 0.60, 0.74 ],
+        [ 0.68, 0.80, 1.00, 1.08 ],
+      ];
+      acts.forEach((actEl, i) => {
+        const w = windows[i];
+        if (!w) return;
+        const alpha = bellCurve(p, w[0], w[1], w[2], w[3]);
+        const mid = (w[1] + w[2]) * 0.5;
+        const shiftY = (mid - p) * 70;
+        const sc = 0.96 + alpha * 0.04;
+        actEl.style.opacity = alpha.toFixed(3);
+        actEl.style.transform = 'translate(-50%, calc(-50% + ' + shiftY.toFixed(1) + 'px)) scale(' + sc.toFixed(3) + ')';
+      });
+    }
+
+    function tick() {
+      rafId = 0;
+      const diff = targetProgress - currentProgress;
+      if (Math.abs(diff) > 0.0008) {
+        currentProgress += diff * 0.14;
+      } else {
+        currentProgress = targetProgress;
+      }
+      const frameIdx = Math.round(currentProgress * (TOTAL_FRAMES - 1));
+      drawFrame(frameIdx, false);
+      updateOverlay(currentProgress);
+      if (Math.abs(targetProgress - currentProgress) > 0.0008) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function onScroll() {
+      targetProgress = computeProgress();
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    }
+
+    function loadFrame(idx) {
+      if (frames[idx]) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        const activeIdx = Math.round(currentProgress * (TOTAL_FRAMES - 1));
+        if (idx === 0 || idx === activeIdx || lastDrawnIndex === -1) {
+          drawFrame(activeIdx, true);
+        }
+      };
+      img.src = frameUrl(idx);
+      frames[idx] = img;
+    }
+
+    // 優先載入首幀與尾幀，再預載其餘序列幀
+    loadFrame(0);
+    if (prefersReducedMotion) {
+      resizeCanvas();
+      updateOverlay(0);
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      return;
+    }
+
+    loadFrame(TOTAL_FRAMES - 1);
+    for (let i = 1; i < TOTAL_FRAMES - 1; i += 1) {
+      loadFrame(i);
+    }
+
+    resizeCanvas();
+    targetProgress = computeProgress();
+    currentProgress = targetProgress;
+    updateOverlay(currentProgress);
+    drawFrame(Math.round(currentProgress * (TOTAL_FRAMES - 1)), true);
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+  })();
+
+  // 服務卡片進場微動效（GSAP 風格 Scroll Reveal）
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const revealCards = Array.from(document.querySelectorAll('main a.card'));
+    revealCards.forEach((card, idx) => {
+      card.classList.add('reveal-ready');
+      card.style.transitionDelay = ((idx % 4) * 45) + 'ms';
+    });
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+    revealCards.forEach((card) => revealObserver.observe(card));
   }
 </script>
 </body>
