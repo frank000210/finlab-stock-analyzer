@@ -1,33 +1,31 @@
 // 2.5D Studio Waypoint Graph Navigation & Smooth Quadratic-Bezier Path Builder
-// Guarantees characters step out to open aisles, route around desks/chairs, and curve smoothly at corners.
+// Strictly routes through verified open oak-floor corridors (zero crossing of planters, dog cushion, desks, or chairs).
 
 export const NAV_NODES = {
-  W1:     { x: 24.5, y: 69.0 }, // Left window cabinet aisle
-  LEFT_A: { x: 26.2, y: 75.8 }, // Aisle between left planter and left collab table
-  TOP_L:  { x: 34.0, y: 59.6 }, // Upper aisle behind left collab table
-  TOP_M:  { x: 50.2, y: 59.6 }, // Center aisle in front of main wall screen
-  TOP_R:  { x: 64.5, y: 60.2 }, // Upper aisle behind right collab table
-  MID_T:  { x: 50.4, y: 67.6 }, // Center corridor (upper) between the two collab tables
-  MID_B:  { x: 50.6, y: 79.6 }, // Center corridor (lower) between the two collab tables
-  BOT_L:  { x: 21.2, y: 85.8 }, // Front-left open wood floor
-  BOT_ML: { x: 38.8, y: 89.8 }, // Front lounge open wood floor
-  BOT_M:  { x: 52.6, y: 88.2 }, // Front-center main walkway
-  BOT_R:  { x: 67.6, y: 86.4 }, // Front-right aisle before glass partition
-  BOT_FR: { x: 80.6, y: 86.2 }  // Far-right front walkway in front of reception desk
+  L_DESK_N: { x: 18.2, y: 66.8 }, // Open floor behind left window desk, completely clear of desk & planter
+  W_CAB:    { x: 25.5, y: 66.8 }, // Sunlit open floor in front of white window cabinet (clear of gooseneck lamp)
+  W_TOP:    { x: 32.8, y: 60.0 }, // Upper sunlit corridor left of main wall screen
+  TOP_M:    { x: 50.5, y: 59.8 }, // Center upper corridor in front of main wall screen
+  TOP_R:    { x: 64.8, y: 60.2 }, // Upper corridor behind right collab table
+  MID_T:    { x: 50.2, y: 68.4 }, // Center vertical aisle (upper) between left & right collab tables
+  MID_B:    { x: 50.2, y: 80.5 }, // Center vertical aisle (lower) between left & right collab tables
+  BOT_ML:   { x: 39.2, y: 86.8 }, // Front-left open oak walkway (right of dog cushion, zero lounge chairs)
+  BOT_M:    { x: 51.8, y: 86.8 }, // Front-center main oak walkway
+  BOT_R:    { x: 68.5, y: 86.2 }, // Front-right oak walkway before frosted glass partition
+  BOT_FR:   { x: 81.5, y: 86.2 }  // Far-right oak walkway in front of right desk
 };
 
+// Carefully verified obstacle-free edges (NO edge crosses planters, dog cushion, desks, or tables)
 const NAV_EDGES = [
-  ['W1', 'TOP_L'],
-  ['TOP_L', 'TOP_M'],
+  ['L_DESK_N', 'W_CAB'],
+  ['W_CAB', 'W_TOP'],
+  ['W_TOP', 'TOP_M'],
   ['TOP_M', 'TOP_R'],
   ['TOP_M', 'MID_T'],
   ['TOP_R', 'MID_T'],
   ['MID_T', 'MID_B'],
   ['MID_B', 'BOT_M'],
-  ['MID_B', 'BOT_R'],
-  ['W1', 'LEFT_A'],
-  ['LEFT_A', 'BOT_L'],
-  ['BOT_L', 'BOT_ML'],
+  ['MID_B', 'BOT_ML'],
   ['BOT_ML', 'BOT_M'],
   ['BOT_M', 'BOT_R'],
   ['BOT_R', 'BOT_FR']
@@ -112,10 +110,7 @@ function dedupePoints(pts, minGap = 0.7) {
   return out;
 }
 
-/**
- * Smooth sharp polyline corners with quadratic Bezier arcs and compute cumulative arc lengths.
- */
-function smoothPolyline(rawPts, cornerRadius = 3.2, curveSteps = 6) {
+function smoothPolyline(rawPts, cornerRadius = 3.0, curveSteps = 6) {
   const pts = dedupePoints(rawPts, 0.8);
   if (pts.length <= 1) {
     return { points: pts, cumLen: [0], totalLen: 0 };
@@ -138,7 +133,7 @@ function smoothPolyline(rawPts, cornerRadius = 3.2, curveSteps = 6) {
     const l2 = Math.hypot(v2x, v2y);
     if (l1 < 0.4 || l2 < 0.4) continue;
 
-    const r = Math.min(cornerRadius, l1 * 0.42, l2 * 0.42);
+    const r = Math.min(cornerRadius, l1 * 0.40, l2 * 0.40);
     const a = { x: p1.x + (v1x / l1) * r, y: p1.y + (v1y / l1) * r };
     const b = { x: p1.x + (v2x / l2) * r, y: p1.y + (v2y / l2) * r };
 
@@ -164,10 +159,10 @@ function smoothPolyline(rawPts, cornerRadius = 3.2, curveSteps = 6) {
 }
 
 /**
- * Plan an obstacle-avoiding smooth path from (fromX, fromY) to (toX, toY).
- * Optional fromEntry / toEntry specify which aisle waypoint each seat exits/enters through.
+ * Plan an obstacle-free smooth corridor path from (fromX, fromY) to (toX, toY).
+ * Optional lateral laneOffset (-1.4..+1.4%) gently separates concurrent walkers in shared corridors.
  */
-export function buildNavPath(fromX, fromY, toX, toY, fromEntry = null, toEntry = null) {
+export function buildNavPath(fromX, fromY, toX, toY, fromEntry = null, toEntry = null, laneOffset = 0) {
   const directDist = Math.hypot(toX - fromX, toY - fromY);
   if (directDist < 0.2) {
     return { points: [{ x: toX, y: toY }], cumLen: [0], totalLen: 0 };
@@ -176,21 +171,26 @@ export function buildNavPath(fromX, fromY, toX, toY, fromEntry = null, toEntry =
   const startNode = (fromEntry && NAV_NODES[fromEntry]) ? fromEntry : findNearestNode(fromX, fromY);
   const endNode = (toEntry && NAV_NODES[toEntry]) ? toEntry : findNearestNode(toX, toY);
 
-  // If both seats share the same aisle entry and are very close, step smoothly without unnecessary loop
-  if (startNode === endNode && directDist < 7.5) {
+  if (startNode === endNode && directDist < 7.0) {
     return smoothPolyline([
       { x: fromX, y: fromY },
       { x: toX, y: toY }
-    ], 2.0, 4);
+    ], 1.8, 4);
   }
 
   const nodeIds = dijkstra(startNode, endNode);
   const raw = [{ x: fromX, y: fromY }];
-  for (const id of nodeIds) {
-    raw.push(NAV_NODES[id]);
+  for (let i = 0; i < nodeIds.length; i++) {
+    const pt = NAV_NODES[nodeIds[i]];
+    // Apply subtle lane offset on interior aisle waypoints so concurrent walkers don't overlap
+    const jitter = (i > 0 && i < nodeIds.length - 1) ? laneOffset : laneOffset * 0.45;
+    raw.push({
+      x: pt.x + jitter * 0.7,
+      y: pt.y + jitter * 0.55
+    });
   }
   raw.push({ x: toX, y: toY });
-  return smoothPolyline(raw, 3.6, 6);
+  return smoothPolyline(raw, 3.2, 6);
 }
 
 /**
@@ -205,7 +205,6 @@ export function sampleNavPath(path, dist) {
     return { x: points[0].x, y: points[0].y, dx: 1, dy: 0, progress: 1 };
   }
   const d = Math.max(0, Math.min(totalLen, dist));
-  // Binary search segment
   let lo = 0;
   let hi = cumLen.length - 1;
   while (lo + 1 < hi) {

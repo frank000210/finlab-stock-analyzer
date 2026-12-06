@@ -1,64 +1,75 @@
-// 95%-Fidelity Studio 2.5D Isometric Miniature Diorama Stage (Upgraded Plan A)
-// Waypoint aisle navigation + quadratic-Bezier turns + walk1/walk2 stride frames + physics easing + foreground occluders
+// 95%-Fidelity Studio 2.5D Isometric Miniature Diorama Stage (V2 — Pixel-Calibrated & Reference-Faithful)
+// Pose-matched seating (sit-ne / sit-front / stand) + chair-backrest & table & glass occluders
+// + obstacle-free corridor navigation + walking personal spacing + anti-overlap nametags.
 
-import { buildNavPath, sampleNavPath } from './diorama-nav.js';
+import { buildNavPath, sampleNavPath } from './diorama-nav.js?v=20261206b';
 
 const HIDDEN_AGENT_IDS = new Set(['finlab-risk-agent']);
 const ASSET_BASE = './assets/diorama-hd';
+const ASSET_VER = 'v2';
 
-// Foreground occluder layers (1376x768 transparent WebP pixel-aligned to studio-base.webp)
+// Pixel-aligned foreground occluder layers (1376x768 transparent WebP)
 const FOREGROUND_OCCLUDERS = [
   { id: 'glass-partition', file: 'glass-partition.webp', zIndex: 660 },
-  { id: 'table-left',      file: 'table-left.webp',      zIndex: 758 },
-  { id: 'table-right',     file: 'table-right.webp',     zIndex: 758 }
+  { id: 'table-left',      file: 'table-left.webp',      zIndex: 720 },
+  { id: 'table-right',     file: 'table-right.webp',     zIndex: 720 },
+  { id: 'chairs-row1',     file: 'chairs-row1.webp',     zIndex: 766 },
+  { id: 'chairs-row2',     file: 'chairs-row2.webp',     zIndex: 802 }
 ];
 
-// Calibrated percentage anchors (x%, y% at character foot-center) + aisle entry node
-const FOREMAN_SEAT = { x: 82.5, y: 49.8, scale: 0.72, flipX: true, zone: 'review', entry: null };
-const DOG_IDLE_SEAT = { x: 29.6, y: 88.8, scale: 0.46, flipX: false, zone: 'idle', entry: 'BOT_ML' };
+// Offline Python pixel-calibrated seats (x%, y% at foot-center) + exact pose, facing, zIndex, and aisle entry
+const FOREMAN_SEAT = {
+  x: 83.8, y: 52.2, scale: 0.87, pose: 'sit-ne', flipX: false, zIndex: 522, zone: 'review', entry: null
+};
+const DOG_IDLE_SEAT = {
+  x: 29.7, y: 89.2, scale: 0.48, pose: 'sit-front', flipX: false, zIndex: 892, zone: 'idle', entry: 'BOT_ML'
+};
 
+// Idle spots: Left Window Desk (seated facing laptop) + verified open oak-floor standing spots
+// (ZERO sitting on thin air, ZERO standing on chairs, ZERO overlap with lamp/planter/bookcase!)
 const IDLE_SEATS = [
-  { x: 12.8, y: 81.2, scale: 0.92, flipX: true,  zone: 'idle', entry: 'BOT_L' },  // Left window desk chair
-  { x: 33.4, y: 84.8, scale: 0.94, flipX: true,  zone: 'idle', entry: 'BOT_ML' }, // Left lounge chair 1
-  { x: 44.6, y: 87.6, scale: 0.96, flipX: false, zone: 'idle', entry: 'BOT_M' },  // Left lounge chair 2
-  { x: 29.8, y: 74.6, scale: 0.87, flipX: true,  zone: 'idle', entry: 'LEFT_A' }, // Left edge chair 1
-  { x: 35.0, y: 78.6, scale: 0.89, flipX: true,  zone: 'idle', entry: 'LEFT_A' }, // Left edge chair 2
-  { x: 22.8, y: 65.2, scale: 0.84, flipX: false, zone: 'idle', entry: 'W1' },     // Window cabinet 1
-  { x: 26.8, y: 63.0, scale: 0.83, flipX: false, zone: 'idle', entry: 'W1' },     // Window cabinet 2
-  { x: 19.6, y: 68.0, scale: 0.85, flipX: true,  zone: 'idle', entry: 'W1' },     // Left bookcase
-  { x: 39.2, y: 82.0, scale: 0.90, flipX: false, zone: 'idle', entry: 'BOT_ML' }  // Left lounge floor
+  { x: 13.1, y: 80.5, scale: 0.95, pose: 'sit-ne', flipX: false, zIndex: 805, zone: 'idle', entry: 'L_DESK_N' }, // Left window desk (facing laptop)
+  { x: 24.8, y: 66.8, scale: 0.87, pose: 'stand',  flipX: true,  zIndex: 668, zone: 'idle', entry: 'W_CAB'    }, // Sunlit window cabinet L (clear of lamp)
+  { x: 29.8, y: 62.6, scale: 0.85, pose: 'stand',  flipX: false, zIndex: 626, zone: 'idle', entry: 'W_CAB'    }, // Sunlit window cabinet R
+  { x: 35.4, y: 59.4, scale: 0.84, pose: 'stand',  flipX: true,  zIndex: 594, zone: 'idle', entry: 'W_TOP'    }, // Upper-left sunlit wall
+  { x: 43.2, y: 87.6, scale: 0.94, pose: 'stand',  flipX: true,  zIndex: 876, zone: 'idle', entry: 'BOT_ML'   }, // Wide-open front-left oak lounge
+  { x: 52.8, y: 88.0, scale: 0.94, pose: 'stand',  flipX: false, zIndex: 880, zone: 'idle', entry: 'BOT_M'    }, // Wide-open front-center oak lounge
+  { x: 58.6, y: 60.5, scale: 0.85, pose: 'stand',  flipX: false, zIndex: 605, zone: 'idle', entry: 'TOP_M'    }, // Beside main wall screen
+  { x: 70.6, y: 85.6, scale: 0.92, pose: 'stand',  flipX: false, zIndex: 856, zone: 'idle', entry: 'BOT_R'    }  // Open front-right floor before glass
 ];
 
+// Work seats: 100% computer users face their actual laptop/screen, sitting INSIDE chair backrests or behind tables!
 const WORK_SEATS = [
-  { x: 30.2, y: 74.6, scale: 0.88, flipX: true,  zone: 'work', entry: 'LEFT_A' }, // Left table front-left
-  { x: 35.4, y: 78.8, scale: 0.90, flipX: true,  zone: 'work', entry: 'BOT_ML' }, // Left table front-right
-  { x: 46.6, y: 73.4, scale: 0.86, flipX: false, zone: 'work', entry: 'MID_T' },  // Left table back-right (occluded by table-left)
-  { x: 53.6, y: 75.8, scale: 0.88, flipX: true,  zone: 'work', entry: 'MID_B' },  // Right table front-left
-  { x: 58.8, y: 79.2, scale: 0.90, flipX: true,  zone: 'work', entry: 'BOT_R' },  // Right table front-right
-  { x: 64.4, y: 67.8, scale: 0.83, flipX: false, zone: 'work', entry: 'TOP_R' },  // Right table back (occluded by table-right)
-  { x: 59.4, y: 62.0, scale: 0.86, flipX: false, zone: 'work', entry: 'TOP_M' },  // Presenter by main screen
-  { x: 88.2, y: 79.0, scale: 0.91, flipX: false, zone: 'work', entry: 'BOT_FR' }  // Right front desk
+  { x: 31.7, y: 75.8, scale: 0.90, pose: 'sit-ne',    flipX: false, zIndex: 758, zone: 'work', entry: 'W_CAB'  }, // 0: Left table front-1 (behind chairs-row1)
+  { x: 36.3, y: 79.0, scale: 0.92, pose: 'sit-ne',    flipX: false, zIndex: 790, zone: 'work', entry: 'BOT_ML' }, // 1: Left table front-2 (behind chairs-row2)
+  { x: 46.8, y: 73.0, scale: 0.86, pose: 'sit-front', flipX: false, zIndex: 710, zone: 'work', entry: 'MID_T'  }, // 2: Left table back-2 (behind table-left)
+  { x: 54.9, y: 76.0, scale: 0.90, pose: 'sit-ne',    flipX: false, zIndex: 758, zone: 'work', entry: 'MID_B'  }, // 3: Right table front-1 (behind chairs-row1)
+  { x: 59.7, y: 79.1, scale: 0.92, pose: 'sit-ne',    flipX: false, zIndex: 790, zone: 'work', entry: 'BOT_M'  }, // 4: Right table front-2 (behind chairs-row2)
+  { x: 64.2, y: 70.0, scale: 0.84, pose: 'sit-front', flipX: false, zIndex: 710, zone: 'work', entry: 'TOP_R'  }, // 5: Right table back-1 (behind table-right)
+  { x: 58.2, y: 60.6, scale: 0.86, pose: 'stand',     flipX: false, zIndex: 606, zone: 'work', entry: 'TOP_M'  }, // 6: Presenter by main wall screen
+  { x: 87.3, y: 77.8, scale: 0.93, pose: 'sit-ne',    flipX: true,  zIndex: 790, zone: 'work', entry: 'BOT_FR' }  // 7: Right front desk (facing NW, behind chairs-row2)
 ];
 
+// Blocked spots: ALWAYS upright standing pose on wide-open oak floor (NEVER seated on thin air!)
 const BLOCKED_SEATS = [
-  { x: 50.8, y: 84.2, scale: 0.95, flipX: false, zone: 'blocked', entry: 'BOT_M' },
-  { x: 69.0, y: 82.2, scale: 0.94, flipX: false, zone: 'blocked', entry: 'BOT_R' },
-  { x: 74.2, y: 85.2, scale: 0.95, flipX: false, zone: 'blocked', entry: 'BOT_R' }
+  { x: 49.0, y: 87.2, scale: 0.95, pose: 'stand', flipX: false, zIndex: 872, zone: 'blocked', entry: 'BOT_M'  },
+  { x: 66.2, y: 86.5, scale: 0.94, pose: 'stand', flipX: false, zIndex: 865, zone: 'blocked', entry: 'BOT_R'  },
+  { x: 74.8, y: 86.2, scale: 0.94, pose: 'stand', flipX: false, zIndex: 862, zone: 'blocked', entry: 'BOT_FR' }
 ];
 
 const SIM_PRESETS = [
   {
-    banner: '🎭 模擬情境 1／3：工頭坐鎮總控室，3 位專家沿走道移入中央協作桌，其餘左側待命',
+    banner: '🎭 模擬情境 1／3：工頭坐鎮總控室，3 位專家沿走道入座協作桌面向筆電，其餘左側待命',
     working: ['portal-agent', 'finlab-decision-agent', 'finlab-stock-agent'],
     blocked: []
   },
   {
-    banner: '🎭 模擬情境 2／3：跨站衝刺！6 位專家實作中（含桌後遮擋席）、1 位卡關警示、TONG 守軟墊',
+    banner: '🎭 模擬情境 2／3：跨站衝刺！6 位專家實作中（含桌後遮擋與右前席）、1 位站立卡關警示、TONG 守軟墊',
     working: ['share-agent', 'revival-agent', 'kb-agent', 'finlab-market-agent', 'finlab-platform-agent', 'portal-agent'],
     blocked: ['finlab-decision-agent']
   },
   {
-    banner: '🎭 模擬情境 3／3：結案收工！成員錯開起身沿走道返回左側待命區歇息，工頭留守驗收',
+    banner: '🎭 模擬情境 3／3：結案收工！成員錯開起身沿開放走道返回待命區歇息，工頭留守驗收',
     working: ['finlab-platform-agent'],
     blocked: []
   }
@@ -76,16 +87,36 @@ function safeId(agentId) {
 
 function getAgentSprites(agentId) {
   const id = safeId(agentId);
-  const sit = `${ASSET_BASE}/actors/${id}.webp`;
+  const q = `?${ASSET_VER}`;
   if (id === 'foreman') {
-    return { sit, walk1: sit, walk2: sit, hasWalk: false };
+    const sitNe = `${ASSET_BASE}/actors/foreman-sit-ne.webp${q}`;
+    return { sitNe, sitFront: sitNe, stand: sitNe, walk1: sitNe, walk2: sitNe, hasWalk: false };
+  }
+  if (id === 'intern-agent') {
+    const base = `${ASSET_BASE}/actors/intern-agent.webp${q}`;
+    return {
+      sitNe: base,
+      sitFront: base,
+      stand: base,
+      walk1: `${ASSET_BASE}/actors/intern-agent-walk1.webp${q}`,
+      walk2: `${ASSET_BASE}/actors/intern-agent-walk2.webp${q}`,
+      hasWalk: true
+    };
   }
   return {
-    sit,
-    walk1: `${ASSET_BASE}/actors/${id}-walk1.webp`,
-    walk2: `${ASSET_BASE}/actors/${id}-walk2.webp`,
+    sitNe: `${ASSET_BASE}/actors/${id}-sit-ne.webp${q}`,
+    sitFront: `${ASSET_BASE}/actors/${id}.webp${q}`,
+    stand: `${ASSET_BASE}/actors/${id}-stand.webp${q}`,
+    walk1: `${ASSET_BASE}/actors/${id}-walk1.webp${q}`,
+    walk2: `${ASSET_BASE}/actors/${id}-walk2.webp${q}`,
     hasWalk: true
   };
+}
+
+function resolvePoseSprite(sprites, pose) {
+  if (pose === 'sit-ne') return sprites.sitNe;
+  if (pose === 'stand') return sprites.stand;
+  return sprites.sitFront;
 }
 
 function preloadImage(src) {
@@ -116,17 +147,18 @@ export function createDioramaHDStage(container, opts = {}) {
   let rafId = null;
   let lastTs = 0;
   let actorPhaseCounter = 0;
+  let frameTick = 0;
 
   const actors = new Map();
 
   const occluderHtml = FOREGROUND_OCCLUDERS.map(
-    (occ) => `<img class="dhd-occluder" data-occluder="${occ.id}" src="${ASSET_BASE}/occluders/${occ.file}" alt="" aria-hidden="true" draggable="false" style="z-index:${occ.zIndex}">`
+    (occ) => `<img class="dhd-occluder" data-occluder="${occ.id}" src="${ASSET_BASE}/occluders/${occ.file}?${ASSET_VER}" alt="" aria-hidden="true" draggable="false" style="z-index:${occ.zIndex}">`
   ).join('');
 
   container.innerHTML = `
     <div class="dhd-viewport" id="dhd-viewport">
       <div class="dhd-plane" id="dhd-plane">
-        <img class="dhd-bg" src="${ASSET_BASE}/studio-base.webp" alt="Frank Agent 建築微縮工作室" draggable="false">
+        <img class="dhd-bg" src="${ASSET_BASE}/studio-base.webp?${ASSET_VER}" alt="Frank Agent 建築微縮工作室" draggable="false">
         <div class="dhd-wall-screen" id="dhd-wall-screen">
           <div class="dhd-ws-head">
             <span class="dhd-ws-dot"></span>
@@ -152,14 +184,21 @@ export function createDioramaHDStage(container, opts = {}) {
         <div class="dhd-zone-flow" aria-hidden="true">
           <svg class="dhd-flow-svg" viewBox="0 0 1000 80" preserveAspectRatio="none">
             <defs>
-              <linearGradient id="dhdFlowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/>
-                <stop offset="50%" stop-color="#ffffff" stop-opacity="0.95"/>
-                <stop offset="100%" stop-color="#2563eb" stop-opacity="0.35"/>
+              <linearGradient id="dhdWhiteArc" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.72"/>
               </linearGradient>
+              <filter id="dhdSoftGlow" x="-10%" y="-40%" width="120%" height="180%">
+                <feGaussianBlur stdDeviation="2.6" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
             </defs>
-            <path class="dhd-flow-arc" d="M 245 46 Q 350 66 445 46" fill="none" stroke="url(#dhdFlowGrad)" stroke-width="5" stroke-linecap="round"/>
-            <path class="dhd-flow-arc dhd-flow-arc-2" d="M 555 46 Q 650 66 755 46" fill="none" stroke="url(#dhdFlowGrad)" stroke-width="5" stroke-linecap="round"/>
+            <path class="dhd-flow-arc" d="M 248 44 Q 345 62 442 44" fill="none" stroke="url(#dhdWhiteArc)" stroke-width="5.5" stroke-linecap="round" filter="url(#dhdSoftGlow)"/>
+            <path class="dhd-flow-arc" d="M 558 44 Q 655 62 752 44" fill="none" stroke="url(#dhdWhiteArc)" stroke-width="5.5" stroke-linecap="round" filter="url(#dhdSoftGlow)"/>
           </svg>
           <div class="dhd-pill dhd-pill-left"><span class="dhd-pill-ico">💻</span>待命準備</div>
           <div class="dhd-pill dhd-pill-mid"><span class="dhd-pill-ico">👥</span>實作協作</div>
@@ -191,8 +230,8 @@ export function createDioramaHDStage(container, opts = {}) {
     if (!rect.width || !rect.height) return;
     const nx = ((ev.clientX - rect.left) / rect.width - 0.5) * 2;
     const ny = ((ev.clientY - rect.top) / rect.height - 0.5) * 2;
-    targetTiltY = nx * 2.6;
-    targetTiltX = -ny * 1.8;
+    targetTiltY = nx * 2.4;
+    targetTiltX = -ny * 1.6;
   });
 
   viewportEl.addEventListener('pointerleave', () => {
@@ -263,6 +302,9 @@ export function createDioramaHDStage(container, opts = {}) {
 
     const isDog = agent.id === 'intern-agent';
     const sprites = getAgentSprites(agent.id);
+    preloadImage(sprites.sitNe);
+    preloadImage(sprites.sitFront);
+    preloadImage(sprites.stand);
     if (sprites.hasWalk) {
       preloadImage(sprites.walk1);
       preloadImage(sprites.walk2);
@@ -281,9 +323,8 @@ export function createDioramaHDStage(container, opts = {}) {
     el.innerHTML = `
       <span class="dhd-shadow" aria-hidden="true"></span>
       <span class="dhd-alert-cue" aria-hidden="true">!</span>
-      <span class="dhd-work-aura" aria-hidden="true"></span>
       <span class="dhd-sprite-wrap">
-        <img class="dhd-sprite" src="${sprites.sit}" alt="${escHtml(agent.name)}" draggable="false">
+        <img class="dhd-sprite" src="${sprites.sitFront}" alt="${escHtml(agent.name)}" draggable="false">
       </span>
       <span class="dhd-nametag">
         <span class="dhd-dot"></span>
@@ -302,27 +343,28 @@ export function createDioramaHDStage(container, opts = {}) {
     const rec = {
       agent,
       sprites,
-      currentSrc: sprites.sit,
+      currentSrc: sprites.sitFront,
+      pose: 'sit-front',
       x: 50,
       y: 78,
       tx: 50,
       ty: 78,
+      seatZ: 780,
       entryNode: null,
       scale: 0.9,
       tScale: 0.9,
       flipX: false,
-      facingSign: 1,       // smooth interpolated X scale (-1 facing right, +1 facing left)
+      facingSign: 1,
       targetFacingSign: 1,
       walkTilt: 0,
       status: 'idle',
       initialized: false,
-      // Navigation & physics state
       navPath: null,
       navDist: 0,
       departDelay: 0,
       wasMoving: false,
       strideDist: 0,
-      strideFrame: 0,
+      tagDy: 0,
       el,
       imgEl: el.querySelector('.dhd-sprite'),
       wrapEl: el.querySelector('.dhd-sprite-wrap'),
@@ -380,8 +422,13 @@ export function createDioramaHDStage(container, opts = {}) {
           workIdx += 1;
         }
       } else {
-        slot = IDLE_SEATS[idleIdx % IDLE_SEATS.length];
-        idleIdx += 1;
+        if (agent.id === 'revival-agent') {
+          slot = IDLE_SEATS[6];
+        } else {
+          if (idleIdx === 6) idleIdx += 1;
+          slot = IDLE_SEATS[idleIdx % IDLE_SEATS.length];
+          idleIdx += 1;
+        }
       }
 
       const prevTx = rec.tx;
@@ -391,7 +438,9 @@ export function createDioramaHDStage(container, opts = {}) {
       rec.tx = slot.x;
       rec.ty = slot.y;
       rec.tScale = slot.scale;
+      rec.pose = slot.pose || 'sit-front';
       rec.flipX = !!slot.flipX;
+      rec.seatZ = slot.zIndex != null ? slot.zIndex : Math.round(slot.y * 10);
       rec.entryNode = slot.entry || null;
 
       if (!rec.initialized) {
@@ -400,13 +449,15 @@ export function createDioramaHDStage(container, opts = {}) {
         rec.scale = rec.tScale;
         rec.facingSign = rec.flipX ? -1 : 1;
         rec.targetFacingSign = rec.facingSign;
+        setSprite(rec, resolvePoseSprite(rec.sprites, rec.pose));
         rec.initialized = true;
       } else if (agent.id !== 'foreman' && Math.hypot(rec.tx - prevTx, rec.ty - prevTy) > 0.6) {
-        // Build obstacle-free aisle path with smooth Bezier turns
-        rec.navPath = buildNavPath(rec.x, rec.y, rec.tx, rec.ty, prevEntry, rec.entryNode);
+        // Assign distinct gentle lane offset (-1.4..+1.4%) & generous staggered departure to prevent clumping!
+        const lanePattern = [0, -1.25, 1.25, -0.65, 0.65, -1.5, 1.5];
+        const laneOffset = lanePattern[staggerIdx % lanePattern.length];
+        rec.navPath = buildNavPath(rec.x, rec.y, rec.tx, rec.ty, prevEntry, rec.entryNode, laneOffset);
         rec.navDist = 0;
-        // Stagger departures naturally (0.18s .. 0.70s)
-        rec.departDelay = Math.min(0.70, 0.18 + staggerIdx * 0.12);
+        rec.departDelay = Math.min(1.65, 0.14 + staggerIdx * 0.28);
         staggerIdx += 1;
       }
 
@@ -418,6 +469,34 @@ export function createDioramaHDStage(container, opts = {}) {
     });
   }
 
+  /**
+   * Prevent nametags from ever overlapping each other (especially while walking past desks).
+   */
+  function resolveNametagCollisions() {
+    const list = [];
+    for (const rec of actors.values()) {
+      const headY = rec.y - (rec.agent.id === 'intern-agent' ? 12.2 : 16.5) * rec.scale;
+      list.push({ rec, x: rec.x, y: headY, offsetPx: 0 });
+    }
+    // Sort top-to-bottom so upper/back tags lift cleanly out of the way of foreground tags
+    list.sort((a, b) => a.y - b.y);
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i];
+        const b = list[j];
+        const dx = Math.abs(a.x - b.x);
+        const dy = Math.abs((a.y + a.offsetPx * 0.12) - (b.y + b.offsetPx * 0.12));
+        if (dx < 6.8 && dy < 3.6) {
+          a.offsetPx -= 18;
+        }
+      }
+    }
+    for (const item of list) {
+      item.rec.tagDy += (item.offsetPx - item.rec.tagDy) * 0.28;
+      item.rec.el.style.setProperty('--tag-dy', `${item.rec.tagDy.toFixed(1)}px`);
+    }
+  }
+
   function tick(ts) {
     rafId = requestAnimationFrame(tick);
     if (paused) {
@@ -426,14 +505,16 @@ export function createDioramaHDStage(container, opts = {}) {
     }
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
+    frameTick += 1;
 
     tiltX += (targetTiltX - tiltX) * Math.min(1, dt * 6);
     tiltY += (targetTiltY - tiltY) * Math.min(1, dt * 6);
     applyTransform();
 
-    const cruiseSpeed = 20.5; // % per second along aisle path
+    const cruiseSpeed = 19.5;
+    const allRecs = Array.from(actors.values());
 
-    for (const rec of actors.values()) {
+    for (const rec of allRecs) {
       let moving = false;
       let moveDx = 0;
       let speedFactor = 0;
@@ -443,19 +524,33 @@ export function createDioramaHDStage(container, opts = {}) {
           rec.departDelay -= dt;
           if (rec.departDelay <= 0) {
             rec.departDelay = 0;
-            triggerTransitionClass(rec.el, 'is-rising', 320);
+            triggerTransitionClass(rec.el, 'is-rising', 300);
           }
         } else {
           const total = rec.navPath.totalLen;
           const remaining = total - rec.navDist;
           if (remaining > 0.12) {
             moving = true;
-            // Smooth physics acceleration & deceleration profile
-            const accelDist = Math.min(7.0, total * 0.22);
-            const decelDist = Math.min(8.5, total * 0.25);
+            const accelDist = Math.min(6.5, total * 0.22);
+            const decelDist = Math.min(8.0, total * 0.25);
             const accelF = accelDist > 0.1 ? smoothstep(rec.navDist / accelDist) : 1;
             const decelF = decelDist > 0.1 ? smoothstep(remaining / decelDist) : 1;
-            speedFactor = 0.28 + 0.72 * Math.min(accelF, decelF);
+            speedFactor = 0.30 + 0.70 * Math.min(accelF, decelF);
+
+            // Personal-spacing pacing: gently yield if another walker is directly ahead within 5.5%
+            const probe = sampleNavPath(rec.navPath, rec.navDist + 1.5);
+            for (const other of allRecs) {
+              if (other === rec || !other.wasMoving) continue;
+              const ox = other.x - rec.x;
+              const oy = other.y - rec.y;
+              const dist = Math.hypot(ox, oy);
+              if (dist > 0.1 && dist < 5.6) {
+                const ahead = (ox * probe.dx + oy * probe.dy) / dist;
+                if (ahead > 0.45) {
+                  speedFactor *= Math.max(0.28, dist / 5.6);
+                }
+              }
+            }
 
             const step = Math.min(remaining, cruiseSpeed * speedFactor * dt);
             rec.navDist += step;
@@ -477,14 +572,12 @@ export function createDioramaHDStage(container, opts = {}) {
         rec.y = rec.ty;
       }
 
-      // Just finished walking -> settle smoothly into seat
       if (rec.wasMoving && !moving) {
-        setSprite(rec, rec.sprites.sit);
-        triggerTransitionClass(rec.el, 'is-settling', 360);
+        setSprite(rec, resolvePoseSprite(rec.sprites, rec.pose));
+        triggerTransitionClass(rec.el, 'is-settling', 340);
       }
       rec.wasMoving = moving;
 
-      // Walking sprite cycle & stride dynamics
       let walkBob = 0;
       let shadowScale = 1.0;
       let shadowOpacity = 1.0;
@@ -492,28 +585,27 @@ export function createDioramaHDStage(container, opts = {}) {
 
       if (moving) {
         if (rec.sprites.hasWalk) {
-          const strideStep = rec.agent.id === 'intern-agent' ? 2.4 : 3.4;
+          const strideStep = rec.agent.id === 'intern-agent' ? 2.4 : 3.5;
           const frame = Math.floor(rec.strideDist / strideStep) % 2;
           setSprite(rec, frame === 0 ? rec.sprites.walk1 : rec.sprites.walk2);
         }
         const phase = rec.strideDist * 0.92;
         const lift = Math.abs(Math.sin(phase));
-        walkBob = -lift * (rec.agent.id === 'intern-agent' ? 6.2 : 4.8);
-        shadowScale = 1.0 - lift * 0.22;
-        shadowOpacity = 1.0 - lift * 0.28;
-        targetTilt = Math.max(-2.6, Math.min(2.6, moveDx * 2.5 * speedFactor));
+        walkBob = -lift * (rec.agent.id === 'intern-agent' ? 5.6 : 4.2);
+        shadowScale = 1.0 - lift * 0.20;
+        shadowOpacity = 1.0 - lift * 0.26;
+        targetTilt = Math.max(-2.2, Math.min(2.2, moveDx * 2.2 * speedFactor));
 
         if (Math.abs(moveDx) > 0.12) {
-          // Sprites naturally face left (+1); facing right uses -1
+          // walk1/walk2 naturally face left (+1); walking right uses -1
           rec.targetFacingSign = moveDx > 0 ? -1 : 1;
         }
       } else {
-        setSprite(rec, rec.sprites.sit);
+        setSprite(rec, resolvePoseSprite(rec.sprites, rec.pose));
         rec.targetFacingSign = rec.flipX ? -1 : 1;
         targetTilt = 0;
       }
 
-      // Smooth turn & tilt interpolation (no harsh snap)
       rec.facingSign += (rec.targetFacingSign - rec.facingSign) * Math.min(1, dt * 13);
       if (Math.abs(rec.facingSign) < 0.14) {
         rec.facingSign = rec.targetFacingSign >= 0 ? 0.14 : -0.14;
@@ -521,9 +613,13 @@ export function createDioramaHDStage(container, opts = {}) {
       rec.walkTilt += (targetTilt - rec.walkTilt) * Math.min(1, dt * 10);
       rec.scale += (rec.tScale - rec.scale) * Math.min(1, dt * 6);
 
+      // Exact z-ordering: when seated/idle use calibrated seatZ (so backrests & tables cleanly occlude);
+      // when walking in open corridors use dynamic y * 10 so walkers pass naturally in front of chairs!
+      const computedZ = moving ? Math.round(rec.y * 10) : rec.seatZ;
+
       rec.el.style.left = `${rec.x.toFixed(2)}%`;
       rec.el.style.top = `${rec.y.toFixed(2)}%`;
-      rec.el.style.zIndex = String(Math.round(rec.y * 10) + (rec.status === 'review' ? 5 : 20));
+      rec.el.style.zIndex = String(computedZ);
       rec.el.style.setProperty('--actor-scale', rec.scale.toFixed(3));
       rec.el.style.setProperty('--walk-bob', `${walkBob.toFixed(1)}px`);
       rec.el.style.setProperty('--walk-tilt', `${rec.walkTilt.toFixed(2)}deg`);
@@ -531,6 +627,10 @@ export function createDioramaHDStage(container, opts = {}) {
       rec.el.style.setProperty('--shadow-opacity', shadowOpacity.toFixed(3));
       rec.el.classList.toggle('is-moving', moving);
       rec.wrapEl.style.transform = `scaleX(${rec.facingSign.toFixed(3)}) rotate(${rec.walkTilt.toFixed(2)}deg)`;
+    }
+
+    if (frameTick % 3 === 0) {
+      resolveNametagCollisions();
     }
   }
 
@@ -552,7 +652,7 @@ export function createDioramaHDStage(container, opts = {}) {
         if (typeof opts.onSimState === 'function') {
           opts.onSimState(true, SIM_PRESETS[simStepIdx].banner);
         }
-      }, 6200);
+      }, 6500);
     } else {
       assignSeats();
       if (typeof opts.onSimState === 'function') {
