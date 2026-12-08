@@ -15,7 +15,7 @@
     } catch (e) {}
   })();
   </script>
-  <link rel="stylesheet" href="sprint.css">
+  <link rel="stylesheet" href="sprint.css?v=20261209a">
 </head>
 <body>
   <main class="sp-cockpit">
@@ -72,9 +72,9 @@
         <div class="sp-kpi-val" id="kpi-doing">0</div>
         <div class="sp-kpi-label">進行中</div>
       </div>
-      <div class="sp-kpi-card is-yellow">
+      <div class="sp-kpi-card is-yellow is-clickable" id="kpi-review-card" data-active-filter-toggle="review" role="button" tabindex="0" title="點選只看待審核工作">
         <div class="sp-kpi-val" id="kpi-review">0</div>
-        <div class="sp-kpi-label">待組長審核 🔍</div>
+        <div class="sp-kpi-label">待審核 🔍</div>
       </div>
       <div class="sp-kpi-card is-pink">
         <div class="sp-kpi-val" id="kpi-blocked">0</div>
@@ -141,14 +141,15 @@
         </div>
       </article>
 
-      <article class="sp-card sp-week-card">
+      <article class="sp-card sp-week-card" id="sp-week-card">
         <div class="sp-card-head">
           <div class="sp-head-left">
             <h2>📌 本期工作</h2>
             <span class="sp-count-badge" id="sp-active-count">0</span>
           </div>
-          <span class="sp-card-sub">審核、卡關排最前面</span>
+          <span class="sp-card-sub">待審核置頂，一鍵通過或退回</span>
         </div>
+        <div class="sp-active-filters" id="sp-active-filters" role="group" aria-label="篩選本期工作狀態"></div>
         <div class="sp-scroll-list sp-active-list" id="sp-active-list"></div>
       </article>
     </section>
@@ -235,6 +236,6 @@
 
   <script src="dashboard-data.js"></script>
   <script src="sprites-clay.js"></script>
-  <script src="sprint-app.js"></script>
+  <script src="sprint-app.js?v=20261209a"></script>
 </body>
 </html>

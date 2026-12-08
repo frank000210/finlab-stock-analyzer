@@ -627,6 +627,7 @@ html[data-style="notebook"] .mc { background: var(--bg-panel); color: var(--mute
 .pill.live-pill.online { border-color: #22c55e; color: #22c55e; }
 .pill.live-pill.polling { border-color: #f59e0b; color: #f59e0b; }
 .pill.live-pill.offline { border-color: #94a3b8; color: var(--muted); }
+.pill.review { border-color: #d97706; color: #92400e; background: #fef3c7; font-weight: 800; }
 .pill.blocked { border-color: #ef4444; color: #ef4444; }
 .live-dot {
   width: 8px; height: 8px; border-radius: 50%; display: inline-block;
@@ -651,6 +652,27 @@ html[data-style="notebook"] .mc { background: var(--bg-panel); color: var(--mute
 .task-card.status-blocked {
   border-color: #ef4444;
   box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+}
+.review-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1.5px solid #d97706;
+}
+.review-reject-note {
+  margin: 6px 0 0;
+  padding: 6px 9px;
+  border-left: 3px solid #dc2626;
+  background: rgba(220, 38, 38, 0.08);
+  color: #b91c1c;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 .blocked-badge {
   display: inline-block;

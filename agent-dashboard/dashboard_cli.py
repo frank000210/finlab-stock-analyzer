@@ -126,6 +126,12 @@ def main(argv: list[str] | None = None) -> int:
     p_reject.add_argument("--requeue", action="store_true")
     p_reject.add_argument("--no-notify", action="store_true")
 
+    p_review = sub.add_parser("review", help="PO 審核待審核工作（approve -> done / reject -> in_progress）")
+    p_review.add_argument("--id", required=True)
+    p_review.add_argument("--decision", required=True, choices=["approve", "reject"])
+    p_review.add_argument("--note", default="")
+    p_review.add_argument("--no-notify", action="store_true")
+
     p_tstat = sub.add_parser("task-status", help="更新工作狀態")
     p_tstat.add_argument("--id", required=True)
     p_tstat.add_argument("--status", required=True, choices=sorted(db_store.VALID_TASK_STATUSES))
@@ -247,6 +253,11 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "reject":
             res = _remote_call(remote_url, write_token, "POST", f"/api/tasks/{urllib.parse.quote(args.id)}/reject", {"note": args.note, "requeue": args.requeue, "notify": False})
+            _maybe_toast(not args.no_notify, res.get("event"))
+            _print_json(res)
+            return 0
+        if args.cmd == "review":
+            res = _remote_call(remote_url, write_token, "POST", f"/api/tasks/{urllib.parse.quote(args.id)}/review", {"decision": args.decision, "note": args.note, "notify": False})
             _maybe_toast(not args.no_notify, res.get("event"))
             _print_json(res)
             return 0
@@ -409,6 +420,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "reject":
         _print_json(db_store.reject_task(args.id, note=args.note, requeue=args.requeue, notify=not args.no_notify))
+        return 0
+    if args.cmd == "review":
+        _print_json(db_store.review_task(args.id, decision=args.decision, note=args.note, notify=not args.no_notify))
         return 0
     if args.cmd == "task-add":
         tags = [x.strip() for x in args.tags.split(",") if x.strip()] if args.tags else []

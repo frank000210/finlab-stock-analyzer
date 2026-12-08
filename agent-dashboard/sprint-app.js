@@ -23,7 +23,7 @@
     tm.agents.forEach(function (aid) { TEAM_BY_AGENT[aid] = tm; });
   });
 
-  var STATUS_LABEL = { todo: '待辦', in_progress: '進行中', blocked: '卡關', done: '已完成' };
+  var STATUS_LABEL = { todo: '待辦', in_progress: '進行中', review: '待審核', blocked: '卡關', done: '已完成' };
   var GOAL_STATUS_LABEL = { achieved: '✅ 已達成', in_progress: '⚡ 進行中', planned: '📌 規劃中' };
 
   var state = {
@@ -39,6 +39,8 @@
     selectedSprintId: null,
     selectedGoalFilter: null,
     selectedMemberFilter: '',
+    activeStatusFilter: 'all',
+    rejectingTaskId: null,
     isAdmin: true,
     currentMemberId: null,
     currentMemberName: null,
@@ -253,7 +255,7 @@
       var matchesSid = t.sprintId === sprint.sprintId;
 
       if (isCurrentSprint) {
-        if (st === 'blocked' || st === 'in_progress' || (st === 'todo' && (t.dispatch === 'queued' || matchesSid))) {
+        if (st === 'review' || st === 'blocked' || st === 'in_progress' || (st === 'todo' && (t.dispatch === 'queued' || matchesSid))) {
           sprintActive.push(t);
         } else if (st === 'done' && (matchesSid || inWindow)) {
           sprintDone.push(t);
@@ -497,6 +499,9 @@
           if (t.status === 'done') {
             extraCls = ' is-done-today';
             icon = '<span aria-hidden="true">✅</span>';
+          } else if (t.status === 'review') {
+            extraCls = ' is-review-today';
+            icon = '<span aria-hidden="true">🔍</span>';
           } else {
             extraCls = ' is-active-today';
             icon = '<span aria-hidden="true">' + (t.status === 'in_progress' ? '⚡' : '📌') + '</span>';
@@ -533,11 +538,52 @@
     }).join('');
   }
 
+  function statusBadgeHtml(t) {
+    var st = t.status || 'todo';
+    var map = {
+      review: { cls: 'is-review', text: '🔍 待審核' },
+      in_progress: { cls: 'is-in_progress', text: '⚡ 進行中' },
+      blocked: { cls: 'is-blocked', text: '⛔ 卡關' },
+      todo: { cls: 'is-todo', text: t.dispatch === 'queued' ? '🚀 待派工' : '📌 待辦' },
+      done: { cls: 'is-done', text: '✅ 已完成' }
+    };
+    var cfg = map[st] || map.todo;
+    return '<span class="sp-status-badge ' + cfg.cls + '">' + cfg.text + '</span>';
+  }
+
   function renderActiveList(active) {
     var el = document.getElementById('sp-active-list');
     var cnt = document.getElementById('sp-active-count');
+    var filtersEl = document.getElementById('sp-active-filters');
     if (cnt) cnt.textContent = String(active.length);
     if (!el) return;
+
+    var reviewItems = active.filter(function (t) { return t.status === 'review'; });
+    var blockedItems = active.filter(function (t) { return t.status === 'blocked'; });
+    var doingItems = active.filter(function (t) { return t.status === 'in_progress'; });
+    var queuedItems = active.filter(function (t) { return t.status === 'todo' && t.dispatch === 'queued'; });
+    var todoItems = active.filter(function (t) { return t.status === 'todo' && t.dispatch !== 'queued'; });
+
+    if (filtersEl) {
+      var filterDefs = [
+        { key: 'all', label: '全部', count: active.length },
+        { key: 'review', label: '🔍 待審核', count: reviewItems.length, highlight: reviewItems.length > 0 },
+        { key: 'in_progress', label: '⚡ 進行中', count: doingItems.length },
+        { key: 'blocked', label: '⛔ 卡關', count: blockedItems.length }
+      ];
+      filtersEl.innerHTML = filterDefs.map(function (f) {
+        var cls = 'sp-filter-pill' +
+          (state.activeStatusFilter === f.key ? ' is-active' : '') +
+          (f.highlight ? ' has-alert' : '');
+        return '<button type="button" class="' + cls + '" data-active-filter="' + esc(f.key) + '">' +
+          esc(f.label) + ' <span class="sp-filter-cnt">' + f.count + '</span></button>';
+      }).join('');
+    }
+
+    var kpiCard = document.getElementById('kpi-review-card');
+    if (kpiCard) {
+      kpiCard.classList.toggle('is-filter-selected', state.activeStatusFilter === 'review');
+    }
 
     if (!active.length) {
       el.innerHTML = '<div class="sp-task-item" style="cursor:default"><strong>🎉 本期已排定工單均已結案！</strong><span class="sp-card-sub">下方成果欄已依 PO 目標彙整完整交付價值，亦可點「＋ 新增工作」或從 Backlog 排入新任務。</span></div>';
@@ -545,11 +591,16 @@
     }
 
     var groups = [
-      { key: 'blocked', label: '⛔ 卡關／待核准', items: active.filter(function (t) { return t.status === 'blocked'; }) },
-      { key: 'queued', label: '🔍 待組長審核 / 派工', items: active.filter(function (t) { return t.status === 'todo' && t.dispatch === 'queued'; }) },
-      { key: 'in_progress', label: '⚡ 進行中', items: active.filter(function (t) { return t.status === 'in_progress'; }) },
-      { key: 'todo', label: '📌 已排入 Sprint 待辦', items: active.filter(function (t) { return t.status === 'todo' && t.dispatch !== 'queued'; }) }
+      { key: 'review', label: '🔍 待審核（請 Frank 確認結案）', items: reviewItems },
+      { key: 'blocked', label: '⛔ 卡關／待核准', items: blockedItems },
+      { key: 'in_progress', label: '⚡ 進行中', items: doingItems },
+      { key: 'queued', label: '🚀 待派工', items: queuedItems },
+      { key: 'todo', label: '📌 已排入 Sprint 待辦', items: todoItems }
     ];
+
+    if (state.activeStatusFilter && state.activeStatusFilter !== 'all') {
+      groups = groups.filter(function (g) { return g.key === state.activeStatusFilter; });
+    }
 
     var html = '';
     groups.forEach(function (g) {
@@ -557,18 +608,66 @@
       html += '<div class="sp-group-title">' + g.label + ' (' + g.items.length + ')</div>';
       g.items.forEach(function (t) {
         var tm = teamOf(t);
-        html += '<div class="sp-task-item" data-open-task="' + esc(t.id) + '">' +
-          '<div class="sp-task-title-row"><span class="sp-id-badge">' + esc(t.id) + '</span><span>' + esc(t.title) + '</span></div>' +
+        var isReview = t.status === 'review';
+        var isDoing = t.status === 'in_progress';
+        var isRejecting = state.rejectingTaskId === t.id;
+
+        var reviewNoteHtml = (t.reviewStatus === 'rejected' && t.reviewNote)
+          ? '<div class="sp-review-note">↩ 退回意見：' + esc(t.reviewNote) + (t.reviewedAt ? ' <span class="sp-review-time">(' + esc(t.reviewedAt) + ')</span>' : '') + '</div>'
+          : '';
+
+        var actionBarHtml = '';
+        if (isReview) {
+          actionBarHtml =
+            '<div class="sp-review-bar">' +
+              '<button type="button" class="sp-review-btn is-approve" data-review-approve="' + esc(t.id) + '">✓ 審核通過</button>' +
+              '<button type="button" class="sp-review-btn is-reject" data-review-reject-open="' + esc(t.id) + '">↩ 退回修改</button>' +
+            '</div>';
+          if (isRejecting) {
+            actionBarHtml +=
+              '<div class="sp-reject-box">' +
+                '<input type="text" class="sp-reject-input" id="sp-reject-input-' + esc(t.id) + '" placeholder="輸入簡短退回修改意見（選填）" maxlength="300">' +
+                '<div class="sp-reject-actions">' +
+                  '<button type="button" class="sp-review-btn is-reject-confirm" data-review-reject-confirm="' + esc(t.id) + '">確認退回修改</button>' +
+                  '<button type="button" class="sp-mini-btn" data-review-reject-cancel="' + esc(t.id) + '">取消</button>' +
+                '</div>' +
+              '</div>';
+          }
+        } else if (isDoing) {
+          actionBarHtml =
+            '<div class="sp-review-bar is-subtle">' +
+              '<button type="button" class="sp-submit-review-btn" data-submit-review="' + esc(t.id) + '">🔍 送交審核</button>' +
+            '</div>';
+        }
+
+        html += '<div class="sp-task-item' + (isReview ? ' is-review' : '') + '" data-open-task="' + esc(t.id) + '">' +
+          '<div class="sp-task-title-row">' +
+            '<span class="sp-id-badge">' + esc(t.id) + '</span>' +
+            statusBadgeHtml(t) +
+            '<span class="sp-task-title-text">' + esc(t.title) + '</span>' +
+          '</div>' +
           '<div class="sp-task-foot">' +
             '<span class="sp-team-badge">' + agentAvatarHtml(t.agentId) + '<span>' + esc(tm.badge) + '</span></span>' +
             taskMetaHtml(t) +
             '<span class="sp-size-badge">' + esc(taskSize(t)) + '</span>' +
           '</div>' +
+          reviewNoteHtml +
           (t.handoffNote ? '<div class="sp-handoff-note">🔄 交接：' + esc(t.handoffNote) + '</div>' : '') +
+          actionBarHtml +
         '</div>';
       });
     });
+
+    if (!html) {
+      el.innerHTML = '<div class="sp-task-item" style="cursor:default"><span class="sp-card-sub">目前此篩選分類無工作項目。</span></div>';
+      return;
+    }
     el.innerHTML = html;
+
+    if (state.rejectingTaskId) {
+      var inp = document.getElementById('sp-reject-input-' + state.rejectingTaskId);
+      if (inp) inp.focus();
+    }
   }
 
   function renderBacklog(backlog) {
@@ -731,9 +830,9 @@
     renderMemberControls();
 
     var total = active.length + done.length;
-    var queuedCount = active.filter(function (t) { return t.status === 'todo' && t.dispatch === 'queued'; }).length;
+    var reviewCount = active.filter(function (t) { return t.status === 'review'; }).length;
     var blockedCount = active.filter(function (t) { return t.status === 'blocked'; }).length;
-    var doingCount = active.length - queuedCount - blockedCount;
+    var doingCount = active.filter(function (t) { return t.status === 'in_progress'; }).length;
     var goals = sprint.goals || [];
     var achievedGoals = goals.filter(function (g) { return g.status === 'achieved'; }).length;
 
@@ -747,7 +846,7 @@
 
     document.getElementById('kpi-done').textContent = done.length + ' / ' + total;
     document.getElementById('kpi-doing').textContent = String(doingCount);
-    document.getElementById('kpi-review').textContent = String(queuedCount);
+    document.getElementById('kpi-review').textContent = String(reviewCount);
     document.getElementById('kpi-blocked').textContent = String(blockedCount);
 
     renderGoals(sprint);
@@ -949,10 +1048,33 @@
       ? ('💻 鎖定裝置：<strong>' + esc(memberNameById(t.claimedByMember) + ' @ ' + t.claimedByDevice) + '</strong>' + (t.leaseExpiresAt ? ('（租約至 ' + esc(t.leaseExpiresAt.slice(11, 16)) + '）') : ''))
       : '🔓 目前未被任何電腦鎖定';
 
+    var reviewSectionHtml = '';
+    if (t.status === 'review') {
+      reviewSectionHtml =
+        '<div class="sp-modal-review-box">' +
+          '<strong>🔍 此工作等待 Frank 審核結案</strong>' +
+          '<div class="sp-review-bar">' +
+            '<button class="sp-review-btn is-approve" id="btn-modal-review-approve" type="button">✓ 審核通過（標記完成）</button>' +
+          '</div>' +
+          '<div class="sp-reject-box">' +
+            '<input id="modal-reject-note" class="sp-reject-input" type="text" placeholder="若需修改，請輸入退回意見（選填）" maxlength="300">' +
+            '<button class="sp-review-btn is-reject-confirm" id="btn-modal-review-reject" type="button">↩ 退回修改</button>' +
+          '</div>' +
+        '</div>';
+    } else if (t.reviewNote) {
+      reviewSectionHtml =
+        '<div class="sp-review-note">' +
+          (t.reviewStatus === 'rejected' ? '↩ 最近退回意見：' : '✅ 審核備註：') +
+          esc(t.reviewNote) +
+          (t.reviewedAt ? ' (' + esc(t.reviewedAt) + ')' : '') +
+        '</div>';
+    }
+
     openModal(t.id + ' · ' + t.title,
       '<div class="sp-form">' +
-        '<div><span class="sp-team-badge">' + esc(tm.badge) + '</span> ' + taskMetaHtml(t) + ' · 狀態：<strong>' + esc(STATUS_LABEL[t.status] || t.status) + '</strong> · 更新：' + esc(t.updatedAt || '—') + '</div>' +
+        '<div><span class="sp-team-badge">' + esc(tm.badge) + '</span> ' + statusBadgeHtml(t) + ' ' + taskMetaHtml(t) + ' · 更新：' + esc(t.updatedAt || '—') + '</div>' +
         '<div class="sp-card-sub">' + lockInfo + ' · 分支：<code>' + esc(t.branch || '—') + '</code></div>' +
+        reviewSectionHtml +
         (t.handoffNote ? '<div class="sp-handoff-note">🔄 交接備註：' + esc(t.handoffNote) + '</div>' : '') +
         (t.description ? '<p style="margin:4px 0">' + esc(t.description) + '</p>' : '') +
         '<div class="sp-form-row">' +
@@ -961,6 +1083,7 @@
         '</div>' +
         '<div class="sp-form-actions" style="justify-content:flex-start">' +
           '<button class="sp-mini-btn" data-set-st="in_progress" type="button">⚡ 進行中</button>' +
+          '<button class="sp-mini-btn" data-set-st="review" type="button">🔍 送交審核</button>' +
           '<button class="sp-mini-btn" data-set-st="blocked" type="button">⛔ 卡關</button>' +
           '<button class="sp-mini-btn" data-set-st="done" type="button">✅ 已完成</button>' +
         '</div>' +
@@ -1004,6 +1127,20 @@
       });
     }
 
+    var modalApproveBtn = document.getElementById('btn-modal-review-approve');
+    if (modalApproveBtn) {
+      modalApproveBtn.addEventListener('click', function () {
+        submitTaskReview(t.id, 'approve', '', true);
+      });
+    }
+    var modalRejectBtn = document.getElementById('btn-modal-review-reject');
+    if (modalRejectBtn) {
+      modalRejectBtn.addEventListener('click', function () {
+        var noteEl = document.getElementById('modal-reject-note');
+        submitTaskReview(t.id, 'reject', noteEl ? noteEl.value.trim() : '', true);
+      });
+    }
+
     document.querySelectorAll('[data-set-st]').forEach(function (b) {
       b.addEventListener('click', function () {
         var next = b.getAttribute('data-set-st');
@@ -1028,6 +1165,22 @@
           : '<span class="sp-card-sub">此工作尚未儲存 Markdown 報告。</span>';
       })
       .catch(function () {});
+  }
+
+  function submitTaskReview(taskId, decision, note, shouldCloseModal) {
+    var sprint = getActiveSprintMeta();
+    return apiFetch('/api/tasks/' + encodeURIComponent(taskId) + '/review', {
+      method: 'POST',
+      body: JSON.stringify({ decision: decision, note: note || '', notify: false })
+    }).then(function () {
+      state.rejectingTaskId = null;
+      if (shouldCloseModal) closeModal();
+      return fetchApiState(sprint.sprintId).then(function () {
+        showToast(decision === 'approve'
+          ? ('✅ ' + taskId + ' 已審核通過，移至已完成')
+          : ('↩ ' + taskId + ' 已退回修改並改回進行中'));
+      });
+    }).catch(function (ex) { showToast('❌ ' + ex.message); });
   }
 
   function openTeamModal() {
@@ -1607,6 +1760,78 @@
         var incId = toggleProv.getAttribute('data-toggle-prov');
         state.expandedProvIds[incId] = !state.expandedProvIds[incId];
         renderAll();
+        return;
+      }
+
+      var activeFilterBtn = e.target.closest('[data-active-filter]');
+      if (activeFilterBtn) {
+        state.activeStatusFilter = activeFilterBtn.getAttribute('data-active-filter') || 'all';
+        renderAll();
+        return;
+      }
+
+      var toggleReviewKpi = e.target.closest('[data-active-filter-toggle]');
+      if (toggleReviewKpi) {
+        var targetFilter = toggleReviewKpi.getAttribute('data-active-filter-toggle');
+        state.activeStatusFilter = (state.activeStatusFilter === targetFilter) ? 'all' : targetFilter;
+        renderAll();
+        var weekCard = document.getElementById('sp-week-card');
+        if (weekCard && weekCard.scrollIntoView) {
+          weekCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        return;
+      }
+
+      var approveRevBtn = e.target.closest('[data-review-approve]');
+      if (approveRevBtn) {
+        e.stopPropagation();
+        submitTaskReview(approveRevBtn.getAttribute('data-review-approve'), 'approve', '', false);
+        return;
+      }
+
+      var rejectOpenBtn = e.target.closest('[data-review-reject-open]');
+      if (rejectOpenBtn) {
+        e.stopPropagation();
+        var rtid = rejectOpenBtn.getAttribute('data-review-reject-open');
+        state.rejectingTaskId = (state.rejectingTaskId === rtid) ? null : rtid;
+        renderAll();
+        return;
+      }
+
+      var rejectCancelBtn = e.target.closest('[data-review-reject-cancel]');
+      if (rejectCancelBtn) {
+        e.stopPropagation();
+        state.rejectingTaskId = null;
+        renderAll();
+        return;
+      }
+
+      var rejectConfirmBtn = e.target.closest('[data-review-reject-confirm]');
+      if (rejectConfirmBtn) {
+        e.stopPropagation();
+        var ctid = rejectConfirmBtn.getAttribute('data-review-reject-confirm');
+        var inp = document.getElementById('sp-reject-input-' + ctid);
+        submitTaskReview(ctid, 'reject', inp ? inp.value.trim() : '', false);
+        return;
+      }
+
+      if (e.target.closest('.sp-reject-box') || e.target.closest('.sp-review-bar')) {
+        e.stopPropagation();
+        return;
+      }
+
+      var submitRevBtn = e.target.closest('[data-submit-review]');
+      if (submitRevBtn) {
+        e.stopPropagation();
+        var stid = submitRevBtn.getAttribute('data-submit-review');
+        var sprintRev = getActiveSprintMeta();
+        apiFetch('/api/tasks/' + encodeURIComponent(stid), {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'review', sprintId: sprintRev.sprintId })
+        }).then(function () {
+          fetchApiState(sprintRev.sprintId);
+          showToast('🔍 ' + stid + ' 已送交待審核');
+        }).catch(function (ex) { showToast('❌ ' + ex.message); });
         return;
       }
 

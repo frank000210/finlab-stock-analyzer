@@ -333,6 +333,12 @@ class RejectTaskRequest(BaseModel):
     notify: bool = True
 
 
+class ReviewTaskRequest(BaseModel):
+    decision: str = Field(..., pattern="^(approve|reject)$")
+    note: str = Field(default="", max_length=500)
+    notify: bool = True
+
+
 class ClaimTaskRequest(BaseModel):
     note: Optional[str] = None
     memberId: Optional[str] = None
@@ -872,6 +878,30 @@ async def api_reject_task(task_id: str, payload: Optional[RejectTaskRequest] = N
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
+@app.post("/api/tasks/{task_id}/review")
+@app.patch("/api/tasks/{task_id}/review")
+async def api_review_task(
+    task_id: str,
+    payload: ReviewTaskRequest,
+    actor: dict[str, Any] = Depends(require_write),
+):
+    try:
+        result = await asyncio.to_thread(
+            db_store.review_task,
+            task_id,
+            decision=payload.decision,
+            note=payload.note,
+            reviewer_id=actor.get("memberId"),
+            notify=payload.notify,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     await _broadcast_state(force=True)
     return result
 

@@ -33,13 +33,14 @@ TAIPEI_TZ = timezone(timedelta(hours=8))
 STATUS_LABELS = {
     "todo": "待辦",
     "in_progress": "進行中",
+    "review": "待審核",
     "blocked": "卡關／待核准",
     "done": "已完成",
     "working": "作業中",
     "idle": "待機",
 }
 
-VALID_TASK_STATUSES = {"todo", "in_progress", "blocked", "done"}
+VALID_TASK_STATUSES = {"todo", "in_progress", "review", "blocked", "done"}
 VALID_AGENT_STATUSES = {"working", "idle", "blocked", "done"}
 VALID_PRIORITIES = {"P0", "P1", "P2"}
 VALID_DISPATCH_STATES = {"manual", "queued", "dispatched"}
@@ -1148,7 +1149,7 @@ def add_task(
         task_doc["handoffNote"] = handoff_note.strip()[:500]
     if sprint_id is not None and sprint_id.strip():
         task_doc["sprintId"] = sprint_id.strip()
-    elif status in ("in_progress", "blocked"):
+    elif status in ("in_progress", "review", "blocked"):
         task_doc["sprintId"] = current_sprint_info()["sprintId"]
     if size is not None and size.strip():
         task_doc["size"] = size.strip()
@@ -1238,6 +1239,13 @@ def update_task(
                 updates["completedByMember"] = completed_by_member.strip()
             if completed_by_device:
                 updates["completedByDevice"] = completed_by_device.strip()
+        elif status == "review":
+            if dispatch is None:
+                updates["dispatch"] = "manual"
+            updates["leaseExpiresAt"] = None
+            updates["reviewStatus"] = "pending"
+            if not existing.get("sprintId") and not sprint_id:
+                updates["sprintId"] = current_sprint_info()["sprintId"]
         elif status == "todo":
             updates["claimedByMember"] = None
             updates["claimedByDevice"] = None
@@ -1309,6 +1317,7 @@ def update_task(
         to_zh = STATUS_LABELS.get(new_status, str(new_status))
         action = {
             "in_progress": "開工",
+            "review": "送交審核",
             "blocked": "待核准",
             "done": "完工",
             "todo": "退回待辦",
@@ -1370,7 +1379,7 @@ def update_task(
     if sync_cache:
         export_local_cache()
     if notify:
-        icon = {"done": "✅", "blocked": "❗", "in_progress": "⚡", "todo": "📌"}.get(new_status, "🔔")
+        icon = {"done": "✅", "review": "🔍", "blocked": "❗", "in_progress": "⚡", "todo": "📌"}.get(new_status, "🔔")
         send_windows_toast(f"{icon} {event_title}", event_msg)
 
     return {"task": updated, "revision": rev, "event": event}
@@ -1836,6 +1845,121 @@ def reject_task(
         send_windows_toast(event["title"], event["message"])
 
     return {"rejected": True, "task": updated, "revision": rev, "event": event}
+
+
+def review_task(
+    task_id: str,
+    *,
+    decision: str,
+    note: str = "",
+    reviewer_id: Optional[str] = None,
+    notify: bool = True,
+    sync_cache: bool = True,
+) -> dict[str, Any]:
+    """PO / Frank reviews a task: approve -> done, reject -> in_progress with review note."""
+    clean_decision = (decision or "").strip().lower()
+    if clean_decision not in ("approve", "reject"):
+        raise ValueError(f"Invalid review decision: {decision}")
+
+    ensure_indexes()
+    db = get_db()
+    existing = db.tasks.find_one({"_id": task_id})
+    if not existing:
+        raise KeyError(f"Task not found: {task_id}")
+
+    ts = now_display()
+    old_status = existing.get("status")
+    eff_agent_id = existing.get("agentId", "foreman")
+    agent_label = _agent_name(db, eff_agent_id)
+    reason = (note or "").strip()[:500]
+    reviewer = (reviewer_id or "frank").strip() or "frank"
+
+    if clean_decision == "approve":
+        target_status = "done"
+        update_fields: dict[str, Any] = {
+            "status": target_status,
+            "dispatch": "manual",
+            "leaseExpiresAt": None,
+            "reviewStatus": "approved",
+            "reviewedAt": ts,
+            "reviewedBy": reviewer,
+            "reviewNote": reason,
+            "completedByMember": reviewer,
+            "updatedAt": ts,
+        }
+        action_label = "審核通過"
+        event_kind = "task_review_approved"
+        log_msg = f"Frank 已審核通過 {task_id}「{existing.get('title', '')}」，狀態改為已完成"
+        if reason:
+            log_msg += f"（審核備註：{reason}）"
+        event_title = f"✅ 審核通過 {task_id}"
+        event_msg = f"{agent_label}：{existing.get('title', '')}" + (f"｜{reason}" if reason else "")
+    else:
+        target_status = "in_progress"
+        update_fields = {
+            "status": target_status,
+            "dispatch": "manual",
+            "reviewStatus": "rejected",
+            "reviewedAt": ts,
+            "reviewedBy": reviewer,
+            "reviewNote": reason,
+            "updatedAt": ts,
+        }
+        if not existing.get("sprintId"):
+            update_fields["sprintId"] = current_sprint_info()["sprintId"]
+        action_label = "退回修改"
+        event_kind = "task_review_rejected"
+        log_msg = f"Frank 退回修改 {task_id}「{existing.get('title', '')}」，狀態改回進行中"
+        if reason:
+            log_msg += f"（退回意見：{reason}）"
+        event_title = f"↩ 退回修改 {task_id}"
+        event_msg = reason or f"{agent_label}：{existing.get('title', '')}"
+
+    db.tasks.update_one({"_id": task_id}, {"$set": update_fields})
+    updated = db.tasks.find_one({"_id": task_id}, {"_id": 0, "order": 0, "report": 0})
+
+    db.activity_logs.insert_one(
+        {
+            "seq": _next_log_seq(db),
+            "time": now_hhmm(),
+            "createdAt": now_iso(),
+            "agentId": eff_agent_id,
+            "taskId": task_id,
+            "action": action_label,
+            "fromStatus": old_status,
+            "toStatus": target_status,
+            "message": log_msg,
+        }
+    )
+
+    event = {
+        "kind": event_kind,
+        "taskId": task_id,
+        "agentId": eff_agent_id,
+        "fromStatus": old_status,
+        "toStatus": target_status,
+        "reviewStatus": update_fields["reviewStatus"],
+        "reviewNote": reason,
+        "reviewedAt": ts,
+        "title": event_title,
+        "message": event_msg,
+        "at": ts,
+    }
+    rev = _bump_meta(db, event)
+    event["revision"] = rev
+
+    if sync_cache:
+        export_local_cache()
+    if notify:
+        send_windows_toast(event["title"], event["message"])
+
+    return {
+        "ok": True,
+        "decision": clean_decision,
+        "task": updated,
+        "revision": rev,
+        "event": event,
+    }
 
 
 def claim_task(
