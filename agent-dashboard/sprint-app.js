@@ -1815,11 +1815,6 @@
         return;
       }
 
-      if (e.target.closest('.sp-reject-box') || e.target.closest('.sp-review-bar')) {
-        e.stopPropagation();
-        return;
-      }
-
       var submitRevBtn = e.target.closest('[data-submit-review]');
       if (submitRevBtn) {
         e.stopPropagation();
@@ -1832,6 +1827,11 @@
           fetchApiState(sprintRev.sprintId);
           showToast('🔍 ' + stid + ' 已送交待審核');
         }).catch(function (ex) { showToast('❌ ' + ex.message); });
+        return;
+      }
+
+      if (e.target.closest('.sp-reject-box') || e.target.closest('.sp-review-bar')) {
+        e.stopPropagation();
         return;
       }
 
