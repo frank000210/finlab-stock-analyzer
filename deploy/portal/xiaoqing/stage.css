@@ -243,10 +243,12 @@
     max-height: 420px;
   }
   .bottom-dock {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
+    position: static;
+    padding: 0 14px 20px;
     justify-content: center;
+  }
+  .theater-grid {
+    padding-bottom: 18px;
   }
 }
 
