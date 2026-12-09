@@ -54,11 +54,11 @@ window.XIAOQING_DATA = {
       id: "video",
       step: "05 情境演出",
       title: "雙槽 A/B 影片零閃爍切換",
-      sub: "語意判斷 praise/care/thinking/talking",
+      sub: "語意切換 praise / care / thinking",
       file: "voice_engine.py + ui/template.html",
       io: "輸入：小晴回覆語意與收音狀態 → 輸出：6 支 LivePortrait 預錄 MP4 交叉淡化播放。",
-      mechanism: "infer_video_state_from_text 依關鍵字自動切換 care、praise、thinking、talking；前端用 Slot A/B 雙 <video> 預載到 readyState >= 2 後才淡入，並由 Bridge 支援 HTTP 206 Range 串流。",
-      pitfall: "踩雷解法：單一 <video> 直接換 src 會黑閃 0.2 秒；改採雙槽交叉淡化後全程零閃爍。"
+      mechanism: "infer_video_state_from_text 依關鍵字自動切換 care、praise、thinking、talking；前端用 Slot A/B 雙 video 標籤預載到 readyState >= 2 後才淡入，並由 Bridge 支援 HTTP 206 Range 串流。",
+      pitfall: "踩雷解法：單一 video 標籤直接換 src 會黑閃 0.2 秒；改採雙槽交叉淡化後全程零閃爍。"
     }
   ],
 

@@ -277,6 +277,38 @@ code { overflow-wrap: anywhere; word-break: break-word; }
   font-size: .84rem;
   color: var(--muted);
   line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+details.lesson {
+  background: var(--box);
+  border: 1.8px solid var(--box-line);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin: 14px 0 22px;
+}
+details.lesson summary {
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+details.lesson summary::-webkit-details-marker { display: none; }
+.open-tag {
+  flex: none;
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--teal);
+  background: var(--paper);
+  border: 1px solid var(--box-line);
+  padding: 2px 10px;
+  border-radius: 8px;
+}
+.lesson-body {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--box-line);
 }
 .arch-detail {
   margin-top: 16px;
