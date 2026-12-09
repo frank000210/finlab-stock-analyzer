@@ -968,16 +968,16 @@
             </div>
             <div class="monitor-title-row">
               <span class="monitor-icon" id="monitor-icon" aria-hidden="true"></span>
-              <h2 class="monitor-title" id="monitor-title">數位書房 · 17 件書房物件入口</h2>
+              <h2 class="monitor-title" id="monitor-title">數位書房 · 18 件書房物件入口</h2>
             </div>
-            <p class="monitor-desc" id="monitor-desc">點選左右木質陳列架任一物件直達 17 項服務，滑鼠移入或鍵盤聚焦可於此預覽簡介與即時狀態。</p>
+            <p class="monitor-desc" id="monitor-desc">點選左右木質陳列架任一物件直達 18 項服務，滑鼠移入或鍵盤聚焦可於此預覽簡介與即時狀態。</p>
             <div class="monitor-tags" id="monitor-tags"></div>
             <div class="monitor-foot">
               <span class="monitor-host" id="monitor-host">6 大領域 · 左右三層木質陳列架</span>
               <span class="monitor-cta" id="monitor-cta">點選物件直達服務 ↗</span>
             </div>
           </aside>
-          <nav class="shelf-cabinet shelf-cabinet--right" id="study-shelf-right" aria-label="數位書房右側書架（9 項服務）"></nav>
+          <nav class="shelf-cabinet shelf-cabinet--right" id="study-shelf-right" aria-label="數位書房右側書架（10 項服務）"></nav>
         </div>
       </div>
     </div>
@@ -995,7 +995,7 @@
   <header class="hero">
     <div class="hero-copy">
       <div>
-        <p class="hero-eyebrow">FRANK SELF-HOSTED HUB · 6 大領域 · 17 項服務</p>
+        <p class="hero-eyebrow">FRANK SELF-HOSTED HUB · 6 大領域 · 18 項服務</p>
         <h1>服務入口</h1>
         <p class="hero-sub">自架主機上的全部服務與教學專區，點卡片即可前往。</p>
         <div class="hero-legend" aria-label="狀態圖例">
@@ -1008,7 +1008,7 @@
         <a class="nav-pill" href="#sec-finlab" aria-current="true">選股分析 <span class="pill-n">2</span></a>
         <a class="nav-pill" href="#sec-portfolio">作品集與短片 <span class="pill-n">2</span></a>
         <a class="nav-pill" href="#sec-courses">教學 <span class="pill-n">4</span></a>
-        <a class="nav-pill" href="#sec-share">知識分享 <span class="pill-n">4</span></a>
+        <a class="nav-pill" href="#sec-share">知識分享 <span class="pill-n">5</span></a>
         <a class="nav-pill" href="#sec-kb">知識庫與儀表板 <span class="pill-n">3</span></a>
         <a class="nav-pill" href="#sec-food">訂餐系統 <span class="pill-n">2</span></a>
       </nav>
@@ -1114,9 +1114,16 @@
     <div class="sec-head">
       <span class="sec-num" aria-hidden="true">04</span>
       <h2>知識分享</h2>
-      <span class="sec-count">4 項服務</span>
+      <span class="sec-count">5 項服務</span>
     </div>
     <div class="grid">
+      <a class="card" href="/share/xiaoqing-companion/" data-check="/share/xiaoqing-companion/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/share/xiaoqing-companion/media/avatar/happy.png" muted loop playsinline preload="none" aria-label="小晴語音伴侶教學預覽動畫"><source src="/share/xiaoqing-companion/media/videos/talking.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🎙️</span><span>小晴語音伴侶教學</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">Windows 零扣費語音中樞實戰：5 大落地應用、Gemini Live 架構、全套 34 件素材圖鑑與可下載實作藍圖。</span>
+          <span class="keywords"><span class="kw-pill">語音伴侶</span><span class="kw-pill">Gemini Live</span><span class="kw-pill">可下載藍圖</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/xiaoqing-companion/</span></span>
+      </a>
       <a class="card" href="/share/" data-check="/share/">
         <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="知識分享專欄 Google Flow 主題動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📚</span><span>知識分享</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
@@ -1256,6 +1263,7 @@
       '晨興聖言': '晨興聖言',
       'JARVIS 自主進化與技能': 'JARVIS 進化',
       '非工程師的 AI 實作筆記': 'AI 實作筆記',
+      '小晴語音伴侶教學': '小晴語音伴侶',
       '知識庫 kb-web': '知識庫 kb',
       'Agent 工作儀表板': '工作儀表板',
       'Sprint 駕駛艙': 'Sprint 駕駛艙',
@@ -1302,13 +1310,13 @@
       monitorEl.classList.add('is-default');
       kickerEl.textContent = 'STAGE 03 · 數位書房導覽';
       renderSvgIcon(iconEl, SHELF_SVGS.__default, '📚');
-      titleEl.textContent = '數位書房 · 17 件書房物件入口';
-      descEl.textContent = '點選左右木質陳列架任一物件直達 17 項服務，滑鼠移入或鍵盤聚焦可於此螢幕預覽詳情。';
+      titleEl.textContent = '數位書房 · 18 件書房物件入口';
+      descEl.textContent = '點選左右木質陳列架任一物件直達 18 項服務，滑鼠移入或鍵盤聚焦可於此螢幕預覽詳情。';
       hostEl.textContent = '6 大領域 · 左右三層木質陳列架';
       ctaEl.textContent = '點選物件直達服務 ↗';
 
       tagsEl.textContent = '';
-      ['左架 8 件：選股 / 作品 / 教學', '右架 9 件：分享 / 知識庫 / 訂餐'].forEach((txt) => {
+      ['左架 8 件：選股 / 作品 / 教學', '右架 10 件：分享 / 知識庫 / 訂餐'].forEach((txt) => {
         const span = document.createElement('span');
         span.className = 'monitor-tag';
         span.textContent = txt;

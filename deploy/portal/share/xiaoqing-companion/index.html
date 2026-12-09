@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小晴語音伴侶完全指南｜落地應用、技術架構、全套素材與 AI 實作藍圖</title>
+<meta name="description" content="完整拆解 Windows 零扣費語音中樞「賽博女友小晴」：5 大落地應用、Gemini 3.8 Live 與 33Hz 嘴形同步架構、全套 6 支影片與 28 張人像素材圖鑑，附可下載的 AI Client 實作藍圖。">
+<link rel="icon" href="media/logo.png">
+<link rel="stylesheet" href="/share/share.css?v=20261205d">
+<link rel="stylesheet" href="/theme/theme.css?v=20261205d">
+<link rel="stylesheet" href="style.css?v=20261209a">
+<script src="/theme/theme.js?v=20261205e"></script>
+</head>
+<body>
+<main>
+  <nav class="crumbs"><a href="/">← 回 Frank 主頁</a> › <a href="/share/">知識分享</a> › 小晴語音伴侶完全指南</nav>
+
+  <header class="head">
+    <span class="eyebrow">PC 版 Siri 實戰・Gemini 3.8 Live 零扣費語音中樞</span>
+    <h1>小晴語音伴侶完全指南</h1>
+    <p class="meta">落地應用、端到端技術架構、全套 34 件素材圖鑑與 AI 實作藍圖 · Frank 整理 · 2026-12-09</p>
+    <aside class="sticky" aria-label="核心摘要便利貼">
+      <p>核心原則</p>
+      <div class="big">0 元</div>
+      <small>Free Tier 零扣費<br>待機安靜・開口即辦</small>
+    </aside>
+  </header>
+
+  <div class="sum">
+    <span class="sumtag">先講結論</span>
+    <strong>小晴不是花瓶聊天機器人，而是駐守 Windows 側邊欄的零扣費語音總機</strong>：問天氣台股直接上網查、交代開 YouTube 或改程式自動轉交 Antigravity 固定通道代辦，講完 1 句重點就安靜待命。
+  </div>
+
+  <section class="hero-split" aria-label="快速總覽與即時動作預覽">
+    <div class="hero-panel">
+      <p class="hero-lead">本頁把小晴從「日常怎麼用」、「底層怎麼跑」、「全部 6 支影片與 28 張圖片素材」到「整份可交給 AI Client 照表施工的 Markdown 藍圖」一次公開，讓任何開發者都能直接重現。</p>
+      <div class="hero-metrics">
+        <div class="metric-chip"><strong>6 支</strong><span>預錄動作影片</span></div>
+        <div class="metric-chip"><strong>28 張</strong><span>人像與 33Hz 嘴形</span></div>
+        <div class="metric-chip"><strong>33 Hz</strong><span>零露牙嘴形同步</span></div>
+        <div class="metric-chip"><strong>Free</strong><span>429 熔斷零扣費</span></div>
+      </div>
+      <div class="hero-cta-row">
+        <a class="btn-primary" href="build-your-own-xiaoqing.md" download="build-your-own-xiaoqing.md">⬇ 下載實作藍圖（build-your-own-xiaoqing.md）</a>
+        <button class="btn-secondary" type="button" data-copy-prompt>📋 複製給 AI Client 的啟動指令</button>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <div class="stage-video-wrap">
+        <video id="hero-stage-video" src="media/videos/idle.mp4" autoplay muted loop playsinline controls aria-label="小晴預錄動作影片即時預覽"></video>
+      </div>
+      <p class="stage-caption" id="hero-stage-caption">「待命中，有需要隨時叫我喔。」</p>
+      <div class="stage-pills" id="hero-stage-pills" aria-label="切換小晴動作影片"></div>
+    </div>
+  </section>
+
+  <!-- 第一章：落地應用 -->
+  <h2 id="ch1-scenarios">第一章：5 大真實落地應用情境</h2>
+  <p>以下 5 個情境每天都在 Windows 桌機上實際運作；每個情境都搭配對應的真實預錄影片與人像回饋，你可以直接點擊播放或放大查看。</p>
+
+  <div class="scenario-grid">
+    <article class="scenario-card">
+      <div class="scenario-media">
+        <video src="media/videos/thinking.mp4" muted loop playsinline controls preload="metadata" aria-label="查詢思考動作影片"></video>
+        <img src="media/avatar/talking.webp" alt="小晴回報即時查詢結果的人像" loading="eager">
+      </div>
+      <div class="scenario-body">
+        <span class="scenario-tag">情境 01・免付費即時查詢</span>
+        <h3>口頭查天氣、台股、匯率與新聞</h3>
+        <p>問「台北今天會不會下雨」或「台積電現在多少」，小晴切到 <code>thinking.mp4</code> 呼叫免費 <code>web_search</code>（Open-Meteo、Yahoo Finance、Google News RSS），1 秒後用一句台灣繁中口頭報出數字。</p>
+        <div class="scenario-quote">「台北現在 24 度、多雲時晴，降雨機率 20%，出門不用帶傘。」</div>
+      </div>
+    </article>
+
+    <article class="scenario-card">
+      <div class="scenario-media">
+        <video src="media/videos/listening.mp4" muted loop playsinline controls preload="metadata" aria-label="專注聆聽動作影片"></video>
+        <img src="media/avatar/happy.png" alt="小晴代開瀏覽器後的微笑人像" loading="eager">
+      </div>
+      <div class="scenario-body">
+        <span class="scenario-tag">情境 02・右側內建瀏覽器代操</span>
+        <h3>口頭開 Chrome／YouTube 播音樂</h3>
+        <p>說「幫我開 YouTube 找鋼琴輕音樂」，系統偵測到網頁操作關鍵字，自動委派 Antigravity 的 <code>browser</code> subagent 在右側直接開網頁搜尋與點擊播放；若當下無瀏覽器窗格，自動以 <code>Start-Process chrome</code> 備援。</p>
+        <div class="scenario-quote">「好，我交給 Antigravity 幫你開 YouTube 播鋼琴音樂，好了馬上跟你說。」</div>
+      </div>
+    </article>
+
+    <article class="scenario-card">
+      <div class="scenario-media">
+        <video src="media/videos/talking.mp4" muted loop playsinline controls preload="metadata" aria-label="任務回報動作影片"></video>
+        <img src="media/avatar/click.png" alt="小晴接收口頭派工的互動人像" loading="eager">
+      </div>
+      <div class="scenario-body">
+        <span class="scenario-tag">情境 03・固定 Session 口頭派工</span>
+        <h3>交代複雜工作給 Antigravity 並語音回報</h3>
+        <p>把檢查專案、跑測試、整理報告等任務直接口頭交代小晴，所有指令都會續寫在專屬對話「小晴專屬派工通道（PC Siri）」，不洗版側邊欄，做完自動用 1 句結論念給 Frank 聽。</p>
+        <div class="scenario-quote">「已經幫你處理好了，FinLab 網站的 12 項 E2E 測試全部通過。」</div>
+      </div>
+    </article>
+
+    <article class="scenario-card">
+      <div class="scenario-media">
+        <video src="media/videos/praise.mp4" muted loop playsinline controls preload="metadata" aria-label="讚美鼓勵動作影片"></video>
+        <video src="media/videos/care.mp4" muted loop playsinline controls preload="metadata" aria-label="溫暖關懷動作影片"></video>
+      </div>
+      <div class="scenario-body">
+        <span class="scenario-tag">情境 04・克制不黏人的情緒陪伴</span>
+        <h3>語意自動切換讚美與關懷動作</h3>
+        <p>嚴守「不主動插話、不硬加反問句」的沉穩分寸；當任務收工或道晚安時，<code>infer_video_state_from_text</code> 自動切換 <code>praise.mp4</code>（鼓勵）或 <code>care.mp4</code>（提醒休息喝水），點到為止。</p>
+        <div class="scenario-quote">「辛苦了，今天進度都搞定了，記得起來喝口水休息一下。」</div>
+      </div>
+    </article>
+
+    <article class="scenario-card">
+      <div class="scenario-media">
+        <video src="media/videos/idle.mp4" muted loop playsinline controls preload="metadata" aria-label="待機省資源動作影片"></video>
+        <img src="media/lipsync/lipsync_visemes_v4_proto_sheet.png" alt="33Hz 零露牙 8 階嘴形對照表" loading="eager">
+      </div>
+      <div class="scenario-body">
+        <span class="scenario-tag">情境 05・Free Tier 零扣費防護</span>
+        <h3>無信用卡金鑰＋429 自動熔斷降級</h3>
+        <p>本機 <code>.env</code> 僅使用 Google AI Studio 無計費專案金鑰，搭配 <code>CYBER_GF_FREE_TIER_ONLY=true</code>。萬一觸及免費上限（HTTP 429）立刻停止呼叫並切換免費微軟 Edge-TTS 台灣女聲提示，徹底杜絕意外帳單。</p>
+        <div class="scenario-quote">「免費額度已達上限，已自動切換為免費本機語音待命，不會產生費用。」</div>
+      </div>
+    </article>
+  </div>
+  <!-- 第二章：端到端技術架構 -->
+  <h2 id="ch2-architecture">第二章：端到端技術架構（點擊節點看拆解）</h2>
+  <p>從你開口說一句話，到小晴口頭回報並同步嘴形與動作影片，整條管線共分 5 個階段。點選下方任一節點，直接查看該階段的輸入輸出、對應原始碼檔案與 Windows 踩雷對策。</p>
+
+  <section class="arch-shell" aria-label="互動式端到端技術架構流程圖">
+    <p class="arch-hint">點選任一階段節點，展開詳細規格與踩雷解法：</p>
+    <div class="arch-flow" id="arch-flow"></div>
+    <div class="arch-detail" id="arch-detail" aria-live="polite"></div>
+  </section>
+
+  <details class="lesson">
+    <summary><span>檢視 Windows 四大實戰踩雷速查表（藍牙靜音、佔埠、西語幻覺、零露牙）</span><span class="open-tag">展開對照</span></summary>
+    <div class="lesson-body">
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>踩雷症狀</th><th>底層原因</th><th>小晴解法</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>開藍牙麥克風後電腦沒聲音</td><td>Windows 藍牙 HFP 錄音與 A2DP 播放互撞靜音</td><td><code>audio_io.py</code> 比對藍牙型號 token，禁止 HFP 配對同機 Stereo 輸出</td></tr>
+            <tr><td>藍牙收音太小聲無法觸發</td><td>藍牙耳機原始 RMS 常僅 8–20</td><td><code>apply_soft_agc</code> 提供最高 12x 平滑增益＋底噪門檻保護</td></tr>
+            <tr><td>重開面板還是跑舊程式或報佔埠</td><td>殘留 Python Bridge 佔住 <code>127.0.0.1:18765</code></td><td><code>process_guard.py</code> 保護祖先與 MCP 後清舊行程並用 <code>SO_EXCLUSIVEADDRUSE</code> 驗埠</td></tr>
+            <tr><td>環境雜音讓模型冒出西班牙文</td><td>Live API 語系未鎖定誤判雜訊</td><td>雙重鎖定 <code>cmn-Hant-TW</code> 與 System Prompt 語言鐵則，單句 25–45 字</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <!-- 第三章：完整素材圖鑑 -->
+  <h2 id="ch3-gallery">第三章：小晴完整素材圖鑑（6 支影片＋28 張圖片）</h2>
+  <p>這裡完整收錄 <code>cyber-gf/assets/</code> 內小晴正式使用的全部 <strong>34 件素材</strong>（總計 5.7 MB）。影片可直接播放與重複預覽，圖片點擊即可開啟高解析燈箱檢視。</p>
+
+  <div class="gallery-toolbar">
+    <div class="filter-tabs" id="filter-tabs" role="tablist" aria-label="素材分類篩選">
+      <button class="filter-tab is-active" type="button" data-cat="all">全部素材 (34)</button>
+      <button class="filter-tab" type="button" data-cat="videos">預錄動作影片 (6)</button>
+      <button class="filter-tab" type="button" data-cat="avatar">高解析人像 (9)</button>
+      <button class="filter-tab" type="button" data-cat="compact">精簡側欄人像 (7)</button>
+      <button class="filter-tab" type="button" data-cat="lipsync">33Hz 嘴形 Viseme (11)</button>
+      <button class="filter-tab" type="button" data-cat="other">品牌圖示 (1)</button>
+    </div>
+    <span class="gallery-count" id="gallery-count">目前顯示 34 / 34 件素材</span>
+  </div>
+
+  <div class="asset-grid" id="asset-grid"></div>
+
+  <!-- 第四章：可下載的 AI Client 實作藍圖 -->
+  <h2 id="ch4-blueprint">第四章：可下載的 AI Client 實作藍圖（.md）</h2>
+  <p>如果你想在自己的 Windows 電腦重現一套同樣架構的小晴語音伴侶，直接下載下方 Markdown 藍圖，把檔案放進空白專案資料夾並貼上啟動指令給 Antigravity、Claude Code 或 Cursor 即可照表施工。</p>
+
+  <section class="blueprint-box" aria-label="實作藍圖下載與啟動指令">
+    <div class="hero-cta-row">
+      <a class="btn-primary" href="build-your-own-xiaoqing.md" download="build-your-own-xiaoqing.md">⬇ 下載實作藍圖（build-your-own-xiaoqing.md）</a>
+      <button class="btn-secondary" type="button" data-copy-prompt>📋 複製給 AI Client 的啟動指令</button>
+    </div>
+
+    <pre class="prompt-pre" id="ai-client-prompt">請先完整閱讀 build-your-own-xiaoqing.md，並嚴格遵守裡面的零扣費（Free Tier）與 Windows 防雷規範。
+請依第 3 節目錄結構與第 4 節各模組規格，在目前工作目錄逐步建置「小晴語音伴侶」專案：
+1. 先建立 Python 虛擬環境、.env.example（使用 YOUR_FREE_TIER_GEMINI_API_KEY 佔位符）與 .gitignore。
+2. 實作 server/ 下的 config.py、process_guard.py、audio_io.py、web_search.py、antigravity_relay.py、voice_engine.py、ws_bridge.py、mcp_server.py。
+3. 實作 ui/ 前端（純黑 Voice Orb、雙槽 A/B 影片切換、33Hz 嘴形同步、字幕與設定抽屜）並編譯出 dist/companion.html。
+4. 完成後逐項跑完第 7 節驗收清單並回報結果。</pre>
+
+    <details class="lesson">
+      <summary><span>展開預覽藍圖目錄與 10 項必測驗收清單</span><span class="open-tag">展開預覽</span></summary>
+      <div class="lesson-body">
+        <ol>
+          <li><strong>環境與 Free Tier SOP</strong>：Windows 11 / Python 3.11+ / Node 20+ / FFmpeg，Google AI Studio 無信用卡金鑰申請與 <code>CYBER_GF_FREE_TIER_ONLY=true</code> 429 熔斷保護。</li>
+          <li><strong>完整目錄樹與 8 支核心 Python 模組</strong>：涵蓋 <code>mcp_server.py</code>、<code>ws_bridge.py</code>、<code>voice_engine.py</code>、<code>audio_io.py</code>、<code>process_guard.py</code>、<code>web_search.py</code>、<code>antigravity_relay.py</code> 與 <code>config.py</code>。</li>
+          <li><strong>視覺與前端規格</strong>：LivePortrait 6 支預錄影片、33Hz 零露牙 <code>v0–v7</code> Viseme、雙槽 A/B 零閃爍切換與純黑 Voice Orb 介面。</li>
+          <li><strong>10 項驗收清單</strong>：資安零明文金鑰、18765 單例驗埠、<code>/health</code> 檢查、免費查天氣/台股、藍牙防撞、西語幻覺防禦、雙槽影片無黑閃、33Hz 閉唇同步、固定通道派工、429 熔斷降級。</li>
+        </ol>
+      </div>
+    </details>
+  </section>
+
+  <footer>Frank · 知識分享 · 小晴語音伴侶完全指南（Google Stitch Design System 規格對齊）</footer>
+</main>
+
+<!-- 圖片放大燈箱 -->
+<div class="lightbox" id="img-lightbox" hidden role="dialog" aria-modal="true" aria-label="素材圖片放大檢視">
+  <div class="lightbox-inner">
+    <div class="lightbox-top">
+      <strong id="lightbox-title">素材預覽</strong>
+      <button class="lightbox-close" id="lightbox-close" type="button">✕ 關閉</button>
+    </div>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="">
+    <p class="lightbox-cap" id="lightbox-cap"></p>
+  </div>
+</div>
+
+<script src="data.js?v=20261209a"></script>
+<script src="app.js?v=20261209a"></script>
+</body>
+</html>
