@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小晴・語音伴侶線上體驗版</title>
+  <meta name="description" content="純黑劇院美學的小晴語音伴侶線上體驗版：支援 24 支白衣古裝與 8 支現代黑襯衫 6 秒電影分鏡、台灣女聲語音回覆與 BYOK Gemini AI 模式。">
+  <link rel="icon" href="media/logo.png">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <link rel="stylesheet" href="stage.css?v=20261210a">
+</head>
+<body>
+  <div class="cinema-root" id="cinema-root">
+    <!-- 頂部低調導覽列 -->
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <img class="brand-logo" src="media/logo.png" alt="小晴標誌">
+        <div>
+          <h1 class="brand-title">小晴・語音伴侶</h1>
+          <span class="mode-pill" id="mode-pill">免費開箱模式 · 24 白衣古裝＋8 現代</span>
+        </div>
+      </div>
+      <nav class="top-nav" aria-label="站內導覽">
+        <a class="nav-link" href="/">← Frank 服務入口</a>
+        <a class="nav-link" href="/share/xiaoqing-companion/">📖 開發教學指南</a>
+      </nav>
+    </header>
+
+    <!-- 16:9 三欄劇院主舞台 -->
+    <main class="theater-grid">
+      <!-- 左欄：即時對話紀錄與文字輸入 -->
+      <section class="chat-panel" aria-label="即時對話紀錄">
+        <div class="panel-head">
+          <span class="panel-title">即時對話</span>
+          <span class="panel-sub" id="voice-status">待機中</span>
+        </div>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <form class="chat-form" id="chat-form" autocomplete="off">
+          <input
+            type="text"
+            id="chat-input"
+            class="chat-input"
+            placeholder="輸入一句話跟小晴說，或按中央麥克風…"
+            aria-label="輸入訊息給小晴"
+          >
+          <button type="submit" class="send-btn" id="send-btn">送出</button>
+        </form>
+      </section>
+
+      <!-- 中欄：青色發光 Voice Orb、麥克風與一鍵情境 -->
+      <section class="orb-panel" aria-label="語音互動中樞">
+        <div class="orb-stage">
+          <button
+            type="button"
+            class="voice-orb"
+            id="mic-btn"
+            aria-label="點擊開始語音說話"
+            aria-pressed="false"
+          >
+            <span class="orb-ring orb-ring-outer" aria-hidden="true"></span>
+            <span class="orb-ring orb-ring-inner" aria-hidden="true"></span>
+            <span class="orb-core" aria-hidden="true">
+              <span class="mic-glyph" id="mic-glyph">🎙️</span>
+            </span>
+          </button>
+          <p class="orb-hint" id="orb-hint">點一下青色光球開口說話，或點下方情境按鈕</p>
+          <div class="subtitle-box" id="subtitle-box" aria-live="polite">
+            「早安呀，我是小晴，今天想先從哪一件事開始呢？」
+          </div>
+        </div>
+
+        <div class="quick-scenes" id="quick-scenes" aria-label="一鍵情境互動"></div>
+      </section>
+
+      <!-- 右欄：6 秒電影級小晴人像舞台（雙槽 A/B 750ms 重疊淡化） -->
+      <section class="portrait-panel" aria-label="小晴電影分鏡舞台">
+        <div class="portrait-ambient" aria-hidden="true"></div>
+        <div class="portrait-frame" id="portrait-frame">
+          <video
+            id="slot-a"
+            class="portrait-video active"
+            src="media/hanfu/hanfu_idle.mp4"
+            poster="media/hanfu_poster.jpg"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            aria-label="小晴動態舞台槽 A"
+          ></video>
+          <video
+            id="slot-b"
+            class="portrait-video"
+            muted
+            loop
+            playsinline
+            preload="auto"
+            aria-label="小晴動態舞台槽 B"
+          ></video>
+          <div class="portrait-feather-left" aria-hidden="true"></div>
+          <div class="portrait-feather-bottom" aria-hidden="true"></div>
+        </div>
+        <div class="storyboard-hud">
+          <span class="hud-chip" id="hud-wardrobe">👘 白衣古裝</span>
+          <span class="hud-chip hud-action" id="hud-action">✨ 靜謐待機</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- 左下角固定操作列：一鍵換裝＋語音開關＋設定抽屜 -->
+    <div class="bottom-dock" role="toolbar" aria-label="小晴快速控制列">
+      <button type="button" class="dock-btn dock-wardrobe" id="wardrobe-toggle">
+        <span id="wardrobe-toggle-text">👘 古裝 / 切現代</span>
+      </button>
+      <button type="button" class="dock-btn" id="tts-toggle" aria-pressed="true">
+        🔊 台灣女聲：開
+      </button>
+      <button type="button" class="dock-btn" id="drawer-open-btn">
+        ⚙️ 設定與分鏡牆
+      </button>
+    </div>
+
+    <!-- 設定與 BYOK 抽屜 -->
+    <aside class="settings-drawer" id="settings-drawer" hidden aria-label="設定與分鏡選擇抽屜">
+      <div class="drawer-backdrop" id="drawer-backdrop"></div>
+      <div class="drawer-body" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="drawer-head">
+          <h2 id="drawer-title">小晴設定與分鏡總覽</h2>
+          <button type="button" class="drawer-close" id="drawer-close-btn" aria-label="關閉設定抽屜">✕ 關閉</button>
+        </div>
+
+        <section class="drawer-sec">
+          <h3>BYOK 真 AI 模式（選用）</h3>
+          <p class="drawer-note">
+            貼上你自己的免費 Google AI Studio Gemini API Key，即可切換真 AI 自由對話。
+            金鑰僅存於你的瀏覽器 <code>localStorage</code>，絕不會傳回站長伺服器。
+          </p>
+          <label class="field-label" for="byok-key-input">Gemini API Key（Free Tier）</label>
+          <input
+            type="password"
+            id="byok-key-input"
+            class="drawer-input"
+            placeholder="AIza...（留空則維持免費開箱模式）"
+            autocomplete="off"
+          >
+          <div class="drawer-actions">
+            <button type="button" class="btn-cyan" id="byok-save-btn">儲存並啟用真 AI</button>
+            <button type="button" class="btn-ghost" id="byok-clear-btn">清除金鑰</button>
+          </div>
+          <p class="byok-status" id="byok-status"></p>
+        </section>
+
+        <section class="drawer-sec">
+          <div class="drawer-sec-head">
+            <h3 id="picker-title">目前服裝分鏡清單</h3>
+            <span class="picker-count" id="picker-count">24 支</span>
+          </div>
+          <div class="panel-picker" id="panel-picker"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <script src="data.js?v=20261210a"></script>
+  <script src="stage.js?v=20261210a"></script>
+  <script src="app.js?v=20261210a"></script>
+</body>
+</html>

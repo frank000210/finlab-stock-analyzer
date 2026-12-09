@@ -62,6 +62,16 @@
       '<circle cx="39" cy="50" r="3" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.4"/>'
     ),
 
+    // 2.5 小晴語音伴侶（線上體驗版）：純黑劇院青色聲波光球座
+    '小晴語音伴侶（線上體驗版）': wrapSvg(
+      '<rect x="18" y="49" width="28" height="6" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.8"/>' +
+      '<rect x="27" y="42" width="10" height="8" rx="2" fill="#475569" stroke="#0f172a" stroke-width="1.6"/>' +
+      '<circle cx="32" cy="27" r="18" fill="#0b1320" stroke="#22d3ee" stroke-width="2.2"/>' +
+      '<circle cx="32" cy="27" r="12" fill="#0891b2" fill-opacity="0.38" stroke="#67e8f9" stroke-width="1.6"/>' +
+      '<circle cx="32" cy="27" r="6.5" fill="#22d3ee"/>' +
+      '<circle cx="29.5" cy="24.5" r="2" fill="#ecfeff"/>'
+    ),
+
     // 3. Frank 個人作品集（公開版）：精裝展示畫框／作品立架（燙金框）
     'Frank 個人作品集（公開版）': wrapSvg(
       '<path d="M21 48 L15 58 M43 48 L49 58 M18 54 L46 54" stroke="#8b5a2b" stroke-width="3.2" stroke-linecap="round"/>' +

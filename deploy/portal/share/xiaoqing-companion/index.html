@@ -9,10 +9,28 @@
 <link rel="stylesheet" href="/share/share.css?v=20261205d">
 <link rel="stylesheet" href="/theme/theme.css?v=20261205d">
 <link rel="stylesheet" href="style.css?v=20261209b">
+<link rel="stylesheet" href="evolution.css?v=20261210a">
 <script src="/theme/theme.js?v=20261205e"></script>
 </head>
 <body>
 <main>
+  <div class="course-shell" id="course-shell">
+    <aside class="toc-sidebar" aria-label="課程大綱導覽">
+      <div class="toc-head">
+        <span class="toc-title">📑 課程大綱</span>
+        <button type="button" class="toc-toggle" id="toc-toggle" aria-expanded="true">收合</button>
+      </div>
+      <ul class="toc-list">
+        <li><a href="#hero-top" class="is-active">00 先講結論與預覽</a></li>
+        <li><a href="#ch0-evolution">01 四階段演出演進史</a></li>
+        <li><a href="#ch1-scenarios">02 5 大真實落地應用</a></li>
+        <li><a href="#ch2-architecture">03 端到端技術架構</a></li>
+        <li><a href="#ch3-gallery">04 完整素材圖鑑</a></li>
+        <li><a href="#ch4-blueprint">05 可下載實作藍圖</a></li>
+      </ul>
+      <a class="toc-cta" href="/xiaoqing/">✨ 開啟線上體驗版 ↗</a>
+    </aside>
+    <div class="course-content" id="hero-top">
   <nav class="crumbs"><a href="/">← 回 Frank 主頁</a> › <a href="/share/">知識分享</a> › 小晴語音伴侶完全指南</nav>
 
   <header class="head">
@@ -41,7 +59,8 @@
         <div class="metric-chip"><strong>Free</strong><span>429 熔斷零扣費</span></div>
       </div>
       <div class="hero-cta-row">
-        <a class="btn-primary" href="build-your-own-xiaoqing.md" download="build-your-own-xiaoqing.md">⬇ 下載實作藍圖（build-your-own-xiaoqing.md）</a>
+        <a class="btn-live" href="/xiaoqing/">✨ 立即開啟小晴線上體驗版（/xiaoqing/）</a>
+        <a class="btn-primary" href="build-your-own-xiaoqing.md" download="build-your-own-xiaoqing.md">⬇ 下載實作藍圖（.md）</a>
         <button class="btn-secondary" type="button" data-copy-prompt>📋 複製給 AI Client 的啟動指令</button>
       </div>
     </div>
@@ -53,6 +72,118 @@
       <p class="stage-caption" id="hero-stage-caption">「待命中，有需要隨時叫我喔。」</p>
       <div class="stage-pills" id="hero-stage-pills" aria-label="切換小晴動作影片"></div>
     </div>
+  </section>
+
+  <!-- 核心演進章節：四階段演出架構演進史 -->
+  <h2 id="ch0-evolution">從對嘴到靜態圖再到 6 秒電影級動畫：小晴演出架構四階段演進史</h2>
+  <p>小晴並不是一次到位就長成現在的樣子。為了徹底擺脫 AI 假嘴形與恐怖谷，我們一路踩過四代技術路線；底下用真實圖表與可播短片，直接講清每一代「為什麼這樣做 → 踩到什麼致命痛點 → 為什麼決定轉向」。</p>
+
+  <section class="evo-timeline" aria-label="小晴演出架構四階段演進">
+    <article class="evo-card">
+      <div class="evo-head">
+        <span class="evo-badge">第一代</span>
+        <h3>33Hz 對嘴（Viseme / LivePortrait Lip-Sync）</h3>
+      </div>
+      <div class="evo-tri">
+        <div class="evo-col"><h4>為什麼當時這樣做</h4><p>追求逐音節精準對嘴，每 30ms 追蹤語音音量包絡，即時切換 8 階唇形圖（v0–v7）對齊語音節奏。</p></div>
+        <div class="evo-col"><h4>實戰致命痛點</h4><p>容易露出突兀白牙、嘴形與母音節拍對不上、微抽動引發恐怖谷；改試 2D OpenCV 唇縫變形又冒出下唇暗條假感。</p></div>
+        <div class="evo-col"><h4>為什麼決定轉向</h4><p>與其死磕逐幀對嘴卻不斷觸發假臉違和感，不如跳出對嘴框架，改用肢體手勢與情境換幕傳達陪伴感。</p></div>
+      </div>
+      <div class="evo-media-row">
+        <figure class="evo-fig">
+          <img src="media/lipsync/lipsync_visemes_v4_proto_sheet.png" alt="第一代 33Hz 嘴形 Viseme v4 調校對照表" loading="eager">
+          <figcaption>第一代 v4 嘴形表：極限壓制露牙，但局部唇動仍難完全消除恐怖谷</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="evo-card">
+      <div class="evo-head">
+        <span class="evo-badge">第二代</span>
+        <h3>6 格 → 12 格漫畫式靜態劇照＋3.8 秒自然眨眼（方案 B）</h3>
+      </div>
+      <div class="evo-tri">
+        <div class="evo-col"><h4>為什麼當時這樣做</h4><p>果斷停用對嘴，改採「每 3.5 秒依語意換 1 格情境動作」搭配 3.8 秒自然眨眼，把焦點拉回表情與手勢。</p></div>
+        <div class="evo-col"><h4>實戰致命痛點</h4><p>手勢與五指自然度大幅躍進、徹底告別假嘴形；但長句對話時單張靜態圖微動仍偏「投影片切換感」，少了連貫轉折。</p></div>
+        <div class="evo-col"><h4>為什麼決定轉向</h4><p>靜態分鏡驗證了「語意換幕」完全可行，下一步目標改成讓每一格都能連續動起來。</p></div>
+      </div>
+      <div class="evo-media-row">
+        <figure class="evo-fig">
+          <img src="media/evolution/gen2_v1_6grid.jpg" alt="第二代方案 B 基礎 6 格漫畫分鏡總覽" loading="eager">
+          <figcaption>方案 B v1：基礎 6 格日常互動靜態分鏡</figcaption>
+        </figure>
+        <figure class="evo-fig">
+          <img src="media/evolution/gen2_v2_cute6.jpg" alt="第二代方案 B 可愛撒嬌 6 格總覽" loading="eager">
+          <figcaption>方案 B v2：補齊捧臉、比心、鼓腮等可愛 6 格</figcaption>
+        </figure>
+        <figure class="evo-fig">
+          <img src="media/evolution/gen2_v3_12grid.jpg" alt="第二代動態 12 格分鏡總覽" loading="eager">
+          <figcaption>方案 B v3：擴編至 12 格完整情緒庫</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="evo-card">
+      <div class="evo-head">
+        <span class="evo-badge">第三代</span>
+        <h3>本機 LivePortrait 6 秒神經網路驅動驗證</h3>
+      </div>
+      <div class="evo-tri">
+        <div class="evo-col"><h4>為什麼當時這樣做</h4><p>用真人原型影片驅動神經網路唇動與眨眼，驗證能否在本機把靜態劇照升級成 6 秒動態人像。</p></div>
+        <div class="evo-col"><h4>實戰致命痛點</h4><p>臉部雖比 2D 變形自然，但本機 CPU 算圖耗時長，且手部與臉部交界須做複雜遮罩保護，無法自由跨姿勢演出。</p></div>
+        <div class="evo-col"><h4>為什麼決定轉向</h4><p>放棄局部臉部驅動，直接改用原生影片生成模型一次產出含起手與表情轉折的完整 6 秒鏡頭。</p></div>
+      </div>
+      <div class="evo-media-row">
+        <figure class="evo-fig">
+          <img src="media/evolution/gen3_lp_6s_strip.jpg" alt="第三代本機 LivePortrait 6 秒抽幀對照" loading="eager">
+          <figcaption>本機 LivePortrait 6 秒抽幀：臉部自然但姿勢受限</figcaption>
+        </figure>
+        <figure class="evo-fig">
+          <img src="media/evolution/gen3_lp_mouth_zoom.jpg" alt="第三代 LivePortrait 唇部放大檢視" loading="eager">
+          <figcaption>唇部細節放大檢視：手臉交界易受驅動遮罩牽制</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="evo-card is-final">
+      <div class="evo-head">
+        <span class="evo-badge">第四代・現行定案</span>
+        <h3>Google Flow（Omni 1.2 Flash）6 秒電影級動態分鏡＋雙服裝一鍵換裝</h3>
+      </div>
+      <div class="evo-tri">
+        <div class="evo-col"><h4>為什麼這樣做</h4><p>用同一張小晴基準臉鎖定身分，以 Google Flow 產出 <strong>24 支白衣古裝＋8 支現代黑襯衫</strong> 6 秒連續表情轉折短片。</p></div>
+        <div class="evo-col"><h4>突破關鍵設計</h4><p>每支短片自帶「起手 → 表情轉折 → 手勢演出 → 收尾」，前端採雙槽預載 <code>750ms</code> 重疊淡化，切換全程零黑閃。</p></div>
+        <div class="evo-col"><h4>最終線上成果</h4><p>徹底達成「持續有動作、零假嘴形、像真人實拍」，還支援左下角一鍵切換白衣古裝與現代黑襯衫。</p></div>
+      </div>
+      <div class="evo-media-row">
+        <figure class="evo-fig">
+          <video src="/xiaoqing/media/hanfu/hanfu_01_wave_hello.mp4" muted loop playsinline controls preload="metadata" aria-label="第四代白衣古裝拂袖揮手 6 秒電影短片"></video>
+          <figcaption>白衣古裝實播：拂袖揮手（6 秒連續電影分鏡）</figcaption>
+        </figure>
+        <figure class="evo-fig">
+          <video src="/xiaoqing/media/hanfu/hanfu_07_cheek_cup_joy.mp4" muted loop playsinline controls preload="metadata" aria-label="第四代白衣古裝捧臉燦笑 6 秒電影短片"></video>
+          <figcaption>白衣古裝實播：捧臉燦笑（表情與手勢自然轉折）</figcaption>
+        </figure>
+        <figure class="evo-fig">
+          <video src="/xiaoqing/media/modern/flow_video3_wave_hello_6s.mp4" muted loop playsinline controls preload="metadata" aria-label="第四代現代黑襯衫揮手打招呼 6 秒電影短片"></video>
+          <figcaption>現代黑襯衫實播：一鍵換裝同樣維持同一張基準臉</figcaption>
+        </figure>
+      </div>
+      <div class="evo-media-row">
+        <figure class="evo-fig">
+          <img src="media/evolution/gen4_hanfu_wave_strip.jpg" alt="第四代白衣古裝揮手抽幀條" loading="eager">
+          <figcaption>白衣古裝抽幀：起手揮袖到微笑收尾連貫無跳格</figcaption>
+        </figure>
+        <figure class="evo-fig">
+          <img src="media/evolution/gen4_hanfu_joy_strip.jpg" alt="第四代白衣古裝捧臉燦笑抽幀條" loading="eager">
+          <figcaption>白衣古裝抽幀：手部動作與眼神光影同步變化</figcaption>
+        </figure>
+        <figure class="evo-fig">
+          <img src="media/evolution/gen4_modern_flow_strip.jpg" alt="第四代現代黑襯衫 Flow 抽幀對照" loading="eager">
+          <figcaption>現代黑襯衫 Flow 抽幀：雙服裝同享統一基準身分</figcaption>
+        </figure>
+      </div>
+    </article>
   </section>
 
   <!-- 第一章：落地應用 -->
@@ -178,6 +309,7 @@
 
   <section class="blueprint-box" aria-label="實作藍圖下載與啟動指令">
     <div class="hero-cta-row">
+      <a class="btn-live" href="/xiaoqing/">✨ 立即開啟小晴線上體驗版（/xiaoqing/）</a>
       <a class="btn-primary" href="build-your-own-xiaoqing.md" download="build-your-own-xiaoqing.md">⬇ 下載實作藍圖（build-your-own-xiaoqing.md）</a>
       <button class="btn-secondary" type="button" data-copy-prompt>📋 複製給 AI Client 的啟動指令</button>
     </div>
@@ -203,6 +335,8 @@
   </section>
 
   <footer>Frank · 知識分享 · 小晴語音伴侶完全指南（Google Stitch Design System 規格對齊）</footer>
+    </div>
+  </div>
 </main>
 
 <!-- 圖片放大燈箱 -->

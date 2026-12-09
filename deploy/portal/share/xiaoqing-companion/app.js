@@ -156,10 +156,28 @@
   }
   renderAssets("all");
 
-  // 情境卡片內圖片也支援燈箱放大
-  document.querySelectorAll(".scenario-media img").forEach(function (img) {
+  // 情境卡片與演進對照圖皆支援燈箱放大
+  document.querySelectorAll(".scenario-media img, .evo-fig img").forEach(function (img) {
     img.addEventListener("click", function () {
       openLightbox(img.getAttribute("src"), img.getAttribute("alt") || "小晴素材預覽", img.getAttribute("alt") || "");
+    });
+  });
+
+  // 左側可縮合課程大綱
+  var courseShell = document.getElementById("course-shell");
+  var tocToggle = document.getElementById("toc-toggle");
+  if (courseShell && tocToggle) {
+    tocToggle.addEventListener("click", function () {
+      var collapsed = courseShell.classList.toggle("is-collapsed");
+      tocToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      tocToggle.textContent = collapsed ? "☰" : "收合";
+    });
+  }
+  var tocLinks = Array.from(document.querySelectorAll(".toc-list a"));
+  tocLinks.forEach(function (link) {
+    link.addEventListener("click", function () {
+      tocLinks.forEach(function (a) { a.classList.remove("is-active"); });
+      link.classList.add("is-active");
     });
   });
 

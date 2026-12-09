@@ -1,7 +1,7 @@
 # 從零打造「小晴」Windows 語音伴侶：AI Client 完整實作藍圖
 
 > **給 AI Client（Antigravity / Claude Code / Cursor）的施工規格書**  
-> 本文件整理自真實上線運作的 `cyber-gf` 外掛架構。直接將本文件交給你的 AI Coding Agent，即可按步驟建置一套 **Windows 零扣費、雙向即時語音、33Hz 嘴形同步、可口頭派工** 的個人語音伴侶系統。
+> 本文件整理自真實上線運作的 `cyber-gf` 外掛架構（已演進至第四代 Google Flow 6 秒電影分鏡＋雙服裝一鍵換裝）。直接將本文件交給你的 AI Coding Agent，即可按步驟建置一套 **Windows 零扣費、雙向即時語音、6 秒電影級動態分鏡、可口頭派工** 的個人語音伴侶系統。
 
 ---
 
@@ -73,8 +73,9 @@ cyber-gf/
 │   ├── logo.png                    # 外掛圖示（256x256）
 │   ├── avatar/                     # 高解析 768x768 情緒人像（idle/happy/sad/surprised/talking/click/idle_blink）
 │   ├── avatar_compact/             # 560x560 WebP 輕量人像（供側邊欄快速內嵌）
-│   ├── lipsync/                    # 33Hz 零露牙嘴形序列 v0~v7 + v0_blink / v3_blink + 對照表
-│   └── videos/                     # 6 支預錄情境動作影片（idle/listening/talking/praise/care/thinking.mp4）
+│   ├── lipsync/                    # （第一代歷史）33Hz 零露牙嘴形序列 v0~v7 + 對照表
+│   ├── storyboard/                 # （第四代主力）Google Flow 6 秒電影分鏡（hanfu/ 24 支＋modern_flow/ 8 支＋storyboard_panels.json）
+│   └── videos/                     # 基礎待機與動作備援影片（idle/listening/talking/praise/care/thinking.mp4）
 ├── server/
 │   ├── __init__.py
 │   ├── config.py                   # 路徑、系統提示詞（台灣繁中鎖定）、聲線清單與 429 旗標
@@ -158,12 +159,18 @@ cyber-gf/
 - 固定通道：首次派工建立標題為「`小晴專屬派工通道（PC Siri）`」的對話，將 `conversation_id` 記於 `relay_session.json`，後續所有口頭任務全部續寫在同一對話中，保持上下文連續且不洗版側邊欄。
 - **瀏覽器任務自動升級**：用正則偵測「開 Chrome / YouTube / 搜尋影片 / 播音樂 / 操作網頁」等關鍵字，自動在派工 Prompt 指示呼叫內建 `browser` subagent 於右側窗格直接操作；若當下無瀏覽器窗格，則自動以 `Start-Process chrome "<網址>"` 無縫備援。
 
-### 4.8 LivePortrait 預錄影片、33Hz 零露牙 Viseme 與純黑 Voice Orb 介面
+### 4.8 第四代演出架構：Google Flow 6 秒電影分鏡、雙服裝換裝與四代演進決策
 
-- **6 支預錄情境影片（`assets/videos/*.mp4`）**：以同一張小晴正面基準圖透過 LivePortrait 驅動 6 組微表情與肢體動作（`idle`、`listening`、`talking`、`praise`、`care`、`thinking`），並壓縮為 120–320KB 的短循環 MP4（H.264、無音軌），確保 0.1 秒內載入。
-- **33Hz 零露牙 Viseme（`assets/lipsync/v0.webp`–`v7.webp`）**：採 8 階細緻唇形漸變（從閉唇 `v0` 到柔和張口 `v7`，嚴格控制不露牙齒避免恐怖谷），另配 `v0_blink.webp` 與 `v3_blink.webp` 眨眼影格；由前端依後端推送的 `mouth_open`（0.0–0.86）每 30ms 即時切換。
-- **雙槽 A/B 零閃爍切換**：前端配置兩層重疊的 `<video>`（Slot A / Slot B），切狀態時先在隱藏槽載入並 `play()` 到 `readyState >= 2`，再透過 CSS opacity 交叉淡化，完全消除黑屏閃爍。
-- **純黑 Voice Orb 與抽屜式介面**：採深黑無邊框畫布凸顯去背人像與微光聲波環，收起所有多餘設定到可展開抽屜，讓側邊欄在工作時乾淨耐看。
+小晴的視覺演出經過四個世代的實戰迭代，建議新專案**直接採用第四代定案**，省去走彎路：
+
+1. **第一代（33Hz 對嘴 Viseme）**：逐音節驅動 `v0–v7` 唇形容易出現突兀白牙、節拍對不上與恐怖谷；2D OpenCV 唇縫變形亦會有下唇暗條假感，已退役。
+2. **第二代（方案 B：6 格→12 格漫畫靜態劇照＋3.8 秒眨眼）**：停用對嘴後手勢自然度大增，但長句對話偏「投影片切換感」。
+3. **第三代（本機 LivePortrait 6 秒神經網路驅動）**：臉部自然度提升，但本機 CPU 算圖耗時且手臉交界需複雜遮罩，無法自由演出大幅度姿勢轉折。
+4. **第四代（現行定案：Google Flow / Omni 1.2 Flash 6 秒電影級動態分鏡＋一鍵換裝）**：
+   - **統一身分基準臉**：以同一張小晴基準臉產出 **24 支白衣古裝（`hanfu/`）＋8 支現代黑襯衫（`modern_flow/`）** 6 秒連續轉折短片（起手 → 表情轉折 → 手勢演出 → 收尾），搭配 `hanfu_idle.mp4` 待機循環。
+   - **雙槽 A/B 預載 `750ms` 重疊淡化**：前端配置兩層 `<video>`，切分鏡時先在隱藏槽載入至 `readyState >= 2` 再以 `750ms` opacity 交叉淡化，徹底達成「持續有動作、零假嘴形、無黑閃」。
+   - **一鍵換裝（`hanfu` / `modern`）**：在 `storyboard_panels.json` 與 `server/storyboard.py` 管理雙服裝清單，前端左下角按鈕可即時切換服裝並同步語意關鍵字配對。
+   - **Web 輕量壓縮規格**：若要部署線上體驗版，可用 FFmpeg 以 `480px` 寬、`libx264 -crf 26 -an -movflags +faststart` 壓縮，34 支影片總體積可控制在 ~5 MB 內，確保秒開。
 
 ---
 
