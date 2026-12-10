@@ -225,16 +225,27 @@
     cancelTailHold();
     state.speaking = true;
     if (rootEl) rootEl.classList.add("speaking");
+    var startedAt = Date.now();
+    var MIN_SPEAK_MS = 3800;
 
-    function finish() {
+    function completeFinish() {
       state.speaking = false;
       if (rootEl) rootEl.classList.remove("speaking");
       scheduleTailReturn();
       if (onEnd) onEnd();
     }
 
+    function finish() {
+      var remain = MIN_SPEAK_MS - (Date.now() - startedAt);
+      if (remain > 80) {
+        state.fallbackSpeakTimer = setTimeout(completeFinish, remain);
+      } else {
+        completeFinish();
+      }
+    }
+
     if (!state.ttsEnabled || !("speechSynthesis" in window)) {
-      state.fallbackSpeakTimer = setTimeout(finish, 2600);
+      state.fallbackSpeakTimer = setTimeout(completeFinish, MIN_SPEAK_MS);
       return;
     }
     try {
@@ -247,7 +258,7 @@
       utter.onend = utter.onerror = finish;
       window.speechSynthesis.speak(utter);
     } catch (_) {
-      state.fallbackSpeakTimer = setTimeout(finish, 2200);
+      state.fallbackSpeakTimer = setTimeout(completeFinish, MIN_SPEAK_MS);
     }
   }
 
