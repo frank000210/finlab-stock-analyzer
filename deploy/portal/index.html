@@ -266,6 +266,7 @@
   }
   .shelf-books {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-end;
     gap: 7px;
   }
@@ -279,7 +280,7 @@
   }
   a.shelf-book {
     position: relative;
-    flex: 1 1 0;
+    flex: 1 1 78px;
     min-width: 0;
     min-height: 98px;
     display: flex;
@@ -953,7 +954,7 @@
         <p class="act-desc">往下滾動滑鼠，鏡頭隨捲動進度從晨光玄關推進至指揮書房。</p>
       </div>
       <div class="parallax-act" data-act="2">
-        <span class="act-kicker">6 大領域 · 19 項自架服務</span>
+        <span class="act-kicker">6 大領域 · 25 項自架服務</span>
         <p class="act-display">SEE BEYOND.</p>
         <p class="act-title-zh">選股量化、AI 教學、知識庫與晨興聖言</p>
         <div class="act-live-pill"><span class="hud-brand-dot" aria-hidden="true"></span><span id="hud-live-status">即時服務偵測中…</span></div>
@@ -968,16 +969,16 @@
             </div>
             <div class="monitor-title-row">
               <span class="monitor-icon" id="monitor-icon" aria-hidden="true"></span>
-              <h2 class="monitor-title" id="monitor-title">數位書房 · 19 件書房物件入口</h2>
+              <h2 class="monitor-title" id="monitor-title">數位書房 · 25 件書房物件入口</h2>
             </div>
-            <p class="monitor-desc" id="monitor-desc">點選左右木質陳列架任一物件直達 19 項服務，滑鼠移入或鍵盤聚焦可於此預覽簡介與即時狀態。</p>
+            <p class="monitor-desc" id="monitor-desc">點選左右木質陳列架任一物件直達 25 項服務，滑鼠移入或鍵盤聚焦可於此預覽簡介與即時狀態。</p>
             <div class="monitor-tags" id="monitor-tags"></div>
             <div class="monitor-foot">
               <span class="monitor-host" id="monitor-host">6 大領域 · 左右三層木質陳列架</span>
               <span class="monitor-cta" id="monitor-cta">點選物件直達服務 ↗</span>
             </div>
           </aside>
-          <nav class="shelf-cabinet shelf-cabinet--right" id="study-shelf-right" aria-label="數位書房右側書架（10 項服務）"></nav>
+          <nav class="shelf-cabinet shelf-cabinet--right" id="study-shelf-right" aria-label="數位書房右側書架（16 項服務）"></nav>
         </div>
       </div>
     </div>
@@ -995,7 +996,7 @@
   <header class="hero">
     <div class="hero-copy">
       <div>
-        <p class="hero-eyebrow">FRANK SELF-HOSTED HUB · 6 大領域 · 19 項服務</p>
+        <p class="hero-eyebrow">FRANK SELF-HOSTED HUB · 6 大領域 · 25 項服務</p>
         <h1>服務入口</h1>
         <p class="hero-sub">自架主機上的全部服務與教學專區，點卡片即可前往。</p>
         <div class="hero-legend" aria-label="狀態圖例">
@@ -1008,7 +1009,7 @@
         <a class="nav-pill" href="#sec-finlab" aria-current="true">選股分析 <span class="pill-n">2</span></a>
         <a class="nav-pill" href="#sec-portfolio">作品集與體驗 <span class="pill-n">3</span></a>
         <a class="nav-pill" href="#sec-courses">教學 <span class="pill-n">4</span></a>
-        <a class="nav-pill" href="#sec-share">知識分享 <span class="pill-n">6</span></a>
+        <a class="nav-pill" href="#sec-share">知識分享 <span class="pill-n">11</span></a>
         <a class="nav-pill" href="#sec-kb">知識庫與儀表板 <span class="pill-n">3</span></a>
         <a class="nav-pill" href="#sec-food">訂餐系統 <span class="pill-n">2</span></a>
       </nav>
@@ -1121,15 +1122,50 @@
     <div class="sec-head">
       <span class="sec-num" aria-hidden="true">04</span>
       <h2>知識分享</h2>
-      <span class="sec-count">6 項服務</span>
+      <span class="sec-count">11 項服務</span>
     </div>
     <div class="grid">
+      <a class="card" href="/share/gsat-chinese-method/" data-check="/share/gsat-chinese-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測國文完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📜</span><span>2027 學測國文完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">42 條 C/V/R/S/W 骨架百科、15 篇核心古文、國寫雙題猜題與 3 張互動心智圖，附可打勾 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測國文</span><span class="kw-pill">42 條百科</span><span class="kw-pill">15 篇古文</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-chinese-method/</span></span>
+      </a>
       <a class="card" href="/share/gsat-english-method/" data-check="/share/gsat-english-method/">
         <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測英文完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📝</span><span>2027 學測英文完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
           <span class="desc">高數讀書法重構高一至高三 42 條百科與 3 張心智圖，整合近 10 年真實命題趨勢、2027 猜題與可打勾 30 天計畫。</span>
           <span class="keywords"><span class="kw-pill">2027 學測英文</span><span class="kw-pill">42 條百科</span><span class="kw-pill">10 年真題</span></span>
           <span class="host">{{env "BASE_HOST"}}/share/gsat-english-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-math-method/" data-check="/share/gsat-math-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測數學完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📐</span><span>2027 學測數學（數A／數B）完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">42 條 D/A/T/L/C 百科、數A/數B 雙軌標註、600 處 KaTeX 精準公式與 3 張互動心智圖，附 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測數學</span><span class="kw-pill">數A／數B</span><span class="kw-pill">600 處 KaTeX</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-math-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-physics-method/" data-check="/share/gsat-physics-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測物理完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">⚡</span><span>2027 學測物理（自然科）完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">40 條 D/L/F/M/E 骨架百科、472 處 KaTeX 公式、探究實作判讀與 3 張互動心智圖，附 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測物理</span><span class="kw-pill">40 條百科</span><span class="kw-pill">探究實作</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-physics-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-chemistry-method/" data-check="/share/gsat-chemistry-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測化學完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🧪</span><span>2027 學測化學（自然科）完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">40 條 D/P/R/S/E 骨架百科、587 處 KaTeX 反應式、完整沉澱表與 3 張互動心智圖，附 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測化學</span><span class="kw-pill">587 處 KaTeX</span><span class="kw-pill">沉澱表</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-chemistry-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-biology-method/" data-check="/share/gsat-biology-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測生物完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🧬</span><span>2027 學測生物（自然科）完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">40 條 D/M/P/L/E 骨架百科、分子生技與演化脈絡、實驗設計判讀與 3 張互動心智圖，附 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測生物</span><span class="kw-pill">40 條百科</span><span class="kw-pill">分子生技</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-biology-method/</span></span>
       </a>
       <a class="card" href="/share/xiaoqing-companion/" data-check="/share/xiaoqing-companion/">
         <span class="card-preview-wrap"><video class="card-preview" poster="/share/xiaoqing-companion/media/avatar/happy.png" muted loop playsinline preload="none" aria-label="小晴語音伴侶教學預覽動畫"><source src="/share/xiaoqing-companion/media/videos/talking.mp4" type="video/mp4"></video></span>
@@ -1274,6 +1310,12 @@
       'AI Agent 18 堂課筆記': 'AI Agent 18 課',
       '學習中心': '學習中心',
       '建站教學': '建站教學',
+      '2027 學測國文完全攻略': '學測國文',
+      '2027 學測英文完全攻略': '學測英文',
+      '2027 學測數學（數A／數B）完全攻略': '學測數學',
+      '2027 學測物理（自然科）完全攻略': '學測物理',
+      '2027 學測化學（自然科）完全攻略': '學測化學',
+      '2027 學測生物（自然科）完全攻略': '學測生物',
       '知識分享': '知識分享',
       '晨興聖言': '晨興聖言',
       'JARVIS 自主進化與技能': 'JARVIS 進化',
@@ -1325,13 +1367,13 @@
       monitorEl.classList.add('is-default');
       kickerEl.textContent = 'STAGE 03 · 數位書房導覽';
       renderSvgIcon(iconEl, SHELF_SVGS.__default, '📚');
-      titleEl.textContent = '數位書房 · 19 件書房物件入口';
-      descEl.textContent = '點選左右木質陳列架任一物件直達 19 項服務，滑鼠移入或鍵盤聚焦可於此螢幕預覽詳情。';
+      titleEl.textContent = '數位書房 · 25 件書房物件入口';
+      descEl.textContent = '點選左右木質陳列架任一物件直達 25 項服務，滑鼠移入或鍵盤聚焦可於此螢幕預覽詳情。';
       hostEl.textContent = '6 大領域 · 左右三層木質陳列架';
       ctaEl.textContent = '點選物件直達服務 ↗';
 
       tagsEl.textContent = '';
-      ['左架 9 件：選股 / 體驗作品 / 教學', '右架 10 件：分享 / 知識庫 / 訂餐'].forEach((txt) => {
+      ['左架 9 件：選股 / 體驗作品 / 教學', '右架 16 件：分享 / 知識庫 / 訂餐'].forEach((txt) => {
         const span = document.createElement('span');
         span.className = 'monitor-tag';
         span.textContent = txt;
