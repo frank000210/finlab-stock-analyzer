@@ -238,15 +238,141 @@
     });
   }
 
-  function deliverReply(replyText, forcedPanelId) {
-    if (subtitleText) subtitleText.textContent = replyText;
-    addMessage("assistant", replyText);
-    var panel = forcedPanelId ? stage.playPanelById(forcedPanelId) : null;
-    if (!panel) {
-      var matched = stage.matchPanelForText(replyText);
+  var INTENT_TAG_RE = /(?:\[|【)\s*(?:INTENT|MOOD)\s*[:：]\s*([a-z_]+)\s*(?:\]|】)/gi;
+  var NOISE_ONLY_RE = /^[\s\u200B-\u200D\uFEFF。，、！？?!.,…~～\-—·•'"「」『』()（）\[\]【】嗯啊呃喔哦欸唉呼唔]+$/;
+  var SHORT_FILLER_RE = /^(?:嗯+|啊+|呃+|喔+|哦+|欸+|唉+|呼+|唔+|hm+|uh+|um+|ah+|er+)$/i;
+
+  function isMeaningfulInput(raw, confidence) {
+    var clean = String(raw || "").trim();
+    if (!clean) return false;
+    if (NOISE_ONLY_RE.test(clean)) return false;
+    var stripped = clean.replace(/[\s\u200B-\u200D\uFEFF。，、！？?!.,…~～\-—·•'"「」『』()（）\[\]【】]/g, "");
+    if (!stripped) return false;
+    if (SHORT_FILLER_RE.test(stripped)) return false;
+    if (typeof confidence === "number" && confidence > 0 && confidence < 0.25 && stripped.length <= 2) {
+      return false;
+    }
+    return true;
+  }
+
+  function splitSentences(text) {
+    var clean = String(text || "").trim();
+    if (!clean) return [];
+    var parts = clean.match(/[^。！？!?\n]+[。！？!?]*|[^\n]+/g) || [clean];
+    var out = [];
+    parts.forEach(function (p) {
+      var s = p.trim();
+      if (s) out.push(s);
+    });
+    return out;
+  }
+
+  function parseIntentSegments(rawText) {
+    var raw = String(rawText || "").trim();
+    if (!raw) return { displayText: "", segments: [] };
+
+    var hasTags = false;
+    var tagged = [];
+    var re = new RegExp(INTENT_TAG_RE.source, "gi");
+    var lastIdx = 0;
+    var pendingIntent = null;
+    var match;
+
+    while ((match = re.exec(raw)) !== null) {
+      hasTags = true;
+      var before = raw.slice(lastIdx, match.index).trim();
+      if (before) {
+        splitSentences(before).forEach(function (s, idx) {
+          tagged.push({ intent: idx === 0 ? pendingIntent : null, text: s });
+        });
+      }
+      pendingIntent = String(match[1] || "").toLowerCase();
+      lastIdx = re.lastIndex;
+    }
+
+    var tail = raw.slice(lastIdx).trim();
+    if (tail) {
+      splitSentences(tail).forEach(function (s, idx) {
+        tagged.push({ intent: idx === 0 ? pendingIntent : null, text: s });
+      });
+    }
+
+    if (!hasTags) {
+      tagged = splitSentences(raw).map(function (s) {
+        return { intent: null, text: s };
+      });
+    }
+
+    var displayText = tagged.map(function (seg) { return seg.text; }).join("").trim();
+    if (!displayText) {
+      displayText = raw.replace(INTENT_TAG_RE, "").trim();
+    }
+    return { displayText: displayText, segments: tagged };
+  }
+
+  function estimateSegmentMs(text) {
+    var len = String(text || "").replace(/\s+/g, "").length;
+    return Math.max(1800, Math.min(6200, Math.round(len * 215 + 320)));
+  }
+
+  function buildReplyTimeline(segments, userText, forcedPanelId) {
+    var rawItems = [];
+    var offsetMs = 0;
+    var list = segments && segments.length ? segments : [];
+
+    list.forEach(function (seg, idx) {
+      var res;
+      if (seg.intent) {
+        res = stage.classifySemantic(seg.text, idx === 0 ? userText : "", seg.intent, idx === 0 ? 0.65 : 0);
+      } else if (idx === 0 && forcedPanelId) {
+        var forced = stage.getWardrobeConfig().panels.find(function (p) { return p.id === forcedPanelId; });
+        res = forced ? { intent: "forced", panel: forced, score: 100, source: "forced" } : stage.classifySemantic(seg.text, userText, null, 0.65);
+      } else {
+        res = stage.classifySemantic(seg.text, idx === 0 ? userText : "", null, idx === 0 ? 0.65 : 0);
+      }
+      var dur = estimateSegmentMs(seg.text);
+      var panelId = res && res.panel ? res.panel.id : stage.getWardrobeConfig().defaultPanel;
+      rawItems.push({
+        text: seg.text,
+        intent: res ? res.intent : "default",
+        panelId: panelId,
+        offsetMs: offsetMs,
+        durationMs: dur
+      });
+      offsetMs += dur;
+    });
+
+    // 合併相鄰相同分鏡，避免同一支影片無謂重播
+    var merged = [];
+    rawItems.forEach(function (item) {
+      var prev = merged.length ? merged[merged.length - 1] : null;
+      if (prev && prev.panelId === item.panelId) {
+        prev.text += item.text;
+        prev.durationMs += item.durationMs;
+      } else {
+        merged.push(item);
+      }
+    });
+
+    return { items: merged, totalDurationMs: Math.max(3800, offsetMs) };
+  }
+
+  function deliverReply(replyText, forcedPanelId, userText) {
+    var parsed = parseIntentSegments(replyText);
+    var cleanDisplay = parsed.displayText || "收到囉，我都在旁邊陪你。";
+    if (subtitleText) subtitleText.textContent = cleanDisplay;
+    addMessage("assistant", cleanDisplay);
+
+    var timeline = buildReplyTimeline(parsed.segments, userText || "", forcedPanelId);
+    if (timeline.items.length) {
+      stage.playTimeline(timeline.items);
+    } else if (forcedPanelId) {
+      stage.playPanelById(forcedPanelId);
+    } else {
+      var matched = stage.matchPanelForText(cleanDisplay, userText || "");
       if (matched) stage.playPanelById(matched.id);
     }
-    stage.speakText(replyText);
+    stage.speakText(cleanDisplay, null, timeline.totalDurationMs);
   }
 
   function switchWardrobe(target, announce) {
@@ -288,12 +414,16 @@
 
   async function askGeminiByok(text, apiKey) {
     var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+    var intentList = Object.keys(data.intents || {}).join(", ");
+    var sysPrompt = "你是小晴，溫柔沉穩的台灣語音伴侶。用台灣繁體中文回答，每次回 1 到 2 句自然溫暖的短句（總長 20 到 55 字），不寫 markdown。"
+      + "請在每一句開頭加上情緒意圖標記 [INTENT:標籤]，標籤只能從以下挑選：" + intentList + "。"
+      + "範例：[INTENT:care]今天辛苦你了，先別硬撐喔。[INTENT:cheer]歇一下，我們再一起加油！";
     var res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: {
-          parts: [{ text: "你是小晴，溫柔沉穩的台灣語音伴侶。用台灣繁體中文回答，每次只回 1 句 20 到 42 字的溫暖短句，不寫 markdown。" }]
+          parts: [{ text: sysPrompt }]
         },
         contents: [{ role: "user", parts: [{ text: text }] }]
       })
@@ -301,12 +431,12 @@
     if (!res.ok) throw new Error("HTTP " + res.status);
     var j = await res.json();
     var out = j && j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
-    return (out || "收到囉，我都在旁邊陪你。").trim();
+    return (out || "[INTENT:listen]收到囉，我都在旁邊陪你。").trim();
   }
 
   async function handleUserInput(text, sceneObj) {
     var clean = String(text || "").trim();
-    if (!clean) return;
+    if (!isMeaningfulInput(clean)) return;
     addMessage("user", clean);
 
     if (/換.*白衣|換.*古裝|穿古裝/.test(clean)) { switchWardrobe("hanfu", true); return; }
@@ -328,7 +458,7 @@
         if (br.ok) {
           var bj = await br.json();
           setRelay("");
-          deliverReply(bj.reply || bj.text || "收到囉！", sceneObj ? sceneObj[wId] : null);
+          deliverReply(bj.reply || bj.text || "收到囉！", sceneObj ? sceneObj[wId] : null, clean);
           return;
         }
       } catch (_) {
@@ -340,7 +470,7 @@
 
     var apiKey = getByokKey();
     if (sceneObj && !apiKey) {
-      deliverReply(sceneObj.reply, sceneObj[wId]);
+      deliverReply(sceneObj.reply, sceneObj[wId], clean);
       return;
     }
     if (apiKey) {
@@ -348,7 +478,7 @@
       try {
         var aiReply = await askGeminiByok(clean, apiKey);
         setRelay("");
-        deliverReply(aiReply, sceneObj ? sceneObj[wId] : null);
+        deliverReply(aiReply, null, clean);
         return;
       } catch (_) {
         setRelay("");
@@ -356,8 +486,12 @@
       }
     }
 
-    var matched = stage.matchPanelForText(clean);
-    deliverReply((matched && matched.phrase) || "我聽到你說的話了，慢慢來沒關係，我都在旁邊陪你。", matched ? matched.id : null);
+    var semantic = stage.classifySemantic(clean, clean, null, 0.5);
+    var intentDef = semantic && data.intents ? data.intents[semantic.intent] : null;
+    var replyText = (intentDef && intentDef.reply)
+      || (semantic && semantic.panel && semantic.panel.phrase)
+      || "我聽到你說的話了，慢慢來沒關係，我都在旁邊陪你。";
+    deliverReply(replyText, semantic && semantic.panel ? semantic.panel.id : null, clean);
   }
 
   function renderQuickDrawer() {
@@ -378,11 +512,15 @@
     });
   }
 
-  // 語音辨識（Web Speech API zh-TW）
-  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // 語音辨識（Web Speech API zh-TW）：安靜時完全靜默結束，絕不誤問「沒聽清楚」
   var recognizer = null;
   function stopListening() {
-    if (recognizer) { try { recognizer.stop(); } catch (_) {} recognizer = null; }
+    if (recognizer) {
+      var rec = recognizer;
+      recognizer = null;
+      rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
+      try { rec.stop(); } catch (_) {}
+    }
     stage.setListening(false);
     if (btnMic) { btnMic.classList.remove("mic-active"); btnMic.setAttribute("aria-pressed", "false"); }
     if (micMiniFill) micMiniFill.style.width = "12%";
@@ -391,30 +529,56 @@
 
   function toggleMic() {
     if (recognizer) { stopListening(); showWhisper(""); return; }
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
       showWhisper("此瀏覽器不支援語音，請點左下角 💬 打字", true);
       setTimeout(function () { showWhisper(""); }, 3200);
       return;
     }
-    recognizer = new SpeechRec();
-    recognizer.lang = "zh-TW";
-    recognizer.interimResults = false;
-    recognizer.onstart = function () {
+    var rec = new SpeechRec();
+    recognizer = rec;
+    rec.lang = "zh-TW";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onstart = function () {
+      if (recognizer !== rec) return;
       stage.setListening(true);
       if (btnMic) { btnMic.classList.add("mic-active"); btnMic.setAttribute("aria-pressed", "true"); }
       if (micMiniFill) micMiniFill.style.width = "68%";
       if (micMiniDot) micMiniDot.style.left = "68%";
       showWhisper("聆聽中…請說台灣中文");
     };
-    recognizer.onresult = function (e) {
-      var spoken = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : "";
-      if (spoken) handleUserInput(spoken);
+    rec.onresult = function (e) {
+      if (recognizer !== rec) return;
+      var best = e && e.results && e.results[0] && e.results[0][0] ? e.results[0][0] : null;
+      var spoken = best ? best.transcript : "";
+      var conf = best && typeof best.confidence === "number" ? best.confidence : 1;
+      if (isMeaningfulInput(spoken, conf)) {
+        handleUserInput(spoken);
+      }
+      // 空白、單一雜音符號或極低信心雜訊一律靜默略過，不觸發誤回覆
     };
-    recognizer.onerror = recognizer.onend = function () {
+    rec.onerror = function (e) {
+      var err = e && e.error ? String(e.error) : "";
+      stopListening();
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        showWhisper("麥克風未授權，可改點左下角 💬 打字", true);
+        setTimeout(function () { showWhisper(""); }, 3200);
+        return;
+      }
+      // no-speech / aborted / audio-capture 一律靜默收尾，絕不主動發聲或彈出催促字幕
+      showWhisper("");
+    };
+    rec.onend = function () {
       stopListening();
       showWhisper("");
     };
-    recognizer.start();
+    try {
+      rec.start();
+    } catch (_) {
+      stopListening();
+      showWhisper("");
+    }
   }
 
   // 事件綁定
@@ -505,4 +669,13 @@
   renderHistory();
   updateModeBadges();
   probeLocalBridge();
+
+  window.XIAOQING_APP = {
+    isMeaningfulInput: isMeaningfulInput,
+    parseIntentSegments: parseIntentSegments,
+    buildReplyTimeline: buildReplyTimeline,
+    deliverReply: deliverReply,
+    handleUserInput: handleUserInput,
+    getHistory: function () { return history.slice(); }
+  };
 })();

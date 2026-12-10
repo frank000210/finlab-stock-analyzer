@@ -33,7 +33,9 @@
     swapSeq: 0,
     tailTimer: null,
     fallbackSpeakTimer: null,
+    segmentTimers: [],
     lastPanelId: "",
+    lastTimeline: [],
     warmed: Object.create(null)
   };
 
@@ -91,6 +93,13 @@
     dotsEl.classList.add("visible");
   }
 
+  function cancelSegmentTimers() {
+    if (state.segmentTimers && state.segmentTimers.length) {
+      state.segmentTimers.forEach(function (t) { clearTimeout(t); });
+      state.segmentTimers = [];
+    }
+  }
+
   function cancelTailHold() {
     if (state.tailTimer) {
       clearTimeout(state.tailTimer);
@@ -140,6 +149,7 @@
 
   function playIdle(xfadeMs) {
     cancelTailHold();
+    cancelSegmentTimers();
     var cfg = getWardrobeConfig();
     if (rootEl) rootEl.classList.remove("speaking");
     state.speaking = false;
@@ -171,22 +181,119 @@
     return panel;
   }
 
-  function matchPanelForText(text) {
+  function scoreIntentOnText(intentDef, text) {
+    if (!text || !intentDef || !intentDef.keywords) return 0;
+    var score = 0;
+    var kws = intentDef.keywords;
+    for (var i = 0; i < kws.length; i++) {
+      var rule = kws[i];
+      if (!rule) continue;
+      if (typeof rule === "string") {
+        if (text.indexOf(rule) !== -1) score += 2;
+      } else if (rule.re) {
+        try {
+          if (new RegExp(rule.re).test(text)) score += (rule.w || 3);
+        } catch (_) {}
+      } else if (rule.t) {
+        if (text.indexOf(rule.t) !== -1) score += (rule.w || 2);
+      }
+    }
+    return score;
+  }
+
+  function resolvePanelById(panelId, wId) {
+    var cfg = getWardrobeConfig(wId);
+    if (!panelId) return null;
+    return cfg.panels.find(function (p) { return p.id === panelId; }) || null;
+  }
+
+  function classifySemantic(replyText, userText, explicitIntent, userWeight) {
     var cfg = getWardrobeConfig();
-    var clean = String(text || "");
-    var best = null;
+    var wId = cfg.id;
+    var intents = data.intents || {};
+    var cleanReply = String(replyText || "").trim();
+    var cleanUser = String(userText || "").trim();
+    var uWeight = typeof userWeight === "number" ? userWeight : 0.65;
+
+    if (explicitIntent && intents[explicitIntent]) {
+      var directId = intents[explicitIntent][wId];
+      var directPanel = resolvePanelById(directId, wId);
+      if (directPanel) {
+        return { intent: explicitIntent, panel: directPanel, score: 100, source: "tag" };
+      }
+    }
+
+    var bestIntent = null;
     var bestScore = 0;
+    var intentKeys = Object.keys(intents);
+    for (var i = 0; i < intentKeys.length; i++) {
+      var k = intentKeys[i];
+      var def = intents[k];
+      var sReply = scoreIntentOnText(def, cleanReply);
+      var sUser = cleanUser ? scoreIntentOnText(def, cleanUser) * uWeight : 0;
+      var total = sReply + sUser;
+      if (total > bestScore) {
+        bestScore = total;
+        bestIntent = k;
+      }
+    }
+
+    if (bestIntent && bestScore > 0) {
+      var mappedPanel = resolvePanelById(intents[bestIntent][wId], wId);
+      if (mappedPanel) {
+        return { intent: bestIntent, panel: mappedPanel, score: bestScore, source: "semantic" };
+      }
+    }
+
+    // Fallback: keyword scan on panels directly
+    var combined = (cleanReply + " " + cleanUser).trim();
+    var bestPanel = null;
+    var bestPanelScore = 0;
     cfg.panels.forEach(function (p) {
       var score = 0;
       (p.keywords || []).forEach(function (kw) {
-        if (kw && clean.indexOf(kw) !== -1) score += 2;
+        if (kw && combined.indexOf(kw) !== -1) score += 2;
       });
-      if (p.id === state.lastPanelId) score -= 1;
-      if (score > bestScore) { bestScore = score; best = p; }
+      if (score > bestPanelScore) { bestPanelScore = score; bestPanel = p; }
     });
-    if (best) return best;
-    var pool = cfg.panels.filter(function (p) { return p.id !== state.lastPanelId; });
-    return pool[Math.floor(Math.random() * pool.length)] || cfg.panels[0];
+    if (bestPanel) {
+      return { intent: "panel_kw", panel: bestPanel, score: bestPanelScore, source: "keyword" };
+    }
+
+    var fallbackPanel = resolvePanelById(cfg.defaultPanel, wId) || cfg.panels[0];
+    return { intent: "default", panel: fallbackPanel, score: 0, source: "default" };
+  }
+
+  function matchPanelForText(text, userText, explicitIntent) {
+    var res = classifySemantic(text, userText, explicitIntent, 0.65);
+    return res ? res.panel : null;
+  }
+
+  function playTimeline(timelineItems) {
+    cancelTailHold();
+    cancelSegmentTimers();
+    var list = Array.isArray(timelineItems) ? timelineItems.filter(Boolean) : [];
+    state.lastTimeline = list.slice();
+    if (!list.length) return null;
+
+    var first = playPanelById(list[0].panelId);
+    for (var i = 1; i < list.length; i++) {
+      var p = resolvePanelById(list[i].panelId);
+      if (p) warmUrl(p.src);
+    }
+
+    for (var j = 1; j < list.length; j++) {
+      (function (item) {
+        var delay = Math.max(800, Number(item.offsetMs) || 0);
+        var timer = setTimeout(function () {
+          if (state.speaking || state.activePanelId !== "idle") {
+            playPanelById(item.panelId);
+          }
+        }, delay);
+        state.segmentTimers.push(timer);
+      })(list[j]);
+    }
+    return first;
   }
 
   function setWardrobe(wId, silentIdle) {
@@ -209,6 +316,7 @@
   }
 
   function stopSpeaking() {
+    cancelSegmentTimers();
     if (state.fallbackSpeakTimer) {
       clearTimeout(state.fallbackSpeakTimer);
       state.fallbackSpeakTimer = null;
@@ -220,13 +328,19 @@
     if (rootEl) rootEl.classList.remove("speaking");
   }
 
-  function speakText(text, onEnd) {
-    stopSpeaking();
+  function speakText(text, onEnd, minDurationMs) {
+    if (state.fallbackSpeakTimer) {
+      clearTimeout(state.fallbackSpeakTimer);
+      state.fallbackSpeakTimer = null;
+    }
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
     cancelTailHold();
     state.speaking = true;
     if (rootEl) rootEl.classList.add("speaking");
     var startedAt = Date.now();
-    var MIN_SPEAK_MS = 3800;
+    var MIN_SPEAK_MS = Math.max(3800, Number(minDurationMs) || 0);
 
     function completeFinish() {
       state.speaking = false;
@@ -295,8 +409,11 @@
     setWardrobe: setWardrobe,
     toggleWardrobe: function () { return setWardrobe(state.wardrobe === "hanfu" ? "modern" : "hanfu"); },
     playPanelById: playPanelById,
+    playTimeline: playTimeline,
     playIdle: playIdle,
+    classifySemantic: classifySemantic,
     matchPanelForText: matchPanelForText,
+    getLastTimeline: function () { return state.lastTimeline.slice(); },
     speakText: speakText,
     stopSpeaking: stopSpeaking,
     setTtsEnabled: function (v) { state.ttsEnabled = !!v; if (!v) stopSpeaking(); },
