@@ -3,10 +3,11 @@
 
 .part-jump {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   margin: 18px 0 26px;
 }
+.jump-card.jump-cram { border-color: var(--teal); background: var(--tip); }
 .jump-card {
   display: flex;
   flex-direction: column;
@@ -165,8 +166,92 @@
 .copy-msg { font-size: .9rem; font-weight: 700; color: var(--cor); }
 .map-title { margin: 22px 0 8px; font-weight: 700; font-size: 1.05rem; color: var(--teal); }
 
+/* 第四部分：補習班考前終極衝刺講義樣式 */
+.cram-card, .model-card, .drill-card {
+  background: var(--paper);
+  border: 2px solid var(--box-line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin: 0 0 18px;
+}
+.cram-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.cram-head h4 { margin: 0; font-size: 1.08rem; color: var(--teal); line-height: 1.45; }
+.mnemonic-box {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  background: var(--tip);
+  border-left: 4px solid var(--teal);
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: .96rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.model-sop { margin: 6px 0 12px; padding-left: 22px; line-height: 1.7; font-size: .97rem; }
+.model-sop li { margin-bottom: 6px; }
+.model-ex {
+  background: var(--box);
+  border: 1.5px dashed var(--teal);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: .96rem;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+.err-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: .88rem; white-space: nowrap; }
+.err-hi { background: var(--thm-bg); color: var(--thm); border: 1.5px solid var(--thm); }
+.err-lo { background: var(--def-bg); color: var(--def); border: 1.5px solid var(--def); }
+.err-ok { background: var(--cor-bg); color: var(--cor); border: 1.5px solid var(--cor); }
+
+/* 24 題互動刷題庫 */
+.drill-toolbar {
+  background: var(--box);
+  border: 2px dashed var(--box-line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.drill-scorebar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; color: var(--teal); font-size: .96rem; }
+.drill-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: .88rem; }
+.drill-chips { color: var(--muted); }
+.drill-res { margin-left: auto; font-weight: 700; padding: 2px 10px; border-radius: 999px; font-size: .86rem; }
+.drill-res.ok { background: var(--cor-bg); color: var(--cor); }
+.drill-res.bad { background: var(--thm-bg); color: var(--thm); }
+.drill-q { font-weight: 600; font-size: 1rem; line-height: 1.75; margin: 0 0 12px; }
+.drill-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.opt-btn {
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1.8px solid var(--box-line);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: .96rem;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.opt-btn:hover:not(:disabled) { border-color: var(--teal); background: var(--box); }
+.opt-btn:disabled { cursor: default; opacity: .94; }
+.opt-btn.is-correct { background: var(--cor-bg); border-color: var(--cor); color: var(--ink); font-weight: 700; }
+.opt-btn.is-wrong { background: var(--thm-bg); border-color: var(--thm); color: var(--ink); }
+.drill-exp {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--box);
+  border-left: 4px solid var(--teal);
+  border-radius: 8px;
+  font-size: .95rem;
+  line-height: 1.75;
+}
+
 /* 響應式：手機 390px 零水平溢位 */
-@media (max-width: 900px) { .part-jump, .topic-grid, .sprint-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1080px) { .part-jump { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .part-jump, .topic-grid, .sprint-grid, .drill-opts { grid-template-columns: 1fr; } }
 @media (max-width: 640px) {
   main { overflow-x: clip; }
   .row { min-width: 0; grid-template-columns: 2.6em 1.7em minmax(0, 1fr); }
@@ -174,7 +259,7 @@
   .row > span:last-child { min-width: 0; overflow-wrap: anywhere; }
   .item { padding: 26px 12px 10px; max-width: 100%; overflow-x: clip; }
   .stmt { padding: 8px 9px; overflow-x: auto; max-width: 100%; }
-  .item .remark, .item details .det-body, .mock-q, .mock-ans, .topic-card p { overflow-x: auto; max-width: 100%; }
-  .mock-card, .topic-card { max-width: 100%; overflow-x: clip; }
+  .item .remark, .item details .det-body, .mock-q, .mock-ans, .topic-card p, .model-ex, .drill-q, .drill-exp, .opt-btn { overflow-x: auto; max-width: 100%; }
+  .mock-card, .topic-card, .cram-card, .model-card, .drill-card { max-width: 100%; overflow-x: clip; padding: 14px 12px; }
   .katex { font-size: .95em; }
 }

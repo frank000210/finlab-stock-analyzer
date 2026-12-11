@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="/share/share.css?v=20261205d">
 <link rel="stylesheet" href="/theme/theme.css?v=20261205d">
-<link rel="stylesheet" href="./style.css?v=20261210a">
+<link rel="stylesheet" href="./style.css?v=20261211a">
 <script src="/theme/theme.js?v=20261205e"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
@@ -33,10 +33,11 @@
     <span class="sumtag">一句話</span>把學測物理拆成 <span class="key">5 類 40 條 if…then 簡式</span>＋<span class="hl">3 張誰推出誰心智圖</span>，搭配近 10 年真實考情、2027 六大猜題與考前 30 天打勾表，一頁讀通高一到高三。
   </p>
 
-  <section class="part-jump" aria-label="三大部分快速跳轉">
+  <section class="part-jump" aria-label="四大部分快速跳轉">
     <a class="jump-card" href="#part1"><strong>第一部分｜完整百科</strong><span>40 條 D/L/F/M/E 簡式＋3 張 SVG 心智圖</span></a>
     <a class="jump-card" href="#part2"><strong>第二部分｜10 年趨勢與猜題</strong><span>106–115 真實統計＋2027 六大命題＋8 模擬題</span></a>
     <a class="jump-card" href="#part3"><strong>第三部分｜考前補充教材</strong><span>常數單位表＋圖表意義＋配速＋30 天打勾表</span></a>
+    <a class="jump-card jump-cram" href="#part4"><strong>第四部分｜補習班考前講義</strong><span>6 大公式推導鏈＋8 大圖形量級＋24 題互動刷題</span></a>
   </section>
 
   <!-- ==================== 第一部分 ==================== -->
@@ -128,13 +129,26 @@
 
   <h3 id="cheatsheet-dl">3.5 一鍵下載考前重點小抄（Markdown）</h3>
   <div class="dl-box">
-    <p>包含 40 條核心公式骨架、SI 單位換算、5 大圖形斜率面積與考前 10 條防呆清單，可列印或存手機隨身看。</p>
+    <p>包含 40 條核心公式骨架、六大補習班公式推導鏈、8 大圖形斜率面積、12 階量級尺度鏈與考前 10 條防呆清單，可列印或存手機隨身看。</p>
     <div class="dl-actions">
       <a class="dl-btn" href="./gsat-2027-physics-cheatsheet.md" download="gsat-2027-physics-cheatsheet.md">⬇ 下載重點小抄 (.md)</a>
       <button type="button" class="dl-btn secondary" id="btn-copy-cheatsheet">📋 複製小抄純文字</button>
       <span class="copy-msg" id="copy-msg" aria-live="polite"></span>
     </div>
   </div>
+
+  <!-- ==================== 第四部分 ==================== -->
+  <h2 id="part4">第四部分｜補習班考前終極衝刺講義（80% 實戰還原）</h2>
+  <p class="lede">比照台灣補習班考前總複習講義編排：把高一至高三所有必考公式壓縮成 6 條推導鏈與二級秒殺結論、8 大必考圖形與量級因次速查，並直接提供 24 題經典母題與探究實作即時批改刷題。</p>
+
+  <h3 id="cram-formulas">4.1 六大物理公式推導鏈與二級秒殺結論手冊</h3>
+  <div id="p4-formulas"></div>
+
+  <h3 id="cram-graphs">4.2 學測物理 8 大必考圖形、量級因次與探究實作攻略</h3>
+  <div id="p4-graphs"></div>
+
+  <h3 id="cram-drills">4.3 24 題學測物理經典母題與探究實作互動刷題庫</h3>
+  <div id="p4-drills"></div>
 
   <footer>
     <p><a href="/share/">← 回到知識分享目錄</a> · <a href="/">服務入口</a> · 2027 學測物理三合一實戰筆記</p>
@@ -154,6 +168,11 @@
 <script src="./svg-maps.js?v=20261210a"></script>
 <script src="./data-part2.js?v=20261210a"></script>
 <script src="./data-part3.js?v=20261210a"></script>
+<script src="./data-cram-formulas.js?v=20261211a"></script>
+<script src="./data-cram-graphs.js?v=20261211a"></script>
+<script src="./data-cram-drills-a.js?v=20261211a"></script>
+<script src="./data-cram-drills-b.js?v=20261211a"></script>
+<script src="./cram-render.js?v=20261211a"></script>
 <script src="./app.js?v=20261210a"></script>
 </body>
 </html>

@@ -163,3 +163,108 @@ html[data-theme="gruvbox"] .track-b { background: #262547; color: #BAC4FF; borde
   .pace-seg { white-space: normal; text-align: left; padding: 8px 12px; }
   .filter-bar { padding: 12px; }
 }
+
+/* 第四部分：補習班考前終極衝刺講義（護眼大字＋高對比＋零水平溢位） */
+.cram-jump-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.cram-jump-pill {
+  padding: 5px 12px; border-radius: 999px; border: 1.8px solid var(--box-line);
+  background: var(--paper); color: var(--ink); text-decoration: none; font-size: .9rem; font-weight: 700;
+}
+.cram-jump-pill:hover { border-color: var(--teal); color: var(--teal); }
+.cram-topic {
+  background: var(--paper); border: 2px solid var(--box-line); border-radius: 14px;
+  margin: 0 0 16px; overflow: hidden;
+}
+.cram-topic-sum {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  padding: 13px 16px; background: var(--box); cursor: pointer; list-style: none;
+}
+.cram-topic-sum::-webkit-details-marker { display: none; }
+.cram-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 28px; padding: 0 8px; border-radius: 8px;
+  background: var(--teal); color: #fff; font-weight: 800; font-size: .92rem;
+}
+.cram-topic-title { font-size: 1.08rem; font-weight: 800; color: var(--ink); }
+.cram-topic-tag { flex: 1 1 260px; font-size: .92rem; color: var(--muted); }
+.cram-topic-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.cram-formula-card {
+  background: var(--box); border: 1.5px solid var(--box-line); border-radius: 12px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+}
+.cram-formula-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.02rem; }
+.cram-inline-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cram-formula-math {
+  background: var(--paper); border-left: 4px solid var(--teal); border-radius: 8px;
+  padding: 10px 12px; font-size: .98rem; line-height: 1.75; overflow-x: auto;
+}
+.cram-formula-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; font-size: .94rem; line-height: 1.6; }
+.cram-when, .cram-limit { background: var(--paper); border-radius: 8px; padding: 8px 10px; border: 1px dashed var(--box-line); }
+.cram-lbl {
+  display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: .82rem;
+  font-weight: 800; margin-right: 6px; vertical-align: middle;
+}
+.cram-lbl.ok { background: #E6F4F1; color: #0F5C58; }
+.cram-lbl.warn { background: #FDECEB; color: #A62624; }
+.cram-lbl.eye { background: #FEF3C7; color: #92400E; }
+html[data-theme="dark"] .cram-lbl.ok, html[data-theme="nord"] .cram-lbl.ok,
+html[data-theme="dracula"] .cram-lbl.ok, html[data-theme="gruvbox"] .cram-lbl.ok { background: #143634; color: #7EE3DD; }
+html[data-theme="dark"] .cram-lbl.warn, html[data-theme="nord"] .cram-lbl.warn,
+html[data-theme="dracula"] .cram-lbl.warn, html[data-theme="gruvbox"] .cram-lbl.warn { background: #3D1F20; color: #FFA3A0; }
+html[data-theme="dark"] .cram-lbl.eye, html[data-theme="nord"] .cram-lbl.eye,
+html[data-theme="dracula"] .cram-lbl.eye, html[data-theme="gruvbox"] .cram-lbl.eye { background: #452F0B; color: #FCD34D; }
+
+/* 30 題經典母題詳解庫 */
+.cram-select {
+  padding: 7px 10px; border-radius: 10px; border: 1.8px solid var(--box-line);
+  background: var(--paper); color: var(--ink); font: inherit; font-size: .94rem;
+}
+.drill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin: 0 0 24px; }
+.drill-card {
+  background: var(--paper); border: 2px solid var(--box-line); border-radius: 14px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.drill-card.is-hidden { display: none; }
+.drill-card.is-a { border-top: 5px solid var(--thm); }
+.drill-card.is-b { border-top: 5px solid #4F46E5; }
+.drill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.drill-src { font-size: .86rem; color: var(--muted); }
+.drill-title { font-size: 1.06rem; font-weight: 800; color: var(--ink); margin: 0; }
+.drill-stem {
+  background: var(--box); border-radius: 10px; padding: 10px 12px;
+  font-size: .97rem; line-height: 1.7; overflow-x: auto;
+}
+.drill-sol {
+  background: var(--paper); border: 1.5px dashed var(--box-line); border-radius: 10px;
+  padding: 8px 12px; font-size: .95rem; line-height: 1.65;
+}
+.drill-sol summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+.drill-sol-body { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--rule); display: flex; flex-direction: column; gap: 8px; }
+.drill-eye { background: var(--box); border-left: 4px solid #D97706; border-radius: 8px; padding: 8px 10px; }
+.cram-steps { margin: 4px 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; }
+.cram-steps li { line-height: 1.7; overflow-x: auto; }
+.drill-ans { background: var(--cor-bg); border: 1.5px solid var(--cor); border-radius: 8px; padding: 8px 10px; font-weight: 700; }
+
+/* 4 大混合題非選寫作範本 */
+.mixed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; margin: 0 0 24px; }
+.mixed-card {
+  background: var(--paper); border: 2px solid var(--box-line); border-top: 5px solid var(--teal);
+  border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.mixed-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pts-total { font-size: .9rem; font-weight: 800; color: var(--teal); background: var(--box); padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--teal); }
+.mixed-title { font-size: 1.08rem; font-weight: 800; margin: 0; color: var(--ink); }
+.mixed-scen { margin: 0; font-size: .94rem; color: var(--muted); }
+.mixed-lines { display: flex; flex-direction: column; gap: 10px; }
+.mixed-line { background: var(--box); border: 1.5px solid var(--box-line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.mixed-line-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .96rem; }
+.pts-pill { padding: 2px 10px; border-radius: 999px; background: #15803D; color: #fff; font-weight: 800; font-size: .84rem; white-space: nowrap; }
+.mixed-math { background: var(--paper); border-left: 4px solid #15803D; border-radius: 6px; padding: 8px 10px; font-size: .96rem; line-height: 1.7; overflow-x: auto; }
+.mixed-rubric, .mixed-deduct { font-size: .92rem; line-height: 1.55; }
+.mixed-tip { background: var(--tip); border-left: 4px solid var(--teal); border-radius: 8px; padding: 8px 12px; font-size: .94rem; }
+
+@media (max-width: 640px) {
+  .drill-grid, .mixed-grid, .cram-formula-meta { grid-template-columns: 1fr; }
+  .cram-topic-sum { padding: 11px 12px; }
+  .cram-topic-body { padding: 12px; }
+}

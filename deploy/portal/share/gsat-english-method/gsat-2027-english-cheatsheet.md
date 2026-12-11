@@ -83,3 +83,58 @@
 ## 四、給 AI 家教的萬用刷題指令（直接複製貼上）
 
 > 「請依據上方《2027 學測英文考前複習小抄》的代號系統，每天出 5 題混合練習（2 題克漏字、1 題混合題字形變化、2 句 2027 猜題中譯英），等我作答後逐題批改，並告訴我每一題對應哪一個 G/V/P/S/W 代號。」
+
+
+---
+
+## 五、六大必考文法完整變化公式（補習班衝刺精華）
+
+1. **假設語氣與省略 if 倒裝**
+   - 與現在相反：`If S + V-ed/were, S + would/could/might + VR` → 倒裝：`Were S ...`
+   - 與過去相反：`If S + had p.p., S + would/could/might + have p.p.` → 倒裝：`Had S (not) p.p. ...`
+   - 與未來萬一：`If S + should VR, S + will/would VR` → 倒裝：`Should S VR ...`
+   - 混合假設：`If S + had p.p. (過去因), S + would VR + now (現在果)`
+   - 含蓄與願望：`But for / Without + N`；`wish / as if + V-ed(現在) / had p.p.(過去)`；`It is high time + S + V-ed`
+2. **倒裝句 6 大觸發型態**
+   - 否定副詞（Never/Seldom/Rarely/Little/Hardly/Nowhere）置首 → 助動詞提前半倒裝。
+   - `Only + 副詞/子句` 置首 → **主要子句**半倒裝（`Only + 主詞` 不倒裝）。
+   - `So + Adj/Adv` 或 `Such + (a) Adj N` 置首 → 半倒裝。
+   - `Not only + 助動 + S + V, but S also V`（前倒後不倒）。
+   - 地方副詞（On the hill / Here / There）置首 → 完全倒裝（代名詞主詞絕不倒）。
+   - 讓步倒裝：`Adj / Adv / 無冠詞 N + as/though + S + V`。
+3. **關係代名詞／關係副詞／複合關代**
+   - 後方缺主/受詞用 `which/who/that`；結構完整用 `where/when/why`（= 介詞 + which）。
+   - 逗點後與介系詞後**絕不用 that**；`, which` 可指代前面整件事並配單數動詞。
+   - `what = the thing(s) which`（前面禁放先行詞）；`all/most/some of whom/which`（無 and 不可用 of them）。
+4. **分詞構句與獨立分詞構句**
+   - 同主詞：主動 `V-ing`、被動 `p.p.`（省 being）；先發生用 `Having (been) p.p.`；否定加 `Not`。
+   - 異主詞保留獨立主詞（`Weather permitting, ...`）；畫面描寫必用 `With + O + V-ing/p.p./Adj`。
+5. **易混動詞句型**
+   - 使役/感官改被動須還原 `to`（`be made to VR` / `be seen to VR`）。
+   - 建議堅持要求（suggest/insist/demand/recommend/require）`+ that + S + (should) VR`。
+   - 動名詞 vs 不定詞不同義：remember / forget / regret / stop / try / mean / go on / need(物+V-ing) / be used to V-ing / can't help V-ing。
+6. **比較級與倍數／否定比較**
+   - `no more...than`（兩者皆不）vs `not more...than`（不比…更）；`cannot...too`（再怎麼…也不為過）。
+   - `The + 比較級, the + 比較級`；比較對象對等必用 `that(單) / those(複) of`；比較級修飾用 `much/far/even` 禁 `very`。
+
+---
+
+## 六、五大主題精選高頻搭配詞（完整 200 組見網頁搜尋庫）
+
+- **AI 科技與數位**：`pose a threat to`、`bridge the gap between`、`verify the authenticity of`、`spread misinformation`、`strike a balance between`、`curb screen time`、`come at the expense of`、`double-edged sword`
+- **氣候環保與永續**：`reduce carbon footprint`、`curb carbon emissions`、`mitigate climate change`、`single-use plastics`、`wreak havoc on`、`achieve net-zero emissions`、`in harmony with nature`、`minimize food waste`
+- **心理健康與醫療**：`take a toll on`、`alleviate stress`、`mental well-being`、`suffer from burnout`、`sedentary lifestyle`、`build emotional resilience`、`break the stigma around`、`sleep deprivation`
+- **教育學習與職場**：`cultivate critical thinking`、`broaden one's horizons`、`hands-on experience`、`bridge theory and practice`、`gain a competitive edge`、`lay a solid foundation for`、`pay off in the long run`
+- **社會現象與人際**：`aging population`、`declining birthrate`、`foster empathy`、`put oneself in someone's shoes`、`play a pivotal role in`、`turn a blind eye to`、`draw a clear line between`、`spare no effort to`
+
+---
+
+## 七、兩篇 18 分等級學測範文高分骨架
+
+### 範文 1｜雙圖對比：AI 輔助學習 vs 過度依賴
+- **第一段（對比描寫）**：The two contrasting pictures vividly illustrate... → 左圖（分詞構句 `breaking down...` + `With her brow slightly furrowed`）→ `By contrast,` 右圖（`only to find himself speechless when questioned`）→ `Clearly, whether AI becomes a stepping stone or a stumbling block depends on...`
+- **第二段（立場＋原則）**：`From my perspective, generative AI is a double-edged sword...` → `Not only can AI streamline..., but it also...`（倒裝）→ `Had the boy drafted his own outline first, he would not have...`（過去假設倒裝）→ `Only by staying in the driver's seat can we cultivate critical thinking...`（Only 倒裝結尾）
+
+### 範文 2｜立場選擇：高中生該不該限制短影音使用時間
+- **第一段（立場＋二理由）**：`Scrolling endlessly through thirty-second clips has become..., yet I firmly believe...` → `First and foremost, ..., which gradually erodes...`（非限定 which）→ `Faced with demanding exams, ...`（被動分詞構句）→ `Moreover, ..., taking a heavy toll on...`（結果分詞）
+- **第二段（務實解方＋展望）**：`Nevertheless, imposing a total ban is neither realistic nor necessary; what truly works is...` → `To begin with, activate built-in app timers...` → `Equally effective is replacing mindless scrolling with...`（表語倒裝）→ `The more intentionally we manage..., the more energy we can devote to...`（越…越…）→ `In short, curbing short-video habits is not about sacrificing joy, but about reclaiming control...`

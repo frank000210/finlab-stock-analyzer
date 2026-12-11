@@ -156,3 +156,113 @@ body { font-size: 16.5px; line-height: 1.65; }
   .row { min-width: 0; grid-template-columns: 2.6em 1.7em minmax(0, 1fr); }
   .row.pre { grid-template-columns: 2.6em minmax(0, 1fr); }
 }
+
+/* 第四部分｜補習班考前終極衝刺講義樣式 */
+.cram-card, .essay-card {
+  background: var(--paper); border: 2px solid var(--box-line); border-radius: 16px;
+  padding: 16px 18px; margin: 14px 0 22px;
+}
+.cram-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+.cram-head h4 { margin: 0; font-size: 1.08rem; color: var(--ink); flex: 1 1 240px; }
+.cram-badge {
+  display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: .84rem;
+  font-weight: 700; background: var(--teal); color: var(--paper);
+}
+.cram-mantra {
+  background: var(--tip); border-left: 4px solid var(--teal); border-radius: 8px;
+  padding: 9px 13px; margin: 0 0 12px; font-weight: 700; color: var(--ink); font-size: .96rem;
+}
+.cram-trap {
+  margin: 10px 0 0; padding: 8px 12px; background: var(--thm-bg); border-radius: 10px;
+  color: var(--ink); font-size: .92rem; line-height: 1.55;
+}
+.sub-hd { margin: 18px 0 10px; font-size: 1.06rem; color: var(--teal); }
+.trans-upg { margin: 0 0 6px; font-size: .91rem; color: var(--teal); }
+
+/* 200 組搭配詞搜尋列 */
+.col-search-row { align-items: center; }
+.col-search {
+  flex: 1 1 280px; min-width: 0; font: inherit; font-size: .95rem;
+  padding: 8px 14px; border-radius: 10px; border: 2px solid var(--box-line);
+  background: var(--paper); color: var(--ink);
+}
+.col-search:focus { outline: none; border-color: var(--teal); }
+.col-cat-tag {
+  display: inline-block; white-space: nowrap; font-size: .8rem; font-weight: 700;
+  padding: 2px 8px; border-radius: 999px; background: var(--box); color: var(--teal);
+}
+.col-table td { vertical-align: top; }
+
+/* 18 分範文逐句拆解 */
+.essay-prompt {
+  margin: 0 0 12px; padding: 10px 14px; background: var(--box); border-radius: 10px;
+  font-size: .94rem; line-height: 1.58;
+}
+.essay-card details {
+  background: var(--tip); border: 1.5px solid var(--tip-line); border-radius: 12px;
+  padding: 10px 14px; margin-bottom: 14px;
+}
+.essay-card summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+.essay-full p { margin: 10px 0 0; font-size: .98rem; line-height: 1.72; }
+.essay-para-hd {
+  font-weight: 700; color: var(--teal); font-size: .98rem;
+  margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 2px dashed var(--box-line);
+}
+.essay-sent-list { display: flex; flex-direction: column; gap: 10px; }
+.essay-sent {
+  background: var(--box); border-radius: 12px; padding: 10px 14px;
+  border-left: 4px solid var(--cor);
+}
+.essay-sent-en { font-weight: 700; font-size: .97rem; line-height: 1.6; }
+.sent-no {
+  display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: .8rem;
+  background: var(--cor); color: var(--paper); margin-right: 4px;
+}
+.essay-sent-zh { font-size: .92rem; color: var(--muted); margin: 4px 0 6px; }
+.essay-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.essay-tag {
+  font-size: .82rem; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+  background: var(--paper); border: 1.5px solid var(--box-line); color: var(--teal);
+}
+
+/* 20 題經典母題刷題庫 */
+.drill-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px; margin: 14px 0 26px; align-items: start;
+}
+.drill-card {
+  background: var(--paper); border: 2px solid var(--box-line); border-radius: 14px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.drill-card.is-hidden { display: none; }
+.drill-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drill-no { font-weight: 700; color: var(--teal); font-size: .92rem; }
+.drill-status { font-size: .86rem; font-weight: 700; color: var(--muted); }
+.drill-status.ok { color: var(--cor); }
+.drill-status.bad { color: var(--red); }
+.drill-stem { margin: 0; font-size: .97rem; font-weight: 600; line-height: 1.6; }
+.drill-opts { display: flex; flex-direction: column; gap: 7px; }
+.drill-opt {
+  text-align: left; font: inherit; font-size: .93rem; padding: 8px 12px;
+  border-radius: 10px; border: 1.8px solid var(--rule); background: var(--box);
+  color: var(--ink); cursor: pointer; transition: border-color .12s, background .12s;
+}
+.drill-opt:hover { border-color: var(--teal); }
+.drill-opt.is-right { background: var(--cor-bg); border-color: var(--cor); font-weight: 700; }
+.drill-opt.is-wrong { background: var(--thm-bg); border-color: var(--red); }
+.drill-exp {
+  background: var(--box); border: 1.5px dashed var(--box-line); border-radius: 10px;
+  padding: 8px 12px; font-size: .92rem;
+}
+.drill-exp summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+.drill-exp-body { margin-top: 8px; line-height: 1.58; display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 1120px) {
+  .drill-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .cram-card, .essay-card { padding: 12px 12px; }
+  .col-search { width: 100%; }
+}

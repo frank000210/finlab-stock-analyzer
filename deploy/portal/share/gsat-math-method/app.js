@@ -261,6 +261,7 @@
       window.__GSAT_RENDER_P1_P2.renderPart2();
     }
     renderPart3();
+    if (window.GSAT_RENDER_PART4) window.GSAT_RENDER_PART4();
     if (window.GSAT_MATH_MAPS) window.GSAT_MATH_MAPS.renderAll();
     setupFilters();
     renderMath();

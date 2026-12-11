@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="/share/share.css?v=20261205d">
 <link rel="stylesheet" href="/theme/theme.css?v=20261205d">
-<link rel="stylesheet" href="./style.css?v=20261210a">
+<link rel="stylesheet" href="./style.css?v=20261211a">
 <script src="/theme/theme.js?v=20261205e"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
@@ -25,18 +25,19 @@
 
   <aside class="sticky" aria-label="本頁重點數字">
     <p>116 學測生物</p>
-    <p class="big hand">40</p>
-    <small>條簡式百科（D/M/P/L/E）<br>3 張心智圖＋10 年猜題</small>
+    <p class="big hand">40+24</p>
+    <small>40 條百科＋6 大終極總表<br>5 大實戰模型＋24 母題</small>
   </aside>
 
   <p class="sum">
-    <span class="sumtag">一句話</span>把學測生物拆成 <span class="key">5 類 40 條 if…then 簡式</span>＋<span class="hl">3 張誰推出誰心智圖</span>，搭配 106–115 真實考情、2027 六大猜題與必背對照表，一頁讀通高一到高三。
+    <span class="sumtag">一句話</span>把學測生物拆成 <span class="key">5 類 40 條 if…then 簡式</span>＋<span class="hl">補習班考前終極衝刺講義（六大總表＋五大模型＋24 互動母題）</span>，搭配 3 張心智圖與 106–115 真題趨勢，一頁打通 116 學測自然生物滿級分。
   </p>
 
-  <section class="part-jump" aria-label="三大部分快速跳轉">
+  <section class="part-jump" aria-label="四大部分快速跳轉">
     <a class="jump-card" href="#part1"><strong>第一部分｜完整百科</strong><span>40 條 D/M/P/L/E 簡式＋3 張 SVG 心智圖</span></a>
     <a class="jump-card" href="#part2"><strong>第二部分｜10 年趨勢與猜題</strong><span>106–115 真實統計＋2027 六大命題＋8 模擬題</span></a>
     <a class="jump-card" href="#part3"><strong>第三部分｜考前補充教材</strong><span>5 大必背對照表＋配速策略＋30 天打勾表</span></a>
+    <a class="jump-card" href="#part4"><strong>第四部分｜補習班衝刺講義</strong><span>6 大終極比較表＋5 大實戰模型＋24 互動母題</span></a>
   </section>
 
   <!-- ==================== 第一部分 ==================== -->
@@ -125,7 +126,7 @@
 
   <h3 id="cheatsheet-dl">3.4 一鍵下載考前重點小抄（Markdown）</h3>
   <div class="dl-box">
-    <p>收錄 40 條核心機制骨架、5 大必背對照表、顯微測微速算與考前 10 大防雷清單，可列印或存手機隨身複習。</p>
+    <p>收錄 40 條核心骨架、補習班六大必背終極比較表、遺傳系譜秒殺口訣、顯微測微與實驗變因速查，可列印或存手機隨身複習。</p>
     <div class="dl-actions">
       <a class="dl-btn" href="./gsat-2027-biology-cheatsheet.md" download="gsat-2027-biology-cheatsheet.md">⬇ 下載重點小抄 (.md)</a>
       <button type="button" class="dl-btn secondary" id="btn-copy-cheatsheet">📋 複製小抄純文字</button>
@@ -133,8 +134,21 @@
     </div>
   </div>
 
+  <!-- ==================== 第四部分 ==================== -->
+  <h2 id="part4">第四部分｜補習班考前終極衝刺講義（80% 實戰還原）</h2>
+  <p class="lede">比照台灣一線升大學補習班（游夏、蔡任圃、得勝者文教）考前總複習講義深度：收錄六大必背終極比較表與秒殺口訣、演化／顯微／酵素／生態／探究五大實戰模型，以及 24 題可即時批改與逐選項刪去法解析的學測經典母題。</p>
+
+  <h3 id="cram-tables">4.1 學測生物六大必背終極比較表（附秒殺口訣）</h3>
+  <div id="p4-tables"></div>
+
+  <h3 id="cram-mechanisms">4.2 演化親緣樹、生態循環與顯微鏡／實驗變因 5 大實戰模型</h3>
+  <div id="p4-mechanisms"></div>
+
+  <h3 id="cram-drills">4.3 24 題學測生物經典母題與實驗變因互動刷題庫</h3>
+  <div id="p4-drills"></div>
+
   <footer>
-    <p><a href="/share/">← 回到知識分享目錄</a> · <a href="/">服務入口</a> · 2027 學測生物三合一實戰筆記</p>
+    <p><a href="/share/">← 回到知識分享目錄</a> · <a href="/">服務入口</a> · 2027 學測生物四合一實戰筆記</p>
   </footer>
 </main>
 
@@ -151,6 +165,11 @@
 <script src="./svg-maps.js?v=20261210a"></script>
 <script src="./data-part2.js?v=20261210a"></script>
 <script src="./data-part3.js?v=20261210a"></script>
+<script src="./data-cram-tables.js?v=20261211a"></script>
+<script src="./data-cram-mechanisms.js?v=20261211a"></script>
+<script src="./data-cram-drills-a.js?v=20261211a"></script>
+<script src="./data-cram-drills-b.js?v=20261211a"></script>
 <script src="./app.js?v=20261210a"></script>
+<script src="./cram-render.js?v=20261211a"></script>
 </body>
 </html>

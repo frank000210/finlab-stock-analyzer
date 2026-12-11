@@ -147,3 +147,107 @@ body { font-size: 16.5px; line-height: 1.65; }
   .row { min-width: 0; grid-template-columns: 2.6em 1.7em minmax(0, 1fr); }
   .row.pre { grid-template-columns: 2.6em minmax(0, 1fr); }
 }
+
+
+/* 第四部分：補習班考前終極衝刺講義（80% 實戰還原） */
+.is-hidden { display: none !important; }
+.cram-toolbar {
+  background: var(--box); border: 2px dashed var(--box-line); border-radius: 14px;
+  padding: 12px 16px; margin: 12px 0 18px;
+}
+.cram-subhead { font-size: 1.08rem; color: var(--teal); margin: 22px 0 10px; font-weight: 700; }
+
+/* 4.1 15 篇古文逐篇精解手冊 */
+.cram-classics-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
+.cram-classic-card {
+  background: var(--paper); border: 2px solid var(--def); border-radius: 14px;
+  padding: 10px 16px;
+}
+.cram-classic-card summary {
+  cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  font-weight: 700; color: var(--ink); font-size: 1.02rem;
+}
+.cram-classic-card summary::-webkit-details-marker { display: none; }
+.cc-no { background: var(--def); color: var(--paper); padding: 2px 9px; border-radius: 999px; font-size: .84rem; }
+.cc-title { font-size: 1.08rem; color: var(--ink); }
+.cc-author { color: var(--muted); font-size: .92rem; font-weight: 500; }
+.cc-era { margin-left: auto; background: var(--box); color: var(--teal); border: 1.5px solid var(--box-line); padding: 2px 10px; border-radius: 999px; font-size: .82rem; }
+.cc-body { margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--rule); display: flex; flex-direction: column; gap: 10px; font-size: .96rem; }
+.cc-block { line-height: 1.65; }
+.cq-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.cram-quote { background: var(--box); border-left: 4px solid var(--teal); border-radius: 8px; padding: 8px 12px; }
+.cq-orig { color: var(--ink); font-weight: 700; }
+.cq-trans { color: var(--ink); margin-top: 2px; }
+.cq-point { color: var(--red); margin-top: 2px; font-size: .93rem; }
+.cc-compare { background: var(--tip); border: 1.5px solid var(--tip-line); border-radius: 10px; padding: 8px 12px; }
+
+/* 4.2 40 實詞＋18 虛詞即時搜尋 */
+.lex-search {
+  flex: 1 1 240px; min-width: 0; font: inherit; font-size: .94rem; padding: 6px 12px;
+  border: 2px solid var(--teal); border-radius: 999px; background: var(--paper); color: var(--ink);
+}
+.lex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.lex-card {
+  background: var(--paper); border: 2px solid var(--axm); border-radius: 14px;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: .94rem;
+}
+.lex-card.is-func { border-color: var(--teal); }
+.lex-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lex-char { font-size: 1.35rem; font-weight: 800; color: var(--axm); }
+.lex-card.is-func .lex-char { color: var(--teal); }
+.lex-badge { background: var(--axm-bg); color: var(--axm); font-size: .8rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+.lex-badge.func { background: var(--box); color: var(--teal); }
+.lex-defs { line-height: 1.58; }
+.lex-trap { background: var(--box); border-radius: 8px; padding: 6px 10px; font-size: .9rem; color: var(--red); }
+.lex-card.is-func .lex-trap { color: var(--ink); }
+.culture-tabs { margin-bottom: 12px; }
+
+/* 4.3 國寫 A+ 滿分範文拆解 */
+.essay-stack { display: flex; flex-direction: column; gap: 18px; margin-bottom: 18px; }
+.essay-box {
+  background: var(--paper); border: 2.5px solid var(--thm); border-radius: 16px;
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+}
+.essay-box.is-emo { border-color: var(--cor); }
+.essay-title { margin: 0; font-size: 1.12rem; color: var(--thm); }
+.essay-box.is-emo .essay-title { color: var(--cor); }
+.essay-meta { background: var(--box); border-radius: 10px; padding: 10px 12px; font-size: .94rem; line-height: 1.6; }
+.essay-q1 { background: var(--tip); border: 1.5px solid var(--tip-line); border-radius: 10px; padding: 10px 12px; }
+.essay-q2-title { margin: 4px 0 0; color: var(--ink); font-size: 1rem; }
+.essay-para { border: 1.5px dashed var(--box-line); border-radius: 12px; padding: 10px 14px; background: var(--paper); }
+.ep-badge { display: inline-block; background: var(--thm); color: var(--paper); font-size: .82rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-bottom: 6px; }
+.essay-box.is-emo .ep-badge { background: var(--cor); }
+.ep-text { margin: 4px 0 6px; font-size: 1rem; line-height: 1.72; color: var(--ink); }
+.ep-score { font-size: .91rem; color: var(--teal); font-weight: 700; background: var(--box); padding: 6px 10px; border-radius: 8px; }
+
+/* 4.4 20 題經典母題自測 */
+.drills-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 28px; }
+.drill-card {
+  background: var(--paper); border: 2px solid var(--rule); border-radius: 16px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.drill-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.drill-title { font-weight: 700; font-size: 1rem; color: var(--ink); }
+.drill-stem { margin: 0; font-size: .97rem; line-height: 1.62; color: var(--ink); }
+.drill-opts { display: flex; flex-direction: column; gap: 7px; }
+.drill-opt {
+  text-align: left; font: inherit; font-size: .94rem; line-height: 1.48; padding: 8px 12px;
+  border-radius: 10px; border: 1.8px solid var(--box-line); background: var(--box); color: var(--ink); cursor: pointer;
+}
+.drill-opt:hover { border-color: var(--teal); }
+.drill-opt.is-correct { background: var(--cor-bg); border-color: var(--cor); font-weight: 700; }
+.drill-opt.is-wrong { background: #fdecec; border-color: var(--red); color: var(--red); }
+.drill-feedback { font-size: .92rem; font-weight: 700; min-height: 1.2em; }
+.fb-ok { color: var(--cor); }
+.fb-no { color: var(--red); }
+.drill-explain { background: var(--box); border: 1.5px dashed var(--box-line); border-radius: 10px; padding: 7px 10px; font-size: .92rem; }
+.drill-explain summary { cursor: pointer; font-weight: 700; color: var(--teal); }
+.de-body { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.6; }
+
+@media (max-width: 1120px) {
+  .lex-grid, .drills-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .cc-era { margin-left: 0; }
+  .lex-search { width: 100%; flex: 1 1 100%; }
+}

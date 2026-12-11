@@ -215,5 +215,7 @@
     syncPlanUI();
   }
 
-  renderPart1(); renderPart2(); renderPart3(); wireInteractions();
+  renderPart1(); renderPart2(); renderPart3();
+  if (window.GSAT_ZH_INIT_CRAM) window.GSAT_ZH_INIT_CRAM();
+  wireInteractions();
 })();
