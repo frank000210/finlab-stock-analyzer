@@ -6,8 +6,8 @@
   <title>小晴・賽博女友語音伴侶</title>
   <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版：24 支白衣古裝＋8 支現代黑襯衫 6 秒電影分鏡、台灣女聲語音互動與 BYOK Gemini 模式。" />
   <link rel="icon" href="media/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20261210c" />
-  <link rel="stylesheet" href="stage.css?v=20261210c" />
+  <link rel="stylesheet" href="style.css?v=20261212a" />
+  <link rel="stylesheet" href="stage.css?v=20261212a" />
 </head>
 <body>
   <div id="cinemaRoot" class="cinema-root">
@@ -178,20 +178,13 @@
         </div>
 
         <div class="setting-card">
-          <label class="preview-speak-toggle" style="margin-bottom: 4px;">
-            <input id="chkLocalBridge" type="checkbox" />
-            <span>自動偵測本機 <code>127.0.0.1:18765</code> 直連</span>
-          </label>
-          <div id="bridgeStatus" class="drawer-sub">目前使用線上版（本機 PC 開啟 cyber-gf 時可勾選直連）</div>
-        </div>
-
-        <div class="setting-card">
           <label class="field-label" for="byokKeyInput">🔑 BYOK 免費 Gemini API Key（僅存於本機瀏覽器）</label>
           <div class="select-row">
             <input id="byokKeyInput" class="ctrl-input" type="password" autocomplete="off" placeholder="AIza...（留空維持免費開箱模式）" />
             <button id="btnByokSave" type="button" class="btn-sm btn-primary">儲存</button>
             <button id="btnByokClear" type="button" class="btn-sm">清除</button>
           </div>
+          <a id="btnGetFreeKey" class="byok-get-key-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">🔑 前往 Google AI Studio 免費申請 Key</a>
           <div id="byokStatus" class="drawer-sub"></div>
         </div>
 
@@ -207,8 +200,8 @@
     </aside>
   </div>
 
-  <script src="data.js?v=20261210e"></script>
-  <script src="stage.js?v=20261210e"></script>
-  <script src="app.js?v=20261210e"></script>
+  <script src="data.js?v=20261212a"></script>
+  <script src="stage.js?v=20261212a"></script>
+  <script src="app.js?v=20261212a"></script>
 </body>
 </html>

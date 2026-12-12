@@ -1,12 +1,11 @@
-// 小晴線上版：1:1 比照本機劇院互動、抽屜控制、語音辨識、BYOK 與可選本機直連
+// 小晴線上版：純公網獨立劇院互動、抽屜控制、語音辨識、免費開箱模式與 BYOK Gemini
 (function () {
   var data = window.XIAOQING_ONLINE_DATA;
   var stage = window.XIAOQING_STAGE;
   if (!data || !stage) return;
 
   var KEY_STORAGE = "xiaoqing_byok_gemini_key";
-  var BRIDGE_OPT_KEY = "xiaoqing_local_bridge_opt";
-  var BRIDGE_URL = "http://127.0.0.1:18765";
+  var DEDUP_WINDOW_MS = 2500;
 
   var $ = function (id) { return document.getElementById(id); };
   var portraitFrame = $("portraitFrame");
@@ -44,8 +43,6 @@
   var btnTtsToggle = $("btnTtsToggle");
   var btnWardrobeHanfu = $("btnWardrobeHanfu");
   var btnWardrobeModern = $("btnWardrobeModern");
-  var chkLocalBridge = $("chkLocalBridge");
-  var bridgeStatus = $("bridgeStatus");
   var byokKeyInput = $("byokKeyInput");
   var btnByokSave = $("btnByokSave");
   var btnByokClear = $("btnByokClear");
@@ -56,7 +53,6 @@
 
   var history = [];
   var openDrawerId = null;
-  var bridgeReady = false;
 
   var GROUP_TITLES = {
     daily: "優雅日常 6 支（6.0s 電影級）",
@@ -70,8 +66,12 @@
     try { return (localStorage.getItem(KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
   }
 
-  function isBridgeOptIn() {
-    try { return localStorage.getItem(BRIDGE_OPT_KEY) === "1"; } catch (_) { return false; }
+  function formatTime(d) {
+    var dt = d instanceof Date ? d : new Date();
+    var hh = String(dt.getHours()).padStart(2, "0");
+    var mm = String(dt.getMinutes()).padStart(2, "0");
+    var ss = String(dt.getSeconds()).padStart(2, "0");
+    return hh + ":" + mm + ":" + ss;
   }
 
   function showWhisper(msg, warn) {
@@ -117,7 +117,13 @@
           item.className = "rail-item " + m.role;
           var who = document.createElement("div");
           who.className = "rail-who";
-          who.textContent = m.role === "user" ? "你" : "小晴";
+          var timeEl = document.createElement("span");
+          timeEl.className = "msg-time";
+          timeEl.textContent = m.time || formatTime();
+          var nameEl = document.createElement("span");
+          nameEl.textContent = m.role === "user" ? "你" : "小晴";
+          who.appendChild(timeEl);
+          who.appendChild(nameEl);
           var bub = document.createElement("div");
           bub.className = "rail-bubble";
           bub.textContent = m.text;
@@ -135,7 +141,13 @@
         item.className = "chat-item " + m.role;
         var meta = document.createElement("div");
         meta.className = "chat-meta";
-        meta.textContent = m.role === "user" ? "你" : "小晴";
+        var timeEl = document.createElement("span");
+        timeEl.className = "msg-time";
+        timeEl.textContent = m.time || formatTime();
+        var nameEl = document.createElement("span");
+        nameEl.textContent = m.role === "user" ? "你" : "小晴";
+        meta.appendChild(timeEl);
+        meta.appendChild(nameEl);
         var bub = document.createElement("div");
         bub.className = "chat-bubble";
         bub.textContent = m.text;
@@ -148,23 +160,29 @@
   }
 
   function addMessage(role, text) {
-    history.push({ role: role, text: text });
+    var clean = String(text || "").trim();
+    if (!clean) return false;
+    var now = Date.now();
+    var last = history.length ? history[history.length - 1] : null;
+    if (last && last.role === role && last.text === clean && (now - (last.ts || 0)) < DEDUP_WINDOW_MS) {
+      return false;
+    }
+    history.push({ role: role, text: clean, time: formatTime(new Date(now)), ts: now });
     if (history.length > 40) history.shift();
     renderHistory();
+    return true;
   }
 
   function updateModeBadges() {
     var hasKey = !!getByokKey();
     if (modePill) {
-      modePill.textContent = bridgeReady
-        ? "⚡ 本機 cyber-gf 直連中"
-        : (hasKey ? "🔑 BYOK 真 AI（Gemini 2.5 Flash）" : "🛡️ 免費開箱模式 · 零扣費");
+      modePill.textContent = hasKey ? "🔑 BYOK 真 AI（Gemini 2.5 Flash）" : "🛡️ 免費開箱模式 · 零扣費";
     }
     if (byokStatus) {
       byokStatus.textContent = hasKey ? "已啟用個人 Gemini Key（僅存於瀏覽器 localStorage）。" : "未設定 Key，目前使用免費開箱模式。";
     }
     if (dotSettings) {
-      dotSettings.classList.toggle("show", bridgeReady || hasKey);
+      dotSettings.classList.toggle("show", hasKey);
     }
   }
 
@@ -387,29 +405,10 @@
     return cfg;
   }
 
-  async function probeLocalBridge() {
-    bridgeReady = false;
-    if (!isBridgeOptIn()) {
-      if (bridgeStatus) bridgeStatus.textContent = "目前使用線上版（本機 PC 開啟 cyber-gf 時可勾選直連）";
-      updateModeBadges();
-      return;
-    }
-    if (bridgeStatus) bridgeStatus.textContent = "偵測本機 127.0.0.1:18765 中…";
-    try {
-      var ctrl = new AbortController();
-      var timer = setTimeout(function () { ctrl.abort(); }, 1500);
-      var res = await fetch(BRIDGE_URL + "/api/state", { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (res.ok) {
-        bridgeReady = true;
-        if (bridgeStatus) bridgeStatus.textContent = "已連線本機 cyber-gf（127.0.0.1:18765）。";
-      } else {
-        if (bridgeStatus) bridgeStatus.textContent = "未偵測到本機橋接，已靜默維持線上版。";
-      }
-    } catch (_) {
-      if (bridgeStatus) bridgeStatus.textContent = "未偵測到本機橋接，已靜默維持線上版。";
-    }
-    updateModeBadges();
+  var REALTIME_INFO_RE = /(?:股價|股票|台積電|2330|大盤|台股|加權指數|美股|那斯達克|道瓊|標普|ETF|0050|0056|漲停|跌停|漲跌|收盤價|開盤價|盤中|天氣|氣溫|幾度|下雨|降雨|颱風|氣象|空氣品質|新聞|頭條|快訊|最新消息|時事|匯率|美金|美元|日幣|日圓|歐元|比特幣|加密貨幣|金價|油價|比分|賽況|開獎|航班|路況|今天發生)/i;
+
+  function isRealtimeInfoQuery(text) {
+    return REALTIME_INFO_RE.test(String(text || ""));
   }
 
   async function askGeminiByok(text, apiKey) {
@@ -437,7 +436,7 @@
   async function handleUserInput(text, sceneObj) {
     var clean = String(text || "").trim();
     if (!isMeaningfulInput(clean)) return;
-    addMessage("user", clean);
+    if (!addMessage("user", clean)) return;
 
     if (/換.*白衣|換.*古裝|穿古裝/.test(clean)) { switchWardrobe("hanfu", true); return; }
     if (/換.*現代|換.*黑襯衫|穿現代/.test(clean)) { switchWardrobe("modern", true); return; }
@@ -447,27 +446,6 @@
     }
 
     var wId = stage.getState().wardrobe;
-    if (bridgeReady) {
-      setRelay("⚡ 本機 cyber-gf 回覆中…");
-      try {
-        var br = await fetch(BRIDGE_URL + "/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: clean })
-        });
-        if (br.ok) {
-          var bj = await br.json();
-          setRelay("");
-          deliverReply(bj.reply || bj.text || "收到囉！", sceneObj ? sceneObj[wId] : null, clean);
-          return;
-        }
-      } catch (_) {
-        bridgeReady = false;
-        updateModeBadges();
-      }
-      setRelay("");
-    }
-
     var apiKey = getByokKey();
     if (sceneObj && !apiKey) {
       deliverReply(sceneObj.reply, sceneObj[wId], clean);
@@ -484,6 +462,13 @@
         setRelay("");
         if (byokStatus) byokStatus.textContent = "Gemini 呼叫失敗或額度已滿，已自動退回免費開箱回覆。";
       }
+    }
+
+    if (isRealtimeInfoQuery(clean)) {
+      var honestReply = "目前為免費開箱展示模式，無法即時連網查最新股價／天氣；點左下角 ⚙ 貼上你的免費 Gemini API Key，立刻就能啟用真 AI 對話喔！";
+      var honestPanel = wId === "modern" ? "flow_video2_worried_to_bloom_6s" : "hanfu_04_explain_palm";
+      deliverReply(honestReply, honestPanel, clean);
+      return;
     }
 
     var semantic = stage.classifySemantic(clean, clean, null, 0.5);
@@ -628,13 +613,6 @@
       btnTtsToggle.textContent = next ? "🔊 台灣女聲：開" : "🔇 台灣女聲：關";
     });
   }
-  if (chkLocalBridge) {
-    chkLocalBridge.checked = isBridgeOptIn();
-    chkLocalBridge.addEventListener("change", function () {
-      try { localStorage.setItem(BRIDGE_OPT_KEY, chkLocalBridge.checked ? "1" : "0"); } catch (_) {}
-      probeLocalBridge();
-    });
-  }
   if (btnByokSave && byokKeyInput) {
     btnByokSave.addEventListener("click", function () {
       try { localStorage.setItem(KEY_STORAGE, byokKeyInput.value.trim()); } catch (_) {}
@@ -654,9 +632,9 @@
       var val = chatInput.value;
       chatInput.value = "";
       if (val.trim()) {
-        setDrawer(null);
         handleUserInput(val);
       }
+      chatInput.focus();
     });
   }
   function clearAllChat() { history = []; renderHistory(); }
@@ -668,7 +646,6 @@
   renderWardrobeUI();
   renderHistory();
   updateModeBadges();
-  probeLocalBridge();
 
   window.XIAOQING_APP = {
     isMeaningfulInput: isMeaningfulInput,
