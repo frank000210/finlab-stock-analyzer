@@ -163,9 +163,13 @@
     var clean = String(text || "").trim();
     if (!clean) return false;
     var now = Date.now();
-    var last = history.length ? history[history.length - 1] : null;
-    if (last && last.role === role && last.text === clean && (now - (last.ts || 0)) < DEDUP_WINDOW_MS) {
-      return false;
+    for (var i = history.length - 1; i >= 0; i--) {
+      if (history[i].role === role) {
+        if (history[i].text === clean && (now - (history[i].ts || 0)) < DEDUP_WINDOW_MS) {
+          return false;
+        }
+        break;
+      }
     }
     history.push({ role: role, text: clean, time: formatTime(new Date(now)), ts: now });
     if (history.length > 40) history.shift();
