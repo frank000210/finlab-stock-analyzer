@@ -19,8 +19,13 @@
   var relayPill = $("relayPill");
   var relayPillText = $("relayPillText");
 
+  var liveTranscriptRail = $("liveTranscriptRail");
+  var btnRailHandle = $("btnRailHandle");
+  var btnRailClose = $("btnRailClose");
   var railScroll = $("transcriptRailScroll");
   var btnRailClear = $("btnRailClear");
+  var railChatForm = $("railChatForm");
+  var railChatInput = $("railChatInput");
   var chatScroll = $("chatScroll");
   var chatForm = $("chatForm");
   var chatInput = $("chatInput");
@@ -53,6 +58,28 @@
 
   var history = [];
   var openDrawerId = null;
+  var mobileRailOpen = false;
+
+  function isMobileViewport() {
+    return window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+  }
+
+  function setMobileRailOpen(open) {
+    mobileRailOpen = !!open;
+    if (liveTranscriptRail) {
+      liveTranscriptRail.classList.toggle("rail-open", mobileRailOpen);
+    }
+    if (btnRailHandle) {
+      btnRailHandle.setAttribute("aria-expanded", mobileRailOpen ? "true" : "false");
+    }
+    if (tabChat && isMobileViewport()) {
+      tabChat.classList.toggle("active", mobileRailOpen);
+    }
+    if (mobileRailOpen) {
+      if (openDrawerId) setDrawer(null);
+      if (railScroll) railScroll.scrollTop = railScroll.scrollHeight;
+    }
+  }
 
   var GROUP_TITLES = {
     daily: "優雅日常 6 支（6.0s 電影級）",
@@ -89,6 +116,9 @@
 
   function setDrawer(id) {
     openDrawerId = openDrawerId === id ? null : id;
+    if (openDrawerId && isMobileViewport() && mobileRailOpen) {
+      setMobileRailOpen(false);
+    }
     var map = [
       { id: "drawerQuick", el: drawerQuick, tab: tabQuick },
       { id: "drawerChat", el: drawerChat, tab: tabChat },
@@ -99,6 +129,9 @@
       if (item.el) item.el.classList.toggle("open", on);
       if (item.tab) item.tab.classList.toggle("active", on);
     });
+    if (!openDrawerId && tabChat && isMobileViewport()) {
+      tabChat.classList.toggle("active", mobileRailOpen);
+    }
     if (openDrawerId === "drawerChat" && chatInput) chatInput.focus();
     if (openDrawerId === "drawerSettings" && byokKeyInput) byokKeyInput.value = getByokKey();
   }
@@ -572,13 +605,34 @@
 
   // 事件綁定
   if (tabQuick) tabQuick.addEventListener("click", function () { setDrawer("drawerQuick"); });
-  if (tabChat) tabChat.addEventListener("click", function () { setDrawer("drawerChat"); });
+  if (tabChat) {
+    tabChat.addEventListener("click", function () {
+      if (isMobileViewport()) {
+        setMobileRailOpen(!mobileRailOpen);
+      } else {
+        setDrawer("drawerChat");
+      }
+    });
+  }
   if (tabSettings) tabSettings.addEventListener("click", function () { setDrawer("drawerSettings"); });
+  if (btnRailHandle) {
+    btnRailHandle.addEventListener("click", function () {
+      setMobileRailOpen(!mobileRailOpen);
+    });
+  }
+  if (btnRailClose) {
+    btnRailClose.addEventListener("click", function () {
+      setMobileRailOpen(false);
+    });
+  }
   document.querySelectorAll(".drawer-close").forEach(function (btn) {
     btn.addEventListener("click", function () { setDrawer(null); });
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && openDrawerId) setDrawer(null);
+    if (e.key === "Escape") {
+      if (openDrawerId) setDrawer(null);
+      if (mobileRailOpen) setMobileRailOpen(false);
+    }
   });
 
   if (btnMic) btnMic.addEventListener("click", toggleMic);
@@ -639,6 +693,17 @@
         handleUserInput(val);
       }
       chatInput.focus();
+    });
+  }
+  if (railChatForm && railChatInput) {
+    railChatForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var val = railChatInput.value;
+      railChatInput.value = "";
+      if (val.trim()) {
+        handleUserInput(val);
+      }
+      railChatInput.focus();
     });
   }
   function clearAllChat() { history = []; renderHistory(); }

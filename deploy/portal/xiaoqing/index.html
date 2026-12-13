@@ -6,8 +6,8 @@
   <title>小晴・賽博女友語音伴侶</title>
   <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版：24 支白衣古裝＋8 支現代黑襯衫 6 秒電影分鏡、台灣女聲語音互動與 BYOK Gemini 模式。" />
   <link rel="icon" href="media/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20261212a" />
-  <link rel="stylesheet" href="stage.css?v=20261212a" />
+  <link rel="stylesheet" href="style.css?v=20261213a" />
+  <link rel="stylesheet" href="stage.css?v=20261213a" />
 </head>
 <body>
   <div id="cinemaRoot" class="cinema-root">
@@ -32,13 +32,24 @@
       </div>
     </section>
 
-    <!-- 左側浮動透明即時對話紀錄 -->
+    <!-- 左側浮動透明即時對話紀錄（手機版為左側可縮合毛玻璃抽屜） -->
     <aside id="liveTranscriptRail" class="transcript-rail" aria-label="即時語音對話紀錄">
+      <button id="btnRailHandle" type="button" class="rail-edge-handle" title="展開／收合對話紀錄" aria-label="展開或收合左側對話紀錄" aria-expanded="false">
+        <span class="rail-handle-arrow" aria-hidden="true">›</span>
+        <span class="rail-handle-text">對話</span>
+      </button>
       <div class="rail-head">
         <span>即時對話</span>
-        <button id="btnRailClear" type="button" class="rail-clear-btn" title="清空對話紀錄">清空</button>
+        <div class="rail-head-actions">
+          <button id="btnRailClear" type="button" class="rail-clear-btn" title="清空對話紀錄">清空</button>
+          <button id="btnRailClose" type="button" class="rail-close-btn" title="收合對話抽屜" aria-label="收合對話">✕</button>
+        </div>
       </div>
       <div id="transcriptRailScroll" class="rail-scroll"></div>
+      <form id="railChatForm" class="rail-input-bar" autocomplete="off">
+        <input id="railChatInput" class="ctrl-input" type="text" placeholder="打字跟小晴聊…" aria-label="左側抽屜輸入訊息" />
+        <button type="submit" class="btn-sm btn-primary">送出</button>
+      </form>
     </aside>
 
     <!-- 中央發光青色 Voice Orb 光球＋左右圓形鈕 -->
@@ -200,8 +211,8 @@
     </aside>
   </div>
 
-  <script src="data.js?v=20261212a"></script>
-  <script src="stage.js?v=20261212a"></script>
-  <script src="app.js?v=20261212b"></script>
+  <script src="data.js?v=20261213a"></script>
+  <script src="stage.js?v=20261213a"></script>
+  <script src="app.js?v=20261213a"></script>
 </body>
 </html>
