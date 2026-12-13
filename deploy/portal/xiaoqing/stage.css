@@ -762,6 +762,12 @@
     z-index: 8;
   }
 
+  .storyboard-badge {
+    max-width: calc(100vw - 168px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* 2. 中間麥克風與聲波球放畫面下方（在底部工具列上方） */
   .center-stage {
     position: fixed;

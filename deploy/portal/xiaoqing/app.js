@@ -281,10 +281,11 @@
         b.className = "emo-chip";
         b.textContent = p.emoji + " " + (idx + 1) + ". " + p.label;
         b.addEventListener("click", function () {
-          stage.playPanelById(p.id);
           if (subtitleText && p.phrase) subtitleText.textContent = p.phrase;
           if (chkPreviewSpeak && chkPreviewSpeak.checked && p.phrase) {
-            stage.speakText(p.phrase);
+            stage.speakText(p.phrase, null, 3500, { keepPanelId: p.id });
+          } else {
+            stage.playPanelById(p.id, 6000);
           }
         });
         row.appendChild(b);
@@ -419,13 +420,18 @@
     addMessage("assistant", cleanDisplay);
 
     var timeline = buildReplyTimeline(parsed.segments, userText || "", forcedPanelId);
-    if (timeline.items.length) {
-      stage.playTimeline(timeline.items);
-    } else if (forcedPanelId) {
-      stage.playPanelById(forcedPanelId);
-    } else {
-      var matched = stage.matchPanelForText(cleanDisplay, userText || "");
-      if (matched) stage.playPanelById(matched.id);
+    var primaryIntent = null;
+    for (var i = 0; i < parsed.segments.length; i++) {
+      if (parsed.segments[i].intent) {
+        primaryIntent = parsed.segments[i].intent;
+        break;
+      }
+    }
+    if (!primaryIntent && timeline.items.length && timeline.items[0].intent && timeline.items[0].intent !== "forced" && timeline.items[0].intent !== "default") {
+      primaryIntent = timeline.items[0].intent;
+    }
+    if (stage.updateIdleContext) {
+      stage.updateIdleContext(cleanDisplay, userText || "", primaryIntent);
     }
     stage.speakText(cleanDisplay, null, timeline.totalDurationMs);
   }
@@ -437,6 +443,9 @@
       var msg = "已經換上" + cfg.label + "囉，這樣看起來喜歡嗎？";
       if (subtitleText) subtitleText.textContent = msg;
       addMessage("assistant", msg);
+      if (stage.updateIdleContext) {
+        stage.updateIdleContext(msg, "", "shy");
+      }
       stage.speakText(msg);
     }
     return cfg;

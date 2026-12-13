@@ -1,12 +1,13 @@
-// 小晴線上版 v5.1 電影分鏡引擎：背景預載下 2 支、650ms 重疊交叉淡化、0.8s 收尾回待機
+// 小晴線上版 v6.0 劇院分鏡狀態機：說話中 30 秒長片連續演出 + 不說話時 0.6s 收尾淡入情境 6 秒輪播
 (function () {
   var data = window.XIAOQING_ONLINE_DATA;
   if (!data) return;
 
   var WARDROBE_KEY = "xiaoqing_wardrobe";
   var CROSSFADE_MS = 650;
-  var IDLE_TAIL_HOLD_MS = 800;
-  var IDLE_RETURN_XFADE_MS = 700;
+  var IDLE_TAIL_HOLD_MS = 600;
+  var IDLE_RETURN_XFADE_MS = 650;
+  var IDLE_CAROUSEL_INTERVAL_MS = 6000;
 
   var rootEl = document.getElementById("cinemaRoot");
   var videoA = document.getElementById("avatarVideoA");
@@ -23,15 +24,27 @@
     if (w === "modern" || w === "hanfu") savedWardrobe = w;
   } catch (_) {}
 
+  var defaultThemes = (data.idleCarouselThemes && data.idleCarouselThemes[savedWardrobe]) || {};
+  var initialSeq = Array.isArray(defaultThemes.welcome_relax) ? defaultThemes.welcome_relax.slice() : [];
+
   var state = {
     wardrobe: savedWardrobe,
     activeSlot: "A",
-    activePanelId: "idle",
+    activePanelId: initialSeq[0] || "idle",
+    speakingMode: "idle_carousel",
+    idleCarouselTheme: "welcome_relax",
+    idleCarouselSequence: initialSeq,
+    idleCarouselIndex: 0,
+    idleCarouselIntervalMs: IDLE_CAROUSEL_INTERVAL_MS,
+    idleCarouselActive: false,
+    lastContext: { replyText: "", userText: "", explicitIntent: "" },
     ttsEnabled: true,
     speaking: false,
     listening: false,
     swapSeq: 0,
     tailTimer: null,
+    idleCarouselTimer: null,
+    manualPreviewTimer: null,
     fallbackSpeakTimer: null,
     segmentTimers: [],
     lastPanelId: "",
@@ -41,6 +54,17 @@
 
   function getWardrobeConfig(wId) {
     return data.wardrobes[wId || state.wardrobe] || data.wardrobes.hanfu;
+  }
+
+  function getSpeaking30sMeta(wId) {
+    var cfg = getWardrobeConfig(wId);
+    var isModern = cfg.id === "modern";
+    return {
+      id: isModern ? "modern_speaking_30s" : "hanfu_speaking_30s",
+      emoji: "🗣️",
+      label: "說話中 · 30秒連續演出",
+      src: cfg.speaking30s || (isModern ? "media/modern/modern_speaking_30s.mp4" : "media/hanfu/hanfu_speaking_30s.mp4")
+    };
   }
 
   function warmUrl(url) {
@@ -53,30 +77,74 @@
     } catch (_) {}
   }
 
-  function preloadNextTwo(currentId) {
+  function getInactiveVideo() {
+    return state.activeSlot === "A" ? videoB : videoA;
+  }
+
+  function prebufferInactive(src) {
+    if (!src) return;
+    warmUrl(src);
+    var inactive = getInactiveVideo();
+    if (!inactive || inactive.classList.contains("active")) return;
+    if (inactive.getAttribute("src") === src) return;
+    try {
+      inactive.pause();
+      inactive.muted = true;
+      inactive.loop = true;
+      inactive.playsInline = true;
+      inactive.preload = "auto";
+      inactive.src = src;
+      inactive.load();
+    } catch (_) {}
+  }
+
+  function preloadUpcoming(currentId) {
+    var sp = getSpeaking30sMeta();
+    warmUrl(sp.src);
+
+    var seq = state.idleCarouselSequence || [];
+    if (state.speaking) {
+      if (seq.length) {
+        var firstPanel = resolvePanelById(seq[0]);
+        if (firstPanel) prebufferInactive(firstPanel.src);
+      }
+      return;
+    }
+    if (seq.length > 1) {
+      var nextIdx = (state.idleCarouselIndex + 1) % seq.length;
+      var nextPanel = resolvePanelById(seq[nextIdx]);
+      if (nextPanel) prebufferInactive(nextPanel.src);
+      if (seq.length > 2) {
+        var next2Panel = resolvePanelById(seq[(state.idleCarouselIndex + 2) % seq.length]);
+        if (next2Panel) warmUrl(next2Panel.src);
+      }
+      return;
+    }
     var cfg = getWardrobeConfig();
-    warmUrl(cfg.idle);
     var panels = cfg.panels || [];
     if (!panels.length) return;
     var idx = panels.findIndex(function (p) { return p.id === currentId; });
     var p1 = panels[(idx + 1) % panels.length];
-    var p2 = panels[(idx + 2) % panels.length];
     if (p1) warmUrl(p1.src);
-    if (p2) warmUrl(p2.src);
   }
 
   function renderHud(panel) {
     if (!badgeEl || !dotsEl) return;
-    var isIdle = !panel || panel.id === "idle";
-    if (isIdle) {
+    var isIdleStatic = !panel || panel.id === "idle";
+    if (isIdleStatic) {
       badgeEl.classList.remove("visible");
       dotsEl.classList.remove("visible");
       return;
     }
-    badgeEl.textContent = (panel.emoji || "🎬") + " " + panel.label;
+    var isSpeaking30s = panel.id === "hanfu_speaking_30s" || panel.id === "modern_speaking_30s";
+    badgeEl.textContent = isSpeaking30s
+      ? "🗣️ 說話中 · 30秒連續演出"
+      : ((panel.emoji || "🎬") + " " + panel.label);
     badgeEl.classList.add("visible");
-    var cfg = getWardrobeConfig();
-    var dotCount = 6;
+
+    var seq = state.idleCarouselSequence || [];
+    var isCarousel = !isSpeaking30s && !state.speaking && seq.length > 0;
+    var dotCount = isSpeaking30s ? 1 : (isCarousel ? Math.min(6, seq.length) : 6);
     if (dotsEl.childElementCount !== dotCount) {
       dotsEl.innerHTML = "";
       for (var i = 0; i < dotCount; i++) {
@@ -85,10 +153,18 @@
         dotsEl.appendChild(d);
       }
     }
-    var idx = cfg.panels.findIndex(function (p) { return p.id === panel.id; });
-    var activeIdx = (idx >= 0 ? idx : 0) % dotCount;
-    Array.prototype.forEach.call(dotsEl.children, function (el, i) {
-      el.classList.toggle("active", i === activeIdx);
+    var activeIdx = 0;
+    if (isSpeaking30s) {
+      activeIdx = 0;
+    } else if (isCarousel) {
+      activeIdx = state.idleCarouselIndex % Math.max(1, dotCount);
+    } else {
+      var cfg = getWardrobeConfig();
+      var idx = cfg.panels.findIndex(function (p) { return p.id === panel.id; });
+      activeIdx = (idx >= 0 ? idx : 0) % dotCount;
+    }
+    Array.prototype.forEach.call(dotsEl.children, function (el, idx) {
+      el.classList.toggle("active", idx === activeIdx);
     });
     dotsEl.classList.add("visible");
   }
@@ -105,6 +181,21 @@
       clearTimeout(state.tailTimer);
       state.tailTimer = null;
     }
+  }
+
+  function cancelManualPreviewTimer() {
+    if (state.manualPreviewTimer) {
+      clearTimeout(state.manualPreviewTimer);
+      state.manualPreviewTimer = null;
+    }
+  }
+
+  function stopIdleCarousel() {
+    if (state.idleCarouselTimer) {
+      clearTimeout(state.idleCarouselTimer);
+      state.idleCarouselTimer = null;
+    }
+    state.idleCarouselActive = false;
   }
 
   function swapVideo(src, panelObj, xfadeMs) {
@@ -144,41 +235,13 @@
     incoming.onerror = commit;
     incoming.src = src;
     incoming.load();
-    setTimeout(commit, 900);
+    setTimeout(commit, 1400);
   }
 
-  function playIdle(xfadeMs) {
-    cancelTailHold();
-    cancelSegmentTimers();
-    var cfg = getWardrobeConfig();
-    if (rootEl) rootEl.classList.remove("speaking");
-    state.speaking = false;
-    swapVideo(cfg.idle, null, xfadeMs || IDLE_RETURN_XFADE_MS);
-  }
-
-  function scheduleTailReturn() {
-    cancelTailHold();
-    var cfg = getWardrobeConfig();
-    warmUrl(cfg.idle);
-    state.tailTimer = setTimeout(function () {
-      state.tailTimer = null;
-      if (!state.speaking) playIdle(IDLE_RETURN_XFADE_MS);
-    }, IDLE_TAIL_HOLD_MS);
-  }
-
-  function playPanelById(panelId) {
-    cancelTailHold();
-    if (panelId === "idle") {
-      playIdle(IDLE_RETURN_XFADE_MS);
-      return null;
-    }
-    var cfg = getWardrobeConfig();
-    var panel = cfg.panels.find(function (p) { return p.id === panelId; }) || cfg.panels[0];
-    if (!panel) return null;
-    state.lastPanelId = panel.id;
-    swapVideo(panel.src, panel, CROSSFADE_MS);
-    preloadNextTwo(panel.id);
-    return panel;
+  function resolvePanelById(panelId, wId) {
+    var cfg = getWardrobeConfig(wId);
+    if (!panelId) return null;
+    return cfg.panels.find(function (p) { return p.id === panelId; }) || null;
   }
 
   function scoreIntentOnText(intentDef, text) {
@@ -199,12 +262,6 @@
       }
     }
     return score;
-  }
-
-  function resolvePanelById(panelId, wId) {
-    var cfg = getWardrobeConfig(wId);
-    if (!panelId) return null;
-    return cfg.panels.find(function (p) { return p.id === panelId; }) || null;
   }
 
   function classifySemantic(replyText, userText, explicitIntent, userWeight) {
@@ -245,7 +302,6 @@
       }
     }
 
-    // Fallback: keyword scan on panels directly
     var combined = (cleanReply + " " + cleanUser).trim();
     var bestPanel = null;
     var bestPanelScore = 0;
@@ -269,41 +325,254 @@
     return res ? res.panel : null;
   }
 
-  function playTimeline(timelineItems) {
-    cancelTailHold();
-    cancelSegmentTimers();
-    var list = Array.isArray(timelineItems) ? timelineItems.filter(Boolean) : [];
-    state.lastTimeline = list.slice();
-    if (!list.length) return null;
+  function buildIdleContextCarousel(replyText, userText, explicitIntent, wId) {
+    var cfg = getWardrobeConfig(wId);
+    var activeW = cfg.id;
+    var themes = (data.idleCarouselThemes && data.idleCarouselThemes[activeW]) || {};
+    var intentMap = data.intentToIdleTheme || {};
+    var cleanReply = String(replyText || "").trim();
+    var cleanUser = String(userText || "").trim();
+    var combined = (cleanReply + " " + cleanUser).trim();
+    var validSet = Object.create(null);
+    cfg.panels.forEach(function (p) { validSet[p.id] = true; });
 
-    var first = playPanelById(list[0].panelId);
-    for (var i = 1; i < list.length; i++) {
-      var p = resolvePanelById(list[i].panelId);
-      if (p) warmUrl(p.src);
+    var theme = "welcome_relax";
+    var leadPanels = [];
+    function pushUnique(pid) {
+      if (pid && validSet[pid] && leadPanels.indexOf(pid) === -1) {
+        leadPanels.push(pid);
+      }
     }
 
-    for (var j = 1; j < list.length; j++) {
-      (function (item) {
-        var delay = Math.max(800, Number(item.offsetMs) || 0);
-        var timer = setTimeout(function () {
-          if (state.speaking || state.activePanelId !== "idle") {
-            playPanelById(item.panelId);
-          }
-        }, delay);
-        state.segmentTimers.push(timer);
-      })(list[j]);
+    if (explicitIntent && intentMap[explicitIntent]) {
+      theme = intentMap[explicitIntent];
+      var expDef = (data.intents || {})[explicitIntent];
+      if (expDef && expDef[activeW]) pushUnique(expDef[activeW]);
     }
-    return first;
+
+    if (combined) {
+      var prevWardrobe = state.wardrobe;
+      state.wardrobe = activeW;
+      var fullRes = classifySemantic(cleanReply, cleanUser, null, 0.65);
+      state.wardrobe = prevWardrobe;
+      if (fullRes && fullRes.score > 0) {
+        if (!explicitIntent && fullRes.intent && intentMap[fullRes.intent]) {
+          theme = intentMap[fullRes.intent];
+        }
+        if (fullRes.panel) pushUnique(fullRes.panel.id);
+      }
+
+      var clauses = cleanReply.split(/[。！？!?；;\n]+/);
+      for (var c = 0; c < clauses.length && leadPanels.length < 3; c++) {
+        var cl = String(clauses[c] || "").trim();
+        if (cl.length < 2) continue;
+        state.wardrobe = activeW;
+        var clRes = classifySemantic(cl, "", null, 0);
+        state.wardrobe = prevWardrobe;
+        if (clRes && clRes.score >= 4 && clRes.panel) {
+          pushUnique(clRes.panel.id);
+        }
+      }
+
+      if (activeW === "hanfu") {
+        if (/晚安|掰掰|再見|明天見/.test(combined)) pushUnique("hanfu_24_wave_bye_goodnight");
+        if (/完成|搞定|辦妥|上線|沒問題/.test(combined)) pushUnique("hanfu_18_ok_done");
+        if (/謝謝|愛心|喜歡|暖心/.test(combined)) pushUnique("hanfu_10_finger_heart");
+        if (/加油|打氣|撐住/.test(combined)) pushUnique("hanfu_12_wink_cheer");
+        if (/很棒|優秀|太強|讚|厲害/.test(combined)) pushUnique("hanfu_06_thumbsup_praise");
+        if (/害羞|誇獎|臉紅|可愛/.test(combined)) pushUnique("hanfu_09_shy_blush");
+        if (/休息|喝口水|喝茶|放鬆/.test(combined)) pushUnique("hanfu_22_gentle_sigh_relax");
+      } else {
+        if (/晚安|再見|掰掰/.test(combined)) pushUnique("flow_video3_wave_hello_6s");
+        if (/很棒|優秀|讚|厲害|完成|搞定/.test(combined)) pushUnique("flow_video5_praise_thumbsup_6s");
+        if (/謝謝|喜歡|愛心|暖心|害羞/.test(combined)) pushUnique("flow_video6_finger_heart_shy_6s");
+        if (/加油|沒問題|打氣/.test(combined)) pushUnique("flow_video8_wink_cheer_6s");
+        if (/辛苦|休息|喝水|眼睛/.test(combined)) pushUnique("flow_video7_care_lean_in_6s");
+      }
+    }
+
+    var basePool = Array.isArray(themes[theme]) ? themes[theme] : (themes.welcome_relax || []);
+    var fallbackPool = Array.isArray(themes.welcome_relax) ? themes.welcome_relax : [];
+    var targetMax = !combined && !explicitIntent ? 5 : 6;
+    var seq = [];
+    leadPanels.concat(basePool, fallbackPool).forEach(function (pid) {
+      if (validSet[pid] && seq.indexOf(pid) === -1 && seq.length < targetMax) {
+        seq.push(pid);
+      }
+    });
+    if (seq.length < 4) {
+      cfg.panels.forEach(function (p) {
+        if (seq.indexOf(p.id) === -1 && seq.length < 4) seq.push(p.id);
+      });
+    }
+    return { theme: theme, sequence: seq };
   }
 
-  function setWardrobe(wId, silentIdle) {
+  function updateIdleContext(replyText, userText, explicitIntent) {
+    state.lastContext = {
+      replyText: String(replyText || ""),
+      userText: String(userText || ""),
+      explicitIntent: String(explicitIntent || "")
+    };
+    var plan = buildIdleContextCarousel(replyText, userText, explicitIntent, state.wardrobe);
+    state.idleCarouselTheme = plan.theme;
+    state.idleCarouselSequence = plan.sequence;
+    state.idleCarouselIndex = 0;
+    if (state.speaking) {
+      preloadUpcoming(state.activePanelId);
+    }
+    return plan;
+  }
+
+  function playCarouselStep(idx, xfadeMs) {
+    var seq = state.idleCarouselSequence || [];
+    if (!seq.length) {
+      var plan = buildIdleContextCarousel("", "", "", state.wardrobe);
+      state.idleCarouselTheme = plan.theme;
+      state.idleCarouselSequence = plan.sequence;
+      seq = state.idleCarouselSequence;
+    }
+    if (!seq.length) return null;
+    var safeIdx = ((idx % seq.length) + seq.length) % seq.length;
+    state.idleCarouselIndex = safeIdx;
+    var pid = seq[safeIdx];
+    var panel = resolvePanelById(pid) || getWardrobeConfig().panels[0];
+    if (!panel) return null;
+    state.speakingMode = "idle_carousel";
+    state.lastPanelId = panel.id;
+    swapVideo(panel.src, panel, xfadeMs || CROSSFADE_MS);
+    preloadUpcoming(panel.id);
+    return panel;
+  }
+
+  function scheduleNextIdleCarouselClip() {
+    stopIdleCarousel();
+    if (state.speaking) return;
+    var seq = state.idleCarouselSequence || [];
+    if (!seq.length) return;
+    state.idleCarouselActive = true;
+    preloadUpcoming(seq[state.idleCarouselIndex % seq.length]);
+    var dwell = Math.max(2500, state.idleCarouselIntervalMs || IDLE_CAROUSEL_INTERVAL_MS);
+    state.idleCarouselTimer = setTimeout(function () {
+      state.idleCarouselTimer = null;
+      if (state.speaking) {
+        state.idleCarouselActive = false;
+        return;
+      }
+      if (seq.length > 1) {
+        var nextIdx = (state.idleCarouselIndex + 1) % seq.length;
+        playCarouselStep(nextIdx, CROSSFADE_MS);
+      }
+      scheduleNextIdleCarouselClip();
+    }, dwell);
+  }
+
+  function startIdleCarousel(resetIndex, xfadeMs) {
+    stopIdleCarousel();
+    if (state.speaking) return;
+    if (!state.idleCarouselSequence || !state.idleCarouselSequence.length) {
+      var ctx = state.lastContext || {};
+      var plan = buildIdleContextCarousel(ctx.replyText, ctx.userText, ctx.explicitIntent, state.wardrobe);
+      state.idleCarouselTheme = plan.theme;
+      state.idleCarouselSequence = plan.sequence;
+    }
+    if (resetIndex) state.idleCarouselIndex = 0;
+    playCarouselStep(state.idleCarouselIndex, xfadeMs || IDLE_RETURN_XFADE_MS);
+    scheduleNextIdleCarouselClip();
+  }
+
+  function playSpeaking30s(xfadeMs) {
+    cancelTailHold();
+    cancelManualPreviewTimer();
+    stopIdleCarousel();
+    var sp = getSpeaking30sMeta();
+    state.speakingMode = "speaking_30s";
+    state.lastPanelId = sp.id;
+    swapVideo(sp.src, sp, xfadeMs || CROSSFADE_MS);
+    preloadUpcoming(sp.id);
+    return sp;
+  }
+
+  function playIdle(xfadeMs) {
+    cancelTailHold();
+    cancelManualPreviewTimer();
+    cancelSegmentTimers();
+    if (rootEl) rootEl.classList.remove("speaking");
+    state.speaking = false;
+    state.speakingMode = "idle_carousel";
+    startIdleCarousel(true, xfadeMs || IDLE_RETURN_XFADE_MS);
+  }
+
+  function scheduleTailReturn() {
+    cancelTailHold();
+    var seq = state.idleCarouselSequence || [];
+    if (seq.length) {
+      var firstPanel = resolvePanelById(seq[0]);
+      if (firstPanel) prebufferInactive(firstPanel.src);
+    }
+    state.tailTimer = setTimeout(function () {
+      state.tailTimer = null;
+      if (!state.speaking) {
+        startIdleCarousel(true, IDLE_RETURN_XFADE_MS);
+      }
+    }, IDLE_TAIL_HOLD_MS);
+  }
+
+  function playPanelById(panelId, holdMs) {
+    cancelTailHold();
+    cancelManualPreviewTimer();
+    if (panelId === "idle") {
+      playIdle(IDLE_RETURN_XFADE_MS);
+      return null;
+    }
+    if (panelId === "hanfu_speaking_30s" || panelId === "modern_speaking_30s" || panelId === "speaking_30s") {
+      return playSpeaking30s(CROSSFADE_MS);
+    }
+    stopIdleCarousel();
+    var cfg = getWardrobeConfig();
+    var panel = cfg.panels.find(function (p) { return p.id === panelId; }) || cfg.panels[0];
+    if (!panel) return null;
+    state.lastPanelId = panel.id;
+    swapVideo(panel.src, panel, CROSSFADE_MS);
+    preloadUpcoming(panel.id);
+    if (holdMs && holdMs > 0) {
+      state.manualPreviewTimer = setTimeout(function () {
+        state.manualPreviewTimer = null;
+        if (!state.speaking) {
+          startIdleCarousel(false, IDLE_RETURN_XFADE_MS);
+        }
+      }, holdMs);
+    }
+    return panel;
+  }
+
+  function playTimeline(timelineItems) {
+    // 說話期間改播連續 30 秒長片；保留 timeline 紀錄供相容性與後續情境分析
+    var list = Array.isArray(timelineItems) ? timelineItems.filter(Boolean) : [];
+    state.lastTimeline = list.slice();
+    return playSpeaking30s(CROSSFADE_MS);
+  }
+
+  function setWardrobe(wId) {
     var next = wId === "modern" ? "modern" : "hanfu";
     state.wardrobe = next;
     try { localStorage.setItem(WARDROBE_KEY, next); } catch (_) {}
     var cfg = getWardrobeConfig(next);
+    var ctx = state.lastContext || {};
+    var plan = buildIdleContextCarousel(ctx.replyText, ctx.userText, ctx.explicitIntent, next);
+    state.idleCarouselTheme = plan.theme;
+    state.idleCarouselSequence = plan.sequence;
+    state.idleCarouselIndex = 0;
+
     cancelTailHold();
-    swapVideo(cfg.idle, null, IDLE_RETURN_XFADE_MS);
-    preloadNextTwo("");
+    cancelManualPreviewTimer();
+    stopIdleCarousel();
+
+    if (state.speaking) {
+      playSpeaking30s(IDLE_RETURN_XFADE_MS);
+    } else {
+      startIdleCarousel(true, IDLE_RETURN_XFADE_MS);
+    }
     return cfg;
   }
 
@@ -317,6 +586,7 @@
 
   function stopSpeaking() {
     cancelSegmentTimers();
+    cancelTailHold();
     if (state.fallbackSpeakTimer) {
       clearTimeout(state.fallbackSpeakTimer);
       state.fallbackSpeakTimer = null;
@@ -325,10 +595,11 @@
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
     state.speaking = false;
+    state.speakingMode = "idle_carousel";
     if (rootEl) rootEl.classList.remove("speaking");
   }
 
-  function speakText(text, onEnd, minDurationMs) {
+  function speakText(text, onEnd, minDurationMs, opts) {
     if (state.fallbackSpeakTimer) {
       clearTimeout(state.fallbackSpeakTimer);
       state.fallbackSpeakTimer = null;
@@ -337,13 +608,25 @@
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
     cancelTailHold();
+    cancelManualPreviewTimer();
+    stopIdleCarousel();
+
+    var options = opts || {};
     state.speaking = true;
     if (rootEl) rootEl.classList.add("speaking");
+
+    if (options.keepPanelId) {
+      playPanelById(options.keepPanelId);
+    } else {
+      playSpeaking30s(CROSSFADE_MS);
+    }
+
     var startedAt = Date.now();
-    var MIN_SPEAK_MS = Math.max(3800, Number(minDurationMs) || 0);
+    var MIN_SPEAK_MS = Math.max(3200, Number(minDurationMs) || 0);
 
     function completeFinish() {
       state.speaking = false;
+      state.speakingMode = "idle_carousel";
       if (rootEl) rootEl.classList.remove("speaking");
       scheduleTailReturn();
       if (onEnd) onEnd();
@@ -394,13 +677,20 @@
   }
   requestAnimationFrame(tickOrb);
 
-  // 初始化載入記憶的服裝待機片
-  var initCfg = getWardrobeConfig(state.wardrobe);
-  if (videoA && videoA.getAttribute("src") !== initCfg.idle) {
-    videoA.src = initCfg.idle;
+  // 初始化：剛進站無對話時播 welcome_relax 5 支 6 秒情境輪播，並預暖 30 秒說話片
+  var bootPlan = buildIdleContextCarousel("", "", "", state.wardrobe);
+  state.idleCarouselTheme = bootPlan.theme;
+  state.idleCarouselSequence = bootPlan.sequence;
+  state.idleCarouselIndex = 0;
+  var bootPanel = resolvePanelById(state.idleCarouselSequence[0]) || getWardrobeConfig(state.wardrobe).panels[0];
+  if (videoA && bootPanel) {
+    videoA.src = bootPanel.src;
     videoA.load();
+    state.activePanelId = bootPanel.id;
+    renderHud(bootPanel);
   }
-  preloadNextTwo("");
+  warmUrl(getSpeaking30sMeta(state.wardrobe).src);
+  scheduleNextIdleCarouselClip();
   if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
 
   window.XIAOQING_STAGE = {
@@ -409,8 +699,11 @@
     setWardrobe: setWardrobe,
     toggleWardrobe: function () { return setWardrobe(state.wardrobe === "hanfu" ? "modern" : "hanfu"); },
     playPanelById: playPanelById,
+    playSpeaking30s: playSpeaking30s,
     playTimeline: playTimeline,
     playIdle: playIdle,
+    updateIdleContext: updateIdleContext,
+    buildIdleContextCarousel: buildIdleContextCarousel,
     classifySemantic: classifySemantic,
     matchPanelForText: matchPanelForText,
     getLastTimeline: function () { return state.lastTimeline.slice(); },

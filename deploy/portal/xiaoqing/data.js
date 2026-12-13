@@ -6,6 +6,7 @@ window.XIAOQING_ONLINE_DATA = {
       "label": "白衣古裝",
       "emoji": "👘",
       "idle": "media/hanfu/hanfu_idle.mp4",
+      "speaking30s": "media/hanfu/hanfu_speaking_30s.mp4",
       "defaultPanel": "hanfu_04_explain_palm",
       "panels": [
         {
@@ -456,6 +457,7 @@ window.XIAOQING_ONLINE_DATA = {
       "label": "現代黑襯衫",
       "emoji": "👔",
       "idle": "media/modern/modern_idle.mp4",
+      "speaking30s": "media/modern/modern_speaking_30s.mp4",
       "defaultPanel": "flow_video1_cheek_cup_joy_6s",
       "panels": [
         {
@@ -1038,5 +1040,135 @@ window.XIAOQING_ONLINE_DATA = {
       ],
       "reply": "晚安，早點歇息讓眼睛好好放鬆，明天見喔！"
     }
+  },
+  "idleCarouselThemes": {
+    "hanfu": {
+      "welcome_relax": [
+        "hanfu_01_wave_hello",
+        "hanfu_03_nod_listen",
+        "hanfu_21_open_hands_welcome",
+        "hanfu_22_gentle_sigh_relax",
+        "hanfu_07_cheek_cup_joy"
+      ],
+      "care_comfort": [
+        "hanfu_16_care_lean_in",
+        "hanfu_22_gentle_sigh_relax",
+        "hanfu_08_worried_to_bloom",
+        "hanfu_15_heart_chest",
+        "hanfu_17_cheek_puff_pout",
+        "hanfu_03_nod_listen"
+      ],
+      "praise_cheer": [
+        "hanfu_06_thumbsup_praise",
+        "hanfu_18_ok_done",
+        "hanfu_11_peace_joy",
+        "hanfu_12_wink_cheer",
+        "hanfu_14_surprised_delight",
+        "hanfu_07_cheek_cup_joy"
+      ],
+      "think_explain": [
+        "hanfu_05_thinking_eureka",
+        "hanfu_04_explain_palm",
+        "hanfu_19_count_points",
+        "hanfu_23_curious_tilt",
+        "hanfu_03_nod_listen",
+        "hanfu_20_hold_on_wait"
+      ],
+      "affection_joy": [
+        "hanfu_10_finger_heart",
+        "hanfu_09_shy_blush",
+        "hanfu_15_heart_chest",
+        "hanfu_13_sleeve_laugh",
+        "hanfu_07_cheek_cup_joy",
+        "hanfu_12_wink_cheer"
+      ],
+      "farewell_night": [
+        "hanfu_24_wave_bye_goodnight",
+        "hanfu_22_gentle_sigh_relax",
+        "hanfu_15_heart_chest",
+        "hanfu_16_care_lean_in",
+        "hanfu_03_nod_listen"
+      ]
+    },
+    "modern": {
+      "welcome_relax": [
+        "flow_video3_wave_hello_6s",
+        "flow_video1_cheek_cup_joy_6s",
+        "flow_video7_care_lean_in_6s",
+        "flow_video6_finger_heart_shy_6s",
+        "flow_video8_wink_cheer_6s"
+      ],
+      "care_comfort": [
+        "flow_video7_care_lean_in_6s",
+        "flow_video2_worried_to_bloom_6s",
+        "flow_video6_finger_heart_shy_6s",
+        "flow_video1_cheek_cup_joy_6s",
+        "flow_video8_wink_cheer_6s"
+      ],
+      "praise_cheer": [
+        "flow_video5_praise_thumbsup_6s",
+        "flow_video8_wink_cheer_6s",
+        "flow_video1_cheek_cup_joy_6s",
+        "flow_video6_finger_heart_shy_6s",
+        "flow_video3_wave_hello_6s"
+      ],
+      "think_explain": [
+        "flow_video4_thinking_eureka_6s",
+        "flow_video2_worried_to_bloom_6s",
+        "flow_video7_care_lean_in_6s",
+        "flow_video5_praise_thumbsup_6s",
+        "flow_video1_cheek_cup_joy_6s"
+      ],
+      "affection_joy": [
+        "flow_video6_finger_heart_shy_6s",
+        "flow_video1_cheek_cup_joy_6s",
+        "flow_video8_wink_cheer_6s",
+        "flow_video7_care_lean_in_6s",
+        "flow_video5_praise_thumbsup_6s"
+      ],
+      "farewell_night": [
+        "flow_video3_wave_hello_6s",
+        "flow_video7_care_lean_in_6s",
+        "flow_video6_finger_heart_shy_6s",
+        "flow_video1_cheek_cup_joy_6s"
+      ]
+    }
+  },
+  "intentToIdleTheme": {
+    "greet": "welcome_relax",
+    "welcome": "welcome_relax",
+    "salute": "welcome_relax",
+    "listen": "welcome_relax",
+    "care": "care_comfort",
+    "relax": "care_comfort",
+    "reassure": "care_comfort",
+    "worried_bloom": "care_comfort",
+    "pout": "care_comfort",
+    "praise": "praise_cheer",
+    "done": "praise_cheer",
+    "ok": "praise_cheer",
+    "celebrate": "praise_cheer",
+    "peace": "praise_cheer",
+    "cheer": "praise_cheer",
+    "wink_cheer": "praise_cheer",
+    "surprise": "praise_cheer",
+    "surprised": "praise_cheer",
+    "thinking": "think_explain",
+    "think_eureka": "think_explain",
+    "explain": "think_explain",
+    "points": "think_explain",
+    "count": "think_explain",
+    "curious": "think_explain",
+    "wait": "think_explain",
+    "hold_on": "think_explain",
+    "heart": "affection_joy",
+    "finger_heart": "affection_joy",
+    "relief": "affection_joy",
+    "shy": "affection_joy",
+    "joy": "affection_joy",
+    "cheek_cup": "affection_joy",
+    "laugh": "affection_joy",
+    "bye": "farewell_night",
+    "farewell": "farewell_night"
   }
 };
