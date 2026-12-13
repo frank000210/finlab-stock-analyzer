@@ -6,8 +6,8 @@
   <title>小晴・賽博女友語音伴侶</title>
   <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版：24 支白衣古裝＋8 支現代黑襯衫 6 秒電影分鏡、台灣女聲語音互動與 BYOK Gemini 模式。" />
   <link rel="icon" href="media/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20261213-30s" />
-  <link rel="stylesheet" href="stage.css?v=20261213-30s" />
+  <link rel="stylesheet" href="style.css?v=20261213-g4live" />
+  <link rel="stylesheet" href="stage.css?v=20261213-g4live" />
 </head>
 <body>
   <div id="cinemaRoot" class="cinema-root">
@@ -190,6 +190,33 @@
         </div>
 
         <div class="setting-card">
+          <label class="field-label" for="liveModelSelect">🧠 Gemini Live 對話／翻譯模型</label>
+          <select id="liveModelSelect" class="ctrl-select">
+            <option value="gemini-3.8-live">Gemini 3.8 Live（預設穩定・Zephyr 鎖定）</option>
+            <option value="gemini-4-live">Gemini 4 Live（最新低延遲多模態）</option>
+            <option value="gemini-4-live-translate">Gemini 4 Live Translate（即時語音翻譯）</option>
+          </select>
+
+          <div id="translateLangRow" class="translate-lang-row" style="display: none;">
+            <label class="field-label" for="translateLangSelect">🌐 翻譯目標語言（Translate Target）</label>
+            <select id="translateLangSelect" class="ctrl-select">
+              <option value="en">英文 (English)</option>
+              <option value="zh-TW">繁體中文 (台灣)</option>
+              <option value="ja">日文 (日本語)</option>
+              <option value="ko">韓文 (한국어)</option>
+              <option value="es">西班牙文 (Español)</option>
+              <option value="fr">法文 (Français)</option>
+              <option value="de">德文 (Deutsch)</option>
+            </select>
+          </div>
+
+          <div id="liveModelErrorRow" class="model-error-row" role="alert">
+            <span id="liveModelErrorText"></span>
+            <button id="btnFallbackG38" type="button" class="btn-xs">↩️ 切回 3.8 Live</button>
+          </div>
+        </div>
+
+        <div class="setting-card">
           <label class="field-label" for="byokKeyInput">🔑 BYOK 免費 Gemini API Key（僅存於本機瀏覽器）</label>
           <div class="select-row">
             <input id="byokKeyInput" class="ctrl-input" type="password" autocomplete="off" placeholder="AIza...（留空維持免費開箱模式）" />
@@ -212,8 +239,8 @@
     </aside>
   </div>
 
-  <script src="data.js?v=20261213-30s"></script>
-  <script src="stage.js?v=20261213-30s"></script>
-  <script src="app.js?v=20261213-30s"></script>
+  <script src="data.js?v=20261213-g4live"></script>
+  <script src="stage.js?v=20261213-g4live"></script>
+  <script src="app.js?v=20261213-g4live"></script>
 </body>
 </html>
