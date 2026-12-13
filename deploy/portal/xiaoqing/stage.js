@@ -1,4 +1,4 @@
-// 小晴線上版 v6.0 劇院分鏡狀態機：說話中 30 秒長片連續演出 + 不說話時 0.6s 收尾淡入情境 6 秒輪播
+// 小晴線上版 v6.1 劇院分鏡狀態機：專屬 30 秒說話長片預載槽 + 雙槽情境 6 秒輪播交叉淡化
 (function () {
   var data = window.XIAOQING_ONLINE_DATA;
   if (!data) return;
@@ -12,6 +12,7 @@
   var rootEl = document.getElementById("cinemaRoot");
   var videoA = document.getElementById("avatarVideoA");
   var videoB = document.getElementById("avatarVideoB");
+  var videoSpeak = document.getElementById("avatarVideoSpeak");
   var badgeEl = document.getElementById("storyboardBadge");
   var dotsEl = document.getElementById("storyboardDots");
   var orbBars = Array.prototype.slice.call(document.querySelectorAll("#orbWave .orb-bar"));
@@ -67,6 +68,22 @@
     };
   }
 
+  function prewarmSpeakingVideo(wId) {
+    if (!videoSpeak) return;
+    var sp = getSpeaking30sMeta(wId);
+    if (videoSpeak.getAttribute("src") !== sp.src) {
+      try {
+        videoSpeak.pause();
+        videoSpeak.muted = true;
+        videoSpeak.loop = true;
+        videoSpeak.playsInline = true;
+        videoSpeak.preload = "auto";
+        videoSpeak.src = sp.src;
+        videoSpeak.load();
+      } catch (_) {}
+    }
+  }
+
   function warmUrl(url) {
     if (!url || state.warmed[url]) return;
     state.warmed[url] = true;
@@ -77,14 +94,18 @@
     } catch (_) {}
   }
 
-  function getInactiveVideo() {
+  function getActiveCarouselVideo() {
+    if (videoSpeak && videoSpeak.classList.contains("active")) return videoSpeak;
+    return state.activeSlot === "A" ? videoA : videoB;
+  }
+
+  function getInactiveCarouselVideo() {
     return state.activeSlot === "A" ? videoB : videoA;
   }
 
   function prebufferInactive(src) {
     if (!src) return;
-    warmUrl(src);
-    var inactive = getInactiveVideo();
+    var inactive = getInactiveCarouselVideo();
     if (!inactive || inactive.classList.contains("active")) return;
     if (inactive.getAttribute("src") === src) return;
     try {
@@ -99,8 +120,7 @@
   }
 
   function preloadUpcoming(currentId) {
-    var sp = getSpeaking30sMeta();
-    warmUrl(sp.src);
+    prewarmSpeakingVideo(state.wardrobe);
 
     var seq = state.idleCarouselSequence || [];
     if (state.speaking) {
@@ -125,7 +145,7 @@
     if (!panels.length) return;
     var idx = panels.findIndex(function (p) { return p.id === currentId; });
     var p1 = panels[(idx + 1) % panels.length];
-    if (p1) warmUrl(p1.src);
+    if (p1) prebufferInactive(p1.src);
   }
 
   function renderHud(panel) {
@@ -198,44 +218,70 @@
     state.idleCarouselActive = false;
   }
 
-  function swapVideo(src, panelObj, xfadeMs) {
-    if (!videoA || !videoB) return;
+  function swapToElement(incoming, src, panelObj, xfadeMs) {
+    if (!incoming) return;
     var seq = ++state.swapSeq;
-    var incoming = state.activeSlot === "A" ? videoB : videoA;
-    var outgoing = state.activeSlot === "A" ? videoA : videoB;
+    var allVideos = [videoA, videoB, videoSpeak].filter(Boolean);
+    var outgoing = getActiveCarouselVideo();
     var dur = xfadeMs || CROSSFADE_MS;
-    incoming.style.setProperty("--cinema-xfade", dur + "ms");
-    outgoing.style.setProperty("--cinema-xfade", dur + "ms");
+
+    allVideos.forEach(function (v) {
+      v.style.setProperty("--cinema-xfade", dur + "ms");
+    });
 
     var committed = false;
+    var safetyTimer = null;
     function commit() {
       if (committed || seq !== state.swapSeq) return;
       committed = true;
+      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
       incoming.onloadeddata = null;
+      incoming.oncanplay = null;
       incoming.onerror = null;
       incoming.play().catch(function () {});
       incoming.classList.add("active");
-      outgoing.classList.remove("active");
-      state.activeSlot = state.activeSlot === "A" ? "B" : "A";
+      allVideos.forEach(function (v) {
+        if (v !== incoming) v.classList.remove("active");
+      });
+      if (incoming === videoA) state.activeSlot = "A";
+      else if (incoming === videoB) state.activeSlot = "B";
       state.activePanelId = panelObj ? panelObj.id : "idle";
       renderHud(panelObj);
       setTimeout(function () {
-        if (seq === state.swapSeq && !outgoing.classList.contains("active")) {
-          outgoing.pause();
+        if (seq === state.swapSeq) {
+          allVideos.forEach(function (v) {
+            if (v !== incoming && !v.classList.contains("active")) {
+              try { v.pause(); } catch (_) {}
+            }
+          });
         }
       }, dur + 80);
     }
 
     if (incoming.getAttribute("src") === src && incoming.readyState >= 2) {
+      if (incoming === outgoing) {
+        renderHud(panelObj);
+        return;
+      }
       try { incoming.currentTime = 0; } catch (_) {}
       commit();
       return;
     }
+
     incoming.onloadeddata = commit;
+    incoming.oncanplay = commit;
     incoming.onerror = commit;
-    incoming.src = src;
-    incoming.load();
-    setTimeout(commit, 1400);
+    if (incoming.getAttribute("src") !== src || incoming.networkState === 0 || incoming.networkState === 3) {
+      incoming.src = src;
+      incoming.load();
+    }
+    safetyTimer = setTimeout(commit, 3800);
+  }
+
+  function swapVideo(src, panelObj, xfadeMs) {
+    if (!videoA || !videoB) return;
+    var incoming = getInactiveCarouselVideo();
+    swapToElement(incoming, src, panelObj, xfadeMs);
   }
 
   function resolvePanelById(panelId, wId) {
@@ -488,7 +534,11 @@
     var sp = getSpeaking30sMeta();
     state.speakingMode = "speaking_30s";
     state.lastPanelId = sp.id;
-    swapVideo(sp.src, sp, xfadeMs || CROSSFADE_MS);
+    if (videoSpeak) {
+      swapToElement(videoSpeak, sp.src, sp, xfadeMs || CROSSFADE_MS);
+    } else {
+      swapVideo(sp.src, sp, xfadeMs || CROSSFADE_MS);
+    }
     preloadUpcoming(sp.id);
     return sp;
   }
@@ -547,7 +597,6 @@
   }
 
   function playTimeline(timelineItems) {
-    // 說話期間改播連續 30 秒長片；保留 timeline 紀錄供相容性與後續情境分析
     var list = Array.isArray(timelineItems) ? timelineItems.filter(Boolean) : [];
     state.lastTimeline = list.slice();
     return playSpeaking30s(CROSSFADE_MS);
@@ -564,6 +613,7 @@
     state.idleCarouselSequence = plan.sequence;
     state.idleCarouselIndex = 0;
 
+    prewarmSpeakingVideo(next);
     cancelTailHold();
     cancelManualPreviewTimer();
     stopIdleCarousel();
@@ -622,7 +672,7 @@
     }
 
     var startedAt = Date.now();
-    var MIN_SPEAK_MS = Math.max(3200, Number(minDurationMs) || 0);
+    var MIN_SPEAK_MS = Math.max(3800, Number(minDurationMs) || 0);
 
     function completeFinish() {
       state.speaking = false;
@@ -677,7 +727,7 @@
   }
   requestAnimationFrame(tickOrb);
 
-  // 初始化：剛進站無對話時播 welcome_relax 5 支 6 秒情境輪播，並預暖 30 秒說話片
+  // 初始化：剛進站無對話時播 welcome_relax 5 支 6 秒情境輪播，並於專屬預載槽預熱 30 秒說話長片
   var bootPlan = buildIdleContextCarousel("", "", "", state.wardrobe);
   state.idleCarouselTheme = bootPlan.theme;
   state.idleCarouselSequence = bootPlan.sequence;
@@ -689,7 +739,7 @@
     state.activePanelId = bootPanel.id;
     renderHud(bootPanel);
   }
-  warmUrl(getSpeaking30sMeta(state.wardrobe).src);
+  prewarmSpeakingVideo(state.wardrobe);
   scheduleNextIdleCarouselClip();
   if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
 
