@@ -315,6 +315,8 @@
   width: auto;
   padding: 0 11px;
   gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-family: var(--font-main);
   font-size: 13.5px;
   font-weight: 700;
@@ -875,7 +877,7 @@
     justify-content: center;
     gap: 3px;
     position: absolute;
-    left: 100%;
+    left: calc(100% + 1px);
     top: 40%;
     transform: translateY(-50%);
     width: 28px;
@@ -997,6 +999,7 @@
     bottom: 12px;
     z-index: 9;
     gap: 10px;
+    white-space: nowrap;
   }
 
   .drawer {
