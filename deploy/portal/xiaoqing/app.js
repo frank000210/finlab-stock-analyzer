@@ -4,14 +4,17 @@
   var stage = window.XIAOQING_STAGE;
   if (!data || !stage) return;
 
+  var travelMod = window.XIAOQING_TRAVEL || null;
   var KEY_STORAGE = "xiaoqing_byok_gemini_key";
   var MODEL_STORAGE = "xiaoqing_byok_live_model";
+  var TRANSLATE_SOURCE_STORAGE = "xiaoqing_translate_source_lang";
   var TRANSLATE_LANG_STORAGE = "xiaoqing_translate_target_lang";
   var VALID_LIVE_MODELS = ["gemini-3.8-live", "gemini-4-live", "gemini-4-live-translate"];
   var TRANSLATE_LANG_LABELS = {
-    en: "英文 (English)",
+    auto: "自動偵測 (Auto)",
     "zh-TW": "繁體中文 (台灣)",
     ja: "日文 (日本語)",
+    en: "英文 (English)",
     ko: "韓文 (한국어)",
     es: "西班牙文 (Español)",
     fr: "法文 (Français)",
@@ -66,7 +69,12 @@
   var byokStatus = $("byokStatus");
   var liveModelSelect = $("liveModelSelect");
   var translateLangRow = $("translateLangRow");
+  var translateSourceLangSelect = $("translateSourceLangSelect");
+  var btnSwapTranslateLang = $("btnSwapTranslateLang");
   var translateLangSelect = $("translateLangSelect");
+  var settingsTranslateShortcuts = $("settingsTranslateShortcuts");
+  var btnOpenTravelPanel = $("btnOpenTravelPanel");
+  var btnTravelMode = $("btnTravelMode");
   var liveModelErrorRow = $("liveModelErrorRow");
   var liveModelErrorText = $("liveModelErrorText");
   var btnFallbackG38 = $("btnFallbackG38");
@@ -126,17 +134,36 @@
     return clean;
   }
 
+  function getTranslateSourceLang() {
+    if (travelMod) return travelMod.getSourceLang();
+    try {
+      var lang = (localStorage.getItem(TRANSLATE_SOURCE_STORAGE) || "").trim();
+      return TRANSLATE_LANG_LABELS[lang] ? lang : "zh-TW";
+    } catch (_) {
+      return "zh-TW";
+    }
+  }
+
+  function setTranslateSourceLang(langCode) {
+    if (travelMod) return travelMod.setSourceLang(langCode);
+    var clean = TRANSLATE_LANG_LABELS[langCode] ? langCode : "zh-TW";
+    try { localStorage.setItem(TRANSLATE_SOURCE_STORAGE, clean); } catch (_) {}
+    return clean;
+  }
+
   function getTranslateTargetLang() {
+    if (travelMod) return travelMod.getTargetLang();
     try {
       var lang = (localStorage.getItem(TRANSLATE_LANG_STORAGE) || "").trim();
-      return TRANSLATE_LANG_LABELS[lang] ? lang : "en";
+      return (TRANSLATE_LANG_LABELS[lang] && lang !== "auto") ? lang : "ja";
     } catch (_) {
-      return "en";
+      return "ja";
     }
   }
 
   function setTranslateTargetLang(langCode) {
-    var clean = TRANSLATE_LANG_LABELS[langCode] ? langCode : "en";
+    if (travelMod) return travelMod.setTargetLang(langCode);
+    var clean = (TRANSLATE_LANG_LABELS[langCode] && langCode !== "auto") ? langCode : "ja";
     try { localStorage.setItem(TRANSLATE_LANG_STORAGE, clean); } catch (_) {}
     return clean;
   }
@@ -265,13 +292,42 @@
     return true;
   }
 
+  function renderSettingsShortcuts() {
+    if (!settingsTranslateShortcuts || !travelMod) return;
+    var src = getTranslateSourceLang();
+    var dst = getTranslateTargetLang();
+    settingsTranslateShortcuts.innerHTML = "";
+    travelMod.SHORTCUTS.forEach(function (sc) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "travel-shortcut-btn";
+      var isPair = (src === sc.a && dst === sc.b) || (src === sc.b && dst === sc.a);
+      b.classList.toggle("active", isPair);
+      b.textContent = sc.label;
+      b.addEventListener("click", function () {
+        if (travelCtrl) {
+          travelCtrl.applyShortcut(sc.a, sc.b);
+        } else {
+          setTranslateSourceLang(sc.a);
+          setTranslateTargetLang(sc.b);
+          updateModeBadges();
+        }
+      });
+      settingsTranslateShortcuts.appendChild(b);
+    });
+  }
+
   function updateModeBadges() {
     var hasKey = !!getByokKey();
     var modelId = getSelectedLiveModel();
+    var sourceLang = getTranslateSourceLang();
     var targetLang = getTranslateTargetLang();
     var isTranslate = modelId === "gemini-4-live-translate";
     if (liveModelSelect && liveModelSelect.value !== modelId) {
       liveModelSelect.value = modelId;
+    }
+    if (translateSourceLangSelect && translateSourceLangSelect.value !== sourceLang) {
+      translateSourceLangSelect.value = sourceLang;
     }
     if (translateLangSelect && translateLangSelect.value !== targetLang) {
       translateLangSelect.value = targetLang;
@@ -279,6 +335,10 @@
     if (translateLangRow) {
       translateLangRow.style.display = isTranslate ? "flex" : "none";
     }
+    if (btnTravelMode) {
+      btnTravelMode.classList.toggle("active", !!(travelCtrl && travelCtrl.isOpen()));
+    }
+    renderSettingsShortcuts();
     if (liveModelErrorRow && modelId === "gemini-3.8-live") {
       liveModelErrorRow.classList.remove("show");
     }
@@ -286,7 +346,7 @@
       if (!hasKey) {
         modePill.textContent = "🛡️ 免費開箱模式 · 零扣費";
       } else if (isTranslate) {
-        modePill.textContent = "🌐 BYOK · 4 Live Translate (" + targetLang + ")";
+        modePill.textContent = "🌐 BYOK · 口譯 (" + sourceLang + "→" + targetLang + ")";
       } else {
         modePill.textContent = "🔑 BYOK · " + modelId;
       }
@@ -295,7 +355,7 @@
       if (!hasKey) {
         byokStatus.textContent = "未設定 Key，目前使用免費開箱模式（切換模型於設定 Key 後生效）。";
       } else if (isTranslate) {
-        byokStatus.textContent = "已啟用即時翻譯模式（" + modelId + " → " + (TRANSLATE_LANG_LABELS[targetLang] || targetLang) + "）。";
+        byokStatus.textContent = "已啟用即時翻譯（" + (TRANSLATE_LANG_LABELS[sourceLang] || sourceLang) + " → " + (TRANSLATE_LANG_LABELS[targetLang] || targetLang) + "）。";
       } else {
         byokStatus.textContent = "已啟用個人 Gemini Key（Live 模型：" + modelId + " · Zephyr 鎖定）。";
       }
@@ -541,6 +601,7 @@
 
   var liveAudioCtx = null;
   var liveNextPlayTime = 0;
+  var liveEchoLockUntil = 0;
 
   function ensureLiveAudioContext(sampleRate) {
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -580,18 +641,23 @@
       if (liveNextPlayTime < now) liveNextPlayTime = now + 0.02;
       src.start(liveNextPlayTime);
       liveNextPlayTime += buf.duration;
+      var remainMs = Math.max(250, Math.round((liveNextPlayTime - now) * 1000) + 180);
+      liveEchoLockUntil = Math.max(liveEchoLockUntil, Date.now() + remainMs);
     } catch (_) {}
   }
 
-  function buildLiveSetupPayload(modelId, targetLang) {
+  function buildLiveSetupPayload(modelId, targetLang, sourceLang) {
     if (modelId === "gemini-4-live-translate") {
+      if (travelMod) {
+        return travelMod.buildTranslateLiveSetupPayload(sourceLang || getTranslateSourceLang(), targetLang);
+      }
       var langName = TRANSLATE_LANG_LABELS[targetLang] || targetLang;
       return {
         setup: {
           model: "models/gemini-4-live-translate",
           systemInstruction: {
             parts: [{
-              text: "你是專業即時口譯員小晴，請將使用者說出的語音自然流暢地翻譯成「" + langName + "（" + targetLang + "）」，只輸出翻譯後內容。"
+              text: "你是專業即時口譯員小晴，請從「" + (TRANSLATE_LANG_LABELS[sourceLang] || sourceLang || "自動偵測") + "」精準口譯為「" + langName + "（" + targetLang + "）」，保留禮貌與旅遊日常口氣，只輸出翻譯結果。"
             }]
           },
           inputAudioTranscription: {},
@@ -672,7 +738,7 @@
       }
 
       socket.onopen = function () {
-        socket.send(JSON.stringify(buildLiveSetupPayload(modelId, getTranslateTargetLang())));
+        socket.send(JSON.stringify(buildLiveSetupPayload(modelId, getTranslateTargetLang(), getTranslateSourceLang())));
       };
       socket.onerror = function () {
         finishErr(new Error("Live WebSocket 連線失敗（" + modelId + "）"));
@@ -730,9 +796,14 @@
     var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
     var sysPrompt;
     if (translateMode) {
+      var sLang = getTranslateSourceLang();
       var tLang = getTranslateTargetLang();
-      var tLabel = TRANSLATE_LANG_LABELS[tLang] || tLang;
-      sysPrompt = "你是專業即時口譯員。請將使用者輸入的內容自然流暢地翻譯成「" + tLabel + "（" + tLang + "）」，只輸出翻譯結果，不要加任何說明或問候。";
+      if (travelMod) {
+        sysPrompt = travelMod.buildTranslateSystemInstruction(sLang, tLang);
+      } else {
+        var tLabel = TRANSLATE_LANG_LABELS[tLang] || tLang;
+        sysPrompt = "你是專業即時口譯員。請將使用者輸入的內容精準口譯為「" + tLabel + "（" + tLang + "）」，只輸出翻譯結果，不要加任何說明或問候。";
+      }
     } else {
       var intentList = Object.keys(data.intents || {}).join(", ");
       sysPrompt = "你是小晴，溫柔沉穩的台灣語音伴侶。用台灣繁體中文回答，每次回 1 到 2 句自然溫暖的短句（總長 20 到 55 字），不寫 markdown。"
@@ -912,7 +983,7 @@
       sess.ws = ws;
       ws.onopen = function () {
         if (byokLiveSession !== sess) return;
-        ws.send(JSON.stringify(buildLiveSetupPayload(modelId, getTranslateTargetLang())));
+        ws.send(JSON.stringify(buildLiveSetupPayload(modelId, getTranslateTargetLang(), getTranslateSourceLang())));
       };
       ws.onerror = function () {
         if (byokLiveSession !== sess) return;
@@ -942,6 +1013,7 @@
             sess.processor = proc;
             proc.onaudioprocess = function (e) {
               if (!sess.ready || byokLiveSession !== sess || ws.readyState !== 1) return;
+              if (Date.now() < liveEchoLockUntil) return;
               var samples = e.inputBuffer.getChannelData(0);
               var b64 = downsampleFloat32ToInt16Base64(samples, ctx.sampleRate || 48000, 16000);
               ws.send(JSON.stringify({
@@ -1136,6 +1208,7 @@
       try { localStorage.setItem(KEY_STORAGE, byokKeyInput.value.trim()); } catch (_) {}
       setLiveModelError("");
       updateModeBadges();
+      if (travelCtrl && travelCtrl.isOpen()) travelCtrl.warmDualSessions();
     });
   }
   if (btnByokClear && byokKeyInput) {
@@ -1144,6 +1217,7 @@
       try { localStorage.removeItem(KEY_STORAGE); } catch (_) {}
       setLiveModelError("");
       updateModeBadges();
+      if (travelCtrl && travelCtrl.isOpen()) travelCtrl.closeWarmSessions();
     });
   }
   if (liveModelSelect) {
@@ -1151,8 +1225,36 @@
       var m = setSelectedLiveModel(liveModelSelect.value);
       setLiveModelError("");
       updateModeBadges();
-      if (subtitleText && m === "gemini-4-live-translate") {
-        subtitleText.textContent = "已切換至 Gemini 4 Live Translate（目標語言：" + (TRANSLATE_LANG_LABELS[getTranslateTargetLang()] || getTranslateTargetLang()) + "）。";
+      if (m === "gemini-4-live-translate") {
+        if (travelCtrl && !travelCtrl.isOpen()) travelCtrl.open();
+        if (subtitleText) {
+          subtitleText.textContent = "已切換至 Gemini 4 Live Translate（" + getTranslateSourceLang() + " → " + getTranslateTargetLang() + "）。";
+        }
+      } else if (travelCtrl && travelCtrl.isOpen()) {
+        travelCtrl.close();
+      }
+    });
+  }
+  if (translateSourceLangSelect) {
+    translateSourceLangSelect.addEventListener("change", function () {
+      setTranslateSourceLang(translateSourceLangSelect.value);
+      updateModeBadges();
+      if (travelCtrl) {
+        travelCtrl.renderAll();
+        if (travelCtrl.isOpen()) travelCtrl.warmDualSessions();
+      }
+    });
+  }
+  if (btnSwapTranslateLang) {
+    btnSwapTranslateLang.addEventListener("click", function () {
+      if (travelCtrl) {
+        travelCtrl.swapLanguages();
+      } else {
+        var oldSrc = getTranslateSourceLang();
+        var oldDst = getTranslateTargetLang();
+        setTranslateSourceLang(oldDst);
+        setTranslateTargetLang(oldSrc === "auto" ? "zh-TW" : oldSrc);
+        updateModeBadges();
       }
     });
   }
@@ -1160,15 +1262,41 @@
     translateLangSelect.addEventListener("change", function () {
       var lang = setTranslateTargetLang(translateLangSelect.value);
       updateModeBadges();
+      if (travelCtrl) {
+        travelCtrl.renderAll();
+        if (travelCtrl.isOpen()) travelCtrl.warmDualSessions();
+      }
       if (subtitleText && getSelectedLiveModel() === "gemini-4-live-translate") {
         subtitleText.textContent = "翻譯目標語言已設為：" + (TRANSLATE_LANG_LABELS[lang] || lang) + "。";
       }
+    });
+  }
+  if (btnOpenTravelPanel) {
+    btnOpenTravelPanel.addEventListener("click", function () {
+      setDrawer(null);
+      setSelectedLiveModel("gemini-4-live-translate");
+      updateModeBadges();
+      if (travelCtrl) travelCtrl.open();
+    });
+  }
+  if (btnTravelMode) {
+    btnTravelMode.addEventListener("click", function () {
+      if (travelCtrl && travelCtrl.isOpen()) {
+        travelCtrl.close();
+        return;
+      }
+      if (openDrawerId) setDrawer(null);
+      if (mobileRailOpen) setMobileRailOpen(false);
+      setSelectedLiveModel("gemini-4-live-translate");
+      updateModeBadges();
+      if (travelCtrl) travelCtrl.open();
     });
   }
   if (btnFallbackG38) {
     btnFallbackG38.addEventListener("click", function () {
       setSelectedLiveModel("gemini-3.8-live");
       setLiveModelError("");
+      if (travelCtrl && travelCtrl.isOpen()) travelCtrl.close();
       updateModeBadges();
       if (subtitleText) subtitleText.textContent = "已切回穩定版 Gemini 3.8 Live。";
     });
@@ -1199,6 +1327,26 @@
   if (btnRailClear) btnRailClear.addEventListener("click", clearAllChat);
   if (btnClear) btnClear.addEventListener("click", clearAllChat);
 
+  // 初始化旅遊雙向口譯控制器
+  var travelCtrl = travelMod ? travelMod.createController({
+    getByokKey: getByokKey,
+    playPcm24kChunk: playPcm24kChunk,
+    addMessage: addMessage,
+    openSettings: function () {
+      setDrawer("drawerSettings");
+      if (byokKeyInput) byokKeyInput.focus();
+    },
+    onLanguagesChanged: function () {
+      updateModeBadges();
+    },
+    onPanelToggle: function (open) {
+      if (open) {
+        stopListening();
+      }
+      updateModeBadges();
+    }
+  }) : null;
+
   // 初始化
   renderQuickDrawer();
   renderWardrobeUI();
@@ -1211,6 +1359,7 @@
     buildReplyTimeline: buildReplyTimeline,
     deliverReply: deliverReply,
     handleUserInput: handleUserInput,
-    getHistory: function () { return history.slice(); }
+    getHistory: function () { return history.slice(); },
+    travel: travelCtrl
   };
 })();

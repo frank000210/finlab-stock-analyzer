@@ -6,8 +6,9 @@
   <title>小晴・賽博女友語音伴侶</title>
   <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版：24 支白衣古裝＋8 支現代黑襯衫 6 秒電影分鏡、台灣女聲語音互動與 BYOK Gemini 模式。" />
   <link rel="icon" href="media/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20261213-g4live" />
-  <link rel="stylesheet" href="stage.css?v=20261213-g4live" />
+  <link rel="stylesheet" href="style.css?v=20261213-travel" />
+  <link rel="stylesheet" href="stage.css?v=20261213-travel" />
+  <link rel="stylesheet" href="travel-translate.css?v=20261213-travel" />
 </head>
 <body>
   <div id="cinemaRoot" class="cinema-root">
@@ -136,6 +137,11 @@
         <span id="quickWardrobeIcon">👘</span>
         <span id="quickWardrobeLabel">古裝</span>
       </button>
+
+      <button id="btnTravelMode" type="button" class="tool-icon-btn travel-btn" title="一鍵切入旅遊雙向口譯模式（🌐）" aria-label="旅遊口譯模式">
+        <span>🌐</span>
+        <span>旅遊口譯</span>
+      </button>
     </nav>
 
     <!-- Drawer 1: 🔧 快捷情境指令抽屜 -->
@@ -198,16 +204,36 @@
           </select>
 
           <div id="translateLangRow" class="translate-lang-row" style="display: none;">
-            <label class="field-label" for="translateLangSelect">🌐 翻譯目標語言（Translate Target）</label>
-            <select id="translateLangSelect" class="ctrl-select">
-              <option value="en">英文 (English)</option>
-              <option value="zh-TW">繁體中文 (台灣)</option>
-              <option value="ja">日文 (日本語)</option>
-              <option value="ko">韓文 (한국어)</option>
-              <option value="es">西班牙文 (Español)</option>
-              <option value="fr">法文 (Français)</option>
-              <option value="de">德文 (Deutsch)</option>
-            </select>
+            <div class="lang-pair-bar">
+              <div class="lang-pair-col">
+                <label class="lang-sub-label" for="translateSourceLangSelect">來源語言</label>
+                <select id="translateSourceLangSelect" class="ctrl-select">
+                  <option value="auto">🌐 自動偵測 (Auto)</option>
+                  <option value="zh-TW">🇹🇼 繁體中文 (台灣)</option>
+                  <option value="ja">🇯🇵 日文 (日本語)</option>
+                  <option value="en">🇺🇸 英文 (English)</option>
+                  <option value="ko">🇰🇷 韓文 (한국어)</option>
+                  <option value="es">🇪🇸 西班牙文 (Español)</option>
+                  <option value="fr">🇫🇷 法文 (Français)</option>
+                  <option value="de">🇩🇪 德文 (Deutsch)</option>
+                </select>
+              </div>
+              <button id="btnSwapTranslateLang" type="button" class="lang-swap-btn" title="互換來源與目標語言" aria-label="互換來源與目標語言">⇄</button>
+              <div class="lang-pair-col">
+                <label class="lang-sub-label" for="translateLangSelect">目標語言</label>
+                <select id="translateLangSelect" class="ctrl-select">
+                  <option value="zh-TW">🇹🇼 繁體中文 (台灣)</option>
+                  <option value="ja">🇯🇵 日文 (日本語)</option>
+                  <option value="en">🇺🇸 英文 (English)</option>
+                  <option value="ko">🇰🇷 韓文 (한국어)</option>
+                  <option value="es">🇪🇸 西班牙文 (Español)</option>
+                  <option value="fr">🇫🇷 法文 (Français)</option>
+                  <option value="de">🇩🇪 德文 (Deutsch)</option>
+                </select>
+              </div>
+            </div>
+            <div id="settingsTranslateShortcuts" class="travel-shortcut-row" aria-label="旅遊常用語言捷徑"></div>
+            <button id="btnOpenTravelPanel" type="button" class="btn-open-travel-inline">🌐 開啟旅遊雙向口譯模式（含 180° 面對面）</button>
           </div>
 
           <div id="liveModelErrorRow" class="model-error-row" role="alert">
@@ -237,10 +263,111 @@
         </div>
       </div>
     </aside>
+    <!-- 專屬旅遊一機雙向口譯面板 -->
+    <section id="travelPanel" class="travel-panel" aria-label="旅遊雙向口譯模式">
+      <header class="travel-topbar">
+        <div class="travel-topbar-row1">
+          <select id="travelSourceSelect" class="ctrl-select" aria-label="來源語言"></select>
+          <button id="btnTravelSwap" type="button" class="lang-swap-btn" title="互換語言方向" aria-label="互換語言">⇄</button>
+          <select id="travelTargetSelect" class="ctrl-select" aria-label="目標語言"></select>
+        </div>
+        <div class="travel-topbar-row2">
+          <div id="travelShortcuts" class="travel-shortcut-row" aria-label="快速切換旅遊語言對"></div>
+          <div class="travel-actions-right">
+            <button id="btnTravelFlip180" type="button" class="travel-ctrl-btn" aria-pressed="false">🔄 面對面 180°</button>
+            <button id="btnTravelExit" type="button" class="travel-ctrl-btn exit-btn">← 返回小晴</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="travel-status-bar">
+        <div id="travelWarmPills" class="travel-warm-pills"></div>
+        <button id="btnTravelOpenKey" type="button" class="travel-key-link-btn">🔑 設定免費 Key</button>
+      </div>
+
+      <div class="travel-stage">
+        <div class="travel-normal-view">
+          <article class="travel-card travel-card-src">
+            <div class="travel-card-head">
+              <span id="travelBadgeSrc" class="travel-lang-badge">🇹🇼 原文 · 繁體中文</span>
+            </div>
+            <div id="travelTextSrc" class="travel-src-text">點按下方「我說 繁中 → 播 日文」或點示範短句開始翻譯。</div>
+          </article>
+
+          <article class="travel-card travel-card-dst">
+            <div>
+              <div class="travel-card-head">
+                <span id="travelBadgeDst" class="travel-lang-badge">🇯🇵 翻譯 · 日文</span>
+              </div>
+              <div id="travelTextDst" class="travel-dst-text">下のボタンを押して翻訳を始めてください。</div>
+            </div>
+            <div class="travel-card-actions">
+              <button id="btnTravelReplay" type="button" class="travel-action-btn">🔊 重播</button>
+              <button id="btnTravelFullscreen" type="button" class="travel-action-btn">🔍 大字全螢幕給店員看</button>
+            </div>
+          </article>
+
+          <div class="travel-demo-box">
+            <div id="travelDemoChips" class="travel-demo-chips"></div>
+            <form id="travelTextForm" class="travel-text-form" autocomplete="off">
+              <input id="travelTextInput" class="ctrl-input" type="text" placeholder="或直接輸入文字立即翻譯給對方看…" aria-label="輸入要翻譯的文字" />
+              <button type="submit" class="btn-sm btn-primary">翻譯</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="travel-flip-view">
+          <article class="travel-flip-half travel-flip-top" aria-label="對面店員閱讀區（已翻轉 180 度）">
+            <div class="travel-card-head">
+              <span id="travelFlipBadgeTop" class="travel-lang-badge">🇯🇵 對方看這面</span>
+            </div>
+            <div id="travelFlipTextTop" class="travel-flip-text-staff">下のボタンを押して翻訳を始めてください。</div>
+          </article>
+
+          <article class="travel-flip-half travel-flip-bottom" aria-label="我方閱讀區">
+            <div class="travel-card-head">
+              <span id="travelFlipBadgeBottom" class="travel-lang-badge">🇹🇼 我方看這面</span>
+              <div class="travel-card-actions" style="margin-top: 0;">
+                <button id="btnFlipReplay" type="button" class="travel-action-btn">🔊 重播</button>
+                <button id="btnFlipFullscreen" type="button" class="travel-action-btn">🔍 全螢幕</button>
+              </div>
+            </div>
+            <div id="travelFlipTextBottom" class="travel-flip-text-me">點按下方「我說 繁中 → 播 日文」開始對話。</div>
+          </article>
+        </div>
+      </div>
+
+      <footer class="travel-walkie-bar">
+        <button id="btnTravelSideA" type="button" class="travel-ptt-btn side-a">
+          <span class="ptt-main">🇹🇼 我說 繁中 → 播 日文</span>
+          <span class="ptt-sub">點擊說話 / 按住不放對講</span>
+        </button>
+        <button id="btnTravelSideB" type="button" class="travel-ptt-btn side-b">
+          <span class="ptt-main">🇯🇵 對方說 日文 → 播 繁中</span>
+          <span class="ptt-sub">點擊收音 / 按住不放對講</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- 大字全螢幕給店員看 Modal -->
+    <div id="travelFullscreenModal" class="travel-fullscreen-modal" role="dialog" aria-modal="true" aria-label="大字全螢幕翻譯顯示">
+      <div class="travel-card-head">
+        <span id="travelFsLangLabel" class="travel-lang-badge">🇯🇵 日文</span>
+        <button id="btnFsClose" type="button" class="travel-ctrl-btn exit-btn">✕ 關閉全螢幕</button>
+      </div>
+      <div class="travel-fs-body">
+        <div id="travelFsDst" class="travel-fs-dst"></div>
+        <div id="travelFsSrc" class="travel-fs-src"></div>
+      </div>
+      <div class="travel-fs-foot">
+        <button id="btnFsReplay" type="button" class="travel-action-btn">🔊 重播語音</button>
+      </div>
+    </div>
   </div>
 
-  <script src="data.js?v=20261213-g4live"></script>
-  <script src="stage.js?v=20261213-g4live"></script>
-  <script src="app.js?v=20261213-g4live"></script>
+  <script src="data.js?v=20261213-travel"></script>
+  <script src="stage.js?v=20261213-travel"></script>
+  <script src="travel-translate.js?v=20261213-travel"></script>
+  <script src="app.js?v=20261213-travel"></script>
 </body>
 </html>
