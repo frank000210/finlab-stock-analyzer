@@ -1226,9 +1226,8 @@
       setLiveModelError("");
       updateModeBadges();
       if (m === "gemini-4-live-translate") {
-        if (travelCtrl && !travelCtrl.isOpen()) travelCtrl.open();
         if (subtitleText) {
-          subtitleText.textContent = "已切換至 Gemini 4 Live Translate（" + getTranslateSourceLang() + " → " + getTranslateTargetLang() + "）。";
+          subtitleText.textContent = "已切換至 Gemini 4 Live Translate（" + getTranslateSourceLang() + " → " + getTranslateTargetLang() + "）。點「🌐 旅遊口譯」可進入雙向全螢幕。";
         }
       } else if (travelCtrl && travelCtrl.isOpen()) {
         travelCtrl.close();

@@ -23,6 +23,11 @@
   min-width: 0;
 }
 
+.lang-pair-bar .ctrl-select {
+  padding: 0 6px;
+  font-size: 13.5px;
+}
+
 .lang-sub-label {
   font-size: 13px;
   font-weight: 700;
@@ -132,7 +137,7 @@
 .travel-panel {
   position: fixed;
   inset: 0;
-  z-index: 9;
+  z-index: 14;
   display: none;
   flex-direction: column;
   background: radial-gradient(circle at 50% 10%, #0b1c2e 0%, #050a14 58%, #020409 100%);
