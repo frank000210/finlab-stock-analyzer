@@ -739,11 +739,12 @@
     top: 12px;
     left: 12px;
     right: auto;
+    gap: 5px;
     z-index: 8;
   }
 
   .corner-pill {
-    padding: 6px 12px;
+    padding: 5px 10px;
     background: rgba(10, 14, 22, 0.78);
     border-color: rgba(255, 255, 255, 0.24);
     color: #f1f5f9;
@@ -792,6 +793,7 @@
     transform: none;
   }
 
+  .portrait-frame.video-active,
   .portrait-video.active {
     animation: none;
     transform: none;
@@ -822,7 +824,7 @@
   }
 
   .storyboard-badge {
-    max-width: calc(100vw - 168px);
+    max-width: calc(100vw - 228px);
     overflow: hidden;
     text-overflow: ellipsis;
   }

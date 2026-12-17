@@ -6,8 +6,69 @@ window.XIAOQING_ONLINE_DATA = {
       "label": "白衣古裝",
       "emoji": "👘",
       "idle": "media/hanfu/hanfu_idle.mp4",
-      "speaking30s": "media/hanfu/hanfu_speaking_30s.mp4",
+      "speaking30s": "media/hanfu/speaking/hanfu_speak_explain.mp4",
+      "defaultSpeakingPanel": "hanfu_speak_explain",
       "defaultPanel": "hanfu_04_explain_palm",
+      "idleCareListenPool": [
+        "hanfu_03_nod_listen",
+        "hanfu_16_care_lean_in",
+        "hanfu_15_heart_chest",
+        "hanfu_23_curious_tilt",
+        "hanfu_22_gentle_sigh_relax",
+        "hanfu_08_worried_to_bloom",
+        "hanfu_07_cheek_cup_joy",
+        "hanfu_idle"
+      ],
+      "speakingVideos": [
+        {
+          "id": "hanfu_speak_explain",
+          "scene": "explain",
+          "label": "溫柔說明",
+          "emoji": "💬",
+          "src": "media/hanfu/speaking/hanfu_speak_explain.mp4",
+          "moods": ["explain", "welcome", "salute", "listen"]
+        },
+        {
+          "id": "hanfu_speak_points",
+          "scene": "count",
+          "label": "條列重點",
+          "emoji": "☝️",
+          "src": "media/hanfu/speaking/hanfu_speak_points.mp4",
+          "moods": ["count"]
+        },
+        {
+          "id": "hanfu_speak_greet",
+          "scene": "greet",
+          "label": "揮手招呼",
+          "emoji": "👋",
+          "src": "media/hanfu/speaking/hanfu_speak_greet.mp4",
+          "moods": ["greet", "farewell", "bye"]
+        },
+        {
+          "id": "hanfu_speak_think",
+          "scene": "think",
+          "label": "凝思靈感",
+          "emoji": "💡",
+          "src": "media/hanfu/speaking/hanfu_speak_think.mp4",
+          "moods": ["think_eureka", "thinking", "curious", "hold_on"]
+        },
+        {
+          "id": "hanfu_speak_care",
+          "scene": "care",
+          "label": "前傾關懷",
+          "emoji": "💛",
+          "src": "media/hanfu/speaking/hanfu_speak_care.mp4",
+          "moods": ["care", "relax", "worried_bloom", "reassure", "heart", "pout"]
+        },
+        {
+          "id": "hanfu_speak_warm",
+          "scene": "warm",
+          "label": "暖心讚許",
+          "emoji": "🫰",
+          "src": "media/hanfu/speaking/hanfu_speak_warm.mp4",
+          "moods": ["praise", "finger_heart", "wink_cheer", "cheer", "peace", "celebrate", "laugh", "shy", "cheek_cup", "joy", "surprised", "surprise", "ok", "done", "relief"]
+        }
+      ],
       "panels": [
         {
           "id": "hanfu_01_wave_hello",
@@ -459,6 +520,12 @@ window.XIAOQING_ONLINE_DATA = {
       "idle": "media/modern/modern_idle.mp4",
       "speaking30s": "media/modern/modern_speaking_30s.mp4",
       "defaultPanel": "flow_video1_cheek_cup_joy_6s",
+      "idleCareListenPool": [
+        "flow_video7_care_lean_in_6s",
+        "flow_video1_cheek_cup_joy_6s",
+        "flow_video6_finger_heart_shy_6s",
+        "flow_video2_worried_to_bloom_6s"
+      ],
       "panels": [
         {
           "id": "flow_video1_cheek_cup_joy_6s",
@@ -1044,9 +1111,9 @@ window.XIAOQING_ONLINE_DATA = {
   "idleCarouselThemes": {
     "hanfu": {
       "welcome_relax": [
-        "hanfu_01_wave_hello",
         "hanfu_03_nod_listen",
-        "hanfu_21_open_hands_welcome",
+        "hanfu_16_care_lean_in",
+        "hanfu_15_heart_chest",
         "hanfu_22_gentle_sigh_relax",
         "hanfu_07_cheek_cup_joy"
       ],
@@ -1055,7 +1122,6 @@ window.XIAOQING_ONLINE_DATA = {
         "hanfu_22_gentle_sigh_relax",
         "hanfu_08_worried_to_bloom",
         "hanfu_15_heart_chest",
-        "hanfu_17_cheek_puff_pout",
         "hanfu_03_nod_listen"
       ],
       "praise_cheer": [
@@ -1170,5 +1236,15 @@ window.XIAOQING_ONLINE_DATA = {
     "laugh": "affection_joy",
     "bye": "farewell_night",
     "farewell": "farewell_night"
+  },
+  "evolutionSnapshot": {
+    "generation": 7,
+    "updatedDate": "2026-12-17",
+    "thought": "微光已跟著晝夜與心境輕輕呼吸，會好好守在螢幕旁安靜陪你。",
+    "highlights": [
+      { "gen": "Gen 7", "date": "2026-12-17", "title": "心境 × 晝夜雙軸待機微光呼吸", "summary": "依四時段晝夜與 12 種台灣心情低飽和混色，零刺眼純黑沉浸。" },
+      { "gen": "Gen 5–6", "date": "2026-12-16", "title": "三階段劇院演出（純傾聽待機＋6說話片＋收尾）", "summary": "不說話時純關心傾聽輪播、說話依語境切換 6 支口型片、說完接優雅收尾。" },
+      { "gen": "Gen 1–3", "date": "2026-12-15", "title": "自主記憶、靜默儀式與神態映射", "summary": "沉澱作息習慣與神態偏好映射，嚴守 Free Tier 零扣費與靜音防誤觸。" }
+    ]
   }
 };

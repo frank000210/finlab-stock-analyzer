@@ -61,22 +61,30 @@ html, body {
 .corner-pill {
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   padding: 5px 12px;
   border-radius: 999px;
   background: rgba(14, 18, 26, 0.76);
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(8px);
   color: #e2e8f0;
+  font-family: var(--font-main);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
 }
 
-.corner-pill:hover {
+.corner-pill:hover,
+.corner-pill.active {
   color: #ffffff;
   border-color: rgba(34, 211, 238, 0.45);
   background: rgba(22, 32, 46, 0.82);
+}
+
+.corner-soul-btn.active {
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.24);
 }
 
 /* ============================================================
@@ -94,23 +102,63 @@ html, body {
   z-index: 1;
 }
 
+@property --ambient-core {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(96, 62, 36, 0.34);
+}
+
+@property --ambient-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(46, 26, 15, 0.18);
+}
+
+@property --ambient-speak-core {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(124, 78, 48, 0.42);
+}
+
+@property --ambient-speak-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(34, 120, 145, 0.14);
+}
+
+@keyframes ambientBreath {
+  0%, 100% { opacity: 0.84; }
+  50% { opacity: 1; }
+}
+
 .portrait-ambient {
   position: absolute;
   inset: 0;
+  --ambient-core: rgba(96, 62, 36, 0.34);
+  --ambient-mid: rgba(46, 26, 15, 0.18);
+  --ambient-speak-core: rgba(124, 78, 48, 0.42);
+  --ambient-speak-mid: rgba(34, 120, 145, 0.14);
+  --ambient-breath-dur: 8.4s;
   background: radial-gradient(
     ellipse 68% 58% at 62% 40%,
-    rgba(96, 62, 36, 0.34) 0%,
-    rgba(46, 26, 15, 0.18) 44%,
+    var(--ambient-core) 0%,
+    var(--ambient-mid) 44%,
     rgba(0, 0, 0, 0) 76%
   );
-  transition: opacity 0.35s ease;
+  transition:
+    --ambient-core 1.4s ease,
+    --ambient-mid 1.4s ease,
+    --ambient-speak-core 1.4s ease,
+    --ambient-speak-mid 1.4s ease,
+    opacity 0.45s ease;
+  animation: ambientBreath var(--ambient-breath-dur) ease-in-out infinite;
 }
 
 .cinema-root.speaking .portrait-ambient {
   background: radial-gradient(
     ellipse 72% 62% at 60% 40%,
-    rgba(124, 78, 48, 0.42) 0%,
-    rgba(34, 120, 145, 0.14) 50%,
+    var(--ambient-speak-core) 0%,
+    var(--ambient-speak-mid) 50%,
     rgba(0, 0, 0, 0) 78%
   );
 }
@@ -125,6 +173,10 @@ html, body {
   cursor: pointer;
 }
 
+.portrait-frame.video-active {
+  animation: cinemaVideoBreath 6.4s ease-in-out infinite;
+}
+
 .portrait-video {
   position: absolute;
   inset: 0;
@@ -133,14 +185,13 @@ html, body {
   object-fit: cover;
   object-position: 50% 26%;
   opacity: 0;
-  z-index: 1;
+  z-index: 0;
   pointer-events: none;
   background: #000000;
-  will-change: opacity, transform;
-  transform: scale(1.01) translateY(2px);
+  will-change: opacity;
+  transform: none;
   transition:
-    opacity var(--cinema-xfade, 650ms) cubic-bezier(0.22, 1, 0.36, 1),
-    transform var(--cinema-xfade, 650ms) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity var(--cinema-xfade, 800ms) cubic-bezier(0.37, 0, 0.63, 1),
     filter 360ms ease;
   -webkit-mask-image:
     linear-gradient(to right, transparent 0%, rgba(0,0,0,0.55) 12%, #000 28%, #000 88%, transparent 100%),
@@ -158,11 +209,15 @@ html, body {
   50% { transform: scale(1.007) translateY(-1.5px); }
 }
 
+.portrait-video.outgoing {
+  opacity: 1;
+  z-index: 1;
+  transition: none;
+}
+
 .portrait-video.active {
   opacity: 1;
   z-index: 2;
-  transform: scale(1) translateY(0px);
-  animation: cinemaVideoBreath 6.4s ease-in-out infinite;
 }
 
 .cinema-root.speaking .portrait-video.active {
@@ -387,4 +442,77 @@ html, body {
   background: rgba(34, 14, 27, 0.78);
   border: 1px solid rgba(196, 94, 138, 0.36);
   color: #f6eff3;
+}
+
+/* ============================================================
+   SOUL EVOLUTION PULSE DRAWER (護眼 >= 14px 高對比)
+   ============================================================ */
+.soul-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.soul-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.soul-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  color: #bae6fd;
+}
+
+.soul-gen-pill {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.soul-thought {
+  font-size: 15px;
+  line-height: 1.58;
+  color: #f4f1f5;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.36);
+  border-left: 3px solid rgba(34, 211, 238, 0.55);
+}
+
+.soul-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.soul-item-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.soul-item-meta {
+  font-size: 13.5px;
+  color: #94a3b8;
+}
+
+.soul-item-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d1dae8;
 }

@@ -57,6 +57,9 @@
   var drawerQuick = $("drawerQuick");
   var drawerChat = $("drawerChat");
   var drawerSettings = $("drawerSettings");
+  var drawerSoul = $("drawerSoul");
+  var btnSoulPulse = $("btnSoulPulse");
+  var soulDrawerBody = $("soulDrawerBody");
   var quickSceneList = $("quickSceneList");
 
   var modePill = $("modePill");
@@ -204,7 +207,8 @@
     var map = [
       { id: "drawerQuick", el: drawerQuick, tab: tabQuick },
       { id: "drawerChat", el: drawerChat, tab: tabChat },
-      { id: "drawerSettings", el: drawerSettings, tab: tabSettings }
+      { id: "drawerSettings", el: drawerSettings, tab: tabSettings },
+      { id: "drawerSoul", el: drawerSoul, tab: btnSoulPulse }
     ];
     map.forEach(function (item) {
       var on = openDrawerId === item.id;
@@ -216,6 +220,7 @@
     }
     if (openDrawerId === "drawerChat" && chatInput) chatInput.focus();
     if (openDrawerId === "drawerSettings" && byokKeyInput) byokKeyInput.value = getByokKey();
+    if (openDrawerId === "drawerSoul") renderSoulDrawer();
   }
 
   function renderHistory() {
@@ -555,6 +560,72 @@
     return { items: merged, totalDurationMs: Math.max(3800, offsetMs) };
   }
 
+  function renderSoulUI() {
+    var amb = stage.getAmbientInfo ? stage.getAmbientInfo() : { phaseEmoji: "🌙", phaseLabel: "深夜靜謐", moodLabel: "舒緩放鬆", breathSec: 8.4, generation: 7 };
+    if (btnSoulPulse) {
+      btnSoulPulse.textContent = amb.phaseEmoji + " Gen " + amb.generation;
+      btnSoulPulse.title = "小晴心境微光：" + amb.phaseLabel + " · " + amb.moodLabel;
+    }
+    if (openDrawerId === "drawerSoul") renderSoulDrawer();
+  }
+
+  function renderSoulDrawer() {
+    if (!soulDrawerBody) return;
+    var amb = stage.getAmbientInfo ? stage.getAmbientInfo() : { phaseEmoji: "🌙", phaseLabel: "深夜靜謐", moodLabel: "舒緩放鬆", breathSec: 8.4, generation: 7 };
+    var evo = data.evolutionSnapshot || { generation: 7, updatedDate: "2026-12-17", thought: "在螢幕旁安靜陪你。", highlights: [] };
+    soulDrawerBody.innerHTML = "";
+
+    var topCard = document.createElement("div");
+    topCard.className = "soul-card";
+
+    var metaRow = document.createElement("div");
+    metaRow.className = "soul-meta-row";
+    var pill = document.createElement("span");
+    pill.className = "soul-pill";
+    pill.textContent = amb.phaseEmoji + " " + amb.phaseLabel + " · " + amb.moodLabel;
+    var genEl = document.createElement("span");
+    genEl.className = "soul-gen-pill";
+    genEl.textContent = "Gen " + evo.generation + " · 呼吸 " + amb.breathSec + "s";
+    metaRow.appendChild(pill);
+    metaRow.appendChild(genEl);
+    topCard.appendChild(metaRow);
+
+    var thought = document.createElement("div");
+    thought.className = "soul-thought";
+    thought.textContent = evo.thought || "微光已跟著晝夜與心境輕輕呼吸，安靜陪在螢幕旁。";
+    topCard.appendChild(thought);
+
+    var auraDesc = document.createElement("div");
+    auraDesc.className = "soul-item-desc";
+    auraDesc.textContent = "右側背景微光已開啟「心境 × 晝夜雙軸混色」：會隨台灣晝夜四時段與對話情緒柔和變色，不說話時僅播純傾聽關心分鏡。";
+    topCard.appendChild(auraDesc);
+    soulDrawerBody.appendChild(topCard);
+
+    var listWrap = document.createElement("div");
+    listWrap.className = "soul-list";
+    (evo.highlights || []).forEach(function (h) {
+      var card = document.createElement("div");
+      card.className = "soul-card";
+      var head = document.createElement("div");
+      head.className = "soul-meta-row";
+      var ttl = document.createElement("span");
+      ttl.className = "soul-item-title";
+      ttl.textContent = h.gen + " · " + h.title;
+      var dt = document.createElement("span");
+      dt.className = "soul-item-meta";
+      dt.textContent = h.date || "";
+      head.appendChild(ttl);
+      head.appendChild(dt);
+      var desc = document.createElement("div");
+      desc.className = "soul-item-desc";
+      desc.textContent = h.summary || "";
+      card.appendChild(head);
+      card.appendChild(desc);
+      listWrap.appendChild(card);
+    });
+    soulDrawerBody.appendChild(listWrap);
+  }
+
   function deliverReply(replyText, forcedPanelId, userText) {
     var parsed = parseIntentSegments(replyText);
     var cleanDisplay = parsed.displayText || "收到囉，我都在旁邊陪你。";
@@ -572,10 +643,18 @@
     if (!primaryIntent && timeline.items.length && timeline.items[0].intent && timeline.items[0].intent !== "forced" && timeline.items[0].intent !== "default") {
       primaryIntent = timeline.items[0].intent;
     }
+    if (stage.setMood) {
+      stage.setMood(primaryIntent || "calm");
+    }
     if (stage.updateIdleContext) {
       stage.updateIdleContext(cleanDisplay, userText || "", primaryIntent);
     }
-    stage.speakText(cleanDisplay, null, timeline.totalDurationMs);
+    stage.speakText(cleanDisplay, null, timeline.totalDurationMs, {
+      replyText: cleanDisplay,
+      userText: userText || "",
+      intent: primaryIntent || "",
+      closingPanelId: forcedPanelId || null
+    });
   }
 
   function switchWardrobe(target, announce) {
@@ -616,8 +695,33 @@
     return liveAudioCtx;
   }
 
+  var liveTailTimer = null;
+
+  function scheduleExternalAudioFinish(replyText, userText, intent) {
+    if (liveTailTimer) {
+      clearTimeout(liveTailTimer);
+      liveTailTimer = null;
+    }
+    var remainMs = Math.max(450, liveEchoLockUntil - Date.now() + 180);
+    liveTailTimer = setTimeout(function () {
+      liveTailTimer = null;
+      if (stage.finishExternalSpeaking) {
+        stage.finishExternalSpeaking({
+          replyText: replyText || "",
+          userText: userText || "",
+          intent: intent || ""
+        });
+      } else {
+        stage.playIdle();
+      }
+    }, remainMs);
+  }
+
   function playPcm24kChunk(b64) {
     if (!stage.getState().ttsEnabled || !b64) return;
+    if (!stage.getState().speaking && stage.playSpeakingScene) {
+      stage.playSpeakingScene({ replyText: subtitleText ? subtitleText.textContent : "" });
+    }
     var ctx = ensureLiveAudioContext(24000);
     if (!ctx) return;
     try {
@@ -871,8 +975,14 @@
           if (liveRes && liveRes.playedAudio) {
             if (subtitleText) subtitleText.textContent = liveClean;
             addMessage("assistant", liveClean);
-            var tl = buildReplyTimeline([{ intent: null, text: liveClean }], clean, null);
-            stage.playTimeline ? stage.playTimeline(tl.items, tl.totalDurationMs) : null;
+            var liveSem = stage.classifySemantic(liveClean, clean, null, 0.55);
+            var liveIntent = (liveSem && liveSem.intent !== "default" && liveSem.intent !== "panel_kw") ? liveSem.intent : "";
+            if (stage.setMood) stage.setMood(liveIntent || "calm");
+            if (stage.updateIdleContext) stage.updateIdleContext(liveClean, clean, liveIntent);
+            if (stage.playSpeakingScene) {
+              stage.playSpeakingScene({ replyText: liveClean, userText: clean, intent: liveIntent });
+            }
+            scheduleExternalAudioFinish(liveClean, clean, liveIntent);
           } else {
             deliverReply(liveClean, null, clean);
           }
@@ -1050,6 +1160,13 @@
               addMessage("assistant", aTxt);
               if (subtitleText) subtitleText.textContent = aTxt;
             }
+            var trSem = stage.classifySemantic(aTxt, uTxt, null, 0.55);
+            var trIntent = (trSem && trSem.intent !== "default" && trSem.intent !== "panel_kw") ? trSem.intent : "";
+            if (stage.setMood) stage.setMood(trIntent || "calm");
+            if (stage.updateIdleContext) stage.updateIdleContext(aTxt, uTxt, trIntent);
+            if (liveEchoLockUntil > Date.now() && stage.finishExternalSpeaking) {
+              scheduleExternalAudioFinish(aTxt, uTxt, trIntent);
+            }
           }
         };
         if (typeof ev.data === "string") handle(ev.data);
@@ -1147,6 +1264,8 @@
     });
   }
   if (tabSettings) tabSettings.addEventListener("click", function () { setDrawer("drawerSettings"); });
+  if (btnSoulPulse) btnSoulPulse.addEventListener("click", function () { setDrawer("drawerSoul"); });
+  window.addEventListener("xiaoqing:ambient", renderSoulUI);
   if (btnRailHandle) {
     btnRailHandle.addEventListener("click", function () {
       setMobileRailOpen(!mobileRailOpen);
@@ -1176,6 +1295,10 @@
   }
   if (btnStop) {
     btnStop.addEventListener("click", function () {
+      if (liveTailTimer) {
+        clearTimeout(liveTailTimer);
+        liveTailTimer = null;
+      }
       stopListening();
       stage.stopSpeaking();
       stage.playIdle();
@@ -1351,6 +1474,7 @@
   renderWardrobeUI();
   renderHistory();
   updateModeBadges();
+  renderSoulUI();
 
   window.XIAOQING_APP = {
     isMeaningfulInput: isMeaningfulInput,

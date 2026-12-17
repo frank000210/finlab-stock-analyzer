@@ -1,15 +1,21 @@
-// 小晴線上版 v6.1 劇院分鏡狀態機：專屬 30 秒說話長片預載槽 + 雙槽情境 6 秒輪播交叉淡化
+// 小晴線上版 v6.2 劇院分鏡與雙軸微光狀態機：
+// 1. 不說話待機：純關心/傾聽輪播（5.0s / 800ms 零掉黑疊化）
+// 2. 說話中：依對話語境選 1/6 古裝說話影片（現代裝採 30s 說話片）
+// 3. 說話完：接 1 支非說話收尾影片（4.2s）再滑回待機
+// 4. 雙軸微光：依晝夜時段 × 即時心境低飽和混色呼吸
 (function () {
   var data = window.XIAOQING_ONLINE_DATA;
   if (!data) return;
 
   var WARDROBE_KEY = "xiaoqing_wardrobe";
-  var CROSSFADE_MS = 650;
-  var IDLE_TAIL_HOLD_MS = 600;
-  var IDLE_RETURN_XFADE_MS = 650;
-  var IDLE_CAROUSEL_INTERVAL_MS = 6000;
+  var CROSSFADE_MS = 800;
+  var IDLE_RETURN_XFADE_MS = 800;
+  var SPEECH_CLOSING_MS = 4200;
+  var IDLE_CAROUSEL_INTERVAL_MS = 5000;
 
   var rootEl = document.getElementById("cinemaRoot");
+  var ambientEl = document.querySelector(".portrait-ambient");
+  var portraitFrameEl = document.getElementById("portraitFrame");
   var videoA = document.getElementById("avatarVideoA");
   var videoB = document.getElementById("avatarVideoB");
   var videoSpeak = document.getElementById("avatarVideoSpeak");
@@ -19,22 +25,240 @@
   var orbHalo = document.getElementById("orbHalo");
   var voiceOrb = document.getElementById("voiceOrb");
 
+  // ── 晝夜 × 心境 雙軸微光配置（對齊本機 v6.2） ─────────────────────────
+  var CIRCADIAN_META = {
+    morning_glow: {
+      emoji: "🌅",
+      label: "晨光清醒",
+      core: [122, 96, 48, 0.30],
+      mid: [56, 42, 20, 0.15],
+      speakCore: [146, 114, 58, 0.38],
+      speakMid: [44, 108, 128, 0.14]
+    },
+    focused_day: {
+      emoji: "☀️",
+      label: "專注陪伴",
+      core: [42, 88, 110, 0.30],
+      mid: [20, 44, 62, 0.15],
+      speakCore: [54, 112, 138, 0.38],
+      speakMid: [38, 92, 118, 0.16]
+    },
+    warm_dusk: {
+      emoji: "🌇",
+      label: "黃昏柔暖",
+      core: [116, 64, 68, 0.32],
+      mid: [58, 28, 36, 0.16],
+      speakCore: [138, 78, 82, 0.40],
+      speakMid: [96, 56, 72, 0.16]
+    },
+    quiet_night: {
+      emoji: "🌙",
+      label: "深夜靜謐",
+      core: [58, 46, 98, 0.28],
+      mid: [24, 18, 48, 0.14],
+      speakCore: [78, 62, 126, 0.36],
+      speakMid: [36, 52, 92, 0.15]
+    }
+  };
+
+  var MOOD_LABELS = {
+    idle: "平靜待命",
+    calm: "平靜專注",
+    happy: "輕快愉悅",
+    curious: "好奇探索",
+    care: "溫柔關懷",
+    thinking: "靜心思考",
+    relax: "舒緩放鬆",
+    gentle: "輕柔陪伴",
+    praise: "欣慰肯定",
+    shy: "微帶羞怯",
+    sad: "淡淡心疼",
+    surprised: "微微驚喜"
+  };
+
+  var MOOD_AMBIENT_TINTS = {
+    idle: { tint: [64, 68, 86], weight: 0.0, breathSec: 8.8 },
+    calm: { tint: [46, 94, 114], weight: 0.24, breathSec: 8.4 },
+    happy: { tint: [148, 118, 62], weight: 0.28, breathSec: 6.8 },
+    curious: { tint: [62, 118, 134], weight: 0.26, breathSec: 7.0 },
+    care: { tint: [132, 78, 86], weight: 0.28, breathSec: 7.6 },
+    thinking: { tint: [76, 72, 128], weight: 0.26, breathSec: 8.2 },
+    relax: { tint: [68, 60, 110], weight: 0.24, breathSec: 9.2 },
+    gentle: { tint: [122, 86, 78], weight: 0.24, breathSec: 8.4 },
+    praise: { tint: [138, 112, 58], weight: 0.28, breathSec: 6.8 },
+    shy: { tint: [136, 82, 96], weight: 0.26, breathSec: 7.4 },
+    sad: { tint: [54, 74, 112], weight: 0.26, breathSec: 9.4 },
+    surprised: { tint: [86, 126, 138], weight: 0.28, breathSec: 6.4 }
+  };
+
+  var INTENT_TO_MOOD = {
+    greet: "happy",
+    welcome: "happy",
+    cheer: "happy",
+    wink_cheer: "happy",
+    peace: "happy",
+    celebrate: "happy",
+    joy: "happy",
+    cheek_cup: "happy",
+    laugh: "happy",
+    praise: "praise",
+    ok: "praise",
+    done: "praise",
+    care: "care",
+    heart: "care",
+    finger_heart: "care",
+    listen: "care",
+    salute: "gentle",
+    explain: "calm",
+    count: "calm",
+    thinking: "thinking",
+    think_eureka: "thinking",
+    hold_on: "thinking",
+    curious: "curious",
+    relax: "relax",
+    relief: "relax",
+    farewell: "relax",
+    bye: "relax",
+    shy: "shy",
+    shy_blush: "shy",
+    worried_bloom: "sad",
+    reassure: "sad",
+    pout: "sad",
+    surprised: "surprised",
+    surprise: "surprised"
+  };
+
+  var CLOSING_MOOD_TO_PANEL = {
+    hanfu: {
+      ok: "hanfu_18_ok_done",
+      done: "hanfu_18_ok_done",
+      praise: "hanfu_06_thumbsup_praise",
+      farewell: "hanfu_24_wave_bye_goodnight",
+      bye: "hanfu_24_wave_bye_goodnight",
+      care: "hanfu_22_gentle_sigh_relax",
+      relax: "hanfu_22_gentle_sigh_relax",
+      worried_bloom: "hanfu_15_heart_chest",
+      reassure: "hanfu_15_heart_chest",
+      heart: "hanfu_15_heart_chest",
+      finger_heart: "hanfu_10_finger_heart",
+      shy: "hanfu_09_shy_blush",
+      wink_cheer: "hanfu_12_wink_cheer",
+      cheer: "hanfu_12_wink_cheer",
+      peace: "hanfu_11_peace_joy",
+      celebrate: "hanfu_11_peace_joy",
+      laugh: "hanfu_13_sleeve_laugh",
+      think_eureka: "hanfu_02_classical_salute",
+      thinking: "hanfu_02_classical_salute",
+      hold_on: "hanfu_02_classical_salute",
+      pout: "hanfu_17_cheek_puff_pout",
+      greet: "hanfu_02_classical_salute",
+      welcome: "hanfu_21_open_hands_welcome",
+      surprised: "hanfu_14_surprised_delight",
+      surprise: "hanfu_14_surprised_delight",
+      cheek_cup: "hanfu_07_cheek_cup_joy",
+      joy: "hanfu_07_cheek_cup_joy",
+      curious: "hanfu_23_curious_tilt",
+      listen: "hanfu_03_nod_listen",
+      count: "hanfu_18_ok_done",
+      explain: "hanfu_02_classical_salute",
+      salute: "hanfu_02_classical_salute"
+    },
+    modern: {
+      ok: "flow_video5_praise_thumbsup_6s",
+      done: "flow_video5_praise_thumbsup_6s",
+      praise: "flow_video5_praise_thumbsup_6s",
+      farewell: "flow_video3_wave_hello_6s",
+      bye: "flow_video3_wave_hello_6s",
+      care: "flow_video7_care_lean_in_6s",
+      relax: "flow_video7_care_lean_in_6s",
+      worried_bloom: "flow_video2_worried_to_bloom_6s",
+      reassure: "flow_video2_worried_to_bloom_6s",
+      heart: "flow_video6_finger_heart_shy_6s",
+      finger_heart: "flow_video6_finger_heart_shy_6s",
+      shy: "flow_video6_finger_heart_shy_6s",
+      wink_cheer: "flow_video8_wink_cheer_6s",
+      cheer: "flow_video8_wink_cheer_6s",
+      peace: "flow_video5_praise_thumbsup_6s",
+      celebrate: "flow_video5_praise_thumbsup_6s",
+      laugh: "flow_video1_cheek_cup_joy_6s",
+      think_eureka: "flow_video5_praise_thumbsup_6s",
+      thinking: "flow_video5_praise_thumbsup_6s",
+      hold_on: "flow_video2_worried_to_bloom_6s",
+      pout: "flow_video6_finger_heart_shy_6s",
+      greet: "flow_video1_cheek_cup_joy_6s",
+      welcome: "flow_video3_wave_hello_6s",
+      surprised: "flow_video1_cheek_cup_joy_6s",
+      surprise: "flow_video1_cheek_cup_joy_6s",
+      cheek_cup: "flow_video1_cheek_cup_joy_6s",
+      joy: "flow_video1_cheek_cup_joy_6s",
+      curious: "flow_video4_thinking_eureka_6s",
+      listen: "flow_video7_care_lean_in_6s",
+      count: "flow_video5_praise_thumbsup_6s",
+      explain: "flow_video5_praise_thumbsup_6s",
+      salute: "flow_video5_praise_thumbsup_6s"
+    }
+  };
+
+  var DEFAULT_CLOSING_ROTATION = {
+    hanfu: [
+      "hanfu_02_classical_salute",
+      "hanfu_18_ok_done",
+      "hanfu_15_heart_chest",
+      "hanfu_22_gentle_sigh_relax"
+    ],
+    modern: [
+      "flow_video5_praise_thumbsup_6s",
+      "flow_video6_finger_heart_shy_6s",
+      "flow_video8_wink_cheer_6s",
+      "flow_video7_care_lean_in_6s"
+    ]
+  };
+
+  function getCircadianPhaseFromClock() {
+    var h = new Date().getHours();
+    if (h >= 6 && h < 11) return "morning_glow";
+    if (h >= 11 && h < 18) return "focused_day";
+    if (h >= 18 && h < 22) return "warm_dusk";
+    return "quiet_night";
+  }
+
+  function defaultMoodForPhase(phase) {
+    if (phase === "morning_glow") return "happy";
+    if (phase === "warm_dusk") return "care";
+    if (phase === "quiet_night") return "relax";
+    return "calm";
+  }
+
+  function normalizeMoodKey(raw, fallbackPhase) {
+    var k = String(raw || "").trim().toLowerCase();
+    if (k && MOOD_AMBIENT_TINTS[k]) return k;
+    if (k && INTENT_TO_MOOD[k]) return INTENT_TO_MOOD[k];
+    return defaultMoodForPhase(fallbackPhase || getCircadianPhaseFromClock());
+  }
+
+  function blendRgba(base, tint, weight, maxAlpha) {
+    var w = Math.max(0, Math.min(0.34, weight));
+    var r = Math.round(base[0] * (1 - w) + tint[0] * w);
+    var g = Math.round(base[1] * (1 - w) + tint[1] * w);
+    var b = Math.round(base[2] * (1 - w) + tint[2] * w);
+    var a = Math.max(0.08, Math.min(maxAlpha, base[3]));
+    return "rgba(" + r + ", " + g + ", " + b + ", " + a.toFixed(2) + ")";
+  }
+
   var savedWardrobe = "hanfu";
   try {
     var w = localStorage.getItem(WARDROBE_KEY);
     if (w === "modern" || w === "hanfu") savedWardrobe = w;
   } catch (_) {}
 
-  var defaultThemes = (data.idleCarouselThemes && data.idleCarouselThemes[savedWardrobe]) || {};
-  var initialSeq = Array.isArray(defaultThemes.welcome_relax) ? defaultThemes.welcome_relax.slice() : [];
-
+  var bootPhase = getCircadianPhaseFromClock();
   var state = {
     wardrobe: savedWardrobe,
     activeSlot: "A",
-    activePanelId: initialSeq[0] || "idle",
+    activePanelId: savedWardrobe === "hanfu" ? "hanfu_03_nod_listen" : "flow_video7_care_lean_in_6s",
     speakingMode: "idle_carousel",
     idleCarouselTheme: "welcome_relax",
-    idleCarouselSequence: initialSeq,
+    idleCarouselSequence: [],
     idleCarouselIndex: 0,
     idleCarouselIntervalMs: IDLE_CAROUSEL_INTERVAL_MS,
     idleCarouselActive: false,
@@ -42,36 +266,238 @@
     ttsEnabled: true,
     speaking: false,
     listening: false,
+    circadianPhase: bootPhase,
+    mood: defaultMoodForPhase(bootPhase),
     swapSeq: 0,
     tailTimer: null,
     idleCarouselTimer: null,
     manualPreviewTimer: null,
     fallbackSpeakTimer: null,
-    segmentTimers: [],
+    xfadeCleanupTimer: null,
     lastPanelId: "",
+    lastClosingId: "",
     lastTimeline: [],
     warmed: Object.create(null)
   };
+
+  function getAmbientInfo() {
+    var phase = CIRCADIAN_META[state.circadianPhase] ? state.circadianPhase : getCircadianPhaseFromClock();
+    var meta = CIRCADIAN_META[phase];
+    var moodKey = normalizeMoodKey(state.mood, phase);
+    var spec = MOOD_AMBIENT_TINTS[moodKey] || MOOD_AMBIENT_TINTS.calm;
+    var evo = data.evolutionSnapshot || { generation: 7 };
+    return {
+      phase: phase,
+      phaseEmoji: meta.emoji,
+      phaseLabel: meta.label,
+      mood: moodKey,
+      moodLabel: MOOD_LABELS[moodKey] || moodKey,
+      breathSec: spec.breathSec,
+      generation: evo.generation || 7
+    };
+  }
+
+  function applyDualAxisAmbient(moodOverride) {
+    var phase = getCircadianPhaseFromClock();
+    state.circadianPhase = phase;
+    var meta = CIRCADIAN_META[phase] || CIRCADIAN_META.focused_day;
+    var moodKey = normalizeMoodKey(moodOverride !== undefined ? moodOverride : state.mood, phase);
+    state.mood = moodKey;
+    var spec = MOOD_AMBIENT_TINTS[moodKey] || MOOD_AMBIENT_TINTS.calm;
+
+    var core = blendRgba(meta.core, spec.tint, spec.weight, 0.34);
+    var mid = blendRgba(meta.mid, spec.tint, spec.weight * 0.85, 0.18);
+    var speakCore = blendRgba(meta.speakCore, spec.tint, spec.weight * 0.9, 0.42);
+    var speakMid = blendRgba(meta.speakMid, spec.tint, spec.weight * 0.75, 0.20);
+
+    if (rootEl) {
+      rootEl.dataset.circadian = phase;
+      rootEl.dataset.mood = moodKey;
+    }
+    if (ambientEl) {
+      ambientEl.style.setProperty("--ambient-core", core);
+      ambientEl.style.setProperty("--ambient-mid", mid);
+      ambientEl.style.setProperty("--ambient-speak-core", speakCore);
+      ambientEl.style.setProperty("--ambient-speak-mid", speakMid);
+      ambientEl.style.setProperty("--ambient-breath-dur", spec.breathSec.toFixed(1) + "s");
+    }
+    try {
+      window.dispatchEvent(new CustomEvent("xiaoqing:ambient", { detail: getAmbientInfo() }));
+    } catch (_) {}
+    return getAmbientInfo();
+  }
+
+  function setMood(moodOrIntent) {
+    return applyDualAxisAmbient(moodOrIntent || defaultMoodForPhase(getCircadianPhaseFromClock()));
+  }
 
   function getWardrobeConfig(wId) {
     return data.wardrobes[wId || state.wardrobe] || data.wardrobes.hanfu;
   }
 
-  function getSpeaking30sMeta(wId) {
+  function resolvePanelById(panelId, wId) {
     var cfg = getWardrobeConfig(wId);
-    var isModern = cfg.id === "modern";
+    if (!panelId) return null;
+    if (panelId === "hanfu_idle") {
+      return {
+        id: "hanfu_idle",
+        label: "靜心陪伴",
+        emoji: "🪷",
+        src: cfg.idle || "media/hanfu/hanfu_idle.mp4"
+      };
+    }
+    if (panelId === "modern_idle") {
+      return {
+        id: "modern_idle",
+        label: "靜心陪伴",
+        emoji: "✨",
+        src: cfg.idle || "media/modern/modern_idle.mp4"
+      };
+    }
+    var found = cfg.panels.find(function (p) { return p.id === panelId; });
+    if (found) return found;
+    if (Array.isArray(cfg.speakingVideos)) {
+      var sp = cfg.speakingVideos.find(function (s) { return s.id === panelId; });
+      if (sp) return sp;
+    }
+    return null;
+  }
+
+  function getSpeakingVideosList(wId) {
+    var cfg = getWardrobeConfig(wId);
+    if (Array.isArray(cfg.speakingVideos) && cfg.speakingVideos.length) {
+      return cfg.speakingVideos;
+    }
+    return [
+      {
+        id: cfg.id === "modern" ? "modern_speaking_30s" : "hanfu_speak_explain",
+        scene: "explain",
+        label: "溫柔說明",
+        emoji: "💬",
+        src: cfg.speaking30s || (cfg.id === "modern" ? "media/modern/modern_speaking_30s.mp4" : "media/hanfu/speaking/hanfu_speak_explain.mp4"),
+        moods: ["explain", "welcome", "salute", "listen"]
+      }
+    ];
+  }
+
+  function getSpeakingDefaultMeta(wId) {
+    var list = getSpeakingVideosList(wId);
+    return list[0];
+  }
+
+  function selectSpeakingVideo(replyText, userText, explicitIntent, wId) {
+    var cfg = getWardrobeConfig(wId);
+    var list = getSpeakingVideosList(cfg.id);
+    if (cfg.id === "modern" || list.length <= 1) {
+      var sp0 = list[0];
+      return {
+        id: sp0.id,
+        scene: sp0.scene || "explain",
+        emoji: sp0.emoji || "🗣️",
+        label: "說話中 · " + (sp0.label || "溫柔說明"),
+        src: sp0.src,
+        mood: explicitIntent || "explain"
+      };
+    }
+
+    var effMood = String(explicitIntent || "").trim().toLowerCase();
+    var combined = (String(replyText || "") + " " + String(userText || "")).trim();
+    if (!effMood && combined) {
+      var cls = classifySemantic(replyText, userText, null, 0.55);
+      if (cls && cls.score > 0 && cls.intent && cls.intent !== "default" && cls.intent !== "panel_kw") {
+        effMood = String(cls.intent).toLowerCase();
+      }
+    }
+    if (!effMood) {
+      if (/第一|第二|第三|重點|條列|步驟|[1-3][\.、]/.test(combined)) effMood = "count";
+      else if (/早安|午安|哈囉|嗨|你好|晚安|再見|掰掰/.test(combined)) effMood = "greet";
+      else if (/想想|思考|查一下|靈感|分析|研究/.test(combined)) effMood = "think_eureka";
+      else if (/辛苦|累|休息|喝水|照顧|保重|擔心/.test(combined)) effMood = "care";
+      else if (/棒|讚|愛心|謝謝|可愛|害羞|開心|加油|搞定|完成/.test(combined)) effMood = "praise";
+      else effMood = "explain";
+    }
+
+    var chosen = null;
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i];
+      if (
+        entry.id === effMood ||
+        entry.scene === effMood ||
+        (Array.isArray(entry.moods) && entry.moods.indexOf(effMood) >= 0)
+      ) {
+        chosen = entry;
+        break;
+      }
+    }
+    if (!chosen) chosen = list[0];
     return {
-      id: isModern ? "modern_speaking_30s" : "hanfu_speaking_30s",
-      emoji: "🗣️",
-      label: "說話中 · 30秒連續演出",
-      src: cfg.speaking30s || (isModern ? "media/modern/modern_speaking_30s.mp4" : "media/hanfu/hanfu_speaking_30s.mp4")
+      id: chosen.id,
+      scene: chosen.scene,
+      emoji: chosen.emoji || "🗣️",
+      label: "說話中 · " + chosen.label,
+      src: chosen.src,
+      mood: effMood
     };
+  }
+
+  function selectClosingPanel(replyText, userText, explicitIntent, preferredPanelId, wId) {
+    var cfg = getWardrobeConfig(wId);
+    var activeW = cfg.id;
+    var table = CLOSING_MOOD_TO_PANEL[activeW] || CLOSING_MOOD_TO_PANEL.hanfu;
+    var clean = (String(replyText || "") + " " + String(userText || "")).trim();
+    var pickedId = "";
+
+    if (preferredPanelId) {
+      var prefPanel = resolvePanelById(preferredPanelId, activeW);
+      if (prefPanel && !String(prefPanel.id).startsWith("hanfu_speak_")) {
+        pickedId = prefPanel.id;
+      }
+    }
+
+    if (!pickedId && explicitIntent) {
+      var expKey = String(explicitIntent).trim().toLowerCase();
+      if (table[expKey]) pickedId = table[expKey];
+    }
+
+    if (!pickedId && clean) {
+      if (activeW === "hanfu") {
+        if (/晚安|掰掰|再見|明天見|去睡/.test(clean)) pickedId = "hanfu_24_wave_bye_goodnight";
+        else if (/完成|搞定|辦妥|上線|沒問題/.test(clean)) pickedId = "hanfu_18_ok_done";
+        else if (/很棒|真棒|優秀|讚|厲害|太強/.test(clean)) pickedId = "hanfu_06_thumbsup_praise";
+        else if (/愛心|謝謝|喜歡|暖心/.test(clean)) pickedId = "hanfu_10_finger_heart";
+        else if (/害羞|誇獎|臉紅|可愛/.test(clean)) pickedId = "hanfu_09_shy_blush";
+        else if (/加油|打氣|撐住/.test(clean)) pickedId = "hanfu_12_wink_cheer";
+        else if (/辛苦|累|休息|喝水|放鬆|眼睛/.test(clean)) pickedId = "hanfu_22_gentle_sigh_relax";
+      } else {
+        if (/完成|搞定|很棒|真棒|讚/.test(clean)) pickedId = "flow_video5_praise_thumbsup_6s";
+        else if (/愛心|謝謝|害羞/.test(clean)) pickedId = "flow_video6_finger_heart_shy_6s";
+        else if (/加油|打氣/.test(clean)) pickedId = "flow_video8_wink_cheer_6s";
+        else if (/辛苦|累|休息|喝水/.test(clean)) pickedId = "flow_video7_care_lean_in_6s";
+      }
+    }
+
+    if (!pickedId && clean) {
+      var sem = classifySemantic(replyText, userText, null, 0.55);
+      if (sem && sem.score > 0 && sem.intent && table[sem.intent]) {
+        pickedId = table[sem.intent];
+      }
+    }
+
+    var rot = DEFAULT_CLOSING_ROTATION[activeW] || DEFAULT_CLOSING_ROTATION.hanfu;
+    if (!pickedId || (pickedId === state.lastClosingId && !preferredPanelId && !explicitIntent)) {
+      var alt = rot.find(function (pid) { return pid !== state.lastClosingId; }) || rot[0];
+      pickedId = alt;
+    }
+
+    var panel = resolvePanelById(pickedId, activeW) || resolvePanelById(rot[0], activeW) || cfg.panels[0];
+    if (panel) state.lastClosingId = panel.id;
+    return panel;
   }
 
   function prewarmSpeakingVideo(wId) {
     if (!videoSpeak) return;
-    var sp = getSpeaking30sMeta(wId);
-    if (videoSpeak.getAttribute("src") !== sp.src) {
+    var sp = getSpeakingDefaultMeta(wId);
+    if (sp && sp.src && videoSpeak.getAttribute("src") !== sp.src) {
       try {
         videoSpeak.pause();
         videoSpeak.muted = true;
@@ -100,6 +526,9 @@
   }
 
   function getInactiveCarouselVideo() {
+    if (videoSpeak && videoSpeak.classList.contains("active")) {
+      return state.activeSlot === "A" ? videoB : videoA;
+    }
     return state.activeSlot === "A" ? videoB : videoA;
   }
 
@@ -121,13 +550,16 @@
 
   function preloadUpcoming(currentId) {
     prewarmSpeakingVideo(state.wardrobe);
-
     var seq = state.idleCarouselSequence || [];
     if (state.speaking) {
-      if (seq.length) {
-        var firstPanel = resolvePanelById(seq[0]);
-        if (firstPanel) prebufferInactive(firstPanel.src);
-      }
+      var closingPanel = selectClosingPanel(
+        state.lastContext.replyText,
+        state.lastContext.userText,
+        state.lastContext.explicitIntent,
+        null,
+        state.wardrobe
+      );
+      if (closingPanel && closingPanel.src) prebufferInactive(closingPanel.src);
       return;
     }
     if (seq.length > 1) {
@@ -156,15 +588,20 @@
       dotsEl.classList.remove("visible");
       return;
     }
-    var isSpeaking30s = panel.id === "hanfu_speaking_30s" || panel.id === "modern_speaking_30s";
-    badgeEl.textContent = isSpeaking30s
-      ? "🗣️ 說話中 · 30秒連續演出"
+    var isSpeakingClip =
+      String(panel.id || "").indexOf("hanfu_speak_") === 0 ||
+      panel.id === "modern_speaking_30s";
+    var badgeLabel = isSpeakingClip
+      ? (panel.label && String(panel.label).indexOf("說話中") === 0 ? panel.label : ("說話中 · " + (panel.label || "溫柔說明")))
       : ((panel.emoji || "🎬") + " " + panel.label);
+    badgeEl.textContent = isSpeakingClip && String(badgeLabel).indexOf(panel.emoji || "") !== 0
+      ? ((panel.emoji || "🗣️") + " " + badgeLabel)
+      : badgeLabel;
     badgeEl.classList.add("visible");
 
     var seq = state.idleCarouselSequence || [];
-    var isCarousel = !isSpeaking30s && !state.speaking && seq.length > 0;
-    var dotCount = isSpeaking30s ? 1 : (isCarousel ? Math.min(6, seq.length) : 6);
+    var isCarousel = !isSpeakingClip && !state.speaking && state.speakingMode === "idle_carousel" && seq.length > 0;
+    var dotCount = (isSpeakingClip || state.speakingMode === "closing") ? 1 : (isCarousel ? Math.min(6, seq.length) : 6);
     if (dotsEl.childElementCount !== dotCount) {
       dotsEl.innerHTML = "";
       for (var i = 0; i < dotCount; i++) {
@@ -174,7 +611,7 @@
       }
     }
     var activeIdx = 0;
-    if (isSpeaking30s) {
+    if (isSpeakingClip || state.speakingMode === "closing") {
       activeIdx = 0;
     } else if (isCarousel) {
       activeIdx = state.idleCarouselIndex % Math.max(1, dotCount);
@@ -187,13 +624,6 @@
       el.classList.toggle("active", idx === activeIdx);
     });
     dotsEl.classList.add("visible");
-  }
-
-  function cancelSegmentTimers() {
-    if (state.segmentTimers && state.segmentTimers.length) {
-      state.segmentTimers.forEach(function (t) { clearTimeout(t); });
-      state.segmentTimers = [];
-    }
   }
 
   function cancelTailHold() {
@@ -218,6 +648,30 @@
     state.idleCarouselActive = false;
   }
 
+  function scheduleNextFrame(videoEl, cb) {
+    if (videoEl && typeof videoEl.requestVideoFrameCallback === "function") {
+      var fired = false;
+      var timer = setTimeout(function () {
+        if (!fired) { fired = true; cb(); }
+      }, 120);
+      try {
+        videoEl.requestVideoFrameCallback(function () {
+          if (!fired) {
+            fired = true;
+            clearTimeout(timer);
+            cb();
+          }
+        });
+        return;
+      } catch (_) {
+        clearTimeout(timer);
+      }
+    }
+    requestAnimationFrame(function () {
+      requestAnimationFrame(cb);
+    });
+  }
+
   function swapToElement(incoming, src, panelObj, xfadeMs) {
     if (!incoming) return;
     var seq = ++state.swapSeq;
@@ -225,20 +679,28 @@
     var outgoing = getActiveCarouselVideo();
     var dur = xfadeMs || CROSSFADE_MS;
 
+    if (state.xfadeCleanupTimer) {
+      clearTimeout(state.xfadeCleanupTimer);
+      state.xfadeCleanupTimer = null;
+    }
+
     allVideos.forEach(function (v) {
       v.style.setProperty("--cinema-xfade", dur + "ms");
     });
 
+    if (outgoing && outgoing !== incoming) {
+      allVideos.forEach(function (v) {
+        if (v !== outgoing) v.classList.remove("outgoing");
+      });
+      outgoing.classList.add("outgoing");
+    }
+
     var committed = false;
     var safetyTimer = null;
-    function commit() {
-      if (committed || seq !== state.swapSeq) return;
-      committed = true;
-      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
-      incoming.onloadeddata = null;
-      incoming.oncanplay = null;
-      incoming.onerror = null;
-      incoming.play().catch(function () {});
+
+    function finishSwapUi() {
+      if (seq !== state.swapSeq) return;
+      incoming.classList.remove("outgoing");
       incoming.classList.add("active");
       allVideos.forEach(function (v) {
         if (v !== incoming) v.classList.remove("active");
@@ -247,19 +709,33 @@
       else if (incoming === videoB) state.activeSlot = "B";
       state.activePanelId = panelObj ? panelObj.id : "idle";
       renderHud(panelObj);
-      setTimeout(function () {
-        if (seq === state.swapSeq) {
-          allVideos.forEach(function (v) {
-            if (v !== incoming && !v.classList.contains("active")) {
-              try { v.pause(); } catch (_) {}
-            }
-          });
-        }
-      }, dur + 80);
+
+      state.xfadeCleanupTimer = setTimeout(function () {
+        state.xfadeCleanupTimer = null;
+        if (seq !== state.swapSeq) return;
+        allVideos.forEach(function (v) {
+          if (v !== incoming && !v.classList.contains("active")) {
+            v.classList.remove("outgoing");
+            try { v.pause(); } catch (_) {}
+          }
+        });
+      }, dur + 90);
+    }
+
+    function commit() {
+      if (committed || seq !== state.swapSeq) return;
+      committed = true;
+      if (safetyTimer) { clearTimeout(safetyTimer); safetyTimer = null; }
+      incoming.onloadeddata = null;
+      incoming.oncanplay = null;
+      incoming.onerror = null;
+      incoming.play().catch(function () {});
+      scheduleNextFrame(incoming, finishSwapUi);
     }
 
     if (incoming.getAttribute("src") === src && incoming.readyState >= 2) {
       if (incoming === outgoing) {
+        incoming.play().catch(function () {});
         renderHud(panelObj);
         return;
       }
@@ -268,6 +744,7 @@
       return;
     }
 
+    incoming.classList.remove("outgoing");
     incoming.onloadeddata = commit;
     incoming.oncanplay = commit;
     incoming.onerror = commit;
@@ -281,13 +758,10 @@
   function swapVideo(src, panelObj, xfadeMs) {
     if (!videoA || !videoB) return;
     var incoming = getInactiveCarouselVideo();
+    if (!incoming || incoming === getActiveCarouselVideo()) {
+      incoming = (getActiveCarouselVideo() === videoA) ? videoB : videoA;
+    }
     swapToElement(incoming, src, panelObj, xfadeMs);
-  }
-
-  function resolvePanelById(panelId, wId) {
-    var cfg = getWardrobeConfig(wId);
-    if (!panelId) return null;
-    return cfg.panels.find(function (p) { return p.id === panelId; }) || null;
   }
 
   function scoreIntentOnText(intentDef, text) {
@@ -379,13 +853,18 @@
     var cleanReply = String(replyText || "").trim();
     var cleanUser = String(userText || "").trim();
     var combined = (cleanReply + " " + cleanUser).trim();
-    var validSet = Object.create(null);
-    cfg.panels.forEach(function (p) { validSet[p.id] = true; });
+
+    var allowedIdleSet = Object.create(null);
+    if (Array.isArray(cfg.idleCareListenPool) && cfg.idleCareListenPool.length) {
+      cfg.idleCareListenPool.forEach(function (pid) { allowedIdleSet[pid] = true; });
+    } else {
+      cfg.panels.forEach(function (p) { allowedIdleSet[p.id] = true; });
+    }
 
     var theme = "welcome_relax";
     var leadPanels = [];
     function pushUnique(pid) {
-      if (pid && validSet[pid] && leadPanels.indexOf(pid) === -1) {
+      if (pid && allowedIdleSet[pid] && leadPanels.indexOf(pid) === -1) {
         leadPanels.push(pid);
       }
     }
@@ -408,48 +887,36 @@
         if (fullRes.panel) pushUnique(fullRes.panel.id);
       }
 
-      var clauses = cleanReply.split(/[。！？!?；;\n]+/);
-      for (var c = 0; c < clauses.length && leadPanels.length < 3; c++) {
-        var cl = String(clauses[c] || "").trim();
-        if (cl.length < 2) continue;
-        state.wardrobe = activeW;
-        var clRes = classifySemantic(cl, "", null, 0);
-        state.wardrobe = prevWardrobe;
-        if (clRes && clRes.score >= 4 && clRes.panel) {
-          pushUnique(clRes.panel.id);
-        }
-      }
-
       if (activeW === "hanfu") {
-        if (/晚安|掰掰|再見|明天見/.test(combined)) pushUnique("hanfu_24_wave_bye_goodnight");
-        if (/完成|搞定|辦妥|上線|沒問題/.test(combined)) pushUnique("hanfu_18_ok_done");
-        if (/謝謝|愛心|喜歡|暖心/.test(combined)) pushUnique("hanfu_10_finger_heart");
-        if (/加油|打氣|撐住/.test(combined)) pushUnique("hanfu_12_wink_cheer");
-        if (/很棒|優秀|太強|讚|厲害/.test(combined)) pushUnique("hanfu_06_thumbsup_praise");
-        if (/害羞|誇獎|臉紅|可愛/.test(combined)) pushUnique("hanfu_09_shy_blush");
-        if (/休息|喝口水|喝茶|放鬆/.test(combined)) pushUnique("hanfu_22_gentle_sigh_relax");
+        if (/辛苦|累|照顧|擔心|眼睛|沒事/.test(combined)) {
+          pushUnique("hanfu_16_care_lean_in");
+          pushUnique("hanfu_22_gentle_sigh_relax");
+        }
+        if (/休息|喝水|喝茶|放鬆/.test(combined)) pushUnique("hanfu_22_gentle_sigh_relax");
+        if (/謝謝|暖心|安心/.test(combined)) pushUnique("hanfu_15_heart_chest");
+        if (/好奇|為什麼|問一下/.test(combined)) pushUnique("hanfu_23_curious_tilt");
+        if (/開心|期待|好耶/.test(combined)) pushUnique("hanfu_07_cheek_cup_joy");
+        pushUnique("hanfu_03_nod_listen");
       } else {
-        if (/晚安|再見|掰掰/.test(combined)) pushUnique("flow_video3_wave_hello_6s");
-        if (/很棒|優秀|讚|厲害|完成|搞定/.test(combined)) pushUnique("flow_video5_praise_thumbsup_6s");
-        if (/謝謝|喜歡|愛心|暖心|害羞/.test(combined)) pushUnique("flow_video6_finger_heart_shy_6s");
-        if (/加油|沒問題|打氣/.test(combined)) pushUnique("flow_video8_wink_cheer_6s");
         if (/辛苦|休息|喝水|眼睛/.test(combined)) pushUnique("flow_video7_care_lean_in_6s");
+        if (/謝謝|喜歡|愛心|暖心|害羞/.test(combined)) pushUnique("flow_video6_finger_heart_shy_6s");
+        if (/擔心|沒關係|煩惱/.test(combined)) pushUnique("flow_video2_worried_to_bloom_6s");
       }
     }
 
-    var basePool = Array.isArray(themes[theme]) ? themes[theme] : (themes.welcome_relax || []);
-    var fallbackPool = Array.isArray(themes.welcome_relax) ? themes.welcome_relax : [];
+    var poolList = Array.isArray(cfg.idleCareListenPool) ? cfg.idleCareListenPool : [];
+    var themePool = Array.isArray(themes[theme]) ? themes[theme] : [];
     var targetMax = !combined && !explicitIntent ? 5 : 6;
     var seq = [];
-    leadPanels.concat(basePool, fallbackPool).forEach(function (pid) {
-      if (validSet[pid] && seq.indexOf(pid) === -1 && seq.length < targetMax) {
+
+    leadPanels.concat(themePool, poolList).forEach(function (pid) {
+      if (allowedIdleSet[pid] && seq.indexOf(pid) === -1 && seq.length < targetMax) {
         seq.push(pid);
       }
     });
-    if (seq.length < 4) {
-      cfg.panels.forEach(function (p) {
-        if (seq.indexOf(p.id) === -1 && seq.length < 4) seq.push(p.id);
-      });
+
+    if (!seq.length && poolList.length) {
+      seq = poolList.slice(0, targetMax);
     }
     return { theme: theme, sequence: seq };
   }
@@ -493,7 +960,7 @@
 
   function scheduleNextIdleCarouselClip() {
     stopIdleCarousel();
-    if (state.speaking) return;
+    if (state.speaking || state.speakingMode === "closing") return;
     var seq = state.idleCarouselSequence || [];
     if (!seq.length) return;
     state.idleCarouselActive = true;
@@ -501,7 +968,7 @@
     var dwell = Math.max(2500, state.idleCarouselIntervalMs || IDLE_CAROUSEL_INTERVAL_MS);
     state.idleCarouselTimer = setTimeout(function () {
       state.idleCarouselTimer = null;
-      if (state.speaking) {
+      if (state.speaking || state.speakingMode === "closing") {
         state.idleCarouselActive = false;
         return;
       }
@@ -527,45 +994,91 @@
     scheduleNextIdleCarouselClip();
   }
 
-  function playSpeaking30s(xfadeMs) {
+  function playSpeakingScene(opts) {
+    var options = opts || {};
     cancelTailHold();
     cancelManualPreviewTimer();
     stopIdleCarousel();
-    var sp = getSpeaking30sMeta();
-    state.speakingMode = "speaking_30s";
+    if (rootEl) rootEl.classList.add("speaking");
+    state.speaking = true;
+    state.speakingMode = "speaking";
+
+    var sp = selectSpeakingVideo(
+      options.replyText || state.lastContext.replyText || "",
+      options.userText || state.lastContext.userText || "",
+      options.intent || state.lastContext.explicitIntent || "",
+      state.wardrobe
+    );
     state.lastPanelId = sp.id;
-    if (videoSpeak) {
-      swapToElement(videoSpeak, sp.src, sp, xfadeMs || CROSSFADE_MS);
+    applyDualAxisAmbient(options.intent || sp.mood || "calm");
+
+    if (videoSpeak && sp.src === getSpeakingDefaultMeta(state.wardrobe).src) {
+      swapToElement(videoSpeak, sp.src, sp, options.xfadeMs || CROSSFADE_MS);
     } else {
-      swapVideo(sp.src, sp, xfadeMs || CROSSFADE_MS);
+      swapVideo(sp.src, sp, options.xfadeMs || CROSSFADE_MS);
     }
     preloadUpcoming(sp.id);
     return sp;
   }
 
-  function playIdle(xfadeMs) {
-    cancelTailHold();
-    cancelManualPreviewTimer();
-    cancelSegmentTimers();
-    if (rootEl) rootEl.classList.remove("speaking");
-    state.speaking = false;
-    state.speakingMode = "idle_carousel";
-    startIdleCarousel(true, xfadeMs || IDLE_RETURN_XFADE_MS);
+  function playSpeaking30s(xfadeMs) {
+    return playSpeakingScene({ xfadeMs: xfadeMs });
   }
 
-  function scheduleTailReturn() {
+  function playClosingClip(opts) {
+    var options = opts || {};
     cancelTailHold();
-    var seq = state.idleCarouselSequence || [];
-    if (seq.length) {
-      var firstPanel = resolvePanelById(seq[0]);
-      if (firstPanel) prebufferInactive(firstPanel.src);
+    cancelManualPreviewTimer();
+    stopIdleCarousel();
+    state.speaking = false;
+    state.speakingMode = "closing";
+    if (rootEl) rootEl.classList.remove("speaking");
+
+    var panel = selectClosingPanel(
+      options.replyText !== undefined ? options.replyText : state.lastContext.replyText,
+      options.userText !== undefined ? options.userText : state.lastContext.userText,
+      options.intent !== undefined ? options.intent : state.lastContext.explicitIntent,
+      options.closingPanelId || null,
+      state.wardrobe
+    );
+    if (panel) {
+      state.lastPanelId = panel.id;
+      swapVideo(panel.src, panel, CROSSFADE_MS);
     }
+
+    var ctx = state.lastContext || {};
+    var plan = buildIdleContextCarousel(
+      options.replyText !== undefined ? options.replyText : ctx.replyText,
+      options.userText !== undefined ? options.userText : ctx.userText,
+      options.intent !== undefined ? options.intent : ctx.explicitIntent,
+      state.wardrobe
+    );
+    state.idleCarouselTheme = plan.theme;
+    state.idleCarouselSequence = plan.sequence;
+    state.idleCarouselIndex = 0;
+    if (plan.sequence.length) {
+      var firstIdle = resolvePanelById(plan.sequence[0]);
+      if (firstIdle && firstIdle.src) prebufferInactive(firstIdle.src);
+    }
+
     state.tailTimer = setTimeout(function () {
       state.tailTimer = null;
       if (!state.speaking) {
         startIdleCarousel(true, IDLE_RETURN_XFADE_MS);
+        applyDualAxisAmbient(defaultMoodForPhase(getCircadianPhaseFromClock()));
       }
-    }, IDLE_TAIL_HOLD_MS);
+    }, options.closingMs || SPEECH_CLOSING_MS);
+    return panel;
+  }
+
+  function playIdle(xfadeMs) {
+    cancelTailHold();
+    cancelManualPreviewTimer();
+    if (rootEl) rootEl.classList.remove("speaking");
+    state.speaking = false;
+    state.speakingMode = "idle_carousel";
+    applyDualAxisAmbient(defaultMoodForPhase(getCircadianPhaseFromClock()));
+    startIdleCarousel(true, xfadeMs || IDLE_RETURN_XFADE_MS);
   }
 
   function playPanelById(panelId, holdMs) {
@@ -575,12 +1088,13 @@
       playIdle(IDLE_RETURN_XFADE_MS);
       return null;
     }
-    if (panelId === "hanfu_speaking_30s" || panelId === "modern_speaking_30s" || panelId === "speaking_30s") {
-      return playSpeaking30s(CROSSFADE_MS);
+    if (String(panelId || "").indexOf("hanfu_speak_") === 0 || panelId === "modern_speaking_30s" || panelId === "speaking_30s") {
+      return playSpeakingScene({ intent: panelId });
     }
     stopIdleCarousel();
+    state.speakingMode = "preview";
     var cfg = getWardrobeConfig();
-    var panel = cfg.panels.find(function (p) { return p.id === panelId; }) || cfg.panels[0];
+    var panel = resolvePanelById(panelId) || cfg.panels[0];
     if (!panel) return null;
     state.lastPanelId = panel.id;
     swapVideo(panel.src, panel, CROSSFADE_MS);
@@ -599,7 +1113,16 @@
   function playTimeline(timelineItems) {
     var list = Array.isArray(timelineItems) ? timelineItems.filter(Boolean) : [];
     state.lastTimeline = list.slice();
-    return playSpeaking30s(CROSSFADE_MS);
+    var first = list[0] || {};
+    return playSpeakingScene({
+      replyText: first.text || state.lastContext.replyText || "",
+      userText: state.lastContext.userText || "",
+      intent: first.intent || state.lastContext.explicitIntent || ""
+    });
+  }
+
+  function finishExternalSpeaking(opts) {
+    return playClosingClip(opts || {});
   }
 
   function setWardrobe(wId) {
@@ -619,7 +1142,7 @@
     stopIdleCarousel();
 
     if (state.speaking) {
-      playSpeaking30s(IDLE_RETURN_XFADE_MS);
+      playSpeakingScene({ xfadeMs: IDLE_RETURN_XFADE_MS });
     } else {
       startIdleCarousel(true, IDLE_RETURN_XFADE_MS);
     }
@@ -635,7 +1158,6 @@
   }
 
   function stopSpeaking() {
-    cancelSegmentTimers();
     cancelTailHold();
     if (state.fallbackSpeakTimer) {
       clearTimeout(state.fallbackSpeakTimer);
@@ -663,22 +1185,29 @@
 
     var options = opts || {};
     state.speaking = true;
+    state.speakingMode = "speaking";
     if (rootEl) rootEl.classList.add("speaking");
 
     if (options.keepPanelId) {
       playPanelById(options.keepPanelId);
     } else {
-      playSpeaking30s(CROSSFADE_MS);
+      playSpeakingScene({
+        replyText: options.replyText !== undefined ? options.replyText : text,
+        userText: options.userText || state.lastContext.userText || "",
+        intent: options.intent || state.lastContext.explicitIntent || ""
+      });
     }
 
     var startedAt = Date.now();
-    var MIN_SPEAK_MS = Math.max(3800, Number(minDurationMs) || 0);
+    var MIN_SPEAK_MS = Math.max(3600, Number(minDurationMs) || 0);
 
     function completeFinish() {
-      state.speaking = false;
-      state.speakingMode = "idle_carousel";
-      if (rootEl) rootEl.classList.remove("speaking");
-      scheduleTailReturn();
+      playClosingClip({
+        replyText: options.replyText !== undefined ? options.replyText : text,
+        userText: options.userText || state.lastContext.userText || "",
+        intent: options.intent || state.lastContext.explicitIntent || "",
+        closingPanelId: options.closingPanelId || options.keepPanelId || null
+      });
       if (onEnd) onEnd();
     }
 
@@ -727,7 +1256,13 @@
   }
   requestAnimationFrame(tickOrb);
 
-  // 初始化：剛進站無對話時播 welcome_relax 5 支 6 秒情境輪播，並於專屬預載槽預熱 30 秒說話長片
+  // 初始化：套用晝夜×心境雙軸微光，待機播純關心傾聽輪播，並預熱預設說話影片
+  if (portraitFrameEl) portraitFrameEl.classList.add("video-active");
+  applyDualAxisAmbient(state.mood);
+  setInterval(function () {
+    applyDualAxisAmbient(state.mood);
+  }, 60000);
+
   var bootPlan = buildIdleContextCarousel("", "", "", state.wardrobe);
   state.idleCarouselTheme = bootPlan.theme;
   state.idleCarouselSequence = bootPlan.sequence;
@@ -750,6 +1285,11 @@
     toggleWardrobe: function () { return setWardrobe(state.wardrobe === "hanfu" ? "modern" : "hanfu"); },
     playPanelById: playPanelById,
     playSpeaking30s: playSpeaking30s,
+    playSpeakingScene: playSpeakingScene,
+    playClosingClip: playClosingClip,
+    finishExternalSpeaking: finishExternalSpeaking,
+    selectSpeakingVideo: selectSpeakingVideo,
+    selectClosingPanel: selectClosingPanel,
     playTimeline: playTimeline,
     playIdle: playIdle,
     updateIdleContext: updateIdleContext,
@@ -759,6 +1299,8 @@
     getLastTimeline: function () { return state.lastTimeline.slice(); },
     speakText: speakText,
     stopSpeaking: stopSpeaking,
+    setMood: setMood,
+    getAmbientInfo: getAmbientInfo,
     setTtsEnabled: function (v) { state.ttsEnabled = !!v; if (!v) stopSpeaking(); },
     setListening: function (v) {
       state.listening = !!v;

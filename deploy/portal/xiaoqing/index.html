@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>小晴・賽博女友語音伴侶</title>
-  <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版：24 支白衣古裝＋8 支現代黑襯衫 6 秒電影分鏡、台灣女聲語音互動與 BYOK Gemini 模式。" />
+  <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版（v6.2）：純關心傾聽待機輪播、6 支古裝語境說話片、說完優雅收尾、心境×晝夜雙軸微光、台灣女聲語音互動與 BYOK Gemini。" />
   <link rel="icon" href="media/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20261213-travel" />
-  <link rel="stylesheet" href="stage.css?v=20261213-travel" />
-  <link rel="stylesheet" href="travel-translate.css?v=20261213-travel" />
+  <link rel="stylesheet" href="style.css?v=20261217-v62" />
+  <link rel="stylesheet" href="stage.css?v=20261217-v62" />
+  <link rel="stylesheet" href="travel-translate.css?v=20261217-v62" />
 </head>
 <body>
   <div id="cinemaRoot" class="cinema-root">
@@ -16,15 +16,16 @@
     <nav class="corner-links" aria-label="站內連結">
       <a class="corner-pill" href="/">← 入口</a>
       <a class="corner-pill" href="/share/xiaoqing-companion/">教學</a>
+      <button id="btnSoulPulse" type="button" class="corner-pill corner-soul-btn" title="查看小晴晝夜心境與進化脈動" aria-label="小晴進化脈動">🌙 Gen 7</button>
     </nav>
 
     <!-- 右側無框滿高小晴 6 秒電影人像舞台（融黑無縫銜接） -->
     <section class="portrait-layer" aria-label="小晴寫實動態人像">
       <div class="portrait-ambient"></div>
       <div id="portraitFrame" class="portrait-frame video-active" title="點一下小晴打招呼">
-        <video id="avatarVideoA" class="portrait-video active" src="media/hanfu/hanfu_01_wave_hello.mp4" poster="media/hanfu_poster.jpg" autoplay loop muted playsinline preload="auto"></video>
+        <video id="avatarVideoA" class="portrait-video active" src="media/hanfu/hanfu_03_nod_listen.mp4" poster="media/hanfu_poster.jpg" autoplay loop muted playsinline preload="auto"></video>
         <video id="avatarVideoB" class="portrait-video" autoplay loop muted playsinline preload="auto"></video>
-        <video id="avatarVideoSpeak" class="portrait-video" src="media/hanfu/hanfu_speaking_30s.mp4" loop muted playsinline preload="auto"></video>
+        <video id="avatarVideoSpeak" class="portrait-video" src="media/hanfu/speaking/hanfu_speak_explain.mp4" loop muted playsinline preload="auto"></video>
       </div>
       <div class="portrait-feather-left"></div>
       <div class="portrait-feather-bottom"></div>
@@ -263,6 +264,15 @@
         </div>
       </div>
     </aside>
+
+    <!-- Drawer 4: 🌿 小晴進化脈動與晝夜微光（唯讀精簡護眼版） -->
+    <aside id="drawerSoul" class="drawer" aria-label="小晴進化脈動">
+      <div class="drawer-head">
+        <span>🌿 小晴進化脈動與心境微光</span>
+        <button type="button" class="drawer-close" data-close="drawerSoul" aria-label="關閉">✕</button>
+      </div>
+      <div id="soulDrawerBody" class="drawer-body"></div>
+    </aside>
     <!-- 專屬旅遊一機雙向口譯面板 -->
     <section id="travelPanel" class="travel-panel" aria-label="旅遊雙向口譯模式">
       <header class="travel-topbar">
@@ -365,9 +375,9 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261213-travel"></script>
-  <script src="stage.js?v=20261213-travel"></script>
-  <script src="travel-translate.js?v=20261213-travel"></script>
-  <script src="app.js?v=20261213-travel"></script>
+  <script src="data.js?v=20261217-v62"></script>
+  <script src="stage.js?v=20261217-v62"></script>
+  <script src="travel-translate.js?v=20261217-v62"></script>
+  <script src="app.js?v=20261217-v62"></script>
 </body>
 </html>

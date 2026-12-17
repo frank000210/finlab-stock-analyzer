@@ -1114,4 +1114,114 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
 
     expect(errors).toEqual([])
   })
+
+  test('小晴線上版 /xiaoqing/ v6.2：6支說話片＋收尾片＋雙軸微光＋脈動抽屜＋手機無溢位', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+
+    await page.goto(`${baseUrl}/xiaoqing/`)
+    await page.waitForSelector('#btnSoulPulse')
+
+    // 1. 驗證雙軸微光屬性與呼吸動畫就緒
+    const ambientCheck = await page.evaluate(() => {
+      const root = document.getElementById('cinemaRoot')
+      const amb = document.querySelector('.portrait-ambient')
+      const ambInfo = window.XIAOQING_STAGE ? window.XIAOQING_STAGE.getAmbientInfo() : null
+      const stageState = window.XIAOQING_STAGE ? window.XIAOQING_STAGE.getState() : null
+      return {
+        circadian: root?.dataset.circadian || '',
+        mood: root?.dataset.mood || '',
+        coreVar: amb ? getComputedStyle(amb).getPropertyValue('--ambient-core').trim() : '',
+        breathDur: amb ? getComputedStyle(amb).getPropertyValue('--ambient-breath-dur').trim() : '',
+        ambInfo,
+        activePanelId: stageState?.activePanelId || '',
+        pool: window.XIAOQING_ONLINE_DATA?.wardrobes?.hanfu?.idleCareListenPool || [],
+      }
+    })
+    expect(['morning_glow', 'focused_day', 'warm_dusk', 'quiet_night']).toContain(ambientCheck.circadian)
+    expect(ambientCheck.mood.length).toBeGreaterThan(0)
+    expect(ambientCheck.coreVar).toContain('rgba(')
+    expect(ambientCheck.breathDur).toMatch(/^\d+(\.\d+)?s$/)
+    expect(ambientCheck.ambInfo?.generation).toBe(7)
+    expect(ambientCheck.pool).toContain(ambientCheck.activePanelId)
+
+    // 2. 驗證 6 支說話影片與 7 支還原待機/收尾影片皆支援 Range 206
+    const mediaChecks = await page.evaluate(async () => {
+      const urls = [
+        'media/hanfu/speaking/hanfu_speak_explain.mp4',
+        'media/hanfu/speaking/hanfu_speak_points.mp4',
+        'media/hanfu/speaking/hanfu_speak_greet.mp4',
+        'media/hanfu/speaking/hanfu_speak_think.mp4',
+        'media/hanfu/speaking/hanfu_speak_care.mp4',
+        'media/hanfu/speaking/hanfu_speak_warm.mp4',
+        'media/hanfu/hanfu_01_wave_hello.mp4',
+        'media/hanfu/hanfu_03_nod_listen.mp4',
+        'media/hanfu/hanfu_04_explain_palm.mp4',
+        'media/hanfu/hanfu_05_thinking_eureka.mp4',
+        'media/hanfu/hanfu_10_finger_heart.mp4',
+        'media/hanfu/hanfu_16_care_lean_in.mp4',
+        'media/hanfu/hanfu_19_count_points.mp4',
+        'media/hanfu/hanfu_24_wave_bye_goodnight.mp4',
+      ]
+      const out = []
+      for (const u of urls) {
+        const r = await fetch(u, { headers: { Range: 'bytes=0-1023' } })
+        out.push({ url: u, status: r.status })
+      }
+      return out
+    })
+    expect(mediaChecks.every((x) => x.status === 206)).toBe(true)
+
+    // 3. 驗證 6 支說話語境映射與非說話收尾影片選擇
+    const sceneCoverage = await page.evaluate(() => {
+      const st = window.XIAOQING_STAGE
+      const scenes = [
+        st.selectSpeakingVideo('整理重點如下', '', 'explain').id,
+        st.selectSpeakingVideo('第一點是…第二點是…', '', 'count').id,
+        st.selectSpeakingVideo('早安呀', '', 'greet').id,
+        st.selectSpeakingVideo('讓我想想看點子', '', 'think_eureka').id,
+        st.selectSpeakingVideo('辛苦了記得喝水', '', 'care').id,
+        st.selectSpeakingVideo('你真棒喔！', '', 'praise').id,
+      ]
+      const closing = st.selectClosingPanel('已經完成囉', '', 'ok')
+      return { uniqueCount: new Set(scenes).size, scenes, closingId: closing?.id || '' }
+    })
+    expect(sceneCoverage.uniqueCount).toBe(6)
+    expect(sceneCoverage.closingId).toBe('hanfu_18_ok_done')
+
+    // 4. 驗證進化脈動抽屜開啟與護眼字級 (>= 14px)
+    await page.locator('#btnSoulPulse').click()
+    await expect(page.locator('#drawerSoul')).toHaveClass(/open/)
+    await expect(page.locator('#soulDrawerBody')).toContainText('Gen 7')
+    const thoughtFontPx = await page.locator('#soulDrawerBody .soul-thought').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    expect(thoughtFontPx).toBeGreaterThanOrEqual(14)
+
+    // 5. 點擊快捷情境觸發說話階段
+    await page.locator('#tabQuick').click()
+    await expect(page.locator('#drawerQuick')).toHaveClass(/open/)
+    await page.locator('#quickSceneList button[data-scene-id="praise"]').click()
+    await expect.poll(async () => {
+      return await page.evaluate(() => window.XIAOQING_STAGE.getState().speakingMode)
+    }).toBe('speaking')
+    await expect(page.locator('#subtitleText')).toContainText('很棒')
+
+    // 6. 手機 390×844 無水平溢位、頂部膠囊不重疊
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    const mobileMetrics = await page.evaluate(() => {
+      const linksRect = document.querySelector('.corner-links')?.getBoundingClientRect()
+      const hudRect = document.querySelector('.storyboard-badge')?.getBoundingClientRect()
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        linksRight: linksRect ? linksRect.right : 0,
+        hudLeft: hudRect ? hudRect.left : 9999,
+      }
+    })
+    expect(mobileMetrics.scrollWidth).toBeLessThanOrEqual(mobileMetrics.clientWidth)
+    expect(mobileMetrics.linksRight).toBeLessThanOrEqual(mobileMetrics.hudLeft + 2)
+
+    expect(errors).toEqual([])
+  })
 })
