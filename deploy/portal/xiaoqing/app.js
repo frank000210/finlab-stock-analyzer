@@ -1132,6 +1132,12 @@
               if (!sess.ready || byokLiveSession !== sess || ws.readyState !== 1) return;
               if (Date.now() < liveEchoLockUntil) return;
               var samples = e.inputBuffer.getChannelData(0);
+              var sum = 0;
+              for (var j = 0; j < samples.length; j++) sum += samples[j] * samples[j];
+              var rms = Math.sqrt(sum / Math.max(1, samples.length));
+              if (rms > 0.018 && stage.setUserSpeaking) {
+                stage.setUserSpeaking(true, 650);
+              }
               var b64 = downsampleFloat32ToInt16Base64(samples, ctx.sampleRate || 48000, 16000);
               ws.send(JSON.stringify({
                 realtimeInput: { audio: { data: b64, mimeType: "audio/pcm;rate=16000" } }
@@ -1145,6 +1151,7 @@
           if (!sc) return;
           if (sc.inputTranscription && sc.inputTranscription.text) {
             sess.inBuf.push(sc.inputTranscription.text);
+            if (stage.setUserSpeaking) stage.setUserSpeaking(true, 900);
           }
           if (sc.outputTranscription && sc.outputTranscription.text) {
             sess.outBuf.push(sc.outputTranscription.text);
@@ -1158,6 +1165,7 @@
             });
           }
           if (sc.turnComplete) {
+            if (stage.setUserSpeaking) stage.setUserSpeaking(false);
             var uTxt = sess.inBuf.join("").trim();
             var aTxt = sess.outBuf.join("").trim();
             sess.inBuf = [];
@@ -1195,6 +1203,7 @@
       rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
       try { rec.stop(); } catch (_) {}
     }
+    if (stage.setUserSpeaking) stage.setUserSpeaking(false);
     stage.setListening(false);
     if (btnMic) { btnMic.classList.remove("mic-active"); btnMic.setAttribute("aria-pressed", "false"); }
     if (micMiniFill) micMiniFill.style.width = "12%";
@@ -1225,6 +1234,14 @@
       if (micMiniFill) micMiniFill.style.width = "68%";
       if (micMiniDot) micMiniDot.style.left = "68%";
       showWhisper("聆聽中…請說台灣中文");
+    };
+    rec.onsoundstart = rec.onspeechstart = function () {
+      if (recognizer !== rec) return;
+      if (stage.setUserSpeaking) stage.setUserSpeaking(true);
+    };
+    rec.onspeechend = rec.onsoundend = function () {
+      if (recognizer !== rec) return;
+      if (stage.setUserSpeaking) stage.setUserSpeaking(false);
     };
     rec.onresult = function (e) {
       if (recognizer !== rec) return;

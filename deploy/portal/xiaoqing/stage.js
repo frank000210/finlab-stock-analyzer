@@ -265,11 +265,13 @@
     lastContext: { replyText: "", userText: "", explicitIntent: "" },
     ttsEnabled: true,
     speaking: false,
+    userSpeaking: false,
     listening: false,
     circadianPhase: bootPhase,
     mood: defaultMoodForPhase(bootPhase),
     swapSeq: 0,
     tailTimer: null,
+    userSpeakingTimer: null,
     idleCarouselTimer: null,
     manualPreviewTimer: null,
     fallbackSpeakTimer: null,
@@ -994,11 +996,29 @@
     scheduleNextIdleCarouselClip();
   }
 
+  function setUserSpeaking(active, holdMs) {
+    if (state.userSpeakingTimer) {
+      clearTimeout(state.userSpeakingTimer);
+      state.userSpeakingTimer = null;
+    }
+    var next = Boolean(active) && !state.speaking;
+    state.userSpeaking = next;
+    if (rootEl) rootEl.classList.toggle("user-speaking", next);
+    if (next && holdMs > 0) {
+      state.userSpeakingTimer = setTimeout(function () {
+        state.userSpeakingTimer = null;
+        state.userSpeaking = false;
+        if (rootEl) rootEl.classList.remove("user-speaking");
+      }, holdMs);
+    }
+  }
+
   function playSpeakingScene(opts) {
     var options = opts || {};
     cancelTailHold();
     cancelManualPreviewTimer();
     stopIdleCarousel();
+    setUserSpeaking(false);
     if (rootEl) rootEl.classList.add("speaking");
     state.speaking = true;
     state.speakingMode = "speaking";
@@ -1184,6 +1204,7 @@
     stopIdleCarousel();
 
     var options = opts || {};
+    setUserSpeaking(false);
     state.speaking = true;
     state.speakingMode = "speaking";
     if (rootEl) rootEl.classList.add("speaking");
@@ -1242,7 +1263,7 @@
   function tickOrb(ts) {
     if (!rootEl || !rootEl.classList.contains("singing")) {
       var t = ts * 0.004;
-      var energy = state.speaking ? 0.85 : (state.listening ? 0.55 : 0.12);
+      var energy = state.speaking ? 0.85 : (state.userSpeaking ? 0.78 : (state.listening ? 0.25 : 0.12));
       for (var i = 0; i < orbBars.length; i++) {
         var phase = t * (state.speaking ? 2.4 : 1.1) + i * 0.85;
         var wave = (Math.sin(phase) * 0.5 + 0.5) * (1 - Math.abs(i - 3) * 0.14);
@@ -1304,8 +1325,10 @@
     setMood: setMood,
     getAmbientInfo: getAmbientInfo,
     setTtsEnabled: function (v) { state.ttsEnabled = !!v; if (!v) stopSpeaking(); },
+    setUserSpeaking: setUserSpeaking,
     setListening: function (v) {
       state.listening = !!v;
+      if (!state.listening) setUserSpeaking(false);
       if (rootEl) rootEl.classList.toggle("listening", !!v);
     }
   };
