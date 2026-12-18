@@ -5,6 +5,7 @@
   if (!data || !stage) return;
 
   var travelMod = window.XIAOQING_TRAVEL || null;
+  var singingMod = window.XIAOQING_SINGING || null;
   var KEY_STORAGE = "xiaoqing_byok_gemini_key";
   var MODEL_STORAGE = "xiaoqing_byok_live_model";
   var TRANSLATE_SOURCE_STORAGE = "xiaoqing_translate_source_lang";
@@ -49,7 +50,9 @@
   var tabQuick = $("tabQuick");
   var tabChat = $("tabChat");
   var tabSettings = $("tabSettings");
+  var tabSinging = $("tabSinging");
   var dotSettings = $("dotSettings");
+  var speakerPill = $("speakerPill");
   var btnQuickWardrobe = $("btnQuickWardrobe");
   var quickWardrobeIcon = $("quickWardrobeIcon");
   var quickWardrobeLabel = $("quickWardrobeLabel");
@@ -58,6 +61,7 @@
   var drawerChat = $("drawerChat");
   var drawerSettings = $("drawerSettings");
   var drawerSoul = $("drawerSoul");
+  var drawerSinging = $("drawerSinging");
   var btnSoulPulse = $("btnSoulPulse");
   var soulDrawerBody = $("soulDrawerBody");
   var quickSceneList = $("quickSceneList");
@@ -208,7 +212,8 @@
       { id: "drawerQuick", el: drawerQuick, tab: tabQuick },
       { id: "drawerChat", el: drawerChat, tab: tabChat },
       { id: "drawerSettings", el: drawerSettings, tab: tabSettings },
-      { id: "drawerSoul", el: drawerSoul, tab: btnSoulPulse }
+      { id: "drawerSoul", el: drawerSoul, tab: btnSoulPulse },
+      { id: "drawerSinging", el: drawerSinging, tab: tabSinging }
     ];
     map.forEach(function (item) {
       var on = openDrawerId === item.id;
@@ -221,6 +226,7 @@
     if (openDrawerId === "drawerChat" && chatInput) chatInput.focus();
     if (openDrawerId === "drawerSettings" && byokKeyInput) byokKeyInput.value = getByokKey();
     if (openDrawerId === "drawerSoul") renderSoulDrawer();
+    if (singingCtrl) singingCtrl.setDrawerOpen(openDrawerId === "drawerSinging");
   }
 
   function renderHistory() {
@@ -935,6 +941,7 @@
     if (!isMeaningfulInput(clean)) return;
     if (!addMessage("user", clean)) return;
 
+    if (singingCtrl && singingCtrl.tryHandleCommand(clean)) return;
     if (/換.*白衣|換.*古裝|穿古裝/.test(clean)) { switchWardrobe("hanfu", true); return; }
     if (/換.*現代|換.*黑襯衫|穿現代/.test(clean)) { switchWardrobe("modern", true); return; }
     if (/換裝|換一套|換衣服/.test(clean)) {
@@ -1264,6 +1271,7 @@
     });
   }
   if (tabSettings) tabSettings.addEventListener("click", function () { setDrawer("drawerSettings"); });
+  if (tabSinging) tabSinging.addEventListener("click", function () { setDrawer("drawerSinging"); });
   if (btnSoulPulse) btnSoulPulse.addEventListener("click", function () { setDrawer("drawerSoul"); });
   window.addEventListener("xiaoqing:ambient", renderSoulUI);
   if (btnRailHandle) {
@@ -1298,6 +1306,11 @@
       if (liveTailTimer) {
         clearTimeout(liveTailTimer);
         liveTailTimer = null;
+      }
+      if (singingCtrl && singingCtrl.isActiveSession()) {
+        singingCtrl.stop(false);
+        if (speakerPill) speakerPill.textContent = "小晴";
+        return;
       }
       stopListening();
       stage.stopSpeaking();
@@ -1469,12 +1482,33 @@
     }
   }) : null;
 
+  var singingCtrl = singingMod ? singingMod.createController({
+    onBeforeSing: function () {
+      stopListening();
+      if (travelCtrl && travelCtrl.isOpen()) travelCtrl.close();
+    },
+    onSubtitle: function (speaker, text) {
+      if (speakerPill) speakerPill.textContent = speaker || "小晴";
+      if (subtitleText) subtitleText.textContent = text;
+    },
+    onSongEnded: function (song) {
+      var msg = "《" + song.title + "》唱完囉，還想再聽什麼呢？";
+      if (speakerPill) speakerPill.textContent = "小晴";
+      if (subtitleText) subtitleText.textContent = msg;
+      addMessage("assistant", msg);
+      if (stage.playClosingClip) {
+        stage.playClosingClip({ intent: "finger_heart", replyText: msg });
+      }
+    }
+  }) : null;
+
   // 初始化
   renderQuickDrawer();
   renderWardrobeUI();
   renderHistory();
   updateModeBadges();
   renderSoulUI();
+  if (singingCtrl) void singingCtrl.loadCatalog();
 
   window.XIAOQING_APP = {
     isMeaningfulInput: isMeaningfulInput,
@@ -1483,6 +1517,7 @@
     deliverReply: deliverReply,
     handleUserInput: handleUserInput,
     getHistory: function () { return history.slice(); },
-    travel: travelCtrl
+    travel: travelCtrl,
+    singing: singingCtrl
   };
 })();

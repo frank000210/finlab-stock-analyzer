@@ -516,3 +516,116 @@ html, body {
   line-height: 1.55;
   color: #d1dae8;
 }
+
+/* ============================================================
+   SINGING STAGE DRAWER (>= 14px 護眼點歌台與演唱光暈)
+   ============================================================ */
+.cinema-root.singing .voice-orb {
+  border-color: rgba(251, 191, 36, 0.78);
+  box-shadow:
+    0 0 44px rgba(251, 191, 36, 0.34),
+    inset 0 0 38px rgba(34, 211, 238, 0.22);
+}
+
+.tool-icon-btn.singing-on {
+  border-color: rgba(251, 191, 36, 0.72);
+  color: #fde68a;
+  background: rgba(120, 53, 15, 0.34);
+}
+
+.sing-now-card,
+.sing-card,
+.sing-tip {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sing-card.active {
+  border-color: rgba(251, 191, 36, 0.56);
+  background: rgba(120, 53, 15, 0.18);
+}
+
+.sing-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sing-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.sing-pill {
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+
+.sing-lyric-live {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #fef3c7;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.36);
+  border-left: 3px solid rgba(251, 191, 36, 0.65);
+}
+
+.sing-lyric-next {
+  font-size: 14px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.sing-seek-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sing-seek {
+  flex: 1;
+  accent-color: #fbbf24;
+  cursor: pointer;
+}
+
+.sing-time {
+  font-size: 13.5px;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sing-ctrl-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sing-section-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.sing-meta,
+.sing-tip,
+.sing-empty {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d1dae8;
+}

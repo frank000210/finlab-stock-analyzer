@@ -1207,20 +1207,52 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     }).toBe('speaking')
     await expect(page.locator('#subtitleText')).toContainText('很棒')
 
-    // 6. 手機 390×844 無水平溢位、頂部膠囊不重疊
+    // 5b. 驗證點歌台 /media/songs/ 資產與演唱/停止流程
+    const songAssetChecks = await page.evaluate(async () => {
+      const rJson = await fetch('media/songs/songs.json')
+      const rLrc = await fetch('media/songs/beigang_wind/lyrics.lrc')
+      const rMp3 = await fetch('media/songs/beigang_wind/song.mp3', { headers: { Range: 'bytes=0-1023' } })
+      return { jsonOk: rJson.ok, lrcOk: rLrc.ok, mp3Status: rMp3.status }
+    })
+    expect(songAssetChecks.jsonOk).toBe(true)
+    expect(songAssetChecks.lrcOk).toBe(true)
+    expect(songAssetChecks.mp3Status).toBe(206)
+
+    await page.locator('#tabSinging').click()
+    await expect(page.locator('#drawerSinging')).toHaveClass(/open/)
+    await expect(page.locator('#singingBody')).toContainText('北港線的風')
+    const singTitlePx = await page.locator('#singingBody .sing-title').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    expect(singTitlePx).toBeGreaterThanOrEqual(14)
+
+    await page.locator('#singingBody .sing-card button').first().click()
+    await expect.poll(async () => {
+      return await page.evaluate(() => Boolean(window.XIAOQING_APP?.singing?.isSinging()))
+    }).toBe(true)
+    await expect(page.locator('#cinemaRoot')).toHaveClass(/singing/)
+    await expect(page.locator('#speakerPill')).toContainText('北港線的風')
+
+    await page.locator('#btnStop').click()
+    await expect(page.locator('#cinemaRoot')).not.toHaveClass(/singing/)
+
+    // 6. 手機 390×844 無水平溢位、頂部膠囊不重疊、底部工具列含點歌鈕完整在螢幕內
     await page.setViewportSize(MOBILE_VIEWPORT)
     const mobileMetrics = await page.evaluate(() => {
       const linksRect = document.querySelector('.corner-links')?.getBoundingClientRect()
       const hudRect = document.querySelector('.storyboard-badge')?.getBoundingClientRect()
+      const toolsRect = document.querySelector('.corner-tools')?.getBoundingClientRect()
       return {
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
         linksRight: linksRect ? linksRect.right : 0,
         hudLeft: hudRect ? hudRect.left : 9999,
+        toolsLeft: toolsRect ? toolsRect.left : 0,
+        toolsRight: toolsRect ? toolsRect.right : 0,
       }
     })
     expect(mobileMetrics.scrollWidth).toBeLessThanOrEqual(mobileMetrics.clientWidth)
     expect(mobileMetrics.linksRight).toBeLessThanOrEqual(mobileMetrics.hudLeft + 2)
+    expect(mobileMetrics.toolsLeft).toBeGreaterThanOrEqual(0)
+    expect(mobileMetrics.toolsRight).toBeLessThanOrEqual(MOBILE_VIEWPORT.width)
 
     expect(errors).toEqual([])
   })

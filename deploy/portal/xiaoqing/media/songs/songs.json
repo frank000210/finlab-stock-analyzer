@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "songs": [
+    {
+      "id": "beigang_wind",
+      "title": "北港線的風",
+      "artist": "原創抒情（古裝獻唱）",
+      "audio": "beigang_wind/song.mp3",
+      "lrc": "beigang_wind/lyrics.lrc",
+      "mv": "",
+      "duration_s": 181.0,
+      "voice_mode": "original",
+      "mute_lipsync_ranges": [[113.5, 139.5]],
+      "tags": ["北港線", "北港", "懷舊", "抒情", "主打"],
+      "sections": [
+        { "start_s": 0.0, "end_s": 11.0, "mode": "intro", "label": "前奏傾聽" },
+        { "start_s": 11.0, "end_s": 50.0, "mode": "verse", "label": "主歌輕唱" },
+        { "start_s": 50.0, "end_s": 75.0, "mode": "chorus", "label": "副歌高歌" },
+        { "start_s": 75.0, "end_s": 88.5, "mode": "verse", "label": "主歌二段" },
+        { "start_s": 88.5, "end_s": 113.5, "mode": "chorus", "label": "副歌高歌" },
+        { "start_s": 113.5, "end_s": 139.5, "mode": "rap_listen", "label": "男聲 Rap · 微笑傾聽" },
+        { "start_s": 139.5, "end_s": 150.0, "mode": "bridge", "label": "間奏醞釀" },
+        { "start_s": 150.0, "end_s": 176.0, "mode": "chorus", "label": "終段副歌" },
+        { "start_s": 176.0, "end_s": 182.0, "mode": "outro", "label": "尾奏收尾" }
+      ]
+    }
+  ]
+}

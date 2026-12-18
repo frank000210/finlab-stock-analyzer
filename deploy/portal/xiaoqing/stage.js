@@ -1238,19 +1238,21 @@
     }
   }
 
-  // 光球動態波形動畫（待機微呼吸 / 聆聽或說話脈動）
+  // 光球動態波形動畫（待機微呼吸 / 聆聽或說話脈動；演唱中交由 singing.js 驅動節拍）
   function tickOrb(ts) {
-    var t = ts * 0.004;
-    var energy = state.speaking ? 0.85 : (state.listening ? 0.55 : 0.12);
-    for (var i = 0; i < orbBars.length; i++) {
-      var phase = t * (state.speaking ? 2.4 : 1.1) + i * 0.85;
-      var wave = (Math.sin(phase) * 0.5 + 0.5) * (1 - Math.abs(i - 3) * 0.14);
-      var h = Math.round(7 + wave * 32 * energy);
-      orbBars[i].style.height = h + "px";
-    }
-    if (orbHalo && voiceOrb) {
-      var s = 1 + (Math.sin(t * 0.9) * 0.02 + energy * 0.04);
-      orbHalo.style.transform = "scale(" + s.toFixed(3) + ")";
+    if (!rootEl || !rootEl.classList.contains("singing")) {
+      var t = ts * 0.004;
+      var energy = state.speaking ? 0.85 : (state.listening ? 0.55 : 0.12);
+      for (var i = 0; i < orbBars.length; i++) {
+        var phase = t * (state.speaking ? 2.4 : 1.1) + i * 0.85;
+        var wave = (Math.sin(phase) * 0.5 + 0.5) * (1 - Math.abs(i - 3) * 0.14);
+        var h = Math.round(7 + wave * 32 * energy);
+        orbBars[i].style.height = h + "px";
+      }
+      if (orbHalo && voiceOrb) {
+        var s = 1 + (Math.sin(t * 0.9) * 0.02 + energy * 0.04);
+        orbHalo.style.transform = "scale(" + s.toFixed(3) + ")";
+      }
     }
     requestAnimationFrame(tickOrb);
   }

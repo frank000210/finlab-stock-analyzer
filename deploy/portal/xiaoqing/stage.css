@@ -1065,8 +1065,14 @@
     transform: translateX(-50%);
     bottom: 12px;
     z-index: 9;
-    gap: 10px;
+    gap: 6px;
+    max-width: calc(100vw - 16px);
     white-space: nowrap;
+  }
+
+  .tool-icon-btn.wardrobe-btn,
+  .tool-icon-btn.travel-btn {
+    padding: 0 9px;
   }
 
   .drawer {
