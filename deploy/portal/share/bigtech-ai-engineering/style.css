@@ -1,0 +1,241 @@
+/* BigTech AI Engineering Playbook — Stitch Design System assets/874501043978468527
+   Mapped to /theme/theme.css so all 6 site themes adapt seamlessly */
+:root {
+  --bt-bg: var(--bg, #faf8f5);
+  --bt-surface: var(--paper, #ffffff);
+  --bt-box: var(--box, #f3f6fb);
+  --bt-line: var(--box-line, #cbd5e1);
+  --bt-ink: var(--ink, #141b24);
+  --bt-muted: var(--muted, #3b4a5c);
+  --bt-primary: #1d4ed8;
+  --bt-primary-soft: #dbeafe;
+  --bt-teal: var(--teal, #0f766e);
+  --bt-teal-soft: #ccfbf1;
+  --bt-bad-bg: #fef2f2;
+  --bt-bad-border: #fca5a5;
+  --bt-bad-ink: #991b1b;
+  --bt-good-bg: #f0fdf4;
+  --bt-good-border: #86efac;
+  --bt-good-ink: #166534;
+}
+html[data-theme="dark"],
+html[data-theme="midnight"],
+html[data-theme="slate"] {
+  --bt-primary: #60a5fa;
+  --bt-primary-soft: rgba(59, 130, 246, 0.22);
+  --bt-teal-soft: rgba(45, 212, 191, 0.18);
+  --bt-bad-bg: rgba(153, 27, 27, 0.22);
+  --bt-bad-border: rgba(248, 113, 113, 0.55);
+  --bt-bad-ink: #fca5a5;
+  --bt-good-bg: rgba(22, 101, 52, 0.22);
+  --bt-good-border: rgba(74, 222, 128, 0.5);
+  --bt-good-ink: #86efac;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bt-bg);
+  color: var(--bt-ink);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.68;
+  overflow-x: hidden;
+}
+main.bt-main {
+  width: 100%;
+  max-width: min(1600px, 95vw);
+  margin: 0 auto;
+  padding: 20px 28px 64px;
+}
+.bt-crumbs {
+  font-size: 14.5px;
+  color: var(--bt-muted);
+  margin-bottom: 14px;
+}
+.bt-crumbs a { color: var(--bt-primary); text-decoration: none; font-weight: 600; }
+.bt-crumbs a:hover { text-decoration: underline; }
+.bt-hero {
+  background: var(--bt-surface);
+  border: 1.5px solid var(--bt-line);
+  border-radius: 16px;
+  padding: 26px 30px;
+  margin-bottom: 22px;
+}
+.bt-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.bt-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  background: var(--bt-primary-soft);
+  color: var(--bt-primary);
+}
+.bt-pill.teal { background: var(--bt-teal-soft); color: var(--bt-teal); }
+.bt-hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+  line-height: 1.28;
+}
+.bt-hero .lede { margin: 0; font-size: 16.5px; color: var(--bt-muted); }
+.bt-sec {
+  background: var(--bt-surface);
+  border: 1.5px solid var(--bt-line);
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 22px;
+  scroll-margin-top: 24px;
+}
+.bt-sec h2 {
+  margin: 0 0 10px;
+  font-size: 1.38rem;
+  color: var(--bt-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bt-week-tag {
+  font-size: 13.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bt-teal-soft);
+  color: var(--bt-teal);
+  font-weight: 700;
+}
+.bt-summary {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--bt-muted);
+}
+.bt-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+.bt-case {
+  border-radius: 14px;
+  padding: 18px 20px;
+  border: 1.5px solid var(--bt-line);
+}
+.bt-case.bad { background: var(--bt-bad-bg); border-color: var(--bt-bad-border); }
+.bt-case.good { background: var(--bt-good-bg); border-color: var(--bt-good-border); }
+.bt-case h3 {
+  margin: 0 0 10px;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+.bt-case.bad h3 { color: var(--bt-bad-ink); }
+.bt-case.good h3 { color: var(--bt-good-ink); }
+.bt-case ul { margin: 0; padding-left: 20px; }
+.bt-case li { margin-bottom: 8px; font-size: 15.5px; }
+.bt-case li:last-child { margin-bottom: 0; }
+.bt-diagram {
+  background: var(--bt-box);
+  border: 1.5px solid var(--bt-line);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 16px 0 8px;
+}
+.bt-diagram svg { display: block; width: 100%; height: auto; }
+.bt-figcap {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  color: var(--bt-muted);
+  text-align: center;
+}
+.bt-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 22px;
+}
+.bt-kpi {
+  background: var(--bt-box);
+  border: 1.5px solid var(--bt-line);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.bt-kpi .val {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--bt-primary);
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+.bt-kpi .lbl { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.bt-kpi .sub { font-size: 14px; color: var(--bt-muted); margin: 0; }
+.bt-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 22px;
+}
+.bt-step {
+  background: var(--bt-box);
+  border: 1.5px solid var(--bt-line);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.bt-step h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--bt-teal); }
+.bt-step p { margin: 0; font-size: 15px; color: var(--bt-muted); }
+.bt-prompt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.bt-prompt {
+  background: var(--bt-box);
+  border: 1.5px solid var(--bt-line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bt-prompt-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.bt-prompt-head strong { font-size: 15.5px; color: var(--bt-ink); }
+.bt-copy-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--bt-primary);
+  background: var(--bt-surface);
+  color: var(--bt-primary);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.bt-copy-btn:hover { background: var(--bt-primary); color: #ffffff; }
+.bt-prompt pre {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+code {
+  background: var(--bt-box);
+  border: 1px solid var(--bt-line);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 0.92em;
+}
+@media (max-width: 1024px) {
+  main.bt-main { padding: 14px 14px 44px; max-width: 100%; }
+  .bt-hero, .bt-sec { padding: 18px 16px; }
+  .bt-compare, .bt-kpi-grid, .bt-steps, .bt-prompt-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
