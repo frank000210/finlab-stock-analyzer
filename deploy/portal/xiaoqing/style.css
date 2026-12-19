@@ -1,0 +1,635 @@
+:root {
+  --bg-black: #000000;
+  --orb-cyan: #22d3ee;
+  --orb-teal: #0891b2;
+  --btn-glass: rgba(34, 39, 49, 0.78);
+  --btn-border: rgba(255, 255, 255, 0.14);
+  --plum-bg: rgba(24, 11, 20, 0.84);
+  --plum-border: rgba(196, 94, 138, 0.44);
+  --plum-tag-bg: rgba(166, 70, 112, 0.48);
+  --plum-tag-text: #f7c7db;
+  --drawer-bg: rgba(12, 15, 22, 0.92);
+  --drawer-border: rgba(255, 255, 255, 0.13);
+  --text-main: #f4f1f5;
+  --text-soft: #d1dae8;
+  --accent-emerald: #34d399;
+  --accent-amber: #fbbf24;
+  --accent-danger: #f87171;
+  --font-main: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000000;
+  color: var(--text-main);
+  font-family: var(--font-main);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.cinema-root {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 100vw;
+  background: #000000;
+  overflow: hidden;
+}
+
+/* 極右上角低調站內膠囊（不搶戲、維持純黑沉浸感） */
+.corner-links {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.corner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(14, 18, 26, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+  color: #e2e8f0;
+  font-family: var(--font-main);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+}
+
+.corner-pill:hover,
+.corner-pill.active {
+  color: #ffffff;
+  border-color: rgba(34, 211, 238, 0.45);
+  background: rgba(22, 32, 46, 0.82);
+}
+
+.corner-soul-btn.active {
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.24);
+}
+
+/* ============================================================
+   CENTERED ENLARGED CINEMATIC PORTRAIT (左右對稱無框融黑)
+   ============================================================ */
+.portrait-layer {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: min(76vw, 760px);
+  max-width: 820px;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+@property --ambient-core {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(96, 62, 36, 0.34);
+}
+
+@property --ambient-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(46, 26, 15, 0.18);
+}
+
+@property --ambient-speak-core {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(124, 78, 48, 0.42);
+}
+
+@property --ambient-speak-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(34, 120, 145, 0.14);
+}
+
+@keyframes ambientBreath {
+  0%, 100% { opacity: 0.84; }
+  50% { opacity: 1; }
+}
+
+.portrait-ambient {
+  position: absolute;
+  inset: 0;
+  --ambient-core: rgba(96, 62, 36, 0.34);
+  --ambient-mid: rgba(46, 26, 15, 0.18);
+  --ambient-speak-core: rgba(124, 78, 48, 0.42);
+  --ambient-speak-mid: rgba(34, 120, 145, 0.14);
+  --ambient-breath-dur: 8.4s;
+  background: radial-gradient(
+    ellipse 68% 58% at 50% 38%,
+    var(--ambient-core) 0%,
+    var(--ambient-mid) 44%,
+    rgba(0, 0, 0, 0) 76%
+  );
+  transition:
+    --ambient-core 1.4s ease,
+    --ambient-mid 1.4s ease,
+    --ambient-speak-core 1.4s ease,
+    --ambient-speak-mid 1.4s ease,
+    opacity 0.45s ease;
+  animation: ambientBreath var(--ambient-breath-dur) ease-in-out infinite;
+}
+
+.cinema-root.speaking .portrait-ambient {
+  background: radial-gradient(
+    ellipse 72% 62% at 50% 38%,
+    var(--ambient-speak-core) 0%,
+    var(--ambient-speak-mid) 50%,
+    rgba(0, 0, 0, 0) 78%
+  );
+}
+
+.portrait-frame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.portrait-frame.video-active {
+  animation: cinemaVideoBreath 6.4s ease-in-out infinite;
+}
+
+.portrait-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  opacity: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: #000000;
+  will-change: opacity;
+  transform: none;
+  transition:
+    opacity var(--cinema-xfade, 800ms) cubic-bezier(0.37, 0, 0.63, 1),
+    filter 360ms ease;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0,0,0,0.65) 11%, #000 24%, #000 76%, rgba(0,0,0,0.65) 89%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 80%, transparent 99%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, rgba(0,0,0,0.65) 11%, #000 24%, #000 76%, rgba(0,0,0,0.65) 89%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 5%, #000 80%, transparent 99%);
+  mask-composite: intersect;
+  filter: brightness(0.98) contrast(1.03);
+}
+
+@keyframes cinemaVideoBreath {
+  0%, 100% { transform: scale(1) translateY(0px); }
+  50% { transform: scale(1.007) translateY(-1.5px); }
+}
+
+.portrait-video.outgoing {
+  opacity: 1;
+  z-index: 1;
+  transition: none;
+}
+
+.portrait-video.active {
+  opacity: 1;
+  z-index: 2;
+}
+
+.cinema-root.speaking .portrait-video.active {
+  filter: brightness(1.04) contrast(1.04);
+}
+
+.portrait-feather-left {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    #000000 0%,
+    rgba(0, 0, 0, 0.45) 10%,
+    rgba(0, 0, 0, 0) 24%,
+    rgba(0, 0, 0, 0) 76%,
+    rgba(0, 0, 0, 0.45) 90%,
+    #000000 100%
+  );
+  pointer-events: none;
+}
+
+.portrait-feather-bottom {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    #000000 0%,
+    rgba(0, 0, 0, 0.88) 12%,
+    rgba(0, 0, 0, 0.45) 26%,
+    rgba(0, 0, 0, 0) 44%
+  );
+  pointer-events: none;
+}
+
+/* 右下角低調情境標籤膠囊＋小進度圓點（絕不遮臉遮嘴） */
+.storyboard-hud {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.storyboard-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 14, 22, 0.78);
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  backdrop-filter: blur(8px);
+  color: #e8f4ff;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 320ms ease, transform 320ms ease, border-color 320ms ease, box-shadow 320ms ease;
+  white-space: nowrap;
+}
+
+.storyboard-badge.visible {
+  opacity: 0.92;
+  transform: translateY(0);
+}
+
+.cinema-root.speaking .storyboard-badge.visible {
+  border-color: rgba(125, 211, 252, 0.45);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.2);
+}
+
+.storyboard-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.storyboard-dots.visible {
+  opacity: 0.82;
+}
+
+.storyboard-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: width 300ms ease, background-color 300ms ease;
+}
+
+.storyboard-dot.active {
+  width: 14px;
+  background: rgba(125, 211, 252, 0.88);
+}
+
+/* ============================================================
+   LEFT LIVE VOICE TRANSCRIPT RAIL (無框透明融黑)
+   ============================================================ */
+.transcript-rail {
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  bottom: 72px;
+  width: clamp(256px, 26vw, 330px);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  user-select: text;
+}
+
+.rail-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #d1dae8;
+}
+
+.rail-clear-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #d1dae8;
+  border-radius: 999px;
+  padding: 3px 11px;
+  font-family: var(--font-main);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.rail-clear-btn:hover {
+  color: #ffffff;
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+.rail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 16px 6px 10px 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 7%, #000 96%, transparent 100%);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+.rail-scroll::-webkit-scrollbar { width: 4px; }
+.rail-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.rail-empty {
+  color: #cbd5e1;
+  font-size: 14.5px;
+  line-height: 1.6;
+  padding: 12px 4px;
+}
+
+.rail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 96%;
+  align-self: flex-start;
+}
+
+.rail-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding-left: 4px;
+}
+
+.msg-time {
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #cbd5e1;
+  letter-spacing: 0.02em;
+}
+
+.rail-item.user .rail-who { color: #7dd3fc; }
+.rail-item.assistant .rail-who { color: #f7c7db; }
+
+.rail-bubble {
+  padding: 9px 14px;
+  border-radius: 14px;
+  font-size: 15.5px;
+  line-height: 1.56;
+  word-break: break-word;
+  backdrop-filter: blur(8px);
+}
+
+.rail-item.user .rail-bubble {
+  background: rgba(15, 42, 60, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  color: #eef7ff;
+}
+
+.rail-item.assistant .rail-bubble {
+  background: rgba(34, 14, 27, 0.78);
+  border: 1px solid rgba(196, 94, 138, 0.36);
+  color: #f6eff3;
+}
+
+/* ============================================================
+   SOUL EVOLUTION PULSE DRAWER (護眼 >= 14px 高對比)
+   ============================================================ */
+.soul-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.soul-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.soul-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  color: #bae6fd;
+}
+
+.soul-gen-pill {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.soul-thought {
+  font-size: 15px;
+  line-height: 1.58;
+  color: #f4f1f5;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.36);
+  border-left: 3px solid rgba(34, 211, 238, 0.55);
+}
+
+.soul-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.soul-item-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.soul-item-meta {
+  font-size: 13.5px;
+  color: #94a3b8;
+}
+
+.soul-item-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d1dae8;
+}
+
+/* ============================================================
+   SINGING STAGE DRAWER (>= 14px 護眼點歌台與演唱光暈)
+   ============================================================ */
+.cinema-root.singing .voice-orb {
+  border-color: rgba(251, 191, 36, 0.78);
+  box-shadow:
+    0 0 44px rgba(251, 191, 36, 0.34),
+    inset 0 0 38px rgba(34, 211, 238, 0.22);
+}
+
+.tool-icon-btn.singing-on {
+  border-color: rgba(251, 191, 36, 0.72);
+  color: #fde68a;
+  background: rgba(120, 53, 15, 0.34);
+}
+
+.sing-now-card,
+.sing-card,
+.sing-tip {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sing-card.active {
+  border-color: rgba(251, 191, 36, 0.56);
+  background: rgba(120, 53, 15, 0.18);
+}
+
+.sing-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sing-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.sing-pill {
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #fde68a;
+}
+
+.sing-lyric-live {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #fef3c7;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.36);
+  border-left: 3px solid rgba(251, 191, 36, 0.65);
+}
+
+.sing-lyric-next {
+  font-size: 14px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.sing-seek-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sing-seek {
+  flex: 1;
+  accent-color: #fbbf24;
+  cursor: pointer;
+}
+
+.sing-time {
+  font-size: 13.5px;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sing-ctrl-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sing-section-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.sing-meta,
+.sing-tip,
+.sing-empty {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d1dae8;
+}

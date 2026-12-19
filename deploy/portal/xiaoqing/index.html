@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小晴・賽博女友語音伴侶</title>
+  <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版（v6.2）：純關心傾聽待機輪播、6 支古裝語境說話片、說完優雅收尾、心境×晝夜雙軸微光、台灣女聲語音互動與 BYOK Gemini。" />
+  <link rel="icon" href="media/logo.png" />
+  <link rel="stylesheet" href="style.css?v=20261219-v65" />
+  <link rel="stylesheet" href="stage.css?v=20261219-v65" />
+  <link rel="stylesheet" href="travel-translate.css?v=20261219-v65" />
+</head>
+<body>
+  <div id="cinemaRoot" class="cinema-root">
+    <!-- 低調角落站內小膠囊（維持純黑沉浸感） -->
+    <nav class="corner-links" aria-label="站內連結">
+      <a class="corner-pill" href="/">← 入口</a>
+      <a class="corner-pill" href="/share/xiaoqing-companion/">教學</a>
+      <button id="btnSoulPulse" type="button" class="corner-pill corner-soul-btn" title="查看小晴晝夜心境與進化脈動" aria-label="小晴進化脈動">🌙 Gen 7</button>
+    </nav>
+
+    <!-- 右側無框滿高小晴 6 秒電影人像舞台（融黑無縫銜接） -->
+    <section class="portrait-layer" aria-label="小晴寫實動態人像">
+      <div class="portrait-ambient"></div>
+      <div id="portraitFrame" class="portrait-frame video-active" title="點一下小晴打招呼">
+        <video id="avatarVideoA" class="portrait-video active" src="media/hanfu/hanfu_03_nod_listen.mp4" poster="media/hanfu_poster.jpg" autoplay loop muted playsinline preload="auto"></video>
+        <video id="avatarVideoB" class="portrait-video" autoplay loop muted playsinline preload="auto"></video>
+        <video id="avatarVideoSpeak" class="portrait-video" src="media/hanfu/speaking/hanfu_speak_explain.mp4" loop muted playsinline preload="auto"></video>
+        <video id="singingMvVideo" class="portrait-video" muted playsinline preload="auto"></video>
+      </div>
+      <div class="portrait-feather-left"></div>
+      <div class="portrait-feather-bottom"></div>
+      <div class="storyboard-hud" aria-hidden="true">
+        <div id="storyboardBadge" class="storyboard-badge"></div>
+        <div id="storyboardDots" class="storyboard-dots"></div>
+      </div>
+    </section>
+
+    <!-- 左側浮動透明即時對話紀錄（手機版為左側可縮合毛玻璃抽屜） -->
+    <aside id="liveTranscriptRail" class="transcript-rail" aria-label="即時語音對話紀錄">
+      <button id="btnRailHandle" type="button" class="rail-edge-handle" title="展開／收合對話紀錄" aria-label="展開或收合左側對話紀錄" aria-expanded="false">
+        <span class="rail-handle-arrow" aria-hidden="true">›</span>
+        <span class="rail-handle-text">對話</span>
+      </button>
+      <div class="rail-head">
+        <span>即時對話</span>
+        <div class="rail-head-actions">
+          <button id="btnRailClear" type="button" class="rail-clear-btn" title="清空對話紀錄">清空</button>
+          <button id="btnRailClose" type="button" class="rail-close-btn" title="收合對話抽屜" aria-label="收合對話">✕</button>
+        </div>
+      </div>
+      <div id="transcriptRailScroll" class="rail-scroll"></div>
+      <form id="railChatForm" class="rail-input-bar" autocomplete="off">
+        <input id="railChatInput" class="ctrl-input" type="text" placeholder="打字跟小晴聊…" aria-label="左側抽屜輸入訊息" />
+        <button type="submit" class="btn-sm btn-primary">送出</button>
+      </form>
+    </aside>
+
+    <!-- 中央發光青色 Voice Orb 光球＋左右圓形鈕 -->
+    <main class="center-stage">
+      <div class="orb-cluster">
+        <div class="side-ctrl">
+          <button id="btnMic" type="button" class="circle-btn" title="開啟／關閉麥克風語音" aria-label="麥克風開關" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="3" width="6" height="11" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+              <line x1="9" y1="21" x2="15" y2="21" />
+            </svg>
+          </button>
+          <div class="mic-mini-meter" title="即時麥克風收音音量">
+            <div id="micMiniFill" class="mic-mini-fill"></div>
+            <div id="micMiniDot" class="mic-mini-dot"></div>
+          </div>
+          <span id="micWhisper" class="mic-status-whisper"></span>
+        </div>
+
+        <div id="orbWrap" class="voice-orb-wrap" role="button" tabindex="0" title="點擊開始或停止語音通話" aria-label="語音光球">
+          <div id="orbHalo" class="orb-halo"></div>
+          <div id="voiceOrb" class="voice-orb">
+            <div id="orbWave" class="orb-wave" aria-hidden="true">
+              <div class="orb-bar"></div>
+              <div class="orb-bar"></div>
+              <div class="orb-bar"></div>
+              <div class="orb-bar"></div>
+              <div class="orb-bar"></div>
+              <div class="orb-bar"></div>
+              <div class="orb-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-ctrl">
+          <button id="btnStop" type="button" class="circle-btn" title="停止說話／結束語音" aria-label="停止語音">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <rect x="7" y="7" width="10" height="10" rx="2" />
+            </svg>
+          </button>
+          <div style="height: 4px;"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 正下方浮動半透明深玫瑰紅字幕卡 -->
+    <section class="subtitle-dock" aria-live="polite">
+      <div id="relayPill" class="relay-pill" role="status">
+        <span class="relay-dot"></span>
+        <span id="relayPillText" class="relay-pill-text"></span>
+      </div>
+      <div class="subtitle-capsule">
+        <span id="speakerPill" class="speaker-pill">小晴</span>
+        <div id="subtitleText" class="subtitle-text">待命中。需要時點一下麥克風，或點左下角開始互動。</div>
+      </div>
+    </section>
+
+    <!-- 左下角 4 顆精簡工具列（1:1 比照本機版） -->
+    <nav class="corner-tools" aria-label="功能抽屜">
+      <button id="tabQuick" type="button" class="tool-icon-btn" title="快捷情境指令（🔧）" aria-label="快捷情境抽屜">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </svg>
+      </button>
+
+      <button id="tabChat" type="button" class="tool-icon-btn" title="文字對話輸入與紀錄（💬）" aria-label="文字對話抽屜">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      </button>
+
+      <button id="tabSettings" type="button" class="tool-icon-btn" title="換裝、語音、BYOK 與分鏡預覽（⚙）" aria-label="設定抽屜">
+        <span id="dotSettings" class="badge-dot"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+
+      <button id="tabSinging" type="button" class="tool-icon-btn" title="點歌台・聽小晴唱歌（🎤）" aria-label="點歌台抽屜">
+        <span>🎤</span>
+      </button>
+
+      <button id="btnQuickWardrobe" type="button" class="tool-icon-btn wardrobe-btn" title="一鍵換裝：白衣古裝 / 現代黑襯衫" aria-label="一鍵換裝">
+        <span id="quickWardrobeIcon">👘</span>
+        <span id="quickWardrobeLabel">古裝</span>
+      </button>
+
+      <button id="btnTravelMode" type="button" class="tool-icon-btn travel-btn" title="一鍵切入旅遊雙向口譯模式（🌐）" aria-label="旅遊口譯模式">
+        <span>🌐</span>
+        <span>旅遊口譯</span>
+      </button>
+    </nav>
+
+    <!-- Drawer 1: 🔧 快捷情境指令抽屜 -->
+    <aside id="drawerQuick" class="drawer" aria-label="快捷情境抽屜">
+      <div class="drawer-head">
+        <span>🔧 快捷情境互動</span>
+        <button type="button" class="drawer-close" data-close="drawerQuick" aria-label="關閉">✕</button>
+      </div>
+      <div class="drawer-body">
+        <p class="drawer-hint">點一下立即觸發小晴 6 秒電影分鏡與台灣女聲回覆：</p>
+        <div id="quickSceneList" class="quick-grid"></div>
+      </div>
+    </aside>
+
+    <!-- Drawer 2: 💬 文字對話輸入抽屜 -->
+    <aside id="drawerChat" class="drawer" aria-label="文字對話抽屜">
+      <div class="drawer-head">
+        <span>💬 對話紀錄與文字輸入</span>
+        <button type="button" class="drawer-close" data-close="drawerChat" aria-label="關閉">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div id="chatScroll" class="chat-scroll"></div>
+        <form id="chatForm" class="select-row" autocomplete="off">
+          <input id="chatInput" class="ctrl-input" type="text" placeholder="打字跟小晴聊，或說「換現代裝」…" aria-label="輸入訊息給小晴" />
+          <button type="submit" class="btn-sm btn-primary">送出</button>
+        </form>
+        <div class="pill-row">
+          <span class="drawer-sub">支援語音聲控換裝與 BYOK 真 AI</span>
+          <button id="btnClear" type="button" class="btn-sm">🗑️ 清空</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Drawer 3: ⚙ 浮動深色設定抽屜 -->
+    <aside id="drawerSettings" class="drawer" aria-label="設定與分鏡預覽">
+      <div class="drawer-head">
+        <span>⚙ 小晴設定與 24 格分鏡</span>
+        <button type="button" class="drawer-close" data-close="drawerSettings" aria-label="關閉">✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="pill-row">
+          <span id="modePill" class="free-pill">🛡️ 免費開箱模式 · 零扣費</span>
+          <button id="btnTtsToggle" type="button" class="btn-sm">🔊 台灣女聲：開</button>
+        </div>
+
+        <div>
+          <span class="field-label">👗 一鍵換裝（即時切換服裝與演出分鏡）</span>
+          <div class="wardrobe-seg" role="group" aria-label="服裝切換">
+            <button id="btnWardrobeHanfu" type="button" class="wardrobe-seg-btn active" data-wardrobe="hanfu">👘 白衣古裝 (24)</button>
+            <button id="btnWardrobeModern" type="button" class="wardrobe-seg-btn" data-wardrobe="modern">👔 現代黑襯衫 (8+)</button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <label class="field-label" for="liveModelSelect">🧠 Gemini Live 對話／翻譯模型</label>
+          <select id="liveModelSelect" class="ctrl-select">
+            <option value="gemini-3.8-live">Gemini 3.8 Live（預設穩定・Zephyr 鎖定）</option>
+            <option value="gemini-4-live">Gemini 4 Live（最新低延遲多模態）</option>
+            <option value="gemini-4-live-translate">Gemini 4 Live Translate（即時語音翻譯）</option>
+          </select>
+
+          <div id="translateLangRow" class="translate-lang-row" style="display: none;">
+            <div class="lang-pair-bar">
+              <div class="lang-pair-col">
+                <label class="lang-sub-label" for="translateSourceLangSelect">來源語言</label>
+                <select id="translateSourceLangSelect" class="ctrl-select">
+                  <option value="auto">🌐 自動偵測 (Auto)</option>
+                  <option value="zh-TW">🇹🇼 繁體中文 (台灣)</option>
+                  <option value="ja">🇯🇵 日文 (日本語)</option>
+                  <option value="en">🇺🇸 英文 (English)</option>
+                  <option value="ko">🇰🇷 韓文 (한국어)</option>
+                  <option value="es">🇪🇸 西班牙文 (Español)</option>
+                  <option value="fr">🇫🇷 法文 (Français)</option>
+                  <option value="de">🇩🇪 德文 (Deutsch)</option>
+                </select>
+              </div>
+              <button id="btnSwapTranslateLang" type="button" class="lang-swap-btn" title="互換來源與目標語言" aria-label="互換來源與目標語言">⇄</button>
+              <div class="lang-pair-col">
+                <label class="lang-sub-label" for="translateLangSelect">目標語言</label>
+                <select id="translateLangSelect" class="ctrl-select">
+                  <option value="zh-TW">🇹🇼 繁體中文 (台灣)</option>
+                  <option value="ja">🇯🇵 日文 (日本語)</option>
+                  <option value="en">🇺🇸 英文 (English)</option>
+                  <option value="ko">🇰🇷 韓文 (한국어)</option>
+                  <option value="es">🇪🇸 西班牙文 (Español)</option>
+                  <option value="fr">🇫🇷 法文 (Français)</option>
+                  <option value="de">🇩🇪 德文 (Deutsch)</option>
+                </select>
+              </div>
+            </div>
+            <div id="settingsTranslateShortcuts" class="travel-shortcut-row" aria-label="旅遊常用語言捷徑"></div>
+            <button id="btnOpenTravelPanel" type="button" class="btn-open-travel-inline">🌐 開啟旅遊雙向口譯模式（含 180° 面對面）</button>
+          </div>
+
+          <div id="liveModelErrorRow" class="model-error-row" role="alert">
+            <span id="liveModelErrorText"></span>
+            <button id="btnFallbackG38" type="button" class="btn-xs">↩️ 切回 3.8 Live</button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <label class="field-label" for="byokKeyInput">🔑 BYOK 免費 Gemini API Key（僅存於本機瀏覽器）</label>
+          <div class="select-row">
+            <input id="byokKeyInput" class="ctrl-input" type="password" autocomplete="off" placeholder="AIza...（留空維持免費開箱模式）" />
+            <button id="btnByokSave" type="button" class="btn-sm btn-primary">儲存</button>
+            <button id="btnByokClear" type="button" class="btn-sm">清除</button>
+          </div>
+          <a id="btnGetFreeKey" class="byok-get-key-btn" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">🔑 前往 Google AI Studio 免費申請 Key</a>
+          <div id="byokStatus" class="drawer-sub"></div>
+        </div>
+
+        <div>
+          <span id="storyboardHeading" class="field-label">🎬 白衣古裝 24 支電影級分鏡預覽（6.0s 全動態）</span>
+          <label class="preview-speak-toggle">
+            <input id="chkPreviewSpeak" type="checkbox" checked />
+            <span>點選時同步念出情境短句</span>
+          </label>
+          <div id="storyboardGroups"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Drawer 4: 🌿 小晴進化脈動與晝夜微光（唯讀精簡護眼版） -->
+    <aside id="drawerSoul" class="drawer" aria-label="小晴進化脈動">
+      <div class="drawer-head">
+        <span>🌿 小晴進化脈動與心境微光</span>
+        <button type="button" class="drawer-close" data-close="drawerSoul" aria-label="關閉">✕</button>
+      </div>
+      <div id="soulDrawerBody" class="drawer-body"></div>
+    </aside>
+
+    <!-- Drawer 5: 🎤 小晴點歌台 -->
+    <aside id="drawerSinging" class="drawer" aria-label="小晴點歌台">
+      <div class="drawer-head">
+        <span>🎤 小晴點歌台</span>
+        <button type="button" class="drawer-close" data-close="drawerSinging" aria-label="關閉">✕</button>
+      </div>
+      <div id="singingBody" class="drawer-body"></div>
+    </aside>
+    <!-- 專屬旅遊一機雙向口譯面板 -->
+    <section id="travelPanel" class="travel-panel" aria-label="旅遊雙向口譯模式">
+      <header class="travel-topbar">
+        <div class="travel-topbar-row1">
+          <select id="travelSourceSelect" class="ctrl-select" aria-label="來源語言"></select>
+          <button id="btnTravelSwap" type="button" class="lang-swap-btn" title="互換語言方向" aria-label="互換語言">⇄</button>
+          <select id="travelTargetSelect" class="ctrl-select" aria-label="目標語言"></select>
+        </div>
+        <div class="travel-topbar-row2">
+          <div id="travelShortcuts" class="travel-shortcut-row" aria-label="快速切換旅遊語言對"></div>
+          <div class="travel-actions-right">
+            <button id="btnTravelFlip180" type="button" class="travel-ctrl-btn" aria-pressed="false">🔄 面對面 180°</button>
+            <button id="btnTravelExit" type="button" class="travel-ctrl-btn exit-btn">← 返回小晴</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="travel-status-bar">
+        <div id="travelWarmPills" class="travel-warm-pills"></div>
+        <button id="btnTravelOpenKey" type="button" class="travel-key-link-btn">🔑 設定免費 Key</button>
+      </div>
+
+      <div class="travel-stage">
+        <div class="travel-normal-view">
+          <article class="travel-card travel-card-src">
+            <div class="travel-card-head">
+              <span id="travelBadgeSrc" class="travel-lang-badge">🇹🇼 原文 · 繁體中文</span>
+            </div>
+            <div id="travelTextSrc" class="travel-src-text">點按下方「我說 繁中 → 播 日文」或點示範短句開始翻譯。</div>
+          </article>
+
+          <article class="travel-card travel-card-dst">
+            <div>
+              <div class="travel-card-head">
+                <span id="travelBadgeDst" class="travel-lang-badge">🇯🇵 翻譯 · 日文</span>
+              </div>
+              <div id="travelTextDst" class="travel-dst-text">下のボタンを押して翻訳を始めてください。</div>
+            </div>
+            <div class="travel-card-actions">
+              <button id="btnTravelReplay" type="button" class="travel-action-btn">🔊 重播</button>
+              <button id="btnTravelFullscreen" type="button" class="travel-action-btn">🔍 大字全螢幕給店員看</button>
+            </div>
+          </article>
+
+          <div class="travel-demo-box">
+            <div id="travelDemoChips" class="travel-demo-chips"></div>
+            <form id="travelTextForm" class="travel-text-form" autocomplete="off">
+              <input id="travelTextInput" class="ctrl-input" type="text" placeholder="或直接輸入文字立即翻譯給對方看…" aria-label="輸入要翻譯的文字" />
+              <button type="submit" class="btn-sm btn-primary">翻譯</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="travel-flip-view">
+          <article class="travel-flip-half travel-flip-top" aria-label="對面店員閱讀區（已翻轉 180 度）">
+            <div class="travel-card-head">
+              <span id="travelFlipBadgeTop" class="travel-lang-badge">🇯🇵 對方看這面</span>
+            </div>
+            <div id="travelFlipTextTop" class="travel-flip-text-staff">下のボタンを押して翻訳を始めてください。</div>
+          </article>
+
+          <article class="travel-flip-half travel-flip-bottom" aria-label="我方閱讀區">
+            <div class="travel-card-head">
+              <span id="travelFlipBadgeBottom" class="travel-lang-badge">🇹🇼 我方看這面</span>
+              <div class="travel-card-actions" style="margin-top: 0;">
+                <button id="btnFlipReplay" type="button" class="travel-action-btn">🔊 重播</button>
+                <button id="btnFlipFullscreen" type="button" class="travel-action-btn">🔍 全螢幕</button>
+              </div>
+            </div>
+            <div id="travelFlipTextBottom" class="travel-flip-text-me">點按下方「我說 繁中 → 播 日文」開始對話。</div>
+          </article>
+        </div>
+      </div>
+
+      <footer class="travel-walkie-bar">
+        <button id="btnTravelSideA" type="button" class="travel-ptt-btn side-a">
+          <span class="ptt-main">🇹🇼 我說 繁中 → 播 日文</span>
+          <span class="ptt-sub">點擊說話 / 按住不放對講</span>
+        </button>
+        <button id="btnTravelSideB" type="button" class="travel-ptt-btn side-b">
+          <span class="ptt-main">🇯🇵 對方說 日文 → 播 繁中</span>
+          <span class="ptt-sub">點擊收音 / 按住不放對講</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- 大字全螢幕給店員看 Modal -->
+    <div id="travelFullscreenModal" class="travel-fullscreen-modal" role="dialog" aria-modal="true" aria-label="大字全螢幕翻譯顯示">
+      <div class="travel-card-head">
+        <span id="travelFsLangLabel" class="travel-lang-badge">🇯🇵 日文</span>
+        <button id="btnFsClose" type="button" class="travel-ctrl-btn exit-btn">✕ 關閉全螢幕</button>
+      </div>
+      <div class="travel-fs-body">
+        <div id="travelFsDst" class="travel-fs-dst"></div>
+        <div id="travelFsSrc" class="travel-fs-src"></div>
+      </div>
+      <div class="travel-fs-foot">
+        <button id="btnFsReplay" type="button" class="travel-action-btn">🔊 重播語音</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=20261219-v65"></script>
+  <script src="stage.js?v=20261219-v65"></script>
+  <script src="singing.js?v=20261219-v65"></script>
+  <script src="travel-translate.js?v=20261219-v65"></script>
+  <script src="app.js?v=20261219-v65"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@
 <meta name="description" content="以 5G 門號新申裝貫穿全課程：如何用 GitHub Copilot Desktop 與多 Agent 遵循 SDLC，將 200 萬行電信訂單系統重構為 Vue 3 + TypeScript 與 Java / Spring Boot。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312706c'/%3E%3Cpath d='M8 22V10l8 6 8-6v12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/theme/theme.css">
-<script src="/theme/theme.js"></script>
+<script src="/theme/theme.js?v=20261205e"></script>
 <link rel="stylesheet" href="/telco-refactor/styles.css">
 </head>
 <body>
@@ -29,6 +29,42 @@
     <nav class="menu" id="menu" aria-label="12 堂課章節"></nav>
     <div class="sources">
       <h2>課程主線與技術棧</h2>
+      <figure style="margin:8px 0 12px;background:var(--box);border:1.5px solid var(--box-line);border-radius:10px;padding:10px 8px 8px;">
+        <svg viewBox="0 0 280 228" width="100%" style="display:block;height:auto;" role="img" aria-label="Strangler Fig 漸進遷移架構：5G 新申裝流量經分流閘門逐步從 200 萬行舊單體切換至 Vue 3 與 Spring Boot 新微服務">
+          <defs>
+            <marker id="tr-arr-ok" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="var(--ok)"/>
+            </marker>
+            <marker id="tr-arr-muted" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M1,1.5 L8.5,5 L1,8.5 z" fill="var(--muted)"/>
+            </marker>
+          </defs>
+          <!-- Top: Traffic Entry -->
+          <rect x="52" y="8" width="176" height="34" rx="9" fill="var(--paper)" stroke="var(--teal)" stroke-width="1.8"/>
+          <text x="140" y="29" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">5G 門號新申裝流量</text>
+          <path d="M140 42 L140 64" stroke="var(--teal)" stroke-width="2" marker-end="url(#tr-arr-ok)"/>
+          <!-- Middle: Strangler Fig Router -->
+          <rect x="28" y="68" width="224" height="40" rx="10" fill="var(--paper)" stroke="var(--sticky-ink)" stroke-width="1.8"/>
+          <rect x="28" y="68" width="224" height="7" rx="3.5" fill="var(--sticky)"/>
+          <text x="140" y="89" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">Strangler 分流閘門</text>
+          <text x="140" y="102" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">依模組逐步切流・零停機</text>
+          <!-- Split arrows -->
+          <path d="M96 108 Q74 126 70 142" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#tr-arr-muted)"/>
+          <path d="M184 108 Q206 126 210 142" fill="none" stroke="var(--ok)" stroke-width="2.4" marker-end="url(#tr-arr-ok)"/>
+          <!-- Bottom Left: Legacy Monolith (Shrinking) -->
+          <rect x="10" y="148" width="120" height="70" rx="10" fill="var(--paper)" stroke="var(--red)" stroke-width="1.6" stroke-dasharray="4 3" opacity=".88"/>
+          <text x="70" y="169" text-anchor="middle" font-size="12" font-weight="800" fill="var(--red)">舊單體系統</text>
+          <text x="70" y="186" text-anchor="middle" font-size="10.5" fill="var(--muted)">200 萬行 / 1.2 萬支</text>
+          <rect x="24" y="196" width="92" height="10" rx="5" fill="var(--rule)"/>
+          <rect x="24" y="196" width="32" height="10" rx="5" fill="var(--red)" opacity=".75"/>
+          <!-- Bottom Right: New Microservices (Growing) -->
+          <rect x="144" y="148" width="126" height="70" rx="10" fill="var(--paper)" stroke="var(--ok)" stroke-width="2"/>
+          <text x="207" y="169" text-anchor="middle" font-size="12" font-weight="800" fill="var(--teal)">新微服務架構</text>
+          <text x="207" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)">Vue 3 + Spring Boot</text>
+          <rect x="158" y="196" width="98" height="10" rx="5" fill="var(--rule)"/>
+          <rect x="158" y="196" width="74" height="10" rx="5" fill="var(--ok)"/>
+        </svg>
+      </figure>
       <ul>
         <li><span>📌 貫穿案例：5G 門號新申裝（200 萬行 / 12,000 支程式）</span></li>
         <li><span>🎨 目標前端：Vue 3.0 + TypeScript</span></li>

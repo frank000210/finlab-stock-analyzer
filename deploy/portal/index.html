@@ -6,131 +6,896 @@
 <title>Frank 的服務入口</title>
 <meta name="description" content="finlab 選股分析、知識分享、知識庫、訂餐系統的入口頁">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 22V10h14M9 16h10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/theme/theme.css">
-<script src="/theme/theme.js"></script>
+<link rel="stylesheet" href="/theme/theme.css?v=20261205c">
+<script src="/theme/theme.js?v=20261205e"></script>
 <style>
-  /* 風格 7（筆記本）＋ 風格 8（手繪）：色票由 /theme/theme.css 依 data-theme 提供，這裡是沒有 JS 時的預設（手帳米白）。 */
+  /* OJO Design System 16:9 Editorial Hub：色票由 /theme/theme.css 依 data-theme 提供，此處為無 JS 預設。 */
   :root {
-    --desk: #E7E1D5; --paper: #FFFDF7; --rule: #DDE7F1; --margin: #EFA3A3; --ink: #2B2B33; --muted: #666674;
-    --teal: #12706C; --red: #C03936; --hl: rgba(255, 112, 166, .38); --sticky: #FFE679; --sticky-ink: #2B2B33;
-    --box: #F5F9FF; --box-line: #8FB4E3; --ring: #8D9099; --ring-hole: #4C4741; --ok: #1C6E3B; --bad: #C03936;
-    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'%3E%3Cpath d='M0 4Q10 0 20 4T40 4' fill='none' stroke='%2312706C' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    --desk: #F4F1EA; --paper: #FFFDF7; --rule: #E4E1D8; --ink: #1F242D; --muted: #555D6B;
+    --teal: #12706C; --teal-deep: #0F4C4A; --accent-warm: #D97706; --accent-warm-deep: #B45309;
+    --red: #C03936; --box: #F7F9FC; --box-line: #D4DCE8; --ok: #1C6E3B; --bad: #C03936;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0; background: var(--desk); color: var(--ink);
-    font: 16px/1.7 "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+    font: 16px/1.6 "Plus Jakarta Sans", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
-  .kai, h1, h2 { font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "Noto Serif TC", serif; }
-  .sk-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-  /* 紙張：橫線＋紅邊線＋左側線圈 */
-  main {
-    position: relative; max-width: 940px; margin: 22px auto 28px; padding: 30px 40px 36px 96px;
-    border-radius: 6px 16px 16px 6px;
+  /* Apple / TikTok 教學風格：首尾幀抽幀＋滾動進度錨定視差舞台 */
+  .parallax-stage {
+    position: relative;
+    width: 100%;
+    height: 250vh;
+    background: #0d1117;
+  }
+  .parallax-sticky {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: #0d1117;
+  }
+  #parallax-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #0d1117;
+  }
+  .parallax-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     background:
-      linear-gradient(90deg, transparent 70px, var(--margin) 70px 72px, transparent 72px),
-      repeating-linear-gradient(180deg, transparent 0 43px, var(--rule) 43px 44px),
-      var(--paper);
-    box-shadow: 0 1px 2px rgba(0,0,0,.10), 0 12px 30px rgba(0,0,0,.12);
+      linear-gradient(180deg, rgba(10, 14, 20, .58) 0%, rgba(10, 14, 20, .14) 28%, rgba(10, 14, 20, .28) 72%, rgba(10, 14, 20, .72) 100%),
+      radial-gradient(ellipse at center, transparent 42%, rgba(10, 14, 20, .46) 100%);
   }
-  main::before {
-    content: ""; position: absolute; left: -34px; top: 44px; bottom: 44px; width: 66px; pointer-events: none;
-    background: repeat-y left top / 66px 60px;
-    background-image:
-      radial-gradient(circle at 57px 30px, var(--ring-hole) 0 4.5px, transparent 5.5px),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='66' height='60'%3E%3Crect x='2' y='21' width='62' height='18' rx='9' fill='none' stroke='%238D9099' stroke-width='4'/%3E%3C/svg%3E");
+  .parallax-bottom-fade {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 110px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 0%, var(--desk) 100%);
   }
-  @media (max-width: 1060px) { main { margin: 12px 10px 20px; } main::before { display: none; } }
-  @media (max-width: 640px) {
-    body { font-size: 15px; }
-    main {
-      margin: 8px 6px 16px; padding: 18px 14px 28px 28px; border-radius: 6px 12px 12px 6px;
-      background:
-        linear-gradient(90deg, transparent 14px, var(--margin) 14px 16px, transparent 16px),
-        repeating-linear-gradient(180deg, transparent 0 43px, var(--rule) 43px 44px),
-        var(--paper);
+  .parallax-hud {
+    position: absolute;
+    top: 22px; left: 28px; right: 86px;
+    z-index: 4;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    pointer-events: none;
+  }
+  .hud-brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(15, 20, 28, .54);
+    border: 1px solid rgba(255, 255, 255, .2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f8fafc; font-size: .84rem; font-weight: 700; letter-spacing: .06em;
+  }
+  .hud-brand-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+    box-shadow: 0 0 10px rgba(52, 211, 153, .85);
+  }
+  .hud-right {
+    display: inline-flex; align-items: center; gap: 10px; pointer-events: auto;
+  }
+  .hud-room {
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(15, 20, 28, .58);
+    border: 1px solid rgba(255, 255, 255, .2);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f8fafc; font-size: .82rem; font-weight: 700;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    letter-spacing: .05em; font-variant-numeric: tabular-nums;
+  }
+  .hud-skip {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 36px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(217, 119, 6, .92); color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, .28);
+    font-size: .86rem; font-weight: 700; text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .28);
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+  }
+  .hud-skip:hover { background: #b45309; transform: translateY(-1px); }
+  .hud-skip:focus-visible { outline: 2.5px solid #ffffff; outline-offset: 2px; }
+
+  .parallax-acts {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .parallax-act {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: min(92vw, 1120px);
+    text-align: center;
+    color: #ffffff;
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(.96);
+    will-change: transform, opacity;
+    text-shadow: 0 6px 30px rgba(0, 0, 0, .58);
+  }
+  .parallax-act[data-act="1"] { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .act-kicker {
+    display: inline-block; margin: 0 0 12px; padding: 5px 15px; border-radius: 999px;
+    background: rgba(15, 20, 28, .56); border: 1px solid rgba(255, 255, 255, .26);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    font-size: .88rem; font-weight: 700; letter-spacing: .12em; color: #fde68a;
+  }
+  .act-display {
+    margin: 0;
+    font-size: clamp(2.5rem, 6.2vw, 5.4rem);
+    font-weight: 900; line-height: 1.06; letter-spacing: -.03em;
+    color: #ffffff;
+  }
+  .act-title-zh {
+    margin: 14px 0 0;
+    font-size: clamp(1.35rem, 2.4vw, 2.15rem);
+    font-weight: 800; line-height: 1.35; letter-spacing: .01em;
+    color: #f8fafc;
+  }
+  .act-desc {
+    margin: 12px auto 0; max-width: 52ch;
+    font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.6; font-weight: 500;
+    color: rgba(248, 250, 252, .92);
+  }
+  .act-live-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 18px; padding: 8px 18px; border-radius: 999px;
+    background: rgba(15, 20, 28, .66); border: 1px solid rgba(255, 255, 255, .28);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-size: 1rem; font-weight: 700; color: #ffffff; font-variant-numeric: tabular-nums;
+  }
+
+  .parallax-footer-bar {
+    position: absolute;
+    left: 28px; right: 28px; bottom: 26px;
+    z-index: 4;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    pointer-events: none;
+  }
+  .scroll-cue {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border-radius: 999px;
+    background: rgba(15, 20, 28, .58); border: 1px solid rgba(255, 255, 255, .22);
+    color: #f8fafc; font-size: .88rem; font-weight: 600;
+    transition: opacity 280ms ease;
+  }
+  .scroll-cue-arrow {
+    display: inline-block; animation: cue-bob 1.5s ease-in-out infinite;
+  }
+  @keyframes cue-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(4px); }
+  }
+  .parallax-rail {
+    flex: 0 1 260px; display: flex; align-items: center; gap: 10px;
+    color: #f8fafc; font-size: .8rem; font-weight: 700;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .6);
+  }
+  .parallax-rail-track {
+    flex: 1; height: 5px; border-radius: 999px; overflow: hidden;
+    background: rgba(255, 255, 255, .24);
+  }
+  .parallax-rail-fill {
+    display: block; height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #2dd4bf 0%, #f59e0b 100%);
+  }
+
+  /* STAGE 03 數位書房：左右木質三層陳列架（17 件書房專屬物件）＋中央曲面螢幕預覽卡 */
+  .parallax-act[data-act="3"] {
+    width: min(96vw, 1680px);
+    max-height: calc(100vh - 118px);
+    text-align: left;
+    text-shadow: none;
+    pointer-events: none;
+  }
+  .parallax-act[data-act="3"].is-interactive {
+    pointer-events: auto;
+  }
+  .study-stage-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 1.12fr) minmax(330px, 1.0fr) minmax(320px, 1.12fr);
+    gap: 16px;
+    align-items: center;
+    width: 100%;
+  }
+  .shelf-cabinet {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 13px 11px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(44, 29, 18, .88) 0%, rgba(24, 15, 9, .94) 100%);
+    border: 1.5px solid rgba(226, 178, 118, .40);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 232, 196, .26),
+      inset 0 -10px 22px rgba(0, 0, 0, .42),
+      0 18px 38px rgba(0, 0, 0, .50);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .shelf-tier {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .shelf-tier-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .shelf-tier-title {
+    font-size: .85rem;
+    font-weight: 800;
+    letter-spacing: .05em;
+    color: #f6d59c;
+  }
+  .shelf-tier-count {
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(255, 240, 214, .12);
+    color: #fde68a;
+    border: 1px solid rgba(253, 230, 138, .28);
+    font-variant-numeric: tabular-nums;
+  }
+  .shelf-row {
+    position: relative;
+    padding: 8px 6px 2px;
+    border-radius: 10px 10px 0 0;
+    background:
+      radial-gradient(ellipse 90% 52% at 50% 0%, rgba(255, 208, 128, .22) 0%, transparent 74%),
+      linear-gradient(180deg, rgba(16, 10, 6, .22) 0%, rgba(16, 10, 6, .42) 100%);
+  }
+  .shelf-books {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 7px;
+  }
+  .shelf-plank {
+    height: 11px;
+    width: 100%;
+    border-radius: 3px 3px 6px 6px;
+    background: linear-gradient(180deg, #d7a05e 0%, #9f6a35 48%, #693f1a 100%);
+    border-top: 1px solid rgba(255, 240, 206, .62);
+    box-shadow: 0 7px 14px rgba(0, 0, 0, .58), 0 1px 0 rgba(255, 214, 150, .20);
+  }
+  a.shelf-book {
+    position: relative;
+    flex: 1 1 78px;
+    min-width: 0;
+    min-height: 98px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 6px 3px 5px;
+    border-radius: 10px;
+    color: #fffdf7;
+    text-decoration: none;
+    text-align: center;
+    background: transparent;
+    border: 1px solid transparent;
+    transform-origin: bottom center;
+    transition: transform 220ms var(--ease-out), filter 220ms var(--ease-out);
+  }
+  a.shelf-book::after {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: -2px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .24) 55%, transparent 76%);
+    pointer-events: none;
+    transition: transform 220ms var(--ease-out), opacity 220ms ease;
+  }
+  a.shelf-book:hover,
+  a.shelf-book:focus-visible,
+  a.shelf-book.is-active {
+    transform: translateY(-8px) scale(1.06);
+    z-index: 5;
+    outline: none;
+  }
+  a.shelf-book:hover::after,
+  a.shelf-book:focus-visible::after,
+  a.shelf-book.is-active::after {
+    transform: translateY(6px) scaleX(.84);
+    opacity: .42;
+  }
+  a.shelf-book[data-domain="finlab"] { --obj-glow: rgba(45, 212, 191, .52); }
+  a.shelf-book[data-domain="portfolio"] { --obj-glow: rgba(251, 191, 36, .55); }
+  a.shelf-book[data-domain="courses"] { --obj-glow: rgba(96, 165, 250, .52); }
+  a.shelf-book[data-domain="share"] { --obj-glow: rgba(52, 211, 153, .52); }
+  a.shelf-book[data-domain="kb"] { --obj-glow: rgba(251, 191, 36, .52); }
+  a.shelf-book[data-domain="food"] { --obj-glow: rgba(251, 146, 60, .55); }
+  .book-icon {
+    width: 54px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    filter: drop-shadow(0 5px 7px rgba(0, 0, 0, .52));
+    transition: filter 220ms var(--ease-out);
+  }
+  .book-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  a.shelf-book:hover .book-icon,
+  a.shelf-book:focus-visible .book-icon,
+  a.shelf-book.is-active .book-icon {
+    filter:
+      drop-shadow(0 10px 14px rgba(0, 0, 0, .58))
+      drop-shadow(0 0 14px var(--obj-glow, rgba(251, 191, 36, .55)));
+  }
+  .book-name {
+    width: 100%;
+    padding: 3px 5px;
+    border-radius: 7px;
+    background: linear-gradient(180deg, rgba(24, 15, 9, .86) 0%, rgba(12, 8, 5, .94) 100%);
+    border: 1px solid rgba(240, 196, 128, .36);
+    box-shadow: inset 0 1px 0 rgba(255, 236, 200, .18), 0 3px 8px rgba(0, 0, 0, .42);
+    font-size: .875rem;
+    font-weight: 800;
+    line-height: 1.24;
+    color: #fffef8;
+    letter-spacing: .01em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .65);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+  }
+  a.shelf-book:hover .book-name,
+  a.shelf-book:focus-visible .book-name,
+  a.shelf-book.is-active .book-name {
+    background: linear-gradient(180deg, rgba(46, 29, 16, .95) 0%, rgba(22, 14, 8, .98) 100%);
+    border-color: #fbbf24;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 244, 214, .34),
+      0 0 0 1.5px rgba(251, 191, 36, .75),
+      0 6px 14px rgba(0, 0, 0, .55);
+  }
+  .book-dot {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 0 2px rgba(20, 13, 8, .82);
+    z-index: 2;
+  }
+  .book-dot.ok {
+    background: #34d399;
+    box-shadow: 0 0 9px rgba(52, 211, 153, .95), 0 0 0 2px rgba(20, 13, 8, .82);
+  }
+  .book-dot.down {
+    background: #f87171;
+    border-radius: 2px;
+    transform: rotate(45deg);
+    box-shadow: 0 0 9px rgba(248, 113, 113, .95), 0 0 0 2px rgba(20, 13, 8, .82);
+  }
+
+  /* 正中央曲面螢幕預覽卡 */
+  .study-monitor {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 280px;
+    padding: 22px 24px 20px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, rgba(11, 18, 28, .92) 0%, rgba(16, 28, 40, .90) 58%, rgba(10, 20, 28, .94) 100%);
+    border: 1.5px solid rgba(148, 163, 184, .34);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .20),
+      0 22px 48px rgba(0, 0, 0, .58),
+      0 0 38px rgba(45, 212, 191, .14);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f8fafc;
+    overflow: hidden;
+  }
+  .study-monitor::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #2dd4bf 0%, #f59e0b 100%);
+  }
+  .monitor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .monitor-kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, .14);
+    border: 1px solid rgba(45, 212, 191, .34);
+    color: #5eead4;
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+  }
+  .monitor-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #f8fafc;
+    font-size: .84rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .monitor-status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #fbbf24;
+  }
+  .monitor-status-dot.ok {
+    background: #34d399;
+    box-shadow: 0 0 9px rgba(52, 211, 153, .9);
+  }
+  .monitor-status-dot.down {
+    background: #f87171;
+    border-radius: 2px;
+    transform: rotate(45deg);
+  }
+  .monitor-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .monitor-icon {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .48));
+  }
+  .monitor-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .monitor-title {
+    margin: 0;
+    font-size: clamp(1.28rem, 1.75vw, 1.6rem);
+    font-weight: 800;
+    line-height: 1.25;
+    color: #ffffff;
+    letter-spacing: -.01em;
+  }
+  .monitor-desc {
+    margin: 0;
+    font-size: .98rem;
+    line-height: 1.6;
+    color: #dbe6f2;
+  }
+  .monitor-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .monitor-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, .09);
+    border: 1px solid rgba(255, 255, 255, .18);
+    color: #e2e8f0;
+  }
+  .monitor-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, .14);
+    flex-wrap: wrap;
+  }
+  .monitor-host {
+    font-size: .82rem;
+    color: #94a3b8;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+  .monitor-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(217, 119, 6, .92);
+    color: #ffffff;
+    font-size: .84rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .study-monitor.is-default .monitor-cta {
+    background: rgba(255, 255, 255, .12);
+    color: #fde68a;
+    border: 1px solid rgba(253, 230, 138, .28);
+  }
+
+  @media (max-width: 1120px) {
+    .study-stage-grid {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "monitor monitor"
+        "left right";
+      gap: 12px;
+      align-items: stretch;
     }
+    .study-monitor { grid-area: monitor; min-height: 0; padding: 14px 16px; gap: 8px; }
+    .shelf-cabinet--left { grid-area: left; }
+    .shelf-cabinet--right { grid-area: right; }
+    a.shelf-book { min-height: 86px; padding: 5px 3px 4px; gap: 5px; }
+    .book-icon { width: 46px; height: 44px; }
+    .book-name { font-size: .82rem; padding: 2px 4px; }
   }
 
-  header { position: relative; padding-right: 240px; min-height: 148px; }
+  @media (max-width: 767px) {
+    .parallax-stage { height: 200vh; }
+    .parallax-hud { top: 14px; left: 12px; right: 64px; }
+    .hud-brand { font-size: .75rem; padding: 6px 10px; }
+    .hud-room { display: none; }
+    .hud-skip { font-size: .8rem; padding: 6px 11px; }
+    .parallax-footer-bar { left: 14px; right: 14px; bottom: 18px; }
+    .parallax-rail { flex-basis: 140px; }
+
+    .parallax-act[data-act="3"] {
+      width: calc(100vw - 20px);
+      max-height: calc(100vh - 114px);
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+    .study-stage-grid {
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "monitor"
+        "left"
+        "right";
+      gap: 8px;
+    }
+    .study-monitor {
+      padding: 11px 13px;
+      gap: 6px;
+      border-radius: 13px;
+    }
+    .monitor-title { font-size: 1.05rem; }
+    .monitor-icon { width: 34px; height: 34px; }
+    .monitor-desc { font-size: .82rem; line-height: 1.45; }
+    .monitor-tags, .monitor-foot { display: none; }
+    .shelf-cabinet {
+      padding: 9px 9px 8px;
+      gap: 7px;
+      border-radius: 13px;
+    }
+    .shelf-tier-title { font-size: .78rem; }
+    .shelf-row { padding: 5px 4px 3px; }
+    .shelf-books {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    a.shelf-book {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: left;
+      min-height: 50px;
+      padding: 5px 18px 5px 7px;
+      gap: 7px;
+      background: linear-gradient(180deg, rgba(28, 18, 11, .76) 0%, rgba(15, 10, 6, .88) 100%);
+      border: 1px solid rgba(240, 196, 128, .32);
+      border-radius: 9px;
+    }
+    a.shelf-book::after { display: none; }
+    .book-icon { width: 36px; height: 36px; flex: none; }
+    .book-name {
+      width: auto;
+      flex: 1 1 auto;
+      padding: 0;
+      background: none;
+      border: none;
+      box-shadow: none;
+      font-size: .84rem;
+      line-height: 1.22;
+      -webkit-line-clamp: 2;
+    }
+    a.shelf-book:hover .book-name,
+    a.shelf-book:focus-visible .book-name,
+    a.shelf-book.is-active .book-name {
+      background: none;
+      border: none;
+      box-shadow: none;
+    }
+    .book-dot { top: 6px; right: 6px; width: 7px; height: 7px; }
+    .shelf-plank { height: 7px; }
+  }
+
+  /* 卡片進場微動效（GSAP 風格 Scroll Reveal） */
+  .reveal-ready {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .reveal-ready.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+  }
+
+  /* 16:9 寬螢幕主畫布：3 層表面層級（desk → paper → box）與微光邊緣 */
+  main {
+    position: relative; z-index: 2;
+    max-width: min(1600px, 94vw); margin: -24px auto 44px; padding: 36px 44px 44px;
+    background: var(--paper);
+    border: 1px solid color-mix(in srgb, var(--box-line) 78%, transparent);
+    border-radius: 24px;
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 40%, transparent),
+      0 2px 6px rgba(0, 0, 0, .04),
+      0 20px 48px rgba(0, 0, 0, .08);
+  }
+  @media (max-width: 1060px) {
+    main { max-width: none; margin: 12px 12px 28px; padding: 26px 24px 32px; border-radius: 20px; }
+  }
+  @media (max-width: 640px) {
+    main { margin: 8px 8px 20px; padding: 20px 16px 28px; border-radius: 16px; }
+  }
+
+  /* 頂部 Hero 非對稱雙欄：左側識別與快速導覽，右側即時遙測健康卡 */
+  header.hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) 316px; align-items: stretch;
+    gap: 24px 36px; padding-bottom: 28px;
+    border-bottom: 1.5px solid var(--rule);
+  }
+  .hero-copy { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+    margin: 0 0 10px; padding: 4px 12px; border-radius: 999px;
+    background: color-mix(in srgb, var(--teal) 10%, var(--paper));
+    border: 1px solid color-mix(in srgb, var(--teal) 26%, transparent);
+    color: var(--teal); font-size: .8125rem; font-weight: 700; letter-spacing: .04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-eyebrow::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--teal);
+  }
   h1 {
-    display: inline-block; margin: 0; padding-bottom: 12px; font-size: 2.4rem; line-height: 1.2; font-weight: 700; letter-spacing: .04em;
-    color: var(--teal); background: var(--wave) repeat-x left bottom / 40px 8px;
+    margin: 0; font-size: clamp(2.15rem, 2.8vw, 2.75rem); line-height: 1.15;
+    font-weight: 800; letter-spacing: -.025em; color: var(--ink);
   }
-  header p { margin: 10px 0 0; color: var(--muted); font-size: .95rem; }
-  .sticky {
-    position: absolute; right: 0; top: -4px; width: 204px; padding: 14px 14px 12px; text-align: center;
-    background: var(--sticky); color: var(--sticky-ink); transform: rotate(3deg);
-    box-shadow: 0 2px 3px rgba(0,0,0,.12), 0 10px 18px rgba(0,0,0,.10);
+  .hero-sub {
+    margin: 10px 0 0; color: var(--muted); font-size: 1.03125rem; line-height: 1.6; max-width: 62ch;
   }
-  .sticky::before { content: ""; position: absolute; left: 50%; top: -11px; width: 80px; height: 22px; margin-left: -40px; background: rgba(255,255,255,.55); transform: rotate(-4deg); }
-  .sticky .big { font-family: "Ink Free", "Segoe Print", "Bradley Hand", "DFKai-SB", "標楷體", cursive; font-size: 3rem; line-height: 1; color: #8E1F1D; margin: 2px 0; font-weight: 700; }
-  .sticky small { display: block; font-size: .85rem; font-weight: 700; }
+  .hero-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+    margin-top: 14px; font-size: .875rem; color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; flex: none; }
+  .legend-dot.is-ok { border-radius: 50%; background: var(--ok); }
+  .legend-dot.is-down { border-radius: 2px; background: var(--bad); transform: rotate(45deg) scale(.9); }
+  .legend-dot.is-wait { border-radius: 50%; border: 2px dashed var(--muted); }
+
+  /* 快速導覽膠囊列：OJO 8-state 觸感與 active tonal state */
+  .quick-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .nav-pill {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 15px;
+    border-radius: 999px; background: var(--box);
+    border: 1px solid color-mix(in srgb, var(--box-line) 80%, transparent);
+    color: var(--ink); font-size: .90625rem; font-weight: 600; text-decoration: none;
+    transition: transform 160ms var(--ease-out), border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+  .nav-pill .pill-n {
+    font-size: .78rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    padding: 1px 7px; border-radius: 999px;
+    background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--muted);
+  }
+  .nav-pill:hover {
+    transform: translateY(-1px); border-color: var(--teal); color: var(--teal);
+    background: color-mix(in srgb, var(--teal) 8%, var(--paper));
+  }
+  .nav-pill:active { transform: scale(.98); transition-duration: 50ms; }
+  .nav-pill[aria-current="true"] {
+    background: color-mix(in srgb, var(--teal) 12%, var(--paper));
+    border-color: var(--teal); color: var(--teal); font-weight: 700;
+  }
+  .nav-pill[aria-current="true"] .pill-n {
+    background: var(--teal); color: var(--paper);
+  }
+  .nav-pill:focus-visible { outline: 2.5px solid var(--teal); outline-offset: 2px; }
+
+  /* 右側遙測健康卡：tabular-nums 大數字 ＋ 即時進度條 ＋ 暖琥珀強調 CTA */
+  .health-card {
+    padding: 20px 22px; background: var(--box);
+    border: 1.5px solid color-mix(in srgb, var(--box-line) 85%, transparent);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent), 0 4px 14px rgba(0, 0, 0, .05);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .health-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .health-kicker {
+    font-size: .8125rem; font-weight: 700; letter-spacing: .04em; color: var(--muted);
+  }
+  .health-status { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .health-card .big {
+    margin: 0; font-size: 2.35rem; line-height: 1.05; font-weight: 800;
+    letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--teal);
+  }
+  .health-card small { display: block; font-size: .95rem; font-weight: 700; color: var(--ink); }
+  .health-meter {
+    width: 100%; height: 6px; border-radius: 999px; overflow: hidden;
+    background: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+  .health-meter-fill {
+    display: block; height: 100%; width: 0%; border-radius: 999px;
+    background: var(--ok); transition: width 280ms var(--ease-out), background-color 200ms ease;
+  }
+  .health-meter-fill.has-down { background: var(--bad); }
   .retest-btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    margin-top: 8px; padding: 4px 12px; border-radius: 999px;
-    background: transparent; color: var(--sticky-ink); border: 1.5px solid var(--sticky-ink);
-    font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer;
-    transition: transform .15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    width: 100%; min-height: 44px; padding: 8px 18px; border-radius: 12px;
+    background: var(--accent-warm); color: #ffffff; border: 1.5px solid transparent;
+    font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 2px 6px rgba(217, 119, 6, .24);
+    transition: transform 160ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
   }
-  .retest-btn:hover:not(:disabled) { background: var(--sticky-ink); color: var(--sticky); }
-  .retest-btn:focus-visible { outline: 2.5px solid var(--teal); outline-offset: 2px; }
-  .retest-btn:disabled { opacity: .75; cursor: wait; }
-  @media (max-width: 760px) {
-    header { padding-right: 0; min-height: 0; }
-    h1 { font-size: 1.9rem; }
-    .sticky { position: relative; right: auto; top: auto; margin: 22px auto 4px; transform: rotate(-2deg); }
+  .retest-btn:hover:not(:disabled) {
+    background: var(--accent-warm-deep); transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(180, 83, 9, .28);
+  }
+  .retest-btn:active:not(:disabled) { transform: scale(.98); transition-duration: 50ms; }
+  .retest-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .retest-btn:disabled { opacity: .72; cursor: wait; transform: none; box-shadow: none; }
+
+  @media (max-width: 960px) {
+    header.hero { grid-template-columns: 1fr; gap: 20px; }
+    .health-card { width: 100%; }
   }
 
-  section { margin-top: 30px; }
+  /* 分區標題與模組格線：48px 宏觀留白節奏 */
+  section { margin-top: 44px; scroll-margin-top: 20px; }
+  .sec-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--rule);
+  }
+  .sec-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 30px; height: 26px; padding: 0 7px; border-radius: 8px;
+    background: color-mix(in srgb, var(--teal) 12%, var(--paper));
+    color: var(--teal); font-size: .8125rem; font-weight: 800;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums; flex: none;
+  }
   h2 {
-    display: inline-block; margin: 0 0 12px; font-size: 1.35rem; font-weight: 700; letter-spacing: .04em; color: var(--teal);
-    padding-bottom: 6px; background: var(--wave) repeat-x left bottom / 40px 8px;
+    margin: 0; font-size: 1.4375rem; line-height: 1.25; font-weight: 800;
+    letter-spacing: -.015em; color: var(--ink);
   }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .sec-count {
+    margin-left: auto; padding: 4px 12px; border-radius: 999px;
+    background: var(--box); border: 1px solid color-mix(in srgb, var(--box-line) 80%, transparent);
+    color: var(--muted); font-size: .84375rem; font-weight: 700;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+    gap: 22px;
+  }
+  .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 767px) {
+    .grid--2 { grid-template-columns: 1fr; }
+  }
 
-  /* 字卡：上半部 16:9 實景預覽 + 下半部標題／簡介／關鍵字；手繪墨線畫在 ::before */
+  /* 服務卡片：上半部 16:9 預覽，下半部高對比文字與底部網域導向 */
   a.card {
     position: relative; display: flex; flex-direction: column; padding: 0;
-    background: var(--box); border-radius: 14px 18px 12px 16px / 16px 12px 18px 14px;
-    color: inherit; text-decoration: none; transition: transform .15s;
+    background: var(--box);
+    border: 1.5px solid color-mix(in srgb, var(--box-line) 82%, transparent);
+    border-radius: 18px; overflow: hidden; color: inherit; text-decoration: none;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent), 0 2px 6px rgba(0, 0, 0, .04);
+    transition: transform 200ms var(--ease-out), border-color 180ms ease, box-shadow 200ms var(--ease-out);
   }
-  a.card::before {
-    content: ""; position: absolute; inset: 1px; z-index: 2; pointer-events: none; filter: url(#sk-rough);
-    border: 2.2px solid var(--ink); border-radius: 14px 18px 12px 16px / 16px 12px 18px 14px;
+  a.card:hover {
+    transform: translateY(-3px); border-color: var(--teal);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .11), 0 0 0 1px color-mix(in srgb, var(--teal) 24%, transparent);
   }
-  a.card:hover { transform: translateY(-2px) rotate(-.35deg); }
+  a.card:active { transform: translateY(-1px) scale(.99); transition-duration: 50ms; }
   a.card:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  a.card[data-state="down"] { border-color: var(--bad); }
+
   .card-preview-wrap {
     position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
-    border-radius: 13px 17px 0 0 / 15px 11px 0 0;
-    border-bottom: 2px solid var(--ink); background: var(--paper);
+    border-bottom: 1px solid var(--rule); background: var(--paper);
   }
   .card-preview {
     display: block; width: 100%; height: 100%; object-fit: cover; object-position: center;
-    pointer-events: none; transition: transform .22s ease;
+    pointer-events: none; transition: transform 320ms var(--ease-out);
   }
   a.card:hover .card-preview { transform: scale(1.03); }
-  .body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 13px 16px 15px; }
+
+  .body {
+    min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 11px;
+    padding: 20px 22px 20px;
+  }
   .icon { font-size: 1.15rem; line-height: 1; flex: none; }
   .desc, .host { display: block; }
-  .title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; font-weight: 700; font-size: 1rem; }
-  .desc { color: var(--muted); font-size: .88rem; line-height: 1.55; margin: 0; }
-  .keywords { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
-  .kw-pill {
-    display: inline-block; padding: 1px 8px; border-radius: 999px;
-    font-size: .72rem; font-weight: 600; background: var(--paper);
-    color: var(--teal); border: 1.5px dashed var(--teal);
+  .title {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px;
+    font-weight: 700; font-size: 1.1875rem; line-height: 1.35; color: var(--ink);
+    letter-spacing: -.01em;
   }
-  .host { color: var(--muted); font-size: .74rem; margin-top: auto; padding-top: 4px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+  .desc { color: var(--muted); font-size: .96875rem; line-height: 1.6; margin: 0; }
+  .keywords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .kw-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: .8125rem; font-weight: 600;
+    background: color-mix(in srgb, var(--teal) 8%, var(--paper));
+    color: var(--teal);
+    border: 1px solid color-mix(in srgb, var(--teal) 22%, var(--box-line));
+  }
+  .host {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    color: var(--muted); font-size: .84375rem; margin-top: auto; padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere;
+  }
+  .host::after {
+    content: "↗"; flex: none; font-family: system-ui, sans-serif; font-size: .95rem;
+    font-weight: 700; color: var(--teal); opacity: .72;
+    transition: transform 180ms var(--ease-out), opacity 180ms ease;
+  }
+  a.card:hover .host::after { transform: translate(2px, -2px); opacity: 1; }
   .sr-only {
     position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
   }
-  /* 狀態點三重編碼：形狀（空心脈動圓／實心圓／旋轉菱形）＋顏色＋無障礙文字（異常另附可視微標籤） */
+
+  /* 狀態點三重編碼：形狀（空心脈動圓／實心圓／旋轉菱形）＋顏色＋無障礙文字 */
   .dot {
-    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    display: inline-block; width: 11px; height: 11px; border-radius: 50%;
     background: transparent; border: 2px dashed var(--muted); flex: none;
     animation: dot-pulse 1.3s ease-in-out infinite;
   }
@@ -147,41 +912,126 @@
     50% { opacity: .45; transform: scale(.82); }
   }
   .status-badge {
-    margin-left: auto; padding: 1px 7px; border-radius: 999px; flex: none;
-    font-size: .72rem; font-weight: 700; line-height: 1.4;
+    margin-left: auto; padding: 2px 10px; border-radius: 999px; flex: none;
+    font-size: .8125rem; font-weight: 700; line-height: 1.4;
     background: var(--paper); color: var(--bad); border: 1.5px solid var(--bad);
   }
   .status-badge[hidden] { display: none; }
-  footer { margin-top: 36px; color: var(--muted); font-size: .85rem; }
+
+  footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+    margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule);
+    color: var(--muted); font-size: .875rem;
+  }
   @media (prefers-reduced-motion: reduce) {
-    a.card, .retest-btn, .card-preview { transition: none; }
-    a.card:hover, a.card:hover .card-preview { transform: none; }
-    .dot { animation: none; }
+    html { scroll-behavior: auto; }
+    .parallax-stage { height: 70vh; }
+    .parallax-sticky { position: relative; height: 70vh; }
+    .scroll-cue-arrow, .dot { animation: none; }
+    .reveal-ready { opacity: 1; transform: none; }
+    a.card, .retest-btn, .card-preview, .nav-pill, .host::after, .health-meter-fill, a.shelf-book { transition: none; }
+    a.card:hover, a.card:active, a.card:hover .card-preview, a.card:hover .host::after, a.shelf-book:hover, a.shelf-book:focus-visible { transform: none; }
   }
 </style>
 </head>
 <body>
-<svg class="sk-defs" width="0" height="0" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="sk-rough" x="-6%" y="-14%" width="112%" height="128%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
-  </defs>
-</svg>
-<main>
-  <header>
-    <h1>服務入口</h1>
-    <p>自架主機上的所有服務，點卡片即可前往。實心綠圓表示運作正常、紅色菱形與「連不上」標籤表示異常、虛線脈動圓圈表示偵測中。</p>
-    <div class="sticky">
-      <div class="sticky-status" aria-live="polite">
+<section class="parallax-stage" id="parallax-stage" aria-label="視差滾動開場舞台">
+  <div class="parallax-sticky">
+    <canvas id="parallax-canvas" aria-hidden="true"></canvas>
+    <div class="parallax-vignette" aria-hidden="true"></div>
+    <div class="parallax-hud">
+      <div class="hud-brand"><span class="hud-brand-dot" aria-hidden="true"></span><span>FRANK DIGITAL HUB</span></div>
+      <div class="hud-right">
+        <span class="hud-room" id="hud-room">STAGE 01 / 03 · 入口玄關</span>
+        <a class="hud-skip" href="#hub-main">直達服務 ↓</a>
+      </div>
+    </div>
+    <div class="parallax-acts">
+      <div class="parallax-act" data-act="1">
+        <span class="act-kicker">SCROLL-REACTIVE PARALLAX · 48 FRAMES</span>
+        <p class="act-display">FRANK HUB</p>
+        <p class="act-title-zh">推開門，走進自架數位中樞</p>
+        <p class="act-desc">往下滾動滑鼠，鏡頭隨捲動進度從晨光玄關推進至指揮書房。</p>
+      </div>
+      <div class="parallax-act" data-act="2">
+        <span class="act-kicker">6 大領域 · 25 項自架服務</span>
+        <p class="act-display">SEE BEYOND.</p>
+        <p class="act-title-zh">選股量化、AI 教學、知識庫與晨興聖言</p>
+        <div class="act-live-pill"><span class="hud-brand-dot" aria-hidden="true"></span><span id="hud-live-status">即時服務偵測中…</span></div>
+      </div>
+      <div class="parallax-act" data-act="3" id="study-stage-act" aria-hidden="true">
+        <div class="study-stage-grid" id="study-stage-grid">
+          <nav class="shelf-cabinet shelf-cabinet--left" id="study-shelf-left" aria-label="數位書房左側書架（9 項服務）"></nav>
+          <aside class="study-monitor is-default" id="study-monitor" aria-live="polite">
+            <div class="monitor-head">
+              <span class="monitor-kicker" id="monitor-kicker">STAGE 03 · 數位書房導覽</span>
+              <span class="monitor-status"><span class="monitor-status-dot" id="monitor-status-dot" aria-hidden="true"></span><span id="monitor-status-text">服務偵測中…</span></span>
+            </div>
+            <div class="monitor-title-row">
+              <span class="monitor-icon" id="monitor-icon" aria-hidden="true"></span>
+              <h2 class="monitor-title" id="monitor-title">數位書房 · 25 件書房物件入口</h2>
+            </div>
+            <p class="monitor-desc" id="monitor-desc">點選左右木質陳列架任一物件直達 25 項服務，滑鼠移入或鍵盤聚焦可於此預覽簡介與即時狀態。</p>
+            <div class="monitor-tags" id="monitor-tags"></div>
+            <div class="monitor-foot">
+              <span class="monitor-host" id="monitor-host">6 大領域 · 左右三層木質陳列架</span>
+              <span class="monitor-cta" id="monitor-cta">點選物件直達服務 ↗</span>
+            </div>
+          </aside>
+          <nav class="shelf-cabinet shelf-cabinet--right" id="study-shelf-right" aria-label="數位書房右側書架（16 項服務）"></nav>
+        </div>
+      </div>
+    </div>
+    <div class="parallax-footer-bar">
+      <div class="scroll-cue" id="scroll-cue"><span class="scroll-cue-arrow" aria-hidden="true">↓</span><span>往下滾動推進鏡頭</span></div>
+      <div class="parallax-rail" aria-hidden="true">
+        <span id="parallax-pct">0%</span>
+        <span class="parallax-rail-track"><span class="parallax-rail-fill" id="parallax-rail-fill"></span></span>
+      </div>
+    </div>
+    <div class="parallax-bottom-fade" aria-hidden="true"></div>
+  </div>
+</section>
+<main id="hub-main">
+  <header class="hero">
+    <div class="hero-copy">
+      <div>
+        <p class="hero-eyebrow">FRANK SELF-HOSTED HUB · 6 大領域 · 25 項服務</p>
+        <h1>服務入口</h1>
+        <p class="hero-sub">自架主機上的全部服務與教學專區，點卡片即可前往。</p>
+        <div class="hero-legend" aria-label="狀態圖例">
+          <span class="legend-item"><span class="legend-dot is-ok" aria-hidden="true"></span>運作正常</span>
+          <span class="legend-item"><span class="legend-dot is-down" aria-hidden="true"></span>異常（附「連不上」標籤）</span>
+          <span class="legend-item"><span class="legend-dot is-wait" aria-hidden="true"></span>偵測中</span>
+        </div>
+      </div>
+      <nav class="quick-nav" aria-label="快速跳轉分區">
+        <a class="nav-pill" href="#sec-finlab" aria-current="true">選股分析 <span class="pill-n">2</span></a>
+        <a class="nav-pill" href="#sec-portfolio">作品集與體驗 <span class="pill-n">3</span></a>
+        <a class="nav-pill" href="#sec-courses">教學 <span class="pill-n">4</span></a>
+        <a class="nav-pill" href="#sec-share">知識分享 <span class="pill-n">11</span></a>
+        <a class="nav-pill" href="#sec-kb">知識庫與儀表板 <span class="pill-n">3</span></a>
+        <a class="nav-pill" href="#sec-food">訂餐系統 <span class="pill-n">2</span></a>
+      </nav>
+    </div>
+    <aside class="health-card" aria-label="即時服務狀態摘要">
+      <div class="health-status" aria-live="polite">
+        <span class="health-kicker">即時服務狀態</span>
         <p class="big" id="up-count">…</p>
         <small id="up-label">服務檢查中</small>
       </div>
-      <button type="button" class="retest-btn" id="retest-btn" aria-label="重新偵測全部服務狀態">↻ 重測</button>
-    </div>
+      <div class="health-meter" aria-hidden="true"><span class="health-meter-fill" id="health-meter-fill"></span></div>
+      <button type="button" class="retest-btn" id="retest-btn" aria-label="重新偵測全部服務狀態">↻ 重測全部服務</button>
+    </aside>
   </header>
 
-  <section>
-    <h2>選股分析</h2>
-    <div class="grid">
+  <section id="sec-finlab">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">01</span>
+      <h2>選股分析</h2>
+      <span class="sec-count">2 項服務</span>
+    </div>
+    <div class="grid grid--2">
       <a class="card" href="https://finlab.{{env "BASE_HOST"}}/" data-check="https://finlab.{{env "BASE_HOST"}}/api/health">
         <span class="card-preview-wrap"><video class="card-preview" poster="/previews/finlab-poster.jpg" muted loop playsinline preload="none" aria-label="FinLab 選股分析 Google Flow 主題動畫"><source src="/previews/finlab.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📈</span><span>FinLab 選股分析</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
@@ -199,9 +1049,20 @@
     </div>
   </section>
 
-  <section>
-    <h2>個人作品與宣傳短片</h2>
+  <section id="sec-portfolio">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">02</span>
+      <h2>精選體驗與個人作品</h2>
+      <span class="sec-count">3 項服務</span>
+    </div>
     <div class="grid">
+      <a class="card" href="/xiaoqing/" data-check="/xiaoqing/">
+        <span class="card-preview-wrap" style="background:#000;"><video class="card-preview" style="object-fit:contain;background:#000;" poster="/xiaoqing/media/hanfu_poster.jpg" muted loop playsinline preload="none" aria-label="小晴語音伴侶線上體驗版白衣古裝預覽動畫"><source src="/xiaoqing/media/hanfu/hanfu_01_wave_hello.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">✨</span><span>小晴語音伴侶（線上體驗版）</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">純黑劇院語音互動舞台：24 支白衣古裝＋8 支現代黑襯衫 6 秒電影分鏡、台灣女聲回覆與一鍵換裝。</span>
+          <span class="keywords"><span class="kw-pill">語音伴侶</span><span class="kw-pill">6 秒電影分鏡</span><span class="kw-pill">一鍵換裝</span><span class="kw-pill">線上體驗</span></span>
+          <span class="host">{{env "BASE_HOST"}}/xiaoqing/</span></span>
+      </a>
       <a class="card" href="/portfolio/" data-check="/portfolio/">
         <span class="card-preview-wrap"><video class="card-preview" poster="/previews/portfolio-poster.jpg" muted loop playsinline preload="none" aria-label="Frank 個人作品集公開入口 Google Flow 主題動畫"><source src="/previews/portfolio.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">💼</span><span>Frank 個人作品集（公開版）</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
@@ -219,8 +1080,12 @@
     </div>
   </section>
 
-  <section>
-    <h2>教學</h2>
+  <section id="sec-courses">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">03</span>
+      <h2>教學</h2>
+      <span class="sec-count">4 項服務</span>
+    </div>
     <div class="grid">
       <a class="card" href="/telco-refactor/" data-check="/telco-refactor/">
         <span class="card-preview-wrap"><video class="card-preview" poster="/previews/telco-refactor-poster.jpg" muted loop playsinline preload="none" aria-label="電信系統 AI 重構實戰課程 Google Flow 主題動畫"><source src="/previews/telco-refactor.mp4" type="video/mp4"></video></span>
@@ -253,9 +1118,62 @@
     </div>
   </section>
 
-  <section>
-    <h2>知識分享</h2>
+  <section id="sec-share">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">04</span>
+      <h2>知識分享</h2>
+      <span class="sec-count">11 項服務</span>
+    </div>
     <div class="grid">
+      <a class="card" href="/share/gsat-chinese-method/" data-check="/share/gsat-chinese-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測國文完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📜</span><span>2027 學測國文完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">42 條 C/V/R/S/W 骨架百科、15 篇核心古文、國寫雙題猜題與 3 張互動心智圖，附可打勾 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測國文</span><span class="kw-pill">42 條百科</span><span class="kw-pill">15 篇古文</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-chinese-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-english-method/" data-check="/share/gsat-english-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測英文完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📝</span><span>2027 學測英文完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">高數讀書法重構高一至高三 42 條百科與 3 張心智圖，整合近 10 年真實命題趨勢、2027 猜題與可打勾 30 天計畫。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測英文</span><span class="kw-pill">42 條百科</span><span class="kw-pill">10 年真題</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-english-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-math-method/" data-check="/share/gsat-math-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測數學完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📐</span><span>2027 學測數學（數A／數B）完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">42 條 D/A/T/L/C 百科、數A/數B 雙軌標註、600 處 KaTeX 精準公式與 3 張互動心智圖，附 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測數學</span><span class="kw-pill">數A／數B</span><span class="kw-pill">600 處 KaTeX</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-math-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-physics-method/" data-check="/share/gsat-physics-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測物理完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">⚡</span><span>2027 學測物理（自然科）完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">40 條 D/L/F/M/E 骨架百科、472 處 KaTeX 公式、探究實作判讀與 3 張互動心智圖，附 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測物理</span><span class="kw-pill">40 條百科</span><span class="kw-pill">探究實作</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-physics-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-chemistry-method/" data-check="/share/gsat-chemistry-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測化學完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🧪</span><span>2027 學測化學（自然科）完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">40 條 D/P/R/S/E 骨架百科、587 處 KaTeX 反應式、完整沉澱表與 3 張互動心智圖，附 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測化學</span><span class="kw-pill">587 處 KaTeX</span><span class="kw-pill">沉澱表</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-chemistry-method/</span></span>
+      </a>
+      <a class="card" href="/share/gsat-biology-method/" data-check="/share/gsat-biology-method/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="2027 學測生物完全攻略預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🧬</span><span>2027 學測生物（自然科）完全攻略</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">40 條 D/M/P/L/E 骨架百科、分子生技與演化脈絡、實驗設計判讀與 3 張互動心智圖，附 30 天計畫與小抄。</span>
+          <span class="keywords"><span class="kw-pill">2027 學測生物</span><span class="kw-pill">40 條百科</span><span class="kw-pill">分子生技</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/gsat-biology-method/</span></span>
+      </a>
+      <a class="card" href="/share/xiaoqing-companion/" data-check="/share/xiaoqing-companion/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/share/xiaoqing-companion/media/avatar/happy.png" muted loop playsinline preload="none" aria-label="小晴語音伴侶教學預覽動畫"><source src="/share/xiaoqing-companion/media/videos/talking.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🎙️</span><span>小晴語音伴侶教學</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">Windows 零扣費語音中樞實戰：5 大落地應用、Gemini Live 架構、全套 34 件素材圖鑑與可下載實作藍圖。</span>
+          <span class="keywords"><span class="kw-pill">語音伴侶</span><span class="kw-pill">Gemini Live</span><span class="kw-pill">可下載藍圖</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/xiaoqing-companion/</span></span>
+      </a>
       <a class="card" href="/share/" data-check="/share/">
         <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="知識分享專欄 Google Flow 主題動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">📚</span><span>知識分享</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
@@ -277,11 +1195,22 @@
           <span class="keywords"><span class="kw-pill">JARVIS</span><span class="kw-pill">技能圖鑑</span><span class="kw-pill">三階段進化</span></span>
           <span class="host">{{env "BASE_HOST"}}/share/jarvis-evolution/</span></span>
       </a>
+      <a class="card" href="/share/ai-beginner-course/" data-check="/share/ai-beginner-course/">
+        <span class="card-preview-wrap"><video class="card-preview" poster="/previews/share-poster.jpg" muted loop playsinline preload="none" aria-label="非工程師的 AI 實作筆記預覽動畫"><source src="/previews/share.mp4" type="video/mp4"></video></span>
+        <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🚀</span><span>非工程師的 AI 實作筆記</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
+          <span class="desc">三部曲帶你立規矩、做出個人網站與台股風控工具、把糾正沉澱成自動巡檢，全套免費閱讀。</span>
+          <span class="keywords"><span class="kw-pill">限時免費</span><span class="kw-pill">三部曲</span><span class="kw-pill">台股風控</span></span>
+          <span class="host">{{env "BASE_HOST"}}/share/ai-beginner-course/</span></span>
+      </a>
     </div>
   </section>
 
-  <section>
-    <h2>知識庫與工頭儀表板</h2>
+  <section id="sec-kb">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">05</span>
+      <h2>知識庫與工頭儀表板</h2>
+      <span class="sec-count">3 項服務</span>
+    </div>
     <div class="grid">
       <a class="card" href="https://kb.{{env "BASE_HOST"}}/" data-check="https://kb.{{env "BASE_HOST"}}/">
         <span class="card-preview-wrap"><video class="card-preview" poster="/previews/kb-poster.jpg" muted loop playsinline preload="none" aria-label="知識庫 kb-web Google Flow 主題動畫"><source src="/previews/kb.mp4" type="video/mp4"></video></span>
@@ -307,9 +1236,13 @@
     </div>
   </section>
 
-  <section>
-    <h2>訂餐系統</h2>
-    <div class="grid">
+  <section id="sec-food">
+    <div class="sec-head">
+      <span class="sec-num" aria-hidden="true">06</span>
+      <h2>訂餐系統</h2>
+      <span class="sec-count">2 項服務</span>
+    </div>
+    <div class="grid grid--2">
       <a class="card" href="https://food.{{env "BASE_HOST"}}/" data-check="https://food.{{env "BASE_HOST"}}/">
         <span class="card-preview-wrap"><video class="card-preview" poster="/previews/food-poster.jpg" muted loop playsinline preload="none" aria-label="訂餐前台 Google Flow 主題動畫"><source src="/previews/food.mp4" type="video/mp4"></video></span>
         <span class="body"><span class="title"><span class="dot" title="偵測中"><span class="sr-only">偵測中</span></span><span class="icon" aria-hidden="true">🍱</span><span>訂餐前台</span><span class="status-badge" hidden aria-hidden="true">連不上</span></span>
@@ -327,21 +1260,321 @@
     </div>
   </section>
 
-  <footer>騰訊雲 Lighthouse · Docker Compose · Caddy</footer>
+  <footer>
+    <span>騰訊雲 Lighthouse · Docker Compose · Caddy</span>
+    <span>視差滾動序列幀 · 6 套明暗主題</span>
+  </footer>
 </main>
+<script src="/shelf-objects.js?v=20261206a"></script>
 <script>
   // 跨子網域讀不到回應內容（CORS），用 no-cors：連得上就 resolve，連不上才 reject。
   const cards = Array.from(document.querySelectorAll('a.card[data-check]'));
   const upCountEl = document.getElementById('up-count');
   const upLabelEl = document.getElementById('up-label');
   const retestBtn = document.getElementById('retest-btn');
+  const meterFillEl = document.getElementById('health-meter-fill');
+  const hudLiveStatusEl = document.getElementById('hud-live-status');
   let activeRunId = 0;
+
+  // STAGE 03 數位書房：從下方 17 張服務卡片動態同步建置左右木質三層書架
+  const studyBookshelf = (function initStudyBookshelf() {
+    const leftEl = document.getElementById('study-shelf-left');
+    const rightEl = document.getElementById('study-shelf-right');
+    const gridEl = document.getElementById('study-stage-grid');
+    const monitorEl = document.getElementById('study-monitor');
+    if (!leftEl || !rightEl || !monitorEl) {
+      return {
+        syncCardState() {},
+        syncSummary() {},
+        setInteractive() {},
+      };
+    }
+
+    const kickerEl = document.getElementById('monitor-kicker');
+    const statusDotEl = document.getElementById('monitor-status-dot');
+    const statusTextEl = document.getElementById('monitor-status-text');
+    const iconEl = document.getElementById('monitor-icon');
+    const titleEl = document.getElementById('monitor-title');
+    const descEl = document.getElementById('monitor-desc');
+    const tagsEl = document.getElementById('monitor-tags');
+    const hostEl = document.getElementById('monitor-host');
+    const ctaEl = document.getElementById('monitor-cta');
+
+    const SHORT_NAMES = {
+      'FinLab 選股分析': 'FinLab 選股',
+      'FinLab 後台': 'FinLab 後台',
+      '小晴語音伴侶（線上體驗版）': '小晴線上版',
+      'Frank 個人作品集（公開版）': '個人作品集',
+      '企業顧問宣傳短片（3 風格試看）': '顧問宣傳短片',
+      '電信系統 AI 重構實戰': '電信 AI 重構',
+      'AI Agent 18 堂課筆記': 'AI Agent 18 課',
+      '學習中心': '學習中心',
+      '建站教學': '建站教學',
+      '2027 學測國文完全攻略': '學測國文',
+      '2027 學測英文完全攻略': '學測英文',
+      '2027 學測數學（數A／數B）完全攻略': '學測數學',
+      '2027 學測物理（自然科）完全攻略': '學測物理',
+      '2027 學測化學（自然科）完全攻略': '學測化學',
+      '2027 學測生物（自然科）完全攻略': '學測生物',
+      '知識分享': '知識分享',
+      '晨興聖言': '晨興聖言',
+      'JARVIS 自主進化與技能': 'JARVIS 進化',
+      '非工程師的 AI 實作筆記': 'AI 實作筆記',
+      '小晴語音伴侶教學': '小晴語音伴侶',
+      '知識庫 kb-web': '知識庫 kb',
+      'Agent 工作儀表板': '工作儀表板',
+      'Sprint 駕駛艙': 'Sprint 駕駛艙',
+      '訂餐前台': '訂餐前台',
+      '訂餐後台': '訂餐後台',
+    };
+
+    const SHELF_CONFIG = [
+      {
+        target: leftEl,
+        tiers: [
+          { sectionId: 'sec-finlab', domain: 'finlab', label: '01 選股分析' },
+          { sectionId: 'sec-portfolio', domain: 'portfolio', label: '02 個人作品與短片' },
+          { sectionId: 'sec-courses', domain: 'courses', label: '03 教學' },
+        ],
+      },
+      {
+        target: rightEl,
+        tiers: [
+          { sectionId: 'sec-share', domain: 'share', label: '04 知識分享' },
+          { sectionId: 'sec-kb', domain: 'kb', label: '05 知識庫與工頭儀表板' },
+          { sectionId: 'sec-food', domain: 'food', label: '06 訂餐系統' },
+        ],
+      },
+    ];
+
+    const SHELF_SVGS = window.STUDY_SHELF_OBJECTS || {};
+    function renderSvgIcon(el, svgMarkup, fallbackText) {
+      if (svgMarkup) {
+        el.innerHTML = svgMarkup;
+      } else {
+        el.textContent = fallbackText || '📘';
+      }
+    }
+
+    const cardToBook = new Map();
+    const allBookLinks = [];
+    let previewedEntry = null;
+    let latestSummary = { up: 0, done: 0, total: cards.length };
+
+    function renderDefaultMonitor() {
+      previewedEntry = null;
+      allBookLinks.forEach((b) => b.classList.remove('is-active'));
+      monitorEl.classList.add('is-default');
+      kickerEl.textContent = 'STAGE 03 · 數位書房導覽';
+      renderSvgIcon(iconEl, SHELF_SVGS.__default, '📚');
+      titleEl.textContent = '數位書房 · 25 件書房物件入口';
+      descEl.textContent = '點選左右木質陳列架任一物件直達 25 項服務，滑鼠移入或鍵盤聚焦可於此螢幕預覽詳情。';
+      hostEl.textContent = '6 大領域 · 左右三層木質陳列架';
+      ctaEl.textContent = '點選物件直達服務 ↗';
+
+      tagsEl.textContent = '';
+      ['左架 9 件：選股 / 體驗作品 / 教學', '右架 16 件：分享 / 知識庫 / 訂餐'].forEach((txt) => {
+        const span = document.createElement('span');
+        span.className = 'monitor-tag';
+        span.textContent = txt;
+        tagsEl.appendChild(span);
+      });
+
+      updateDefaultStatusBadge();
+    }
+
+    function updateDefaultStatusBadge() {
+      if (previewedEntry) return;
+      const { up, done, total } = latestSummary;
+      statusDotEl.classList.remove('ok', 'down');
+      if (done === 0) {
+        statusTextEl.textContent = '即時服務偵測中…';
+      } else if (done < total) {
+        statusTextEl.textContent = up + ' / ' + total + ' 檢查中…';
+      } else if (up === total) {
+        statusDotEl.classList.add('ok');
+        statusTextEl.textContent = up + ' / ' + total + ' 服務正常';
+      } else {
+        statusDotEl.classList.add('down');
+        statusTextEl.textContent = up + ' / ' + total + '（' + (total - up) + ' 項異常）';
+      }
+    }
+
+    function renderBookMonitor(entry) {
+      previewedEntry = entry;
+      allBookLinks.forEach((b) => b.classList.toggle('is-active', b === entry.bookEl));
+      monitorEl.classList.remove('is-default');
+      kickerEl.textContent = entry.category;
+      renderSvgIcon(iconEl, entry.svg, entry.icon);
+      titleEl.textContent = entry.fullTitle;
+      descEl.textContent = entry.desc;
+      hostEl.textContent = entry.host;
+      ctaEl.textContent = '點擊物件立即前往 ↗';
+
+      tagsEl.textContent = '';
+      entry.keywords.forEach((kw) => {
+        const span = document.createElement('span');
+        span.className = 'monitor-tag';
+        span.textContent = kw;
+        tagsEl.appendChild(span);
+      });
+
+      const st = entry.card.dataset.state || 'checking';
+      statusDotEl.classList.remove('ok', 'down');
+      if (st === 'ok') {
+        statusDotEl.classList.add('ok');
+        statusTextEl.textContent = '運作正常';
+      } else if (st === 'down') {
+        statusDotEl.classList.add('down');
+        statusTextEl.textContent = '暫時連不上';
+      } else {
+        statusTextEl.textContent = '偵測中…';
+      }
+    }
+
+    SHELF_CONFIG.forEach((shelf) => {
+      shelf.tiers.forEach((tierCfg) => {
+        const sec = document.getElementById(tierCfg.sectionId);
+        if (!sec) return;
+        const secCards = Array.from(sec.querySelectorAll('a.card'));
+        const tierEl = document.createElement('div');
+        tierEl.className = 'shelf-tier';
+
+        const headEl = document.createElement('div');
+        headEl.className = 'shelf-tier-head';
+        const labelEl = document.createElement('span');
+        labelEl.className = 'shelf-tier-title';
+        labelEl.textContent = tierCfg.label;
+        const countEl = document.createElement('span');
+        countEl.className = 'shelf-tier-count';
+        countEl.textContent = secCards.length + ' 件';
+        headEl.appendChild(labelEl);
+        headEl.appendChild(countEl);
+        tierEl.appendChild(headEl);
+
+        const rowEl = document.createElement('div');
+        rowEl.className = 'shelf-row';
+        const booksWrap = document.createElement('div');
+        booksWrap.className = 'shelf-books';
+
+        secCards.forEach((card) => {
+          const href = card.getAttribute('href') || '#';
+          const iconText = (card.querySelector('.icon')?.textContent || '📘').trim();
+          const titleSpans = Array.from(card.querySelectorAll('.title > span'));
+          const titleNode = titleSpans.find(
+            (sp) => !sp.classList.contains('dot') && !sp.classList.contains('icon') && !sp.classList.contains('status-badge'),
+          );
+          const fullTitle = (titleNode?.textContent || '').trim();
+          const shortTitle = SHORT_NAMES[fullTitle] || fullTitle;
+          const desc = (card.querySelector('.desc')?.textContent || '').trim();
+          const host = (card.querySelector('.host')?.textContent || '').trim();
+          const keywords = Array.from(card.querySelectorAll('.kw-pill')).map((p) => p.textContent.trim());
+
+          const bookEl = document.createElement('a');
+          bookEl.className = 'shelf-book';
+          bookEl.href = href;
+          bookEl.dataset.domain = tierCfg.domain;
+          bookEl.dataset.state = 'checking';
+          bookEl.setAttribute('aria-label', fullTitle + '（' + tierCfg.label + '）');
+          bookEl.title = fullTitle;
+          bookEl.tabIndex = -1;
+
+          const dotEl = document.createElement('span');
+          dotEl.className = 'book-dot';
+          dotEl.setAttribute('aria-hidden', 'true');
+
+          const svgMarkup = SHELF_SVGS[fullTitle] || SHELF_SVGS.__default || '';
+          const bIcon = document.createElement('span');
+          bIcon.className = 'book-icon';
+          bIcon.setAttribute('aria-hidden', 'true');
+          renderSvgIcon(bIcon, svgMarkup, iconText);
+
+          const bName = document.createElement('span');
+          bName.className = 'book-name';
+          bName.textContent = shortTitle;
+
+          bookEl.appendChild(dotEl);
+          bookEl.appendChild(bIcon);
+          bookEl.appendChild(bName);
+
+          const entry = {
+            card,
+            bookEl,
+            dotEl,
+            category: tierCfg.label,
+            icon: iconText,
+            svg: svgMarkup,
+            fullTitle,
+            shortTitle,
+            desc,
+            host,
+            keywords,
+          };
+          cardToBook.set(card, entry);
+          allBookLinks.push(bookEl);
+
+          bookEl.addEventListener('mouseenter', () => renderBookMonitor(entry));
+          bookEl.addEventListener('focus', () => renderBookMonitor(entry));
+
+          booksWrap.appendChild(bookEl);
+        });
+
+        rowEl.appendChild(booksWrap);
+        const plankEl = document.createElement('div');
+        plankEl.className = 'shelf-plank';
+        plankEl.setAttribute('aria-hidden', 'true');
+        tierEl.appendChild(rowEl);
+        tierEl.appendChild(plankEl);
+        shelf.target.appendChild(tierEl);
+      });
+    });
+
+    if (gridEl) {
+      gridEl.addEventListener('mouseleave', () => {
+        if (!gridEl.contains(document.activeElement)) {
+          renderDefaultMonitor();
+        }
+      });
+      gridEl.addEventListener('focusout', () => {
+        window.setTimeout(() => {
+          if (!gridEl.contains(document.activeElement) && !gridEl.matches(':hover')) {
+            renderDefaultMonitor();
+          }
+        }, 0);
+      });
+    }
+
+    renderDefaultMonitor();
+
+    return {
+      syncCardState(card, state) {
+        const entry = cardToBook.get(card);
+        if (!entry) return;
+        entry.bookEl.dataset.state = state;
+        entry.dotEl.classList.remove('ok', 'down');
+        if (state === 'ok') entry.dotEl.classList.add('ok');
+        else if (state === 'down') entry.dotEl.classList.add('down');
+        if (previewedEntry === entry) renderBookMonitor(entry);
+      },
+      syncSummary(up, done, total) {
+        latestSummary = { up, done, total };
+        updateDefaultStatusBadge();
+      },
+      setInteractive(isActive) {
+        allBookLinks.forEach((b) => {
+          b.tabIndex = isActive ? 0 : -1;
+        });
+      },
+    };
+  })();
 
   function setCardState(card, state) {
     const dot = card.querySelector('.dot');
     const sr = dot && dot.querySelector('.sr-only');
     const badge = card.querySelector('.status-badge');
     if (!dot) return;
+    card.dataset.state = state;
+    studyBookshelf.syncCardState(card, state);
     dot.classList.remove('ok', 'down');
     if (state === 'ok') {
       dot.classList.add('ok');
@@ -377,8 +1610,13 @@
     }
 
     cards.forEach((card) => setCardState(card, 'checking'));
+    studyBookshelf.syncSummary(0, 0, cards.length);
     upCountEl.textContent = '…';
     upLabelEl.textContent = '服務檢查中';
+    if (meterFillEl) {
+      meterFillEl.style.width = '0%';
+      meterFillEl.classList.remove('has-down');
+    }
     if (retestBtn) {
       retestBtn.disabled = true;
       retestBtn.setAttribute('aria-busy', 'true');
@@ -394,6 +1632,14 @@
       done += 1;
       if (ok) up += 1;
       upCountEl.textContent = up + ' / ' + cards.length;
+      studyBookshelf.syncSummary(up, done, cards.length);
+      if (hudLiveStatusEl) {
+        hudLiveStatusEl.textContent = up + ' / ' + cards.length + ' 項服務在線';
+      }
+      if (meterFillEl) {
+        meterFillEl.style.width = Math.round((done / cards.length) * 100) + '%';
+        meterFillEl.classList.toggle('has-down', up < done);
+      }
       if (done < cards.length) {
         upLabelEl.textContent = '服務檢查中';
       } else {
@@ -401,7 +1647,7 @@
         if (retestBtn) {
           retestBtn.disabled = false;
           retestBtn.removeAttribute('aria-busy');
-          retestBtn.textContent = '↻ 重測';
+          retestBtn.textContent = '↻ 重測全部服務';
         }
       }
     });
@@ -411,6 +1657,29 @@
     retestBtn.addEventListener('click', runHealthChecks);
   }
   runHealthChecks();
+
+  // 快速導覽分區同步高亮（OJO Tonal Active State）
+  const navPills = Array.from(document.querySelectorAll('.quick-nav .nav-pill'));
+  const sections = navPills
+    .map((pill) => document.querySelector(pill.getAttribute('href')))
+    .filter(Boolean);
+  if (navPills.length > 0 && sections.length > 0 && 'IntersectionObserver' in window) {
+    const setActivePill = (id) => {
+      navPills.forEach((pill) => {
+        if (pill.getAttribute('href') === '#' + id) pill.setAttribute('aria-current', 'true');
+        else pill.removeAttribute('aria-current');
+      });
+    };
+    navPills.forEach((pill) => {
+      pill.addEventListener('click', () => setActivePill(pill.getAttribute('href').slice(1)));
+    });
+    const secObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActivePill(entry.target.id);
+      });
+    }, { rootMargin: '-18% 0px -65% 0px', threshold: 0 });
+    sections.forEach((sec) => secObserver.observe(sec));
+  }
 
   // 進入視口才播放 Google Flow 主題動畫，離開即暫停；尊重減少動態偏好
   const prefersReducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -428,6 +1697,199 @@
       });
     }, { rootMargin: '80px 0px', threshold: 0.15 });
     previewVideos.forEach((v) => vidObserver.observe(v));
+  }
+
+  // Apple / TikTok 教學風格：48 幀首尾推進序列幀 ＋ 滑鼠滾動進度錨定引擎
+  (function initScrollParallaxStage() {
+    const stageEl = document.getElementById('parallax-stage');
+    const canvas = document.getElementById('parallax-canvas');
+    if (!stageEl || !canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    const TOTAL_FRAMES = 48;
+    const frames = new Array(TOTAL_FRAMES);
+    const acts = Array.from(document.querySelectorAll('.parallax-act'));
+    const hudRoomEl = document.getElementById('hud-room');
+    const railFillEl = document.getElementById('parallax-rail-fill');
+    const pctEl = document.getElementById('parallax-pct');
+    const scrollCueEl = document.getElementById('scroll-cue');
+
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let lastDrawnIndex = -1;
+    let rafId = 0;
+
+    function frameUrl(idx) {
+      const n = String(idx + 1).padStart(3, '0');
+      return '/parallax-frames/frame_' + n + '.webp';
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        lastDrawnIndex = -1;
+      }
+      drawFrame(Math.round(currentProgress * (TOTAL_FRAMES - 1)), true);
+    }
+
+    function findNearestLoaded(idx) {
+      if (frames[idx] && frames[idx].complete && frames[idx].naturalWidth > 0) return frames[idx];
+      for (let d = 1; d < TOTAL_FRAMES; d += 1) {
+        const prev = frames[idx - d];
+        if (prev && prev.complete && prev.naturalWidth > 0) return prev;
+        const next = frames[idx + d];
+        if (next && next.complete && next.naturalWidth > 0) return next;
+      }
+      return null;
+    }
+
+    function drawFrame(idx, force) {
+      const clamped = Math.max(0, Math.min(TOTAL_FRAMES - 1, idx));
+      if (!force && clamped === lastDrawnIndex) return;
+      const img = findNearestLoaded(clamped);
+      if (!img) return;
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const scale = Math.max(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (cw - dw) * 0.5;
+      const dy = (ch - dh) * 0.5;
+      ctx.drawImage(img, dx, dy, dw, dh);
+      lastDrawnIndex = clamped;
+    }
+
+    function computeProgress() {
+      const rect = stageEl.getBoundingClientRect();
+      const scrollable = Math.max(1, stageEl.offsetHeight - window.innerHeight);
+      const scrolled = Math.max(0, Math.min(scrollable, -rect.top));
+      return scrolled / scrollable;
+    }
+
+    function bellCurve(p, start, peakStart, peakEnd, end) {
+      if (p <= start || p >= end) return 0;
+      if (p >= peakStart && p <= peakEnd) return 1;
+      if (p < peakStart) return (p - start) / Math.max(0.001, peakStart - start);
+      return (end - p) / Math.max(0.001, end - peakEnd);
+    }
+
+    function updateOverlay(p) {
+      const pct = Math.round(p * 100);
+      if (railFillEl) railFillEl.style.width = pct + '%';
+      if (pctEl) pctEl.textContent = pct + '%';
+      if (scrollCueEl) scrollCueEl.style.opacity = p > 0.08 ? '0' : '1';
+      if (hudRoomEl) {
+        if (p < 0.36) hudRoomEl.textContent = 'STAGE 01 / 03 · 入口玄關';
+        else if (p < 0.72) hudRoomEl.textContent = 'STAGE 02 / 03 · 穿門推進';
+        else hudRoomEl.textContent = 'STAGE 03 / 03 · 數位書房';
+      }
+
+      const windows = [
+        [ -0.05, 0.00, 0.22, 0.36 ],
+        [ 0.32, 0.44, 0.60, 0.74 ],
+        [ 0.68, 0.80, 1.00, 1.08 ],
+      ];
+      acts.forEach((actEl, i) => {
+        const w = windows[i];
+        if (!w) return;
+        const alpha = bellCurve(p, w[0], w[1], w[2], w[3]);
+        const mid = (w[1] + w[2]) * 0.5;
+        const shiftY = (mid - p) * 70;
+        const sc = 0.96 + alpha * 0.04;
+        actEl.style.opacity = alpha.toFixed(3);
+        actEl.style.transform = 'translate(-50%, calc(-50% + ' + shiftY.toFixed(1) + 'px)) scale(' + sc.toFixed(3) + ')';
+        if (i === 2) {
+          const isStudyInteractive = p >= 0.72;
+          actEl.classList.toggle('is-interactive', isStudyInteractive);
+          actEl.setAttribute('aria-hidden', isStudyInteractive ? 'false' : 'true');
+          studyBookshelf.setInteractive(isStudyInteractive);
+        }
+      });
+    }
+
+    function tick() {
+      rafId = 0;
+      const diff = targetProgress - currentProgress;
+      if (Math.abs(diff) > 0.0008) {
+        currentProgress += diff * 0.14;
+      } else {
+        currentProgress = targetProgress;
+      }
+      const frameIdx = Math.round(currentProgress * (TOTAL_FRAMES - 1));
+      drawFrame(frameIdx, false);
+      updateOverlay(currentProgress);
+      if (Math.abs(targetProgress - currentProgress) > 0.0008) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    function onScroll() {
+      targetProgress = computeProgress();
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    }
+
+    function loadFrame(idx) {
+      if (frames[idx]) return;
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        const activeIdx = Math.round(currentProgress * (TOTAL_FRAMES - 1));
+        if (idx === 0 || idx === activeIdx || lastDrawnIndex === -1) {
+          drawFrame(activeIdx, true);
+        }
+      };
+      img.src = frameUrl(idx);
+      frames[idx] = img;
+    }
+
+    // 優先載入首幀與尾幀，再預載其餘序列幀
+    loadFrame(0);
+    if (prefersReducedMotion) {
+      resizeCanvas();
+      updateOverlay(0);
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      return;
+    }
+
+    loadFrame(TOTAL_FRAMES - 1);
+    for (let i = 1; i < TOTAL_FRAMES - 1; i += 1) {
+      loadFrame(i);
+    }
+
+    resizeCanvas();
+    targetProgress = computeProgress();
+    currentProgress = targetProgress;
+    updateOverlay(currentProgress);
+    drawFrame(Math.round(currentProgress * (TOTAL_FRAMES - 1)), true);
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+  })();
+
+  // 服務卡片進場微動效（GSAP 風格 Scroll Reveal）
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const revealCards = Array.from(document.querySelectorAll('main a.card'));
+    revealCards.forEach((card, idx) => {
+      card.classList.add('reveal-ready');
+      card.style.transitionDelay = ((idx % 4) * 45) + 'ms';
+    });
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -40px 0px', threshold: 0.05 });
+    revealCards.forEach((card) => revealObserver.observe(card));
   }
 </script>
 </body>

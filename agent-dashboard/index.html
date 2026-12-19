@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Frank 入口網站 — Agent 工作儀表板</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312706C'/%3E%3Cpath d='M8 18h16v6H8zM11 10h10v8H11z' fill='%23FACC15'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261209a">
 </head>
 <body>
   <main class="app-shell">
@@ -21,6 +21,7 @@
           <button class="ctrl-btn lab-btn" id="btn-unlock-write" type="button" style="display:none;" title="輸入管理金鑰解鎖線上新增／派工／核准／刪除權限">🔒 唯讀（解鎖編輯）</button>
           <span class="pill auth-pill" id="foreman-auth-pill" title="已授權工頭：常規開發、完整 E2E 驗證通過後可由工頭直接核准並部署上線（破壞性操作或個人資料仍須確認）">🛡️ 工頭授權：自動核准</span>
           <span class="pill queued" id="stat-queued" style="display:none;">🚀 待派工 0</span>
+          <span class="pill review" id="stat-review" style="display:none;">🔍 待審核 0</span>
           <span class="pill blocked" id="stat-blocked" style="display:none;">卡關 0</span>
           <span class="pill doing" id="stat-doing">進行中 0</span>
           <span class="pill todo" id="stat-todo">待辦 0</span>
@@ -59,21 +60,29 @@
     <section class="office-stage" aria-label="Agent 虛擬辦公室">
       <div class="clay-stage-wrap" id="clay-stage-wrap"></div>
 
-      <div class="lab-stage-wrap" id="lab-stage-wrap">
+      <div class="lab-stage-wrap" id="lab-stage-wrap" data-studio-mode="hd">
+        <div class="diorama-hd-wrap" id="diorama-hd-wrap" aria-label="95% 還原建築微縮實景工作室"></div>
         <canvas id="lab-canvas" aria-label="3D 等距 Agent 模擬實驗室"></canvas>
         <div class="lab-overlay" id="lab-overlay"></div>
         <div class="lab-hud-top">
-          <span class="lab-badge">🏺 3D 軟陶實驗室 · 雲端 MongoDB 即時驅動</span>
+          <span class="lab-badge" id="lab-stage-badge">🏛️ 建築微縮實景工作室 · 即時狀態驅動移動</span>
           <div class="lab-hud-btns">
-            <button class="ctrl-btn lab-btn" id="btn-lab-demo" type="button" title="演練：休息區 → 工頭領任務 → 座位工作 → 工頭匯報 → 回休息區">🚶 演練派工流</button>
-            <button class="ctrl-btn lab-btn" id="btn-lab-tour" type="button" title="鏡頭自動巡覽每個工位、休息區與資料核心">🎥 自動漫遊</button>
-            <button class="ctrl-btn lab-btn" id="btn-lab-reset" type="button" title="回到全局等距視角">🌐 全局視角</button>
-            <button class="ctrl-btn lab-btn" id="btn-lab-replay" type="button" title="重播等距工作室組裝動畫">🎬 重播組裝</button>
-            <button class="ctrl-btn lab-btn" id="btn-lab-active" type="button" title="切換只顯示活躍與選取管線">⚡ 全部管線</button>
+            <span class="lab-mode-switch" role="group" aria-label="切換工作室視圖模式">
+              <button class="ctrl-btn lab-btn lab-mode-btn active" id="btn-lab-mode-hd" type="button" title="95% 還原攝影棚級建築微縮實景">🏛️ 高質感實景</button>
+              <button class="ctrl-btn lab-btn lab-mode-btn" id="btn-lab-mode-3d" type="button" title="切換為可自由旋轉的 Three.js 3D 場景">🌐 自由旋轉 3D</button>
+            </span>
+            <button class="ctrl-btn lab-btn" id="btn-lab-sim" type="button" title="本機預覽全體 Agent 依工作狀態跨區走動（不影響後端資料）">🎭 模擬狀態移動</button>
+            <button class="ctrl-btn lab-btn lab-hd-only active" id="btn-lab-parallax" type="button" title="開關滑鼠微視差立體傾斜效果">✨ 視差開</button>
+            <button class="ctrl-btn lab-btn lab-3d-only" id="btn-lab-demo" type="button" title="演練：待命準備 → 實作協作 → 總控驗收 → 返回待命">🚶 演練派工流</button>
+            <button class="ctrl-btn lab-btn lab-3d-only" id="btn-lab-tour" type="button" title="鏡頭自動巡覽三大空間">🎥 自動漫遊</button>
+            <button class="ctrl-btn lab-btn" id="btn-lab-reset" type="button" title="回到全局預設視角">🌐 重置視角</button>
+            <button class="ctrl-btn lab-btn lab-3d-only" id="btn-lab-replay" type="button" title="重播工作室入場動畫">🎬 重播組裝</button>
+            <button class="ctrl-btn lab-btn lab-fs-btn" id="btn-lab-fullscreen" type="button" aria-pressed="false" title="進入工作室全螢幕模式">⛶ 全螢幕</button>
           </div>
         </div>
         <div class="lab-demo-banner" id="lab-demo-banner" style="display:none;"></div>
-        <div class="lab-hud-hint">☕ 軟陶休憩區（籃球・復古機・品茗）· 🪑 白樺木軟陶辦公桌 · 左鍵拖曳 360° 旋轉 / 滾輪縮放 / 點人偶聚焦</div>
+        <div class="lab-fs-inspector" id="lab-fs-inspector" aria-live="polite"></div>
+        <div class="lab-hud-hint" id="lab-hud-hint">💻 左區待命準備 · 👥 中區實作協作 · ☁️ 右架高總控管理室 · 移動滑鼠微視差 / 滾輪縮放 / 點擊人物檢視任務</div>
       </div>
 
       <div class="classic-stage-wrap" id="classic-stage-wrap">
@@ -118,6 +127,7 @@
       <div class="filter-chips">
         <button class="chip active" data-filter="all" type="button">全部工作</button>
         <button class="chip" data-filter="queued" type="button">🚀 待派工</button>
+        <button class="chip" data-filter="review" type="button">🔍 待審核</button>
         <button class="chip" data-filter="doing" type="button">只看進行中</button>
         <button class="chip" data-filter="blocked" type="button">❗ 卡關／待核准</button>
         <button class="chip" data-filter="p01" type="button">高優先 (P0 / P1)</button>
@@ -183,6 +193,7 @@
             <select id="f-status">
               <option value="todo" selected>待辦</option>
               <option value="in_progress">進行中</option>
+              <option value="review">待審核</option>
               <option value="blocked">卡關／待核准</option>
               <option value="done">已完成</option>
             </select>
@@ -258,6 +269,6 @@
   <script type="module" src="stage-lab3d.js"></script>
   <script src="sprites-clay.js"></script>
   <script src="stage-clay.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261209a"></script>
 </body>
 </html>

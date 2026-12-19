@@ -1,0 +1,543 @@
+/* 臺北市立圖書館力行分館 3D 預覽 — 16:9 寬螢幕＋50+ 護眼高對比毛玻璃 HUD */
+:root {
+  --hud-bg: rgba(15, 22, 36, 0.88);
+  --hud-bg-strong: rgba(12, 18, 30, 0.95);
+  --hud-border: rgba(255, 255, 255, 0.16);
+  --hud-text: #f8fafc;
+  --hud-muted: #cbd5e1;
+  --hud-gold: #f5b942;
+  --hud-gold-soft: rgba(245, 185, 66, 0.22);
+  --hud-blue: #38bdf8;
+  --hud-radius: 16px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0f172a;
+  color: var(--hud-text);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#canvas-host {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+#canvas-host canvas { display: block; width: 100%; height: 100%; }
+
+/* 3D 空間導覽熱點層 */
+#hotspot-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+.hotspot-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 185, 66, 0.6);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  cursor: pointer;
+  pointer-events: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.2s, background 0.2s;
+  text-align: left;
+  white-space: nowrap;
+}
+.hotspot-pin:hover {
+  background: rgba(30, 41, 59, 0.98);
+  border-color: var(--hud-gold);
+}
+.pin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hud-gold);
+  box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.28);
+  flex-shrink: 0;
+}
+.pin-text strong {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.pin-text small {
+  display: none;
+}
+
+/* 調整共用 theme.js 浮動主題按鈕，避免壓住左上角館舍資訊卡 */
+.theme-picker, [data-testid="theme-picker-btn"] {
+  display: none !important;
+}
+
+/* 左上角館舍資訊卡 */
+.brand-card {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 15;
+  width: 340px;
+  max-width: calc(100vw - 88px);
+  padding: 14px 16px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-radius: var(--hud-radius);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+.brand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.back-link {
+  color: var(--hud-blue);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.back-link:hover { text-decoration: underline; }
+.info-btn {
+  background: rgba(56, 189, 248, 0.16);
+  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.info-btn:hover { background: rgba(56, 189, 248, 0.3); }
+.brand-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+.brand-sub {
+  margin: 2px 0 10px;
+  font-size: 13.5px;
+  color: var(--hud-muted);
+}
+.sun-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.sun-time {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--hud-gold);
+}
+.sun-mood {
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--hud-gold-soft);
+  color: #fde68a;
+}
+.sun-meta {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--hud-muted);
+}
+
+/* 正上方單層剖面狀態膠囊條 */
+.floor-banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  max-width: min(620px, calc(100vw - 40px));
+  background: var(--hud-bg-strong);
+  border: 1px solid rgba(245, 185, 66, 0.45);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+  font-size: 14px;
+}
+.floor-banner[hidden] { display: none; }
+.floor-banner button {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.floor-banner button:hover { background: var(--hud-gold); color: #0f172a; }
+
+/* 右側互動控制面板（比照 B5eadC7-D1I 並放大護眼字體） */
+.control-panel {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  bottom: 76px;
+  width: 326px;
+  max-width: calc(100vw - 32px);
+  z-index: 20;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-radius: var(--hud-radius);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.control-panel.is-collapsed {
+  transform: translateX(calc(100% + 28px));
+  opacity: 0;
+  pointer-events: none;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--hud-border);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--hud-gold);
+}
+.panel-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--hud-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.panel-body {
+  padding: 11px 14px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f1f5f9;
+}
+.mini-btn {
+  border: 1px solid rgba(245, 185, 66, 0.45);
+  background: rgba(245, 185, 66, 0.14);
+  color: #fde68a;
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mini-btn.is-active, .mini-btn:hover { background: var(--hud-gold); color: #0f172a; }
+.slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--hud-muted);
+  margin-bottom: 6px;
+}
+.slider-row strong { color: #ffffff; font-size: 15px; }
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--hud-gold);
+  cursor: pointer;
+  height: 6px;
+}
+.btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+.btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.ctrl-btn {
+  padding: 7px 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.ctrl-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.ctrl-btn.is-active {
+  background: var(--hud-gold-soft);
+  border-color: var(--hud-gold);
+  color: #fef08a;
+}
+.ctrl-btn.full { grid-column: 1 / -1; }
+.ctrl-btn small { display: block; font-size: 11.5px; font-weight: 500; color: var(--hud-muted); margin-top: 2px; }
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  color: #e2e8f0;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.check-row input { width: 17px; height: 17px; accent-color: var(--hud-gold); }
+.export-btn {
+  width: 100%;
+  padding: 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(245, 185, 66, 0.55);
+  background: linear-gradient(135deg, rgba(245, 185, 66, 0.25), rgba(217, 119, 6, 0.25));
+  color: #fef08a;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.export-btn:hover { background: var(--hud-gold); color: #0f172a; }
+
+/* 展開面板懸浮按鈕 */
+.open-panel-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 21;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--hud-gold);
+  background: var(--hud-bg-strong);
+  color: #fef08a;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.open-panel-btn[hidden] { display: none; }
+
+/* 底部快速視角列 */
+.bottom-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  background: var(--hud-bg-strong);
+  border: 1px solid var(--hud-border);
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  scrollbar-width: none;
+}
+.bottom-dock::-webkit-scrollbar { display: none; }
+.dock-btn {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dock-btn:hover { background: rgba(245, 185, 66, 0.25); border-color: var(--hud-gold); }
+.dock-sep { width: 1px; height: 22px; background: rgba(255, 255, 255, 0.18); flex-shrink: 0; }
+
+/* 左下角 2D 迷你平面圖 */
+.minimap-wrap {
+  position: fixed;
+  left: 16px;
+  bottom: 74px;
+  z-index: 16;
+  width: 244px;
+  padding: 10px 12px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  border-radius: 14px;
+  backdrop-filter: blur(12px);
+}
+.minimap-wrap[hidden] { display: none; }
+.minimap-title { font-size: 13px; font-weight: 700; color: var(--hud-gold); margin-bottom: 6px; }
+#minimap-svg { width: 100%; height: auto; display: block; }
+
+/* 第一人稱操作提示 */
+.walk-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  z-index: 17;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(14, 116, 144, 0.92);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.walk-hint[hidden] { display: none; }
+
+/* 自動導覽字幕條 */
+.tour-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 74px;
+  transform: translateX(-50%);
+  z-index: 19;
+  width: min(600px, calc(100vw - 24px));
+  padding: 12px 16px;
+  background: var(--hud-bg-strong);
+  border: 1px solid var(--hud-gold);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+.tour-bar[hidden] { display: none; }
+.tour-bar h4 { margin: 0 0 3px; font-size: 15.5px; color: var(--hud-gold); }
+.tour-bar p { margin: 0; font-size: 14px; color: #e2e8f0; }
+.tour-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.tour-actions button {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hud-border);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 互動熱點詳情卡（含北市圖官方實景照片對照） */
+.hotspot-card {
+  position: fixed;
+  left: 16px;
+  top: 196px;
+  z-index: 25;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 280px);
+  overflow-y: auto;
+  background: var(--hud-bg-strong);
+  border: 1px solid rgba(245, 185, 66, 0.55);
+  border-radius: 16px;
+  padding: 15px 16px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58);
+}
+.hotspot-card[hidden] { display: none; }
+.hc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.hc-head h3 { margin: 0; font-size: 17.5px; color: #ffffff; }
+.hc-sub { margin: 3px 0 10px; font-size: 13.5px; color: var(--hud-gold); font-weight: 600; }
+.hc-photo-wrap { border-radius: 10px; overflow: hidden; border: 1px solid var(--hud-border); margin-bottom: 10px; background: #020617; }
+.hc-photo-wrap img { width: 100%; height: 180px; object-fit: cover; display: block; }
+.hc-caption { padding: 6px 9px; font-size: 12.5px; color: #cbd5e1; background: rgba(255, 255, 255, 0.04); }
+.hc-desc { margin: 0 0 10px; font-size: 14.5px; color: #e2e8f0; line-height: 1.58; }
+.hc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.hc-tag { padding: 3px 10px; border-radius: 999px; background: rgba(56, 189, 248, 0.16); color: #bae6fd; font-size: 12.5px; font-weight: 700; }
+.hc-walk-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  background: var(--hud-gold);
+  color: #0f172a;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* 館務與交通資訊彈窗 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal-box {
+  width: min(640px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #0f172a;
+  border: 1px solid rgba(245, 185, 66, 0.45);
+  border-radius: 18px;
+  padding: 20px 22px;
+  color: #f1f5f9;
+}
+.modal-box h2 { margin: 0 0 12px; font-size: 20px; color: var(--hud-gold); }
+.modal-box h3 { margin: 14px 0 6px; font-size: 15.5px; color: var(--hud-blue); }
+.modal-box p, .modal-box li { font-size: 14.5px; color: #e2e8f0; margin: 4px 0; }
+.modal-box ul { padding-left: 20px; margin: 4px 0; }
+.modal-box a { color: #7dd3fc; }
+
+/* 手機版響應式（確保 390x844 零水平溢位、畫面乾淨不遮擋） */
+@media (max-width: 860px) {
+  .brand-card { width: calc(100vw - 112px); padding: 10px 12px; top: 10px; left: 10px; }
+  .brand-title { font-size: 16.5px; }
+  .brand-sub, .sun-meta { display: none; }
+  .sun-pill { padding: 5px 9px; margin-top: 4px; }
+  .sun-time { font-size: 15px; }
+  .open-panel-btn { top: 10px; right: 10px; padding: 9px 11px; font-size: 13px; }
+  .floor-banner { top: 96px; font-size: 12.5px; padding: 6px 12px; width: calc(100vw - 20px); border-radius: 12px; }
+  .minimap-wrap { display: none !important; }
+  .hotspot-card { top: auto; bottom: 70px; left: 10px; right: 10px; width: auto; max-height: 55vh; }
+  .control-panel { top: 10px; right: 10px; bottom: 68px; width: calc(100vw - 20px); }
+  .bottom-dock { bottom: 8px; padding: 6px 8px; }
+  .dock-btn { padding: 6px 11px; font-size: 13px; }
+  .hotspot-pin { padding: 5px 9px; max-width: 175px; }
+  .pin-text strong { font-size: 12.5px; }
+  .pin-text small { display: none; }
+}

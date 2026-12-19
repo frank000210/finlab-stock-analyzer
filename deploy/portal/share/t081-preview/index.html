@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T-081 教學課程插圖試作展示（5 張 Swiss Editorial 3D 圖解）</title>
+<link rel="stylesheet" href="/theme/theme.css">
+<link rel="stylesheet" href="/share/share.css">
+<script src="/theme/theme.js"></script>
+<style>
+  .t081-shell {
+    max-width: min(1640px, 95vw);
+    margin: 0 auto;
+    padding: 20px 24px 56px;
+  }
+  .t081-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .t081-layout.outline-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .t081-layout.outline-collapsed .t081-outline {
+    display: none;
+  }
+  .t081-outline {
+    position: sticky;
+    top: 20px;
+    background: var(--paper);
+    border: 1.5px solid var(--box-line);
+    border-radius: 14px;
+    padding: 16px;
+  }
+  .t081-outline h2 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
+  }
+  .t081-outline ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .t081-outline a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    border: 1px solid transparent;
+  }
+  .t081-outline a:hover {
+    background: var(--paper-2, rgba(0, 0, 0, 0.04));
+    border-color: var(--box-line);
+  }
+  .t081-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .t081-toggle {
+    cursor: pointer;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px solid var(--box-line);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  .t081-hero {
+    background: var(--paper);
+    border: 1.5px solid var(--box-line);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
+  }
+  .t081-hero h1 {
+    margin: 0 0 8px;
+    font-size: 1.65rem;
+    line-height: 1.35;
+  }
+  .t081-hero p {
+    margin: 0 0 10px;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+  .t081-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .t081-pillar {
+    background: var(--paper-2, rgba(0, 0, 0, 0.03));
+    border: 1px solid var(--box-line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+  .t081-pillar strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 1rem;
+  }
+  .t081-card {
+    background: var(--paper);
+    border: 1.5px solid var(--box-line);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: center;
+  }
+  .t081-card figure {
+    margin: 0;
+  }
+  .t081-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid var(--box-line);
+  }
+  .t081-meta h3 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    line-height: 1.4;
+  }
+  .t081-badge {
+    display: inline-block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--box-line);
+    margin-bottom: 10px;
+  }
+  .t081-meta p {
+    margin: 0 0 10px;
+    font-size: 0.98rem;
+    line-height: 1.65;
+  }
+  .t081-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .t081-tags span {
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--box-line);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  @media (max-width: 1024px) {
+    .t081-layout { grid-template-columns: minmax(0, 1fr); }
+    .t081-outline { position: static; }
+    .t081-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t081-card { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .t081-shell { padding: 14px 12px 40px; }
+    .t081-pillars { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="t081-shell">
+  <div class="t081-topbar">
+    <a class="back" href="/share/">← 回到知識分享站</a>
+    <button class="t081-toggle" id="outlineToggle" type="button">« 收合大綱</button>
+  </div>
+
+  <div class="t081-layout" id="t081Layout">
+    <aside class="t081-outline" aria-label="課程插圖大綱">
+      <h2>插圖試作目錄</h2>
+      <ul>
+        <li><a href="#method">0. 貼文方法解析（Colab 批次四支柱）</a></li>
+        <li><a href="#sample-1">1. Colab 穩定批次跑圖四支柱</a></li>
+        <li><a href="#sample-2">2. AI 零基礎：好指令四要素漏斗</a></li>
+        <li><a href="#sample-3">3. AI Agent 18 堂：自主執行迴圈</a></li>
+        <li><a href="#sample-4">4. 電信重構 12 堂：絞殺者切換</a></li>
+        <li><a href="#sample-5">5. 數學讀書法：錯題三步飛輪</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <section class="t081-hero" id="method">
+        <h1>T-081 教學課程插圖試作（5 張 16:9 成品預覽）</h1>
+        <p><strong>先講結論：</strong>參考貼文（賀伯老師 Ai+攝影分享）核心是「Google Colab + ComfyUI + H3 Image 穩定批次跑圖 4 機制」；本頁已備好可直接匯入 Colab 的筆記本範本（<code>notebooks/colab_comfyui_batch_illustrations.ipynb</code>），並先產出 5 張統一材質風格的教學課程插圖供覆核。</p>
+        <div class="t081-pillars">
+          <div class="t081-pillar"><strong>1. 雲端掛載備份</strong>將 ComfyUI 環境打包至 Google Drive，重開 Runtime 快速重載。</div>
+          <div class="t081-pillar"><strong>2. 主／備雙通道</strong>主節點中斷時自動無縫切換至備援通道，不中斷批次。</div>
+          <div class="t081-pillar"><strong>3. 並發下載歸檔</strong>多執行緒下載成品並自動寫入 <code>manifest.json</code> 續跑。</div>
+          <div class="t081-pillar"><strong>4. 防回收保活監控</strong>定時回報 GPU 與佇列進度，降低 Colab 閒置回收風險。</div>
+        </div>
+      </section>
+
+      <article class="t081-card" id="sample-1">
+        <figure>
+          <img src="/share/media/t081-samples/01-colab-batch-pipeline.jpg" alt="Colab 與 ComfyUI 穩定批次跑圖四支柱圖解">
+        </figure>
+        <div class="t081-meta">
+          <span class="t081-badge">樣本 01 · Colab 批次工作流</span>
+          <h3>Colab + ComfyUI 穩定批次跑圖四支柱</h3>
+          <p><strong>解決卡點：</strong>初學者常在 Colab 跑圖到一半斷線或環境重置，看不懂怎麼把批次出圖跑穩。</p>
+          <p><strong>對應檔案：</strong><code>notebooks/colab_comfyui_batch_illustrations.ipynb</code></p>
+          <div class="t081-tags">
+            <span>雲端掛載</span><span>雙通道備援</span><span>並發歸檔</span><span>保活監控</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="t081-card" id="sample-2">
+        <figure>
+          <img src="/share/media/t081-samples/02-prompt-funnel.jpg" alt="AI 零基礎實戰課：好指令四要素漏斗圖解">
+        </figure>
+        <div class="t081-meta">
+          <span class="t081-badge">樣本 02 · AI 零基礎實戰課</span>
+          <h3>好指令四要素過濾漏斗</h3>
+          <p><strong>解決卡點：</strong>新手下指令太模糊，用實體四層濾環一眼看懂如何把雜亂想法變成精準藍圖。</p>
+          <p><strong>適用課程：</strong><a href="/share/ai-beginner-course/">AI 零基礎實戰課</a></p>
+          <div class="t081-tags">
+            <span>角色設定</span><span>情境背景</span><span>任務步驟</span><span>輸出格式</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="t081-card" id="sample-3">
+        <figure>
+          <img src="/share/media/t081-samples/03-agent-tool-loop.jpg" alt="AI Agent 18 堂課：自主執行迴圈圖解">
+        </figure>
+        <div class="t081-meta">
+          <span class="t081-badge">樣本 03 · AI Agent 18 堂課</span>
+          <h3>AI Agent 自主迭代四站轉盤</h3>
+          <p><strong>解決卡點：</strong>常把 Agent 當成單輪聊天機器人，用四站機械轉盤呈現自主思考與工具修正閉環。</p>
+          <p><strong>適用課程：</strong><a href="/ai-agents/">AI Agent 18 堂課</a></p>
+          <div class="t081-tags">
+            <span>目標拆解</span><span>工具執行</span><span>結果觀察</span><span>持續修正</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="t081-card" id="sample-4">
+        <figure>
+          <img src="/share/media/t081-samples/04-telco-strangler-fig.jpg" alt="電信系統重構 12 堂：絞殺者模式無痛切換圖解">
+        </figure>
+        <div class="t081-meta">
+          <span class="t081-badge">樣本 04 · 電信系統重構 12 堂</span>
+          <h3>絞殺者模式零中斷切換</h3>
+          <p><strong>解決卡點：</strong>不敢動老舊核心怕斷線，用實體分流閘道呈現舊機櫃逐步切換至新模組服務。</p>
+          <p><strong>適用課程：</strong><a href="/telco-refactor/">電信系統重構 12 堂</a></p>
+          <div class="t081-tags">
+            <span>舊版核心</span><span>流量閘道</span><span>新版服務</span><span>零中斷切換</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="t081-card" id="sample-5">
+        <figure>
+          <img src="/share/media/t081-samples/05-math-error-loop.jpg" alt="數學讀書法：錯題本三步提分飛輪圖解">
+        </figure>
+        <div class="t081-meta">
+          <span class="t081-badge">樣本 05 · 數學讀書法</span>
+          <h3>錯題本三步提分飛輪</h3>
+          <p><strong>解決卡點：</strong>刷很多題仍反覆錯同題型，用三站書桌儀器直覺呈現刻意複盤循環。</p>
+          <p><strong>適用課程：</strong><a href="/share/math-study-method/">數學讀書法</a></p>
+          <div class="t081-tags">
+            <span>標記卡點</span><span>拆解關鍵</span><span>限時重做</span>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+</div>
+<script>
+  (function () {
+    const layout = document.getElementById('t081Layout');
+    const btn = document.getElementById('outlineToggle');
+    if (!layout || !btn) return;
+    btn.addEventListener('click', function () {
+      const collapsed = layout.classList.toggle('outline-collapsed');
+      btn.textContent = collapsed ? '» 展開大綱' : '« 收合大綱';
+    });
+  })();
+</script>
+</body>
+</html>

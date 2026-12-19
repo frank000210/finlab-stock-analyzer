@@ -1,0 +1,691 @@
+/* ============================================================
+   旅遊雙向口譯模式 & 來源→目標語言切換樣式（50+ 護眼高對比大字）
+   ============================================================ */
+
+.translate-lang-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.lang-pair-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.lang-pair-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lang-pair-bar .ctrl-select {
+  padding: 0 6px;
+  font-size: 13.5px;
+}
+
+.lang-sub-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.lang-swap-btn {
+  height: 40px;
+  min-width: 42px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(14, 116, 144, 0.28);
+  color: #e0f2fe;
+  font-family: var(--font-main);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.lang-swap-btn:hover {
+  background: rgba(14, 116, 144, 0.5);
+  border-color: rgba(103, 232, 249, 0.85);
+  color: #ffffff;
+}
+
+.lang-swap-btn:active {
+  transform: scale(0.95);
+}
+
+.travel-shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.travel-shortcut-btn {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-family: var(--font-main);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.travel-shortcut-btn:hover,
+.travel-shortcut-btn.active {
+  border-color: rgba(34, 211, 238, 0.85);
+  background: rgba(14, 116, 144, 0.42);
+  color: #ffffff;
+}
+
+.btn-open-travel-inline {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  background: linear-gradient(135deg, rgba(8, 145, 178, 0.36), rgba(2, 132, 199, 0.34));
+  color: #ecfeff;
+  font-family: var(--font-main);
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.btn-open-travel-inline:hover {
+  border-color: rgba(103, 232, 249, 0.9);
+  background: linear-gradient(135deg, rgba(8, 145, 178, 0.56), rgba(2, 132, 199, 0.52));
+}
+
+/* 底部工具列：旅遊口譯按鈕 */
+.tool-icon-btn.travel-btn {
+  width: auto;
+  padding: 0 11px;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--font-main);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ccfbf1;
+  border-color: rgba(45, 212, 191, 0.42);
+  background: rgba(13, 46, 52, 0.88);
+}
+
+.tool-icon-btn.travel-btn:hover,
+.tool-icon-btn.travel-btn.active {
+  border-color: rgba(45, 212, 191, 0.88);
+  background: rgba(15, 76, 86, 0.96);
+  color: #ffffff;
+}
+
+/* ============================================================
+   專屬旅遊雙向口譯全螢幕面板
+   ============================================================ */
+.travel-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  display: none;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% 10%, #0b1c2e 0%, #050a14 58%, #020409 100%);
+  color: #f8fafc;
+  overflow: hidden;
+  user-select: text;
+}
+
+.travel-panel.open {
+  display: flex;
+}
+
+.travel-topbar {
+  flex-shrink: 0;
+  padding: 10px 12px 8px;
+  background: rgba(9, 15, 26, 0.92);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.travel-topbar-row1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.travel-topbar-row1 .ctrl-select {
+  height: 40px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 8px;
+  border-color: rgba(125, 211, 252, 0.34);
+  background: rgba(15, 26, 44, 0.96);
+}
+
+.travel-topbar-row1 .lang-swap-btn {
+  align-self: center;
+  height: 40px;
+}
+
+.travel-topbar-row2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.travel-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.travel-ctrl-btn {
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(24, 34, 52, 0.92);
+  color: #f1f5f9;
+  font-family: var(--font-main);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.travel-ctrl-btn:hover {
+  border-color: rgba(56, 189, 248, 0.78);
+  color: #ffffff;
+}
+
+.travel-ctrl-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0891b2);
+  border-color: #67e8f9;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.34);
+}
+
+.travel-ctrl-btn.exit-btn {
+  border-color: rgba(244, 114, 182, 0.45);
+  background: rgba(68, 22, 46, 0.68);
+  color: #fce7f3;
+}
+
+.travel-ctrl-btn.exit-btn:hover {
+  border-color: rgba(244, 114, 182, 0.85);
+  background: rgba(112, 26, 68, 0.88);
+}
+
+/* 連線與護眼狀態列 */
+.travel-status-bar {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  background: rgba(8, 14, 24, 0.78);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+  color: #cbd5e1;
+}
+
+.travel-warm-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.warm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+}
+
+.warm-pill.ready {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(6, 78, 59, 0.45);
+  color: #a7f3d0;
+}
+
+.warm-pill.connecting {
+  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(120, 53, 15, 0.4);
+  color: #fde68a;
+}
+
+.warm-pill.demo {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(12, 74, 110, 0.42);
+  color: #bae6fd;
+}
+
+.warm-pill.echo-lock {
+  border-color: rgba(244, 114, 182, 0.65);
+  background: rgba(131, 24, 67, 0.52);
+  color: #fbcfe8;
+}
+
+.travel-key-link-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(120, 53, 15, 0.36);
+  color: #fef3c7;
+  font-family: var(--font-main);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* 中央雙語字幕區 */
+.travel-stage {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.travel-card {
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.travel-card-src {
+  background: rgba(20, 29, 46, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.travel-card-dst {
+  flex: 1;
+  min-height: 120px;
+  background: linear-gradient(160deg, rgba(13, 44, 64, 0.92), rgba(17, 24, 42, 0.94));
+  border: 1.5px solid rgba(56, 189, 248, 0.48);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  justify-content: space-between;
+}
+
+.travel-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.travel-lang-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+}
+
+.travel-card-dst .travel-lang-badge {
+  background: rgba(14, 165, 233, 0.24);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+}
+
+.travel-src-text {
+  font-size: 17px;
+  line-height: 1.55;
+  color: #e2e8f0;
+  word-break: break-word;
+}
+
+.travel-dst-text {
+  font-size: clamp(24px, 6.4vw, 34px);
+  line-height: 1.42;
+  font-weight: 700;
+  color: #ffffff;
+  word-break: break-word;
+  margin: 4px 0;
+}
+
+.travel-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.travel-action-btn {
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid rgba(125, 211, 252, 0.44);
+  background: rgba(15, 42, 66, 0.78);
+  color: #e0f2fe;
+  font-family: var(--font-main);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.travel-action-btn:hover {
+  border-color: #67e8f9;
+  background: rgba(14, 116, 144, 0.72);
+  color: #ffffff;
+}
+
+/* 示範語句＋手動文字快譯列 */
+.travel-demo-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.travel-demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.travel-demo-chip {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  font-family: var(--font-main);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.travel-demo-chip:hover {
+  border-color: #38bdf8;
+  background: rgba(14, 116, 144, 0.34);
+}
+
+.travel-text-form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.travel-text-form .ctrl-input {
+  height: 40px;
+  font-size: 14.5px;
+}
+
+/* ============================================================
+   面對面翻轉 180° 分割模式
+   ============================================================ */
+.travel-normal-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.travel-flip-view {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+}
+
+.travel-panel.flip-180 .travel-normal-view {
+  display: none;
+}
+
+.travel-panel.flip-180 .travel-flip-view {
+  display: grid;
+}
+
+.travel-flip-half {
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.travel-flip-top {
+  transform: rotate(180deg);
+  background: linear-gradient(155deg, rgba(14, 52, 74, 0.96), rgba(15, 23, 42, 0.96));
+  border: 2px solid rgba(56, 189, 248, 0.65);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+}
+
+.travel-flip-bottom {
+  background: linear-gradient(155deg, rgba(36, 20, 44, 0.94), rgba(17, 24, 39, 0.95));
+  border: 2px solid rgba(244, 114, 182, 0.52);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+}
+
+.travel-flip-text-staff {
+  font-size: clamp(24px, 6.6vw, 34px);
+  line-height: 1.38;
+  font-weight: 700;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.travel-flip-text-me {
+  font-size: clamp(19px, 5vw, 26px);
+  line-height: 1.45;
+  font-weight: 600;
+  color: #f8fafc;
+  word-break: break-word;
+}
+
+/* ============================================================
+   底部雙大對講機按鈕（防誤觸雙向操作）
+   ============================================================ */
+.travel-walkie-bar {
+  flex-shrink: 0;
+  padding: 10px 12px 14px;
+  background: rgba(6, 11, 20, 0.96);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.travel-ptt-btn {
+  min-height: 66px;
+  padding: 10px 10px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-family: var(--font-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  touch-action: manipulation;
+}
+
+.travel-ptt-btn.side-a {
+  background: linear-gradient(135deg, #0891b2, #0284c7);
+  border-color: rgba(103, 232, 249, 0.65);
+  box-shadow: 0 6px 20px rgba(8, 145, 178, 0.34);
+}
+
+.travel-ptt-btn.side-b {
+  background: linear-gradient(135deg, #d97706, #e11d48);
+  border-color: rgba(253, 186, 116, 0.65);
+  box-shadow: 0 6px 20px rgba(225, 29, 72, 0.32);
+}
+
+.travel-ptt-btn:hover {
+  filter: brightness(1.08);
+}
+
+.travel-ptt-btn:active,
+.travel-ptt-btn.recording {
+  transform: scale(0.98);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 28px rgba(34, 211, 238, 0.65);
+}
+
+.travel-ptt-btn.side-b.recording {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 0 28px rgba(251, 146, 60, 0.72);
+}
+
+.travel-ptt-btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
+.ptt-main {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.28;
+  word-break: keep-all;
+}
+
+.ptt-sub {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* 大字全螢幕給店員看 */
+.travel-fullscreen-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 20px;
+  background: #040812;
+  color: #ffffff;
+}
+
+.travel-fullscreen-modal.open {
+  display: flex;
+}
+
+.travel-fs-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.travel-fs-dst {
+  font-size: clamp(32px, 8.5vw, 60px);
+  line-height: 1.32;
+  font-weight: 800;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.travel-fs-src {
+  font-size: clamp(16px, 4vw, 22px);
+  line-height: 1.5;
+  color: #cbd5e1;
+  word-break: break-word;
+}
+
+.travel-fs-foot {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (min-width: 769px) {
+  .travel-stage {
+    max-width: 920px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 18px 24px;
+  }
+
+  .travel-topbar {
+    padding: 12px 24px;
+  }
+
+  .travel-status-bar {
+    padding: 8px 24px;
+  }
+
+  .travel-walkie-bar {
+    max-width: 920px;
+    width: 100%;
+    margin: 0 auto;
+    border-radius: 18px 18px 0 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .corner-tools {
+    gap: 6px;
+  }
+
+  .tool-icon-btn.travel-btn,
+  .tool-icon-btn.wardrobe-btn {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+
+  .ptt-main {
+    font-size: 14px;
+  }
+}

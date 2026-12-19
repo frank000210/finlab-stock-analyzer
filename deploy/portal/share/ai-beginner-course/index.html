@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>非工程師的 AI 實作筆記｜從一句話到真實上線系統（限時免費）</title>
+<meta name="description" content="50+ 歲非本科實戰派的 AI 實作筆記：不背程式語法，用三部曲帶你立規矩、做出個人網站與台股風控工具，並把經驗沉澱成自動巡檢系統。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312706C'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/share/share.css?v=20261205d">
+<link rel="stylesheet" href="/theme/theme.css?v=20261205d">
+<script src="/theme/theme.js?v=20261205e"></script>
+<style>
+  body { font-size: 16.5px; line-height: 1.72; padding-bottom: 80px; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .home-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--teal);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: .95rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  .home-btn:hover { opacity: .92; }
+  .eyebrow {
+    display: inline-block;
+    background: var(--box);
+    border: 1.5px solid var(--box-line);
+    color: var(--teal);
+    font-weight: 700;
+    font-size: .9rem;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0 28px;
+  }
+  .btn-main {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--teal);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1rem;
+    padding: 12px 22px;
+    border-radius: 12px;
+    text-decoration: none;
+  }
+  .btn-sub {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper);
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 12px 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    border: 2px solid var(--teal);
+  }
+  .trilogy-grid, .track-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 14px 0 28px;
+  }
+  .info-card {
+    background: var(--box);
+    border: 1.5px solid var(--box-line);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .info-card h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--teal); }
+  .info-card p { margin: 0; font-size: .96rem; }
+  .tag {
+    display: inline-block;
+    font-size: .82rem;
+    font-weight: 700;
+    background: var(--sticky);
+    color: var(--sticky-ink);
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .part-box {
+    background: var(--paper);
+    border: 2px solid var(--box-line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .part-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1.5px solid var(--rule);
+  }
+  .part-head h3 { margin: 0; font-size: 1.16rem; color: var(--teal); }
+  details.lesson {
+    background: var(--box);
+    border: 1.5px solid var(--box-line);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+  details.lesson:last-child { margin-bottom: 0; }
+  details.lesson summary {
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  details.lesson summary::-webkit-details-marker { display: none; }
+  .open-tag {
+    flex: none;
+    font-size: .82rem;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--paper);
+    border: 1px solid var(--box-line);
+    padding: 2px 10px;
+    border-radius: 8px;
+  }
+  .lesson-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--box-line);
+    font-size: .96rem;
+  }
+  .lesson-body figure { margin: 0 0 12px; }
+  .lesson-body figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1.5px solid var(--box-line);
+    display: block;
+  }
+  .lesson-body p { margin: 0 0 8px; }
+  .lesson-body ul { margin: 0 0 8px; padding-left: 20px; }
+  .lesson-body li { margin-bottom: 5px; }
+  .lab-box {
+    background: var(--paper);
+    border-left: 4px solid var(--teal);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: .94rem;
+    margin-top: 8px;
+  }
+  .hero-split {
+    padding-right: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+    gap: 28px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .hero-copy { min-width: 0; }
+  .hero-media { margin: 0; min-width: 0; }
+  .hero-media img {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 2px solid var(--box-line);
+    display: block;
+  }
+  .hero-media figcaption {
+    font-size: .9rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  @media (min-width: 960px) {
+    details.lesson .lesson-body {
+      display: grid;
+      grid-template-columns: minmax(340px, 44%) minmax(0, 1fr);
+      gap: 10px 22px;
+      align-items: start;
+      align-content: start;
+    }
+    details.lesson .lesson-body > figure {
+      grid-column: 1;
+      grid-row: 1 / span 6;
+      margin: 0;
+    }
+    details.lesson .lesson-body > figure img {
+      width: 100%;
+      max-width: none;
+    }
+    details.lesson .lesson-body > :not(figure) {
+      grid-column: 2;
+      min-width: 0;
+    }
+    details.lesson .lesson-body > p,
+    details.lesson .lesson-body > ul,
+    details.lesson .lesson-body > .lab-box {
+      margin-bottom: 0;
+    }
+    details.lesson .lesson-body > .lab-box {
+      margin-top: 2px;
+    }
+  }
+  @media (max-width: 959px) {
+    .hero-split {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
+  .prompt-box {
+    background: #23272e;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: .92rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin: 10px 0;
+  }
+  details.faq {
+    background: var(--paper);
+    border: 1.5px solid var(--box-line);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
+  details.faq summary { font-weight: 800; cursor: pointer; }
+  details.faq p { margin: 10px 0 0; font-size: .96rem; }
+  .sticky-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: var(--paper);
+    border-top: 2px solid var(--box-line);
+    padding: 10px 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    z-index: 40;
+    box-shadow: 0 -4px 14px rgba(0,0,0,.08);
+  }
+  .sticky-bar span { font-size: .96rem; font-weight: 700; color: var(--ink); }
+  .sticky-bar .btn-main { padding: 8px 18px; font-size: .95rem; }
+</style>
+</head>
+<body>
+<main>
+  <nav class="topbar" aria-label="頁面導覽">
+    <a class="home-btn" href="/">← 回 Frank 主頁</a>
+    <span>›</span>
+    <a href="/share/">知識分享</a>
+    <span>›</span>
+    <span>非工程師的 AI 實作筆記</span>
+  </nav>
+
+  <header class="head hero-split">
+    <div class="hero-copy">
+      <span class="eyebrow">非工程師的 AI 實作筆記｜全套免費閱讀</span>
+      <h1>不背程式語法，用對話把「想法」變成真實上線的工具</h1>
+      <p class="lede">我是 50+ 歲、非資訊本科的實作者。這份筆記記錄我如何從零開始，靠 AI 立好溝通規矩、做出個人知識庫與台股風控工具，最後讓系統每天自己巡檢運作。</p>
+      <div class="hero-actions" style="margin-bottom:0;">
+        <a class="btn-main" href="#curriculum">展開三部曲共 10 堂筆記</a>
+        <a class="btn-sub" href="#practice">複製新手第一句指令</a>
+      </div>
+    </div>
+    <figure class="hero-media">
+      <img src="/share/media/cover-ai-trilogy-3d.png?v=20261205" alt="非工程師的 AI 實作三部曲圖解：一、立規矩 → 二、建工具 → 三、留經驗">
+      <figcaption>三部曲實作路徑圖解：先立溝通規矩、再建個人工具，最後把經驗沉澱成自動巡檢。</figcaption>
+    </figure>
+  </header>
+
+  <section>
+    <h2>一、這套筆記的「三部曲」作法</h2>
+    <p>我不談抽象理論，只保留自己每天真的用得上的三個步驟：</p>
+    <div class="trilogy-grid">
+      <div class="info-card">
+        <span class="tag">第一步 · 立規矩</span>
+        <h3>讓 AI 照你的習慣說話</h3>
+        <p>把字體大小、結論放第一句、禁用空洞套話寫成規矩，不再每次重講。</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">第二步 · 建工具</span>
+        <h3>做得出、也看得到結果</h3>
+        <p>從個人頁面、知識庫問答到台股紀律試算表，先在測試區跑通再上線。</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">第三步 · 留經驗</span>
+        <h3>錯一次就永久改掉</h3>
+        <p>把每次踩雷沉澱成規則檔與自動巡檢清單，換電腦一樣無縫接手。</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、適合哪三種實作需求</h2>
+    <div class="track-grid">
+      <div class="info-card">
+        <span class="tag">應用 1 · 上班效率</span>
+        <h3>日常流程與網頁工具</h3>
+        <p>把重複整理、表單檢查與個人入口頁交給 AI 實作，人只做最後確認。</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">應用 2 · 知識沉澱</span>
+        <h3>長篇資料變結構筆記</h3>
+        <p>用定義、規則與出處核對整理會議、影片與教材，不讓 AI 亂編內容。</p>
+      </div>
+      <div class="info-card">
+        <span class="tag">應用 3 · 台股紀律</span>
+        <h3>進場前風控與覆盤</h3>
+        <p>用固定公式檢查單筆風險上限、停損位置與新聞時效，減少情緒下單。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="curriculum">
+    <h2>三、三部曲實戰筆記（點單元直接展開）</h2>
+
+    <div class="part-box">
+      <div class="part-head">
+        <h3>第一部：立規矩 — 讓 AI 聽懂人話、不亂編內容</h3>
+        <span class="pill">3 堂課</span>
+      </div>
+
+      <details class="lesson" open>
+        <summary><span>1-1 為什麼你問十次，AI 每次口氣都不一樣？</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-1-1-prompt-funnel.png?v=20261205" alt="對話過濾漏斗圖解：一句需求經過三項條件與先問三題，產出精準回覆" loading="lazy"></figure>
+          <p><strong>問題根源：</strong>大多數人每次都只丟一句需求，沒有給角色、字數限制與檢查標準，AI 只好照預設的「長篇作文模式」回答。</p>
+          <ul>
+            <li><strong>三個必填條件：</strong>你要寫給誰看、最多幾句話、禁止出現哪些詞彙。</li>
+            <li><strong>先問再做：</strong>要求 AI 在動手前先反問 3 個缺漏資訊，大幅減少重寫次數。</li>
+          </ul>
+          <div class="lab-box"><strong>實作練習：</strong>挑一封明天要寄出的工作信，要求 AI 限 120 字、結論放第一句，動手前先問你 3 個問題。</div>
+        </div>
+      </details>
+
+      <details class="lesson">
+        <summary><span>1-2 護眼與去 AI 味：把個人寫作規範存成範本</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-1-2-clean-style.png?v=20261205" alt="護眼寫作對比圖解：密麻套話經過寫作範本轉成大字一句條列" loading="lazy"></figure>
+          <p><strong>實務做法：</strong>我自己近視加老花，最怕密密麻麻的小字和空洞形容詞。所以我直接寫死「一句式表達、不超過 45 字、結尾附覆核位置」三條鐵律。</p>
+          <ul>
+            <li><strong>餵入真實範例：</strong>把你過去寫過最滿意的 2 封信貼給 AI，請它歸納你的語氣特徵。</li>
+          </ul>
+          <div class="lab-box"><strong>實作練習：</strong>把你平常寫得最好的一段話貼給 AI，請它整理成 3 條你的專屬寫作守則。</div>
+        </div>
+      </details>
+
+      <details class="lesson">
+        <summary><span>1-3 拆解長影片與厚重文件：不憑印象、逐條核對出處</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-1-3-source-anchor.png?v=20261205" alt="來源核對圖解：影片、書籍與文件匯入只看來源樞紐，產出編號核對可信筆記" loading="lazy"></figure>
+          <p><strong>防幻覺重點：</strong>長達一小時的影片或法規文件，別直接叫 AI「隨便幫我摘要」。把來源放進 NotebookLM，指定只根據來源回答並附上出處編號。</p>
+          <ul>
+            <li><strong>三層拆解：</strong>先抽核心定義 → 再列條件判斷表 → 最後才看延伸案例。</li>
+          </ul>
+          <div class="lab-box"><strong>實作練習：</strong>找一支 20 分鐘以上的教學影片丟進 NotebookLM，請它列出 3 個有時間戳記的重點。</div>
+        </div>
+      </details>
+    </div>
+
+    <div class="part-box">
+      <div class="part-head">
+        <h3>第二部：建工具 — 不寫程式，也能做出真實上線系統</h3>
+        <span class="pill">3 堂課</span>
+      </div>
+
+      <details class="lesson">
+        <summary><span>2-1 看懂上線四關卡：規格 → 沙盒測試 → 檢查 → 公開</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-2-1-four-gates.png?v=20261205" alt="上線四關卡圖解：白話規格、沙盒測試、人工檢查與正式公開" loading="lazy"></figure>
+          <p><strong>安全心法：</strong>不需要會寫程式，但一定要知道保護線。所有修改都在測試區進行，畫面和連結自己點過沒問題，才准推上正式網站。</p>
+          <ul>
+            <li><strong>線上實例：</strong><a href="https://finlab.43-133-44-216.sslip.io/build-guide" target="_blank" rel="noopener">非 IT 建站步驟指引</a> 就是照這套順序整理出來的。</li>
+          </ul>
+          <div class="lab-box"><strong>實作練習：</strong>用白話寫 4 句需求（標題、說明、三個按鈕、聯絡方式），請 AI 產出單頁 HTML 在本機瀏覽器開啟。</div>
+        </div>
+      </details>
+
+      <details class="lesson">
+        <summary><span>2-2 打造個人知識庫：讓筆記跨電腦都能查得到</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-2-2-kb-sync.png?v=20261205" alt="個人知識庫跨機同步圖解：中央分類卡片同步筆電、桌機與手機並支援一鍵查回" loading="lazy"></figure>
+          <p><strong>避免遺失：</strong>對話視窗關掉後，解法就散落在各處。把踩過的坑、常用指令與系統架構存進專屬知識庫，換電腦一樣一鍵查回。</p>
+          <ul>
+            <li><strong>線上實例：</strong><a href="https://kb.43-133-44-216.sslip.io/" target="_blank" rel="noopener">kb-web 知識庫</a> 與 <a href="/share/">知識分享目錄</a>。</li>
+          </ul>
+          <div class="lab-box"><strong>實作練習：</strong>整理你工作上最常被同事問的 5 個問題，做成一份可搜尋的 Q&amp;A 清單。</div>
+        </div>
+      </details>
+
+      <details class="lesson">
+        <summary><span>2-3 台股投資人應用：進場前風控與新聞日期檢查</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-2-3-risk-guard.png?v=20261205" alt="台股紀律把關圖解：2% 風險上限儀表、絕不攤平防線與近七天新聞過濾" loading="lazy"></figure>
+          <p><strong>守住紀律：</strong>不叫 AI 猜明天的漲跌，而是叫它當冷靜的檢核員——算清楚這筆停損最多賠總資金幾%、是否違反不攤平原則，並檢查新聞是不是過期舊聞。</p>
+          <ul>
+            <li><strong>線上實例：</strong><a href="https://finlab.43-133-44-216.sslip.io/" target="_blank" rel="noopener">FinLab 選股與風控平台</a>。</li>
+          </ul>
+          <div class="lab-box"><strong>實作練習：</strong>下次買進前，把買價、停損價、總資金輸入給 AI，確認單筆風險是否低於 2%。</div>
+        </div>
+      </details>
+    </div>
+
+    <div class="part-box">
+      <div class="part-head">
+        <h3>第三部：留經驗 — 把糾正變成系統能力，越用越穩</h3>
+        <span class="pill">4 堂課</span>
+      </div>
+
+      <details class="lesson">
+        <summary><span>3-1 常駐規則檔：被糾正一次就永遠改掉</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-3-1-rule-loop.png?v=20261205" alt="常駐規則迴圈圖解：發現錯誤、立刻糾正、寫入規則與永久生效" loading="lazy"></figure>
+          <p><strong>核心習慣：</strong>只要發現 AI 字寫太小、引用錯連結或忘記檢查步驟，立刻把「下次該怎麼做」寫進常駐規則檔，不再只靠口頭提醒。</p>
+          <div class="lab-box"><strong>實作練習：</strong>列出你最討厭 AI 犯的 3 個錯，寫成三條「禁止事項」存在桌面記事本。</div>
+        </div>
+      </details>
+
+      <details class="lesson">
+        <summary><span>3-2 拆開執行與檢查：寫作歸寫作、審核歸審核</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-3-2-dual-review.png?v=20261205" alt="雙視窗把關圖解：寫作視窗與審核視窗隔開盲點，確認放行再輸出" loading="lazy"></figure>
+          <p><strong>品質關鍵：</strong>同一個對話窗口做太久容易盲點重重。讓一個視窗負責產出內容，再開另一個乾淨視窗專門扮演挑毛病的審查員。</p>
+          <div class="lab-box"><strong>實作練習：</strong>把 AI 剛寫好的文案貼進新視窗，只下一句：「請站在第一次看的讀者角度，挑出 3 個看不懂的地方」。</div>
+        </div>
+      </details>
+
+      <details class="lesson">
+        <summary><span>3-3 自動巡檢清單：讓系統定期回報風險與進度</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-3-3-patrol-radar.png?v=20261205" alt="自動巡檢圖解：每兩小時定時觸發巡檢雷達，檢查站點、憑證、磁碟與看板並主動回報" loading="lazy"></figure>
+          <p><strong>省力收尾：</strong>把每週或每兩小時要確認的事（網站有沒有斷線、檔案有沒有備份、看板任務有沒有結案）寫成固定檢查腳本，主動回報給你。</p>
+          <ul>
+            <li><strong>線上實例：</strong><a href="https://dashboard.43-133-44-216.sslip.io/" target="_blank" rel="noopener">Agent 工作儀表板</a>。</li>
+          </ul>
+          <div class="lab-box"><strong>實作練習：</strong>列出你每週五下班前必查的 3 件事，做成固定週報檢查範本。</div>
+        </div>
+      </details>
+
+      <details class="lesson">
+        <summary><span>3-4 用對話驅動免費 Blender：本機產出 3D 封面與旋轉短片</span><span class="open-tag">展開筆記</span></summary>
+        <div class="lesson-body">
+          <figure><img src="/share/media/lessons/lesson-3-4-blender-factory.png?v=20261205" alt="視覺資產產線圖解：對話規格、腳本執行、視覺檢核到成品輸出" loading="lazy"></figure>
+          <p><strong>為什麼不靠 AI 直接生圖：</strong>一般 AI 生圖常把文字或幾何畫歪。改叫 AI 寫一段 Blender Python 腳本在本機算圖，不僅 0 元免費，還能同時輸出高解析封面、<code>.glb</code> 3D 模型與 360 度展示短片。</p>
+          <ul>
+            <li><strong>實戰成果：</strong><a href="/portfolio-promos/">宣傳短片試看頁</a> 的 3D 旋轉片頭，即由本機 Blender 5.3 腳本算圖生成；本頁教學圖解則依視覺規格與逐張檢核產出。</li>
+          </ul>
+          <div class="lab-box"><strong>實作練習：</strong>在本機安裝免費 Blender 後，請 AI 寫一段 50 行的場景腳本，用無頭指令 <code>blender -b -P scene.py</code> 產出你的第一張 3D 封面圖。</div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="practice">
+    <h2>四、新手第一句練習指令（直接複製貼上）</h2>
+    <div class="info-card">
+      <p>把下面這段話貼給任何一個 AI（ChatGPT、Gemini 或 Claude），今天就開始第一步：</p>
+      <div class="prompt-box">我不是工程師，想用最簡單的方式把一個重複工作交給你整理。
+請你先問我 3 個短問題，弄清楚我最花時間的是哪一段；
+回答請用台灣繁體中文、每點不超過 40 字、先給一個今天就能做的小步驟。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>五、常見問題（Q&amp;A）</h2>
+    <details class="faq">
+      <summary>1. 完全不會寫程式、只會用 LINE 和 Word，真的看得懂嗎？</summary>
+      <p>可以。這裡不教任何程式語法，重點放在「怎麼講清楚需求、怎麼在測試區驗收畫面、以及哪裡必須由人最後確認」。</p>
+    </details>
+    <details class="faq">
+      <summary>2. 要用哪一款 AI？一定要花錢訂閱嗎？</summary>
+      <p>第一部用免費版的 ChatGPT、Gemini 和 NotebookLM 就能完成；第二部之後需要長時間整理專案或建站時，再視個人需求決定是否訂閱單一付費版。</p>
+    </details>
+    <details class="faq">
+      <summary>3. 上班很忙，每堂筆記大概要花多少時間？</summary>
+      <p>每堂筆記都獨立拆開，約 5 到 10 分鐘即可讀完並做完底下的「實作練習」，不用從頭追進度，哪裡卡關就點哪一堂。</p>
+    </details>
+    <details class="faq">
+      <summary>4. 現在全套免費，之後上架收費平台會有什麼差別？</summary>
+      <p>這份文字實作筆記會持續保留免費閱讀；未來上架外部課程平台時，才會加入完整操作錄影、範例檔案包與進階實作題庫作為付費內容。</p>
+    </details>
+    <details class="faq">
+      <summary>5. 把公司文件或投資紀錄給 AI 處理安不安全？</summary>
+      <p>務必先刪除帳號密碼、客戶姓名與機密數字再貼上，並遵守公司資安規範；所有涉及金錢下單或對外寄出的動作，都必須保留人工作最後確認。</p>
+    </details>
+  </section>
+
+  <footer>Frank · 非工程師的 AI 實作筆記 · <a href="/">← 回 Frank 主頁</a></footer>
+</main>
+
+<div class="sticky-bar">
+  <span>非工程師的 AI 實作筆記｜三部曲共 10 堂免費閱讀</span>
+  <a class="btn-main" href="#curriculum">開始閱讀筆記</a>
+</div>
+</body>
+</html>

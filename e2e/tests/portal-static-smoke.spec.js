@@ -240,6 +240,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       { title: '知識分享', href: '/share/' },
       { title: '晨興聖言', href: '/morning-revival/' },
       { title: 'JARVIS 自主進化與技能', href: '/share/jarvis-evolution/' },
+      { title: '非工程師的 AI 實作筆記', href: '/share/ai-beginner-course/' },
       { title: '知識庫 kb-web', href: `https://kb.${BASE_HOST}/` },
       { title: 'Agent 工作儀表板', href: `https://dashboard.${BASE_HOST}/` },
       { title: 'Sprint 駕駛艙', href: `https://dashboard.${BASE_HOST}/sprint` },
@@ -817,7 +818,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await setupOfflineRoutes(page)
 
     await page.goto(`${baseUrl}/portfolio-promos/`)
-    await expect(page.locator('#video-grid .card')).toHaveCount(3)
+    await expect(page.locator('#video-grid .card')).toHaveCount(6)
 
     const html = await page.content()
     expect(html).not.toContain('{{')
@@ -827,7 +828,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
     await expect(page.locator('nav.top-nav a[href="/"]')).toBeVisible()
     await expect(page.locator('nav.top-nav a[href="/portfolio/"]')).toBeVisible()
 
-    // 驗證 3 支影片海報與 MP4（含 Range 206）均可存取
+    // 驗證 6 支影片海報與 MP4（含 Range 206）均可存取
     const videoChecks = await page.evaluate(async () => {
       const vids = Array.from(document.querySelectorAll('#video-grid video'))
       const results = []
@@ -840,7 +841,7 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       }
       return results
     })
-    expect(videoChecks).toHaveLength(3)
+    expect(videoChecks).toHaveLength(6)
     expect(videoChecks.every((x) => x.pOk && x.rStatus === 206)).toBe(true)
 
     // 切換單欄／三欄檢視模式
@@ -917,4 +918,342 @@ test.describe('入口頁與靜態子站煙霧測試', () => {
       expect(errors).toEqual([])
     })
   }
+
+  test('動態返回入口連結：從 Frank 主頁進入回 /，從公開作品集 /portfolio/ 進入回 /portfolio/', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+
+    // 1. 從 Frank 主頁 (/) 進入教學頁
+    await page.goto(`${baseUrl}/`)
+    await waitPageReady(page, '/')
+    await page.locator('a.card[href="/share/ai-beginner-course/"]').click()
+    await waitPageReady(page, '/share/ai-beginner-course/')
+    const homeBtn = page.locator('.topbar a.home-btn')
+    await expect(homeBtn).toHaveAttribute('href', '/')
+    await expect(homeBtn).toContainText('回 Frank 主頁')
+
+    // 2. 從公開作品集 (/portfolio/) 經 /share/ 進入教學頁，左上角應改回 /portfolio/
+    await page.goto(`${baseUrl}/portfolio/`)
+    await expect(page.locator('a.card-link[href="/share/"]')).toBeVisible()
+    await page.locator('a.card-link[href="/share/"]').click()
+    await waitPageReady(page, '/share/')
+    await expect(page.locator('nav.crumbs a[href="/portfolio/"]')).toHaveText('公開作品集')
+
+    await page.locator('a.card[href="/share/ai-beginner-course/"]').click()
+    await waitPageReady(page, '/share/ai-beginner-course/')
+    await expect(homeBtn).toHaveAttribute('href', '/portfolio/')
+    await expect(homeBtn).toHaveText('← 回公開作品集')
+
+    // 3. /ai-agents/ 同樣依來源回到 /portfolio/
+    await page.goto(`${baseUrl}/ai-agents/`)
+    await waitPageReady(page, '/ai-agents/')
+    await expect(page.locator('.crumbs a[href="/portfolio/"]')).toHaveText('← 回公開作品集')
+
+    expect(errors).toEqual([])
+  })
+
+  test('動態返回入口連結：從 LinkGoods（?from=linkgoods 或 Referer）進入導回 https://linkgoods.com/frank210', async ({ browser }) => {
+    const context = await browser.newContext()
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+
+    // 1. 以 ?from=linkgoods 開啟教學頁，左上角與頁尾返回連結皆改回 LinkGoods
+    await page.goto(`${baseUrl}/share/ai-beginner-course/?from=linkgoods`)
+    await waitPageReady(page, '/share/ai-beginner-course/')
+    const homeBtn = page.locator('.topbar a.home-btn')
+    await expect(homeBtn).toHaveAttribute('href', 'https://linkgoods.com/frank210')
+    await expect(homeBtn).toHaveText('← 回 LinkGoods')
+    const footerLink = page.locator('footer a')
+    await expect(footerLink).toHaveAttribute('href', 'https://linkgoods.com/frank210')
+    await expect(footerLink).toHaveText('← 回 LinkGoods')
+    expect(await page.evaluate(() => sessionStorage.getItem('frank.entryOrigin.v1'))).toBe('linkgoods')
+
+    // 2. 同分頁後續切換至 /share/ 與 /ai-agents/，應透過 sessionStorage 維持導回 LinkGoods
+    await page.goto(`${baseUrl}/share/`)
+    await waitPageReady(page, '/share/')
+    await expect(page.locator('nav.crumbs a[href="https://linkgoods.com/frank210"]')).toHaveText('LinkGoods')
+
+    await page.goto(`${baseUrl}/ai-agents/`)
+    await waitPageReady(page, '/ai-agents/')
+    await expect(page.locator('.crumbs a[href="https://linkgoods.com/frank210"]')).toHaveText('← 回 LinkGoods')
+
+    expect(errors).toEqual([])
+    await context.close()
+
+    // 3. 全新 context 透過 document.referrer（Referer: https://linkgoods.com/frank210）進入 /share/
+    const refContext = await browser.newContext()
+    const refPage = await refContext.newPage()
+    const refErrors = []
+    refPage.on('pageerror', (e) => refErrors.push(String(e)))
+    await setupOfflineRoutes(refPage)
+
+    await refPage.goto(`${baseUrl}/share/`, { referer: 'https://linkgoods.com/frank210' })
+    await waitPageReady(refPage, '/share/')
+    await expect(refPage.locator('nav.crumbs a[href="https://linkgoods.com/frank210"]')).toHaveText('LinkGoods')
+    expect(await refPage.evaluate(() => sessionStorage.getItem('frank.entryOrigin.v1'))).toBe('linkgoods')
+
+    expect(refErrors).toEqual([])
+    await refContext.close()
+  })
+
+  test('16:9 寬螢幕配置與教學頁左側可縮合課程大綱：桌面 1920×1080、展開單元與手機無溢位', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+    await page.setViewportSize({ width: 1920, height: 1080 })
+
+    // 1. 入口頁 / 在 1920×1080 應善用 16:9 寬螢幕（main >= 1300px）
+    await page.goto(`${baseUrl}/`)
+    await waitPageReady(page, '/')
+    const portalMainWidth = await page.locator('main').evaluate((el) => el.getBoundingClientRect().width)
+    expect(portalMainWidth).toBeGreaterThanOrEqual(1300)
+
+    // 2. /share/ai-beginner-course/ 具 16:9 雙欄殼層、左側可縮合大綱，點擊大綱可展開對應 <details>
+    await page.goto(`${baseUrl}/share/ai-beginner-course/`)
+    await waitPageReady(page, '/share/ai-beginner-course/')
+
+    const shell = page.locator('.lesson-shell')
+    const aside = page.locator('.lesson-toc-aside')
+    const collapseBtn = page.getByTestId('toc-collapse-btn')
+    const expandBtn = page.getByTestId('toc-expand-btn')
+
+    await expect(shell).toBeVisible()
+    await expect(aside).toBeVisible()
+    await expect(expandBtn).toBeHidden()
+
+    const shellWidth = await shell.evaluate((el) => el.getBoundingClientRect().width)
+    const expandedMainWidth = await page.locator('main').evaluate((el) => el.getBoundingClientRect().width)
+    expect(shellWidth).toBeGreaterThanOrEqual(1300)
+    expect(expandedMainWidth).toBeGreaterThanOrEqual(1300)
+
+    // 點擊預設收合的 1-2 單元，應自動打開對應 <details>
+    const lesson12Link = aside.locator('a.lesson-toc-link', { hasText: '1-2 護眼與去 AI 味' })
+    await expect(lesson12Link).toBeVisible()
+    await lesson12Link.click()
+    await expect(lesson12Link).toHaveClass(/is-active/)
+    const lesson12Open = await page.locator('details.lesson').nth(1).evaluate((el) => el.open)
+    expect(lesson12Open).toBe(true)
+
+    // 驗證 1920×1080 桌機上 Hero 與單元插圖皆採左右並排（消除右側大片空白）
+    const sideBySide = await page.evaluate(() => {
+      const heroCopy = document.querySelector('.hero-copy')?.getBoundingClientRect()
+      const heroMedia = document.querySelector('.hero-media')?.getBoundingClientRect()
+      const body = document.querySelector('details.lesson[open] .lesson-body')
+      const fig = body?.querySelector('figure')?.getBoundingClientRect()
+      const para = body?.querySelector('p')?.getBoundingClientRect()
+      return {
+        heroSideBySide: Boolean(heroCopy && heroMedia && heroMedia.left >= heroCopy.right - 2 && Math.abs(heroMedia.top - heroCopy.top) < 160),
+        lessonSideBySide: Boolean(fig && para && para.left >= fig.right - 2 && Math.abs(para.top - fig.top) < 40),
+      }
+    })
+    expect(sideBySide.heroSideBySide).toBe(true)
+    expect(sideBySide.lessonSideBySide).toBe(true)
+
+    // 收合左側大綱後，右側主內容應撐寬並顯示展開按鈕
+    await collapseBtn.click()
+    await expect(shell).toHaveClass(/is-toc-collapsed/)
+    await expect(aside).toBeHidden()
+    await expect(expandBtn).toBeVisible()
+    const collapsedMainWidth = await page.locator('main').evaluate((el) => el.getBoundingClientRect().width)
+    expect(collapsedMainWidth).toBeGreaterThan(expandedMainWidth + 200)
+
+    // 重新整理後仍記住收合狀態，再點擊展開恢復
+    await page.reload()
+    await waitPageReady(page, '/share/ai-beginner-course/')
+    await expect(aside).toBeHidden()
+    await expect(expandBtn).toBeVisible()
+    await expandBtn.click()
+    await expect(aside).toBeVisible()
+    await expect(expandBtn).toBeHidden()
+
+    // 3. /share/jarvis-evolution/ 同樣自動掛載左側可縮合大綱且大綱點選可捲動定位
+    await page.goto(`${baseUrl}/share/jarvis-evolution/`)
+    await waitPageReady(page, '/share/jarvis-evolution/')
+    await expect(page.locator('.lesson-toc-aside')).toBeVisible()
+    expect(await page.locator('.lesson-toc-aside a.lesson-toc-link').count()).toBeGreaterThanOrEqual(5)
+    await page.getByTestId('toc-collapse-btn').click()
+    await expect(page.locator('.lesson-toc-aside')).toBeHidden()
+    await page.getByTestId('toc-expand-btn').click()
+    await expect(page.locator('.lesson-toc-aside')).toBeVisible()
+
+    // 3b. /share/antigravity-plugins/：16:9 雙欄大綱、兩張實圖載入、零雙左大括號與複製按鈕
+    await page.goto(`${baseUrl}/share/antigravity-plugins/`)
+    await waitPageReady(page, '/share/antigravity-plugins/')
+    expect(await page.content()).not.toContain('{{')
+    await expect(page.locator('h1')).toContainText('Antigravity Plugins 完全指南')
+    await expect(page.locator('.lesson-toc-aside')).toBeVisible()
+    expect(await page.locator('.lesson-toc-aside a.lesson-toc-link').count()).toBeGreaterThanOrEqual(8)
+    const pluginImgs = page.locator('main figure.share-figure img')
+    await expect(pluginImgs).toHaveCount(2)
+    for (let i = 0; i < 2; i++) {
+      await pluginImgs.nth(i).scrollIntoViewIfNeeded()
+      await expect.poll(() => pluginImgs.nth(i).evaluate((el) => el.complete && el.naturalWidth > 600)).toBeTruthy()
+    }
+    const firstCopyBtn = page.locator('.copy-btn[data-copy-target]').first()
+    await firstCopyBtn.scrollIntoViewIfNeeded()
+    await firstCopyBtn.click()
+    await expect(firstCopyBtn).toContainText('已複製')
+
+    // 4. 手機寬度 390×844：所有新增教學頁與長課程均零水平溢位、0 pageerror
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    for (const mobilePath of ['/share/ai-beginner-course/', '/share/jarvis-evolution/', '/share/antigravity-plugins/', '/ai-agents/', '/telco-refactor/']) {
+      await page.goto(`${baseUrl}${mobilePath}`)
+      await waitPageReady(page, mobilePath)
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }))
+      expect(
+        metrics.scrollWidth,
+        `${mobilePath} 在 390×844 水平溢位：scrollWidth=${metrics.scrollWidth}, clientWidth=${metrics.clientWidth}`,
+      ).toBeLessThanOrEqual(metrics.clientWidth)
+    }
+
+    expect(errors).toEqual([])
+  })
+
+  test('小晴線上版 /xiaoqing/ v6.2：6支說話片＋收尾片＋雙軸微光＋脈動抽屜＋手機無溢位', async ({ page }) => {
+    const errors = []
+    page.on('pageerror', (e) => errors.push(String(e)))
+    await setupOfflineRoutes(page)
+    await page.setViewportSize({ width: 1440, height: 900 })
+
+    await page.goto(`${baseUrl}/xiaoqing/`)
+    await page.waitForSelector('#btnSoulPulse')
+
+    // 1. 驗證雙軸微光屬性與呼吸動畫就緒
+    const ambientCheck = await page.evaluate(() => {
+      const root = document.getElementById('cinemaRoot')
+      const amb = document.querySelector('.portrait-ambient')
+      const ambInfo = window.XIAOQING_STAGE ? window.XIAOQING_STAGE.getAmbientInfo() : null
+      const stageState = window.XIAOQING_STAGE ? window.XIAOQING_STAGE.getState() : null
+      return {
+        circadian: root?.dataset.circadian || '',
+        mood: root?.dataset.mood || '',
+        coreVar: amb ? getComputedStyle(amb).getPropertyValue('--ambient-core').trim() : '',
+        breathDur: amb ? getComputedStyle(amb).getPropertyValue('--ambient-breath-dur').trim() : '',
+        ambInfo,
+        activePanelId: stageState?.activePanelId || '',
+        pool: window.XIAOQING_ONLINE_DATA?.wardrobes?.hanfu?.idleCareListenPool || [],
+      }
+    })
+    expect(['morning_glow', 'focused_day', 'warm_dusk', 'quiet_night']).toContain(ambientCheck.circadian)
+    expect(ambientCheck.mood.length).toBeGreaterThan(0)
+    expect(ambientCheck.coreVar).toContain('rgba(')
+    expect(ambientCheck.breathDur).toMatch(/^\d+(\.\d+)?s$/)
+    expect(ambientCheck.ambInfo?.generation).toBe(7)
+    expect(ambientCheck.pool).toContain(ambientCheck.activePanelId)
+
+    // 2. 驗證 6 支說話影片與 7 支還原待機/收尾影片皆支援 Range 206
+    const mediaChecks = await page.evaluate(async () => {
+      const urls = [
+        'media/hanfu/speaking/hanfu_speak_explain.mp4',
+        'media/hanfu/speaking/hanfu_speak_points.mp4',
+        'media/hanfu/speaking/hanfu_speak_greet.mp4',
+        'media/hanfu/speaking/hanfu_speak_think.mp4',
+        'media/hanfu/speaking/hanfu_speak_care.mp4',
+        'media/hanfu/speaking/hanfu_speak_warm.mp4',
+        'media/hanfu/hanfu_01_wave_hello.mp4',
+        'media/hanfu/hanfu_03_nod_listen.mp4',
+        'media/hanfu/hanfu_04_explain_palm.mp4',
+        'media/hanfu/hanfu_05_thinking_eureka.mp4',
+        'media/hanfu/hanfu_10_finger_heart.mp4',
+        'media/hanfu/hanfu_16_care_lean_in.mp4',
+        'media/hanfu/hanfu_19_count_points.mp4',
+        'media/hanfu/hanfu_24_wave_bye_goodnight.mp4',
+      ]
+      const out = []
+      for (const u of urls) {
+        const r = await fetch(u, { headers: { Range: 'bytes=0-1023' } })
+        out.push({ url: u, status: r.status })
+      }
+      return out
+    })
+    expect(mediaChecks.every((x) => x.status === 206)).toBe(true)
+
+    // 3. 驗證 6 支說話語境映射與非說話收尾影片選擇
+    const sceneCoverage = await page.evaluate(() => {
+      const st = window.XIAOQING_STAGE
+      const scenes = [
+        st.selectSpeakingVideo('整理重點如下', '', 'explain').id,
+        st.selectSpeakingVideo('第一點是…第二點是…', '', 'count').id,
+        st.selectSpeakingVideo('早安呀', '', 'greet').id,
+        st.selectSpeakingVideo('讓我想想看點子', '', 'think_eureka').id,
+        st.selectSpeakingVideo('辛苦了記得喝水', '', 'care').id,
+        st.selectSpeakingVideo('你真棒喔！', '', 'praise').id,
+      ]
+      const closing = st.selectClosingPanel('已經完成囉', '', 'ok')
+      return { uniqueCount: new Set(scenes).size, scenes, closingId: closing?.id || '' }
+    })
+    expect(sceneCoverage.uniqueCount).toBe(6)
+    expect(sceneCoverage.closingId).toBe('hanfu_18_ok_done')
+
+    // 4. 驗證進化脈動抽屜開啟與護眼字級 (>= 14px)
+    await page.locator('#btnSoulPulse').click()
+    await expect(page.locator('#drawerSoul')).toHaveClass(/open/)
+    await expect(page.locator('#soulDrawerBody')).toContainText('Gen 7')
+    const thoughtFontPx = await page.locator('#soulDrawerBody .soul-thought').evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    expect(thoughtFontPx).toBeGreaterThanOrEqual(14)
+
+    // 5. 點擊快捷情境觸發說話階段
+    await page.locator('#tabQuick').click()
+    await expect(page.locator('#drawerQuick')).toHaveClass(/open/)
+    await page.locator('#quickSceneList button[data-scene-id="praise"]').click()
+    await expect.poll(async () => {
+      return await page.evaluate(() => window.XIAOQING_STAGE.getState().speakingMode)
+    }).toBe('speaking')
+    await expect(page.locator('#subtitleText')).toContainText('很棒')
+
+    // 5b. 驗證點歌台 /media/songs/ 資產與演唱/停止流程
+    const songAssetChecks = await page.evaluate(async () => {
+      const rJson = await fetch('media/songs/songs.json')
+      const rLrc = await fetch('media/songs/beigang_wind/lyrics.lrc')
+      const rMp3 = await fetch('media/songs/beigang_wind/song.mp3', { headers: { Range: 'bytes=0-1023' } })
+      return { jsonOk: rJson.ok, lrcOk: rLrc.ok, mp3Status: rMp3.status }
+    })
+    expect(songAssetChecks.jsonOk).toBe(true)
+    expect(songAssetChecks.lrcOk).toBe(true)
+    expect(songAssetChecks.mp3Status).toBe(206)
+
+    await page.locator('#tabSinging').click()
+    await expect(page.locator('#drawerSinging')).toHaveClass(/open/)
+    await expect(page.locator('#singingBody')).toContainText('北港線的風')
+    const singTitlePx = await page.locator('#singingBody .sing-title').first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
+    expect(singTitlePx).toBeGreaterThanOrEqual(14)
+
+    await page.locator('#singingBody .sing-card button').first().click()
+    await expect.poll(async () => {
+      return await page.evaluate(() => Boolean(window.XIAOQING_APP?.singing?.isSinging()))
+    }).toBe(true)
+    await expect(page.locator('#cinemaRoot')).toHaveClass(/singing/)
+    await expect(page.locator('#speakerPill')).toContainText('北港線的風')
+
+    await page.locator('#btnStop').click()
+    await expect(page.locator('#cinemaRoot')).not.toHaveClass(/singing/)
+
+    // 6. 手機 390×844 無水平溢位、頂部膠囊不重疊、底部工具列含點歌鈕完整在螢幕內
+    await page.setViewportSize(MOBILE_VIEWPORT)
+    const mobileMetrics = await page.evaluate(() => {
+      const linksRect = document.querySelector('.corner-links')?.getBoundingClientRect()
+      const hudRect = document.querySelector('.storyboard-badge')?.getBoundingClientRect()
+      const toolsRect = document.querySelector('.corner-tools')?.getBoundingClientRect()
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        linksRight: linksRect ? linksRect.right : 0,
+        hudLeft: hudRect ? hudRect.left : 9999,
+        toolsLeft: toolsRect ? toolsRect.left : 0,
+        toolsRight: toolsRect ? toolsRect.right : 0,
+      }
+    })
+    expect(mobileMetrics.scrollWidth).toBeLessThanOrEqual(mobileMetrics.clientWidth)
+    expect(mobileMetrics.linksRight).toBeLessThanOrEqual(mobileMetrics.hudLeft + 2)
+    expect(mobileMetrics.toolsLeft).toBeGreaterThanOrEqual(0)
+    expect(mobileMetrics.toolsRight).toBeLessThanOrEqual(MOBILE_VIEWPORT.width)
+
+    expect(errors).toEqual([])
+  })
 })

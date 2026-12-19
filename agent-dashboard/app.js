@@ -299,14 +299,42 @@
 
   function renderInspector() {
     var box = document.getElementById('inspector-strip');
+    var fsBox = document.getElementById('lab-fs-inspector');
     if (!state.selectedAgentId) {
       box.classList.remove('visible');
+      if (fsBox) { fsBox.classList.remove('visible'); fsBox.innerHTML = ''; }
       return;
     }
     var agent = (state.data.agents || []).find(function (a) { return a.id === state.selectedAgentId; });
-    if (!agent) { box.classList.remove('visible'); return; }
+    if (!agent) {
+      box.classList.remove('visible');
+      if (fsBox) { fsBox.classList.remove('visible'); fsBox.innerHTML = ''; }
+      return;
+    }
     var c = countAgentTasks(agent.id);
     box.classList.add('visible');
+
+    if (fsBox) {
+      fsBox.classList.add('visible');
+      fsBox.innerHTML =
+        '<div class="lab-fs-insp-info">' +
+          '<div class="lab-fs-insp-title">' + esc(agent.name) + '（' + esc(agent.roleTitle) + '）</div>' +
+          '<div class="lab-fs-insp-status">狀態：' + esc(agent.statusText || '待命中') + '</div>' +
+        '</div>' +
+        '<div class="lab-fs-insp-actions">' +
+          '<span class="pill doing">進行中 ' + (c.in_progress + c.blocked) + '</span>' +
+          '<span class="pill todo">待辦 ' + c.todo + '</span>' +
+          '<span class="pill done">已完成 ' + c.done + '</span>' +
+          '<button class="ctrl-btn lab-btn" id="lab-fs-clear-agent" type="button">✕ 取消選取</button>' +
+        '</div>';
+      var fsClearBtn = document.getElementById('lab-fs-clear-agent');
+      if (fsClearBtn) {
+        fsClearBtn.addEventListener('click', function () {
+          state.selectedAgentId = null;
+          renderAll();
+        });
+      }
+    }
 
     var editHtml = '';
     if (state.apiConnected) {
@@ -363,7 +391,8 @@
     var filtered = (state.data.tasks || []).filter(function (t) {
       if (state.selectedAgentId && t.agentId !== state.selectedAgentId) return false;
       if (state.quickFilter === 'p01' && t.priority !== 'P0' && t.priority !== 'P1') return false;
-      if (state.quickFilter === 'doing' && t.status !== 'in_progress' && t.status !== 'blocked') return false;
+      if (state.quickFilter === 'review' && t.status !== 'review') return false;
+      if (state.quickFilter === 'doing' && t.status !== 'in_progress' && t.status !== 'review' && t.status !== 'blocked') return false;
       if (state.quickFilter === 'blocked' && t.status !== 'blocked') return false;
       if (state.quickFilter === 'queued' && !(t.status === 'todo' && t.dispatch === 'queued')) return false;
       if (kw) {
@@ -377,13 +406,20 @@
       var a = agentMap[t.agentId] || { name: t.agentId, spriteKey: 'foreman', accentColor: '#38bdf8' };
       var expanded = !!state.expandedTaskIds[t.id];
       var isBlocked = t.status === 'blocked';
+      var isReview = t.status === 'review';
       var isApprovedQueued = t.approval === 'approved' && t.dispatch === 'queued';
       var isQueued = (t.status === 'todo' && t.dispatch === 'queued') || isApprovedQueued;
       var isDispatched = t.status === 'in_progress' && t.dispatch === 'dispatched';
       var approvalBarHtml = '';
       var actionsHtml = '';
       if (state.apiConnected) {
-        if (isBlocked) {
+        if (isReview) {
+          approvalBarHtml =
+            '<div class="approval-bar">' +
+              '<button class="approve-btn" data-act="review-approve" data-task-id="' + esc(t.id) + '" type="button">✓ 審核通過</button>' +
+              '<button class="reject-btn" data-act="review-reject" data-task-id="' + esc(t.id) + '" type="button">↩ 退回修改</button>' +
+            '</div>';
+        } else if (isBlocked) {
           approvalBarHtml =
             '<div class="approval-bar">' +
               '<button class="approve-btn" data-act="approve" data-task-id="' + esc(t.id) + '" type="button">✅ 核准執行（交給工頭自動繼續／上線）</button>' +
@@ -406,24 +442,30 @@
             dispatchBtn +
             '<button class="st-btn' + (t.status === 'todo' ? ' active' : '') + '" data-act="status" data-task-id="' + esc(t.id) + '" data-status="todo" type="button">待辦</button>' +
             '<button class="st-btn' + (t.status === 'in_progress' ? ' active' : '') + '" data-act="status" data-task-id="' + esc(t.id) + '" data-status="in_progress" type="button">進行中</button>' +
+            '<button class="st-btn st-review' + (t.status === 'review' ? ' active' : '') + '" data-act="status" data-task-id="' + esc(t.id) + '" data-status="review" type="button">待審核</button>' +
             '<button class="st-btn st-blocked' + (t.status === 'blocked' ? ' active' : '') + '" data-act="status" data-task-id="' + esc(t.id) + '" data-status="blocked" type="button">卡關</button>' +
             '<button class="st-btn st-done' + (t.status === 'done' ? ' active' : '') + '" data-act="status" data-task-id="' + esc(t.id) + '" data-status="done" type="button">完成</button>' +
             '<button class="st-btn st-del" data-act="delete" data-task-id="' + esc(t.id) + '" type="button" title="刪除此工作">✕</button>' +
           '</div>';
       }
       var statusBadge = '';
-      if (isBlocked) statusBadge = '<span class="blocked-badge">❗ 待核准 / 卡關</span>';
+      if (isReview) statusBadge = '<span class="review-badge">🔍 待審核</span>';
+      else if (isBlocked) statusBadge = '<span class="blocked-badge">❗ 待核准 / 卡關</span>';
       else if (isApprovedQueued) statusBadge = '<span class="dispatch-badge approved">✅ 已核准・等待工頭自動執行</span>';
       else if (isQueued) statusBadge = '<span class="dispatch-badge queued">🚀 等待工頭自動派工</span>';
       else if (isDispatched) statusBadge = '<span class="dispatch-badge dispatched">🤖 工頭已派工</span>';
+      var reviewNoteHtml = (t.reviewStatus === 'rejected' && t.reviewNote)
+        ? '<div class="review-reject-note">↩ 退回意見：' + esc(t.reviewNote) + '</div>'
+        : '';
       return (
-        '<article class="task-card' + (expanded ? '' : ' collapsed') + (isBlocked ? ' status-blocked' : '') + (isApprovedQueued ? ' is-approved' : (isQueued ? ' is-queued' : '')) + '" data-task-id="' + esc(t.id) + '" style="border-left-color:' + esc(isBlocked ? '#ef4444' : (isApprovedQueued ? '#22c55e' : (isQueued ? '#8b5cf6' : a.accentColor))) + '">' +
+        '<article class="task-card' + (expanded ? '' : ' collapsed') + (isReview ? ' status-review' : '') + (isBlocked ? ' status-blocked' : '') + (isApprovedQueued ? ' is-approved' : (isQueued ? ' is-queued' : '')) + '" data-task-id="' + esc(t.id) + '" style="border-left-color:' + esc(isReview ? '#d97706' : (isBlocked ? '#ef4444' : (isApprovedQueued ? '#22c55e' : (isQueued ? '#8b5cf6' : a.accentColor)))) + '">' +
           '<div class="task-top">' +
             '<div><span class="prio prio-' + esc(t.priority) + '">' + esc(t.priority) + '</span>' + statusBadge + '</div>' +
             '<span class="task-id">' + esc(t.id) + ' · ' + esc(t.site) + '</span>' +
           '</div>' +
           '<h3 class="task-title">' + esc(t.title) + '</h3>' +
           '<p class="task-desc">' + esc(t.description) + '</p>' +
+          reviewNoteHtml +
           '<div class="task-foot">' +
             '<span class="assignee-badge">' + avatarHtml(a.spriteKey) + '<span>' + esc(a.name) + '</span></span>' +
             '<div class="task-tags">' + (t.tags || []).map(function (tg) { return '<span class="tag">' + esc(tg) + '</span>'; }).join('') + '</div>' +
@@ -435,12 +477,11 @@
 
     var cols = [
       { keys: ['todo'], listId: 'col-todo', countId: 'cnt-todo' },
-      { keys: ['blocked', 'in_progress'], listId: 'col-doing', countId: 'cnt-doing' },
+      { keys: ['review', 'blocked', 'in_progress'], listId: 'col-doing', countId: 'cnt-doing' },
       { keys: ['done'], listId: 'col-done', countId: 'cnt-done' }
     ];
     cols.forEach(function (col) {
       var items = filtered.filter(function (t) { return col.keys.indexOf(t.status) !== -1; });
-      // Put blocked tasks at top of doing column
       if (col.listId === 'col-todo') {
         items.sort(function (a, b) {
           if (a.dispatch === 'queued' && b.dispatch !== 'queued') return -1;
@@ -449,10 +490,9 @@
         });
       }
       if (col.listId === 'col-doing') {
+        var rank = { review: 0, blocked: 1, in_progress: 2 };
         items.sort(function (a, b) {
-          if (a.status === 'blocked' && b.status !== 'blocked') return -1;
-          if (a.status !== 'blocked' && b.status === 'blocked') return 1;
-          return 0;
+          return (rank[a.status] != null ? rank[a.status] : 9) - (rank[b.status] != null ? rank[b.status] : 9);
         });
       }
       document.getElementById(col.countId).textContent = items.length;
@@ -475,7 +515,13 @@
         e.stopPropagation();
         var act = btn.getAttribute('data-act');
         var tid = btn.getAttribute('data-task-id');
-        if (act === 'approve') {
+        if (act === 'review-approve') {
+          reviewTask(tid, 'approve', '');
+        } else if (act === 'review-reject') {
+          var revReason = prompt('請輸入退回 ' + tid + ' 的修改意見（可留空）：', '');
+          if (revReason === null) return;
+          reviewTask(tid, 'reject', revReason);
+        } else if (act === 'approve') {
           var note = prompt('確定核准執行 ' + tid + '？（可選填備註，直接按確定即可核准並排入工頭執行）', '');
           if (note === null) return;
           approveTask(tid, note);
@@ -514,6 +560,7 @@
     var tasks = state.data.tasks || [];
     var agents = state.data.agents || [];
     var queued = tasks.filter(function (t) { return (t.status === 'todo' && t.dispatch === 'queued') || (t.approval === 'approved' && t.dispatch === 'queued'); }).length;
+    var review = tasks.filter(function (t) { return t.status === 'review'; }).length;
     var blocked = tasks.filter(function (t) { return t.status === 'blocked'; }).length;
     var doing = tasks.filter(function (t) { return t.status === 'in_progress'; }).length;
     var todo = tasks.filter(function (t) { return t.status === 'todo'; }).length;
@@ -523,6 +570,11 @@
     if (qEl) {
       qEl.style.display = queued > 0 ? 'inline-flex' : 'none';
       qEl.textContent = '🚀 待派工 ' + queued;
+    }
+    var revEl = document.getElementById('stat-review');
+    if (revEl) {
+      revEl.style.display = review > 0 ? 'inline-flex' : 'none';
+      revEl.textContent = '🔍 待審核 ' + review;
     }
     var blkEl = document.getElementById('stat-blocked');
     if (blkEl) {
@@ -880,6 +932,18 @@
     });
   }
 
+  function reviewTask(taskId, decision, note) {
+    return apiWriteFetch('/api/tasks/' + encodeURIComponent(taskId) + '/review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ decision: decision, note: note || '', notify: true })
+    }).then(function () {
+      if (!state.sseConnected) fetchApiState();
+    }).catch(function (err) {
+      showToast('審核操作失敗', err.message, 'blocked');
+    });
+  }
+
   function deleteTask(taskId) {
     return apiWriteFetch('/api/tasks/' + encodeURIComponent(taskId), {
       method: 'DELETE'
@@ -1028,7 +1092,7 @@
       var labCanvas = document.getElementById('lab-canvas');
       var labOverlay = document.getElementById('lab-overlay');
       if (labCanvas && labOverlay) {
-        window.SIMULAB_STAGE.mount(labCanvas, labOverlay, {
+        var labMountOpts = {
           onSelectAgent: function (id) {
             state.selectedAgentId = (id && state.selectedAgentId === id) ? null : id;
             renderAll();
@@ -1036,12 +1100,18 @@
           getBubbleMeta: function (agent) {
             return taskBubbleMeta(pickFeaturedTask(agent.id), agent);
           }
-        });
+        };
+        window.__LAB_STAGE_MOUNT = { canvas: labCanvas, overlay: labOverlay, opts: labMountOpts };
+        window.SIMULAB_STAGE.mount(labCanvas, labOverlay, labMountOpts);
       }
+      var btnSim = document.getElementById('btn-lab-sim');
       var btnDemo = document.getElementById('btn-lab-demo');
       var btnReset = document.getElementById('btn-lab-reset');
       var btnReplay = document.getElementById('btn-lab-replay');
       var btnActive = document.getElementById('btn-lab-active');
+      if (btnSim) btnSim.addEventListener('click', function () {
+        if (window.SIMULAB_STAGE.toggleSimMode) window.SIMULAB_STAGE.toggleSimMode();
+      });
       if (btnDemo) btnDemo.addEventListener('click', function () { window.SIMULAB_STAGE.toggleLifecycleDemo(); });
       var btnTour = document.getElementById('btn-lab-tour');
       if (btnTour) btnTour.addEventListener('click', function () {
@@ -1057,9 +1127,94 @@
       });
     }
 
+    var labWrap = document.getElementById('lab-stage-wrap');
+    var btnLabFs = document.getElementById('btn-lab-fullscreen');
+    function getNativeFsEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+    function isLabFullscreen() {
+      if (!labWrap) return false;
+      return getNativeFsEl() === labWrap || labWrap.classList.contains('is-fullscreen');
+    }
+    function syncLabFullscreenUI() {
+      var active = isLabFullscreen();
+      if (btnLabFs) {
+        btnLabFs.textContent = active ? '✕ 退出全螢幕' : '⛶ 全螢幕';
+        btnLabFs.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btnLabFs.setAttribute('title', active ? '退出全螢幕模式（或按 Esc）' : '進入 3D 工作室全螢幕模式');
+        btnLabFs.classList.toggle('is-active', active);
+      }
+      document.body.classList.toggle('lab-fullscreen-lock', active);
+      if (window.SIMULAB_STAGE && typeof window.SIMULAB_STAGE.resize === 'function') {
+        window.SIMULAB_STAGE.resize();
+        requestAnimationFrame(function () {
+          if (window.SIMULAB_STAGE && typeof window.SIMULAB_STAGE.resize === 'function') {
+            window.SIMULAB_STAGE.resize();
+          }
+        });
+      }
+    }
+    function enterCssFullscreen() {
+      if (!labWrap) return;
+      labWrap.classList.add('is-fullscreen');
+      syncLabFullscreenUI();
+    }
+    function exitLabFullscreen() {
+      if (!labWrap) return;
+      var nativeEl = getNativeFsEl();
+      labWrap.classList.remove('is-fullscreen');
+      if (nativeEl === labWrap) {
+        try {
+          var p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } catch (_) {}
+      }
+      syncLabFullscreenUI();
+    }
+    function enterLabFullscreen() {
+      if (!labWrap) return;
+      var req = labWrap.requestFullscreen || labWrap.webkitRequestFullscreen;
+      if (typeof req === 'function') {
+        try {
+          var p = req.call(labWrap);
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              syncLabFullscreenUI();
+            }).catch(function () {
+              enterCssFullscreen();
+            });
+            return;
+          }
+          syncLabFullscreenUI();
+          return;
+        } catch (_) {
+          enterCssFullscreen();
+          return;
+        }
+      }
+      enterCssFullscreen();
+    }
+    if (btnLabFs && labWrap) {
+      btnLabFs.addEventListener('click', function () {
+        if (isLabFullscreen()) {
+          exitLabFullscreen();
+        } else {
+          enterLabFullscreen();
+        }
+      });
+      document.addEventListener('fullscreenchange', syncLabFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncLabFullscreenUI);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && isLabFullscreen()) {
+          exitLabFullscreen();
+        }
+      });
+    }
+
     var btnStyleClay = document.getElementById('btn-style-clay');
     if (btnStyleClay) {
       btnStyleClay.addEventListener('click', function () {
+        if (isLabFullscreen()) exitLabFullscreen();
         state.style = 'clay';
         localStorage.setItem(LS_STYLE, 'clay');
         renderAll();
@@ -1074,11 +1229,13 @@
       });
     }
     document.getElementById('btn-style-pixel').addEventListener('click', function () {
+      if (isLabFullscreen()) exitLabFullscreen();
       state.style = 'pixel';
       localStorage.setItem(LS_STYLE, 'pixel');
       renderAll();
     });
     document.getElementById('btn-style-notebook').addEventListener('click', function () {
+      if (isLabFullscreen()) exitLabFullscreen();
       state.style = 'notebook';
       localStorage.setItem(LS_STYLE, 'notebook');
       renderAll();

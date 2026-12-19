@@ -6,10 +6,11 @@ body {
   font: 16px/1.8 "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
 }
 a { color: var(--teal); }
+code { overflow-wrap: anywhere; }
 .muted { color: var(--muted); }
 .kai, h1, h2.lesson-title { font-family: "DFKai-SB", "BiauKai", "標楷體", "Kaiti TC", "Noto Serif TC", serif; }
 
-.layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; max-width: 1340px; margin: 0 auto; padding: 16px; }
+.layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 20px; max-width: min(1720px, 96vw); margin: 0 auto; padding: 16px; }
 
 /* ===== 左欄目錄 ===== */
 .side {
@@ -135,7 +136,7 @@ h2.lesson-title { margin: 4px 0 4px; font-size: 27px; line-height: 1.4; color: v
 
 /* 雙欄重點 vs 地雷 */
 .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.panel { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; background: var(--paper); }
+.panel { border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; background: var(--paper); min-width: 0; }
 .panel.ok { border-top: 3px solid var(--ok); }
 .panel.warn { border-top: 3px solid var(--bad); }
 .panel h4 { margin: 0 0 8px; font-size: 15px; }
@@ -186,17 +187,21 @@ table.course-table tr:last-child td { border-bottom: none; }
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px;
   margin: 14px 0; border: 1px solid var(--box-line); border-radius: 12px; padding: 14px; background: var(--box);
 }
-.code-pair pre {
+.content pre {
+  max-width: 100%; overflow-x: auto;
+}
+.code-pair pre, .sec > pre, div > pre {
   margin: 0; padding: 12px 14px; border-radius: 8px; overflow-x: auto;
   background: #0f172a; color: #e2e8f0; font: 13px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
+.code-explain { min-width: 0; }
 .code-explain h4 { margin: 0 0 6px; font-size: 15px; color: var(--teal); }
 .code-explain p { margin: 0 0 8px; font-size: 14.5px; line-height: 1.7; }
 .code-explain ul { margin: 0; padding-left: 18px; font-size: 14px; }
 .code-explain li { margin-bottom: 4px; }
 
 .orig-box {
-  border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; background: var(--paper);
+  border: 1px solid var(--rule); border-radius: 12px; padding: 18px 22px; background: var(--paper); min-width: 0; overflow-wrap: anywhere;
 }
 .orig-box h4 { margin: 18px 0 8px; font-size: 16.5px; color: var(--teal); border-left: 3px solid var(--teal); padding-left: 10px; }
 .orig-box blockquote {
@@ -210,12 +215,12 @@ table.course-table tr:last-child td { border-bottom: none; }
 .term-card strong { display: block; color: var(--teal); font-family: ui-monospace, Consolas, monospace; margin-bottom: 3px; }
 
 @media (max-width: 900px) {
-  .code-pair { grid-template-columns: 1fr; }
+  .code-pair { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* 2×2 角色卡（非時間流水線） */
 .role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-@media (max-width: 680px) { .role-grid { grid-template-columns: 1fr; } }
+@media (max-width: 680px) { .role-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* 程式碼右上角複製按鈕 */
 .code-wrap { position: relative; min-width: 0; }
@@ -247,8 +252,8 @@ table.course-table tr:last-child td { border-bottom: none; }
 }
 
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; padding: 10px; }
-  .layout.collapsed { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+  .layout.collapsed { grid-template-columns: minmax(0, 1fr); }
   .layout.collapsed .side { display: block; }
   .side { position: static; max-height: none; }
   .side-collapse, .side-expand { display: none !important; }
@@ -259,6 +264,6 @@ table.course-table tr:last-child td { border-bottom: none; }
   .menu { display: none; margin-top: 10px; }
   .menu.open { display: block; }
   .content { padding: 18px 16px 28px; }
-  .two-col { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: minmax(0, 1fr); }
   .flow-arrow { display: none; }
 }

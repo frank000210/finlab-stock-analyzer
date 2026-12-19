@@ -112,6 +112,12 @@ STATIC_ALLOWLIST = {
     "spline.css",
     "spline-app.js",
     "spline-studio3d.js",
+    "diorama-textures.js",
+    "diorama-scene.js",
+    "diorama-clay-parts.js",
+    "diorama-actors.js",
+    "diorama-nav.js",
+    "diorama-hd-stage.js",
     "sprint.html",
     "sprint.css",
     "sprint-app.js",
@@ -324,6 +330,12 @@ class ApproveTaskRequest(BaseModel):
 class RejectTaskRequest(BaseModel):
     note: str = ""
     requeue: bool = False
+    notify: bool = True
+
+
+class ReviewTaskRequest(BaseModel):
+    decision: str = Field(..., pattern="^(approve|reject)$")
+    note: str = Field(default="", max_length=500)
     notify: bool = True
 
 
@@ -870,6 +882,30 @@ async def api_reject_task(task_id: str, payload: Optional[RejectTaskRequest] = N
     return result
 
 
+@app.post("/api/tasks/{task_id}/review")
+@app.patch("/api/tasks/{task_id}/review")
+async def api_review_task(
+    task_id: str,
+    payload: ReviewTaskRequest,
+    actor: dict[str, Any] = Depends(require_write),
+):
+    try:
+        result = await asyncio.to_thread(
+            db_store.review_task,
+            task_id,
+            decision=payload.decision,
+            note=payload.note,
+            reviewer_id=actor.get("memberId"),
+            notify=payload.notify,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    await _broadcast_state(force=True)
+    return result
+
+
 @app.delete("/api/tasks/{task_id}", dependencies=[Depends(require_admin)])
 async def api_delete_task(task_id: str):
     try:
@@ -1213,6 +1249,21 @@ async def serve_spline_dashboard():
 @app.get("/sprint")
 async def serve_sprint_dashboard():
     return FileResponse(BASE_DIR / "sprint.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/assets/diorama-hd/{filepath:path}")
+async def serve_diorama_hd_asset(filepath: str):
+    if not re.fullmatch(r"(?:(?:actors|occluders)/)?[a-z0-9_-]+\.webp", filepath):
+        raise HTTPException(status_code=404, detail="Not found")
+    hd_dir = (BASE_DIR / "assets" / "diorama-hd").resolve()
+    path = (hd_dir / filepath).resolve()
+    try:
+        path.relative_to(hd_dir)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="Not found")
+    if not path.exists() or not path.is_file():
+        raise HTTPException(status_code=404, detail="File not found")
+    return FileResponse(path, media_type="image/webp", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/assets/clay/{filename}")
