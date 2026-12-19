@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 教育短片自動產製工作流｜知識分享示範頁</title>
+<meta name="description" content="單一課程 JSON 自動產出 16:9 教學影片、同步繁中 SRT 字幕、YouTube 封面與上架稿的端到端工作流示範。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/theme/theme.css?v=20261205c">
+<link rel="stylesheet" href="/share/ai-video-workflow/style.css?v=20261219">
+<script src="/theme/theme.js?v=20261205e"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <button id="outlineToggle" class="outline-btn" type="button" aria-expanded="true">☰ 課程大綱</button>
+    <nav class="crumbs"><a href="/">服務入口</a> › <a href="/share/">知識分享</a> › AI 教育短片工作流</nav>
+  </div>
+</header>
+
+<div id="layout" class="layout">
+  <div id="mobileBackdrop" class="mobile-backdrop"></div>
+  <aside class="sidebar" aria-label="課程大綱">
+    <h2>工作流大綱</h2>
+    <ul class="toc">
+      <li><a href="#sec-overview" class="active">01 核心結論與痛點</a></li>
+      <li><a href="#sec-pipeline">02 端到端 4 步產線</a></li>
+      <li><a href="#sec-layouts">03 七種動態分鏡版型</a></li>
+      <li><a href="#sec-pilot">04 EP 1-1 實作產出</a></li>
+      <li><a href="#sec-cli">05 單課執行與擴充</a></li>
+      <li><a href="#sec-roadmap">06 /share/ 整合規劃</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="pill">T-165 示範頁</span>
+        <span class="pill teal">16:9 1080p 30fps</span>
+        <span class="pill">Edge TTS ＋ Playwright ＋ FFmpeg</span>
+      </div>
+      <h1>AI 教育短片自動產製工作流（Course Video Pipeline）</h1>
+      <p>輸入一份結構化課程 JSON，一次產出 16:9 動態圖卡影片、網頁實操錄影、精準繁中字幕、YouTube 封面與上架稿，讓 `/share/` 教學筆記直接升級成可量產短片。</p>
+    </section>
+
+    <section id="sec-overview" class="sec">
+      <h2>01 核心結論與解決的痛點</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>傳統手動剪片瓶頸</h3>
+          <p>每課重錄旁白、對時間軸、做字幕與封面動輒耗時 3–5 小時，改一句口播整支片得重對。</p>
+        </div>
+        <div class="card">
+          <h3>JSON 驅動自動產線解法</h3>
+          <p>把腳本、分鏡版型與章節收斂為單一 JSON，修改文字後重跑腳本 2 分鐘內重產四項交付物。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-pipeline" class="sec">
+      <h2>02 端到端 4 步自動化產線</h2>
+      <div class="grid-4">
+        <div class="card">
+          <h3>1. 課程 JSON 腳本</h3>
+          <p>定義章節進度條、每幕旁白與版型參數（如 <code>lessons/lesson_1_1.json</code>）。</p>
+        </div>
+        <div class="card">
+          <h3>2. 語音合成與時長量測</h3>
+          <p>優先台灣男聲 <code>zh-TW-YunJheNeural</code>，斷線自動備援台灣女聲 <code>zh-TW-HsiaoChenNeural</code>。</p>
+        </div>
+        <div class="card">
+          <h3>3. 動態分鏡＋網頁錄影</h3>
+          <p>依實測語音秒數渲染深藍黑 Motion Graphics 圖卡，並用 Playwright 實錄線上網頁操作。</p>
+        </div>
+        <div class="card">
+          <h3>4. 混音壓低 BGM 與封裝</h3>
+          <p>FFmpeg 合成 <code>1920×1080</code> 30fps 成品、人聲自動壓低背景音，同步輸出 SRT 與上架稿。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-layouts" class="sec">
+      <h2>03 內建七種動態分鏡版型</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>版型代號</th><th>適用教學段落</th><th>視覺呈現重點</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>hook</code></td><td>開場痛點破題</td><td>兩行大字疑問句＋琥珀強調色＋底部核心承諾條</td></tr>
+            <tr><td><code>split_visual</code></td><td>概念與流程拆解</td><td>左側原理配圖＋右側 3 段逐步進場重點卡</td></tr>
+            <tr><td><code>comparison</code></td><td>正反案例對照</td><td>左右紅綠對比卡，一眼看懂錯誤問法與正確寫法</td></tr>
+            <tr><td><code>checklist</code></td><td>條件與步驟清單</td><td>編號核對條列，隨旁白逐項亮起</td></tr>
+            <tr><td><code>prompt_card</code></td><td>可複製指令示範</td><td>高對比程式碼指令卡，直接對應實作練習</td></tr>
+            <tr><td><code>demo_web</code></td><td>線上網頁實操</td><td>Playwright 自動開啟 `/share/` 實錄互動畫面</td></tr>
+            <tr><td><code>summary</code></td><td>結尾總結與作業</td><td>3 點複習卡片＋引導回教學網站複製指令</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sec-pilot" class="sec">
+      <h2>04 EP 1-1 實作驗證產出展示</h2>
+      <p>以 <a href="/share/ai-beginner-course/">《非工程師的 AI 實作筆記》EP 1-1</a> 為首支試拍範例，單次執行即產齊四份檔案：</p>
+      <div class="thumb-wrap">
+        <img src="/share/ai-video-workflow/media/lesson_1_1_thumbnail.jpg?v=20261219" alt="EP 1-1 為什麼你問十次 AI 口氣都不一樣 YouTube 封面實作成品" loading="eager">
+      </div>
+      <div class="grid-4">
+        <div class="card"><h3>成品影片</h3><p><code>lesson_1_1_pilot.mp4</code>（17.26 MB，1080p 30fps）</p></div>
+        <div class="card"><h3>同步字幕</h3><p><code>lesson_1_1_pilot.srt</code>（5.8 KB，依實測語音對齊）</p></div>
+        <div class="card"><h3>YouTube 封面</h3><p><code>lesson_1_1_thumbnail.png</code>（16:9 高對比大字）</p></div>
+        <div class="card"><h3>上架說明稿</h3><p><code>lesson_1_1_youtube_meta.md</code>（標題、章節戳與標籤）</p></div>
+      </div>
+    </section>
+
+    <section id="sec-cli" class="sec">
+      <h2>05 單課執行指令與快速擴充</h2>
+      <p>複製既有 JSON 修改 <code>chapters</code>、<code>thumbnail</code> 與 <code>scenes</code>，一行指令即可量產下一課：</p>
+<pre>python scripts/course_video_pipeline/build_course_video.py ^
+  --spec scripts/course_video_pipeline/lessons/lesson_1_1.json ^
+  --out-dir C:\Users\frank\.gemini\antigravity\scratch\course-videos\lesson-1-1</pre>
+    </section>
+
+    <section id="sec-roadmap" class="sec">
+      <h2>06 與 /share/ 教學網站整合規劃</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>第一批落地（AI 實作筆記 1-1 ~ 1-4）</h3>
+          <p>把每課網頁核心段落直接轉為 JSON 規格，影片結尾導流回 `/share/ai-beginner-course/` 複製指令。</p>
+        </div>
+        <div class="card">
+          <h3>後續擴充（學測 6 科與小晴指南）</h3>
+          <p>套用相同 7 種版型，把 2027 學測猜題與小晴使用技巧做成 3 分鐘護眼精華短片。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var layout = document.getElementById('layout');
+  var btn = document.getElementById('outlineToggle');
+  var backdrop = document.getElementById('mobileBackdrop');
+  var links = document.querySelectorAll('.toc a');
+
+  function isMobile() { return window.innerWidth <= 900; }
+  function closeMobile() {
+    layout.classList.remove('mobile-open');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+  btn.addEventListener('click', function () {
+    if (isMobile()) {
+      var open = layout.classList.toggle('mobile-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    } else {
+      var collapsed = layout.classList.toggle('collapsed');
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+  });
+  backdrop.addEventListener('click', closeMobile);
+  links.forEach(function (a) {
+    a.addEventListener('click', function () {
+      links.forEach(function (x) { x.classList.remove('active'); });
+      a.classList.add('active');
+      if (isMobile()) closeMobile();
+    });
+  });
+})();
+</script>
+</body>
+</html>
