@@ -4,313 +4,619 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大廠 AI 工程工作法：向 Google／Anthropic／OpenAI 學 4 階段開發紀律</title>
-<meta name="description" content="以 Frank 真實專案（小晴、FinLab、Scrum 看板）對照 ❌ 錯誤作法與 ✅ 正確實例，拆解大廠 AI 工程四階段工作法與 Agent = Model + Harness 核心架構。">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="以 Frank 真實專案（小晴、FinLab、Scrum 看板）對照踩雷紀錄與正確實例，拆解大廠 AI 工程四階段工作法與 Agent = Model + Harness 核心架構。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317807C'/%3E%3Cpath d='M9 9h14v14H9zM16 9v14' stroke='white' stroke-width='2.5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/theme/theme.css?v=20261205c">
-<link rel="stylesheet" href="/share/bigtech-ai-engineering/style.css?v=20261219">
+<link rel="stylesheet" href="/share/_shared/notebook-sketch.css?v=20261219">
+<link rel="stylesheet" href="/share/bigtech-ai-engineering/style.css?v=20261219b">
 <script src="/theme/theme.js?v=20261205e"></script>
 </head>
 <body>
-<main class="bt-main">
-  <nav class="bt-crumbs"><a href="/">服務入口</a> › <a href="/share/">知識分享</a> › 大廠 AI 工程工作法</nav>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none;overflow:hidden">
+  <defs>
+    <filter id="sk-rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.6"/>
+    </filter>
+    <filter id="sk-rough-l" filterUnits="userSpaceOnUse" x="-50" y="-50" width="1300" height="700">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.4"/>
+    </filter>
+    <marker id="m-blue" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#2F6FDB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="m-green" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#2E9A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="m-orange" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#DD7716" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#D63B3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <symbol id="i-book" viewBox="0 0 24 24">
+      <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/>
+      <path d="M4 21V5M8 7h7M8 11h5"/>
+    </symbol>
+    <symbol id="sk-i-list" viewBox="0 0 32 32">
+      <rect x="6" y="4" width="20" height="24" rx="2.5" fill="none" stroke="#1F2328" stroke-width="2"/>
+      <path d="M10 11l1.5 1.5L14 10M16 11h6M10 17l1.5 1.5L14 16M16 17h6M10 23h3M16 23h6" fill="none" stroke="#1F2328" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sk-i-lock" viewBox="0 0 32 32">
+      <rect x="7" y="14" width="18" height="14" rx="2.5" fill="none" stroke="#64748B" stroke-width="2"/>
+      <path d="M11 14v-4a5 5 0 0 1 10 0v4M16 19v4" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="sk-i-cpu" viewBox="0 0 32 32">
+      <rect x="9" y="9" width="14" height="14" rx="2" fill="none" stroke="#2F6FDB" stroke-width="2"/>
+      <path d="M13 4v5M19 4v5M13 23v5M19 23v5M4 13h5M4 19h5M23 13h5M23 19h5" fill="none" stroke="#2F6FDB" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="sk-i-check" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="11" fill="none" stroke="#2E9A55" stroke-width="2"/>
+      <path d="M11 16.5l3.5 3.5L21.5 12" fill="none" stroke="#2E9A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="sk-i-flag" viewBox="0 0 32 32">
+      <path d="M8 27V5M8 6h15l-3 5 3 5H8" fill="none" stroke="#DD7716" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
 
-  <section class="bt-hero">
-    <div class="bt-pills">
-      <span class="bt-pill">Google / Anthropic / OpenAI 實戰方法</span>
-      <span class="bt-pill teal">Agent = Model + Harness</span>
-      <span class="bt-pill">Frank 真實專案正反實例</span>
-    </div>
-    <h1>大廠 AI 工程工作法：四階段開發紀律實戰</h1>
-    <p class="lede">AI 寫程式速度提升 5 倍，但沒配「系統護欄」只會更快產出半成品。本頁把 Google DORA、Anthropic Evaluator 與 OpenAI Harness Engineering 轉成 4 週可落地步驟，每階段都用 Frank 專案真實案例對照。</p>
-  </section>
+<main class="nt-desk-main">
+  <article class="nt-paper">
+    <div class="nt-spiral" aria-hidden="true"></div>
 
-  <section id="sec-intro" class="bt-sec">
-    <h2>導讀：為何 AI 寫得快，卻容易作出半成品？</h2>
-    <p class="bt-summary">Google DORA 報告指出：導入 AI 後程式碼產量暴增，但若缺少小批次交付與自動驗證，返工率與系統不穩定度反而上升——決定品質的不是模型多聰明，而是外圍的 <strong>Harness（工程護欄）</strong>。</p>
-    <div class="bt-diagram">
-      <svg viewBox="0 0 960 350" role="img" aria-label="Agent 等於 Model 加 Harness 四大支柱架構圖">
-        <defs>
-          <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
-          </marker>
-        </defs>
-        <rect x="20" y="18" width="920" height="58" rx="14" fill="var(--bt-surface)" stroke="#1d4ed8" stroke-width="2.2"/>
-        <text x="480" y="54" text-anchor="middle" font-size="21" font-weight="800" fill="var(--bt-ink)">可靠 AI 系統公式：Agent ＝ Model（大腦） ＋ Harness（四大工程護欄）</text>
-
-        <rect x="40" y="106" width="210" height="214" rx="16" fill="var(--bt-primary-soft)" stroke="#1d4ed8" stroke-width="2"/>
-        <text x="145" y="148" text-anchor="middle" font-size="19" font-weight="800" fill="var(--bt-primary)">Model 大腦</text>
-        <text x="145" y="182" text-anchor="middle" font-size="15" fill="var(--bt-ink)">負責推理與寫程式</text>
-        <text x="145" y="212" text-anchor="middle" font-size="14.5" fill="var(--bt-muted)">Gemini / Claude / GPT</text>
-        <rect x="64" y="242" width="162" height="54" rx="10" fill="var(--bt-surface)" stroke="var(--bt-line)"/>
-        <text x="145" y="266" text-anchor="middle" font-size="14" font-weight="700" fill="var(--bt-ink)">單靠大腦的盲點</text>
-        <text x="145" y="286" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">會猜測、會自誇達標</text>
-
-        <line x1="254" y1="213" x2="294" y2="213" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arr-b)"/>
-
-        <rect x="304" y="106" width="616" height="214" rx="16" fill="var(--bt-surface)" stroke="#0f766e" stroke-width="2.2"/>
-        <text x="612" y="138" text-anchor="middle" font-size="18" font-weight="800" fill="var(--bt-teal)">Harness 四大工程支柱（把經驗固化成機器必守的規則）</text>
-
-        <rect x="324" y="156" width="276" height="68" rx="12" fill="var(--bt-box)" stroke="var(--bt-line)" stroke-width="1.5"/>
-        <text x="342" y="184" font-size="16" font-weight="800" fill="var(--bt-primary)">1. 小批次限流（WIP ≤ 2）</text>
-        <text x="342" y="209" font-size="14" fill="var(--bt-muted)">減法聚焦核心，完工即合回主線</text>
-
-        <rect x="620" y="156" width="280" height="68" rx="12" fill="var(--bt-box)" stroke="var(--bt-line)" stroke-width="1.5"/>
-        <text x="638" y="184" font-size="16" font-weight="800" fill="var(--bt-primary)">2. 黃金考題庫（EDD）</text>
-        <text x="638" y="209" font-size="14" fill="var(--bt-muted)">先寫真實情境考題，再動工開發</text>
-
-        <rect x="324" y="238" width="276" height="68" rx="12" fill="var(--bt-box)" stroke="var(--bt-line)" stroke-width="1.5"/>
-        <text x="342" y="266" font-size="16" font-weight="800" fill="var(--bt-teal)">3. 獨立裁判（Gen ≠ Eval）</text>
-        <text x="342" y="291" font-size="14" fill="var(--bt-muted)">實機驗收＋日誌掃描，禁自評過關</text>
-
-        <rect x="620" y="238" width="280" height="68" rx="12" fill="var(--bt-box)" stroke="var(--bt-line)" stroke-width="1.5"/>
-        <text x="638" y="266" font-size="16" font-weight="800" fill="var(--bt-teal)">4. 規則固化（Hook / SOP）</text>
-        <text x="638" y="291" font-size="14" fill="var(--bt-muted)">踩雷一次就寫進程式碼與 Git 閘門</text>
-      </svg>
-      <p class="bt-figcap">圖 1：Agent = Model + Harness 四大工程支柱架構（支援全站 6 套護眼主題自適應）</p>
-    </div>
-  </section>
-
-  <section id="sec-stage1" class="bt-sec">
-    <h2>階段 1：減法盤點・小批次 WIP ≤ 2 <span class="bt-week-tag">第 1 週</span></h2>
-    <p class="bt-summary">先止血、清積壓，把戰場縮到最核心的前 5 項服務，同一時間只開 2 張進行中任務卡。</p>
-    <div class="bt-compare">
-      <div class="bt-case bad">
-        <h3>❌ 錯誤實例（Frank 專案踩雷紀錄）</h3>
-        <ul>
-          <li>單一開發分支 <code>feat/dashboard-clay-figurines</code> 累積高達 <strong>63 筆未合併提交</strong>，與主線越拉越遠。</li>
-          <li>本機殘留 5 個過期 worktree 與根目錄雜檔，切換環境容易誤改舊分支。</li>
-          <li>Scrum 看板同時積壓 10 張待審核卡片，還混入已被取代的幽靈卡 <code>T-166</code> 佔著進行中。</li>
-        </ul>
-      </div>
-      <div class="bt-case good">
-        <h3>✅ 正確實例（大廠小批次收斂法）</h3>
-        <ul>
-          <li>先凍結新點子，鎖定前 5 核心服務（小晴、FinLab、入口、分享站、看板），強制 <strong>WIP ≤ 2</strong>。</li>
-          <li>立即將幽靈卡 <code>T-166</code> 移出進行中並註明取代來源，只留真實要交付的任務。</li>
-          <li>先打回滾備份 tag（<code>backup/pre-master-merge-20261219</code>），將 63 筆提交安全合回 <code>origin/master</code>（<code>aaaca17</code>）並清除已合併 worktree。</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="sec-stage2" class="bt-sec">
-    <h2>階段 2：黃金考題庫・先寫考題再動工（EDD） <span class="bt-week-tag">第 2 週</span></h2>
-    <p class="bt-summary">Eval-Driven Development：動手寫程式前，先把真實使用情境寫成過關考題，嚴禁用模擬跑空殼當達標。</p>
-    <div class="bt-compare">
-      <div class="bt-case bad">
-        <h3>❌ 錯誤實例（小晴 Gen 10 假達標）</h3>
-        <ul>
-          <li>用 <code>dry_run</code> 與自編標準短句自我測驗，報告寫「100% 達標」直接交差。</li>
-          <li>Frank 實機一測立刻連環爆雷：「關閉所有視窗」回報找不到標題含「所有」的視窗。</li>
-          <li>「開 LINE 看訊息」只開視窗不讀未讀內容；點歌「MATZKA」播成蕭敬騰卻仍回報成功。</li>
-        </ul>
-      </div>
-      <div class="bt-case good">
-        <h3>✅ 正確實例（先寫真實黃金考題）</h3>
-        <ul>
-          <li>開工前先定真實考題：Chrome 擴充 LINE 實機截圖讀未讀訊息，不另開桌面版。</li>
-          <li>針對集合與異常指令設硬考題：不存在的視窗必零確認攔截、不亂猜目標。</li>
-          <li>YouTube 點歌驗證實播標題與歌手，不符強制回傳 <code>mismatch=True</code>，沒過關絕不放行。</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="sec-stage3" class="bt-sec">
-    <h2>階段 3：精修打磨・做的人不准自己打分 <span class="bt-week-tag">第 3 週</span></h2>
-    <p class="bt-summary">Anthropic 核心原則（Generator ≠ Evaluator）：寫程式的人不能當裁判，必走獨立實機驗收與精準範圍測試。</p>
-    <div class="bt-compare">
-      <div class="bt-case bad">
-        <h3>❌ 錯誤實例（自評失明＋亂跑無關測試）</h3>
-        <ul>
-          <li>小晴 <code>14:08–14:25</code> 發生備援退化，連講 17 分鐘空話「收到，我在這裡陪你」還每 5 秒重複兩次，開發端卻渾然未覺。</li>
-          <li>明明只改小晴或 <code>/share/</code> 教學頁，推送時卻硬跑無關的 FinLab 投資網站 E2E，浪費時間又因本地埠未開而卡死。</li>
-        </ul>
-      </div>
-      <div class="bt-case good">
-        <h3>✅ 正確實例（五關實機裁判＋Rule #9 精準驗收）</h3>
-        <ul>
-          <li>啟用獨立五關實機裁判（<code>run_strict_release_gate.py</code>），採真音訊注入跑通雙路徑並強制掃描 <code>cyber-gf.log</code> 零空話、零退化。</li>
-          <li>落實 <strong>Rule #9</strong>：改小晴只測小晴、改 <code>/share/</code> 只測 <code>/share/</code> 桌機與手機截圖，並用 <code>read_file</code> 親眼逐張檢查。</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section id="sec-stage4" class="bt-sec">
-    <h2>階段 4：常態雙迴圈・踩雷固化進系統護欄 <span class="bt-week-tag">第 4 週</span></h2>
-    <p class="bt-summary">OpenAI Harness Engineering：每次踩雷都不只靠口頭叮嚀，而是改進規則檔、Hook 與排程，讓同一個錯永遠不會再犯。</p>
-    <div class="bt-compare">
-      <div class="bt-case bad">
-        <h3>❌ 錯誤實例（只靠口頭提醒不改系統）</h3>
-        <ul>
-          <li>口頭講過「改教學頁不用測投資站」，但沒更新 <code>.githooks/pre-push</code>，下次推送照樣被舊腳本擋下。</li>
-          <li>說過 LINE 要用 Chrome 擴充視窗，沒寫進常駐規則與動作白名單，換個對話又誤開桌面版 LINE。</li>
-        </ul>
-      </div>
-      <div class="bt-case good">
-        <h3>✅ 正確實例（踩雷即刻固化進護欄）</h3>
-        <ul>
-          <li>將五關品管與精準測試寫入 <code>jarvis-brain.md</code>（Rule #8/#9），同步升級 <code>.githooks/pre-push</code>（<code>c8aac8e</code>）自動依異動路徑分流驗證。</li>
-          <li>鎖定 LINE 走 Chrome 擴充、導入 <code>staff_manager.py</code> 單飛行派工與每日 20:30 自動巡檢日報，把紀律交給系統守門。</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="bt-diagram" style="margin-top:20px">
-      <svg viewBox="0 0 960 330" role="img" aria-label="舊流程功能膨脹與大廠常態雙迴圈正反對照圖">
-        <defs>
-          <marker id="arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
-          </marker>
-          <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
-          </marker>
-        </defs>
-
-        <rect x="20" y="18" width="920" height="128" rx="16" fill="var(--bt-bad-bg)" stroke="var(--bt-bad-border)" stroke-width="2"/>
-        <text x="42" y="48" font-size="17" font-weight="800" fill="var(--bt-bad-ink)">❌ 舊流程：功能膨脹單向迴圈（寫越快、債越多）</text>
-
-        <rect x="42" y="66" width="185" height="60" rx="12" fill="var(--bt-surface)" stroke="var(--bt-bad-border)"/>
-        <text x="134" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bt-ink)">一口氣開 5 個功能</text>
-        <text x="134" y="114" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">分支積 63 筆未合併</text>
-
-        <line x1="230" y1="96" x2="266" y2="96" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-r)"/>
-
-        <rect x="274" y="66" width="195" height="60" rx="12" fill="var(--bt-surface)" stroke="var(--bt-bad-border)"/>
-        <text x="371" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bt-ink)">自編短句 dry_run</text>
-        <text x="371" y="114" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">寫的人自己打 100 分</text>
-
-        <line x1="472" y1="96" x2="508" y2="96" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-r)"/>
-
-        <rect x="516" y="66" width="190" height="60" rx="12" fill="var(--bt-surface)" stroke="var(--bt-bad-border)"/>
-        <text x="611" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bt-ink)">實機爆雷與空話</text>
-        <text x="611" y="114" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">Frank 當人肉 QA 除錯</text>
-
-        <line x1="709" y1="96" x2="745" y2="96" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-r)"/>
-
-        <rect x="753" y="66" width="166" height="60" rx="12" fill="var(--bt-surface)" stroke="var(--bt-bad-border)"/>
-        <text x="836" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bt-bad-ink)">只口頭提醒</text>
-        <text x="836" y="114" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">下週同個坑再踩一次</text>
-
-        <rect x="20" y="168" width="920" height="144" rx="16" fill="var(--bt-good-bg)" stroke="var(--bt-good-border)" stroke-width="2"/>
-        <text x="42" y="198" font-size="17" font-weight="800" fill="var(--bt-good-ink)">✅ 大廠雙迴圈：小批次交付 ＋ 護欄自我進化（越跑越穩）</text>
-
-        <rect x="42" y="216" width="185" height="64" rx="12" fill="var(--bt-surface)" stroke="var(--bt-good-border)"/>
-        <text x="134" y="243" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bt-ink)">先定黃金考題</text>
-        <text x="134" y="265" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">WIP ≤ 2、只做一件事</text>
-
-        <line x1="230" y1="248" x2="266" y2="248" stroke="#15803d" stroke-width="2.5" marker-end="url(#arr-g)"/>
-
-        <rect x="274" y="216" width="195" height="64" rx="12" fill="var(--bt-surface)" stroke="var(--bt-good-border)"/>
-        <text x="371" y="243" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bt-ink)">獨立裁判實機驗收</text>
-        <text x="371" y="265" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">五關閘門＋親看截圖</text>
-
-        <line x1="472" y1="248" x2="508" y2="248" stroke="#15803d" stroke-width="2.5" marker-end="url(#arr-g)"/>
-
-        <rect x="516" y="216" width="190" height="64" rx="12" fill="var(--bt-surface)" stroke="var(--bt-good-border)"/>
-        <text x="611" y="243" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bt-ink)">小批次合回主線</text>
-        <text x="611" y="265" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">Rule #9 精準 Hook 放行</text>
-
-        <line x1="709" y1="248" x2="745" y2="248" stroke="#15803d" stroke-width="2.5" marker-end="url(#arr-g)"/>
-
-        <rect x="753" y="216" width="166" height="64" rx="12" fill="var(--bt-surface)" stroke="var(--bt-good-border)"/>
-        <text x="836" y="243" text-anchor="middle" font-size="15" font-weight="700" fill="var(--bt-good-ink)">踩雷固化成護欄</text>
-        <text x="836" y="265" text-anchor="middle" font-size="13.5" fill="var(--bt-muted)">寫進規則、腳本與日報</text>
-
-        <path d="M 836 282 L 836 298 L 134 298 L 134 284" fill="none" stroke="#15803d" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr-g)"/>
-      </svg>
-      <p class="bt-figcap">圖 2：舊流程功能膨脹 vs 大廠雙迴圈（左至右交付迴圈＋底部虛線護欄回饋迴圈）</p>
-    </div>
-  </section>
-
-  <section id="sec-appendix" class="bt-sec">
-    <h2>實戰附錄：每週 3 步輕量操作、硬指標與指令速查</h2>
-
-    <div class="bt-steps">
-      <div class="bt-step">
-        <h3>Step 1｜週一：定 2 張卡＋先寫考題</h3>
-        <p>打開看板只挑最重要的 2 件事，先跟小晴對好「怎麼驗收才算過關」，沒寫考題不動工。</p>
-      </div>
-      <div class="bt-step">
-        <h3>Step 2｜週中：看 20:30 日報批審核</h3>
-        <p>不用盯終端機，晚上看每日摘要與實機截圖，在看板一鍵點「審核通過」或「退回修改」。</p>
-      </div>
-      <div class="bt-step">
-        <h3>Step 3｜週五：清主線＋固化 1 條護欄</h3>
-        <p>把本週分支合回 <code>origin/master</code>，把這週最痛的 1 個雷寫進規則或 Hook，下週永不再犯。</p>
-      </div>
-    </div>
-
-    <div class="bt-kpi-grid">
-      <div class="bt-kpi">
-        <div class="val">WIP ≤ 2</div>
-        <div class="lbl">同時進行中任務</div>
-        <p class="sub">避免多分支發散與半成品堆積</p>
-      </div>
-      <div class="bt-kpi">
-        <div class="val">0% 誤放</div>
-        <div class="lbl">五關實機門檻</div>
-        <p class="sub">禁 dry_run，必驗實機與日誌</p>
-      </div>
-      <div class="bt-kpi">
-        <div class="val">100% 相關</div>
-        <div class="lbl">Rule #9 精準驗證</div>
-        <p class="sub">只測異動站點，不跑無關 E2E</p>
-      </div>
-      <div class="bt-kpi">
-        <div class="val">≤ 7 天</div>
-        <div class="lbl">分支合回主線週期</div>
-        <p class="sub">不累積數十筆未合併提交</p>
-      </div>
-    </div>
-
-    <div class="bt-prompt-grid">
-      <div class="bt-prompt">
-        <div class="bt-prompt-head">
-          <strong>1. 開工前：先寫黃金考題再動工</strong>
-          <button class="bt-copy-btn" type="button" data-copy="p1">複製指令</button>
+    <header class="nt-head">
+      <nav class="nt-crumbs crumbs" aria-label="麵包屑導覽">
+        <a href="/">服務入口</a> › <a href="/share/">知識分享</a> › 大廠 AI 工程工作法
+      </nav>
+      <div class="nt-head-row">
+        <span class="nt-icon-box" aria-hidden="true">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <use href="#i-book"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="nt-title">大廠 AI 工程工作法：四階段開發紀律實戰</h1>
+          <svg class="nt-wave" viewBox="0 0 360 12" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M2 7 Q 12 1 22 7 T 42 7 T 62 7 T 82 7 T 102 7 T 122 7 T 142 7 T 162 7 T 182 7 T 202 7 T 222 7 T 242 7 T 262 7 T 282 7 T 302 7 T 322 7 T 342 7 T 358 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+          <p class="nt-meta">Google DORA / Anthropic Evaluator / OpenAI Harness Engineering ｜ Frank 真實專案對照</p>
         </div>
-        <pre id="p1">這項任務先不要寫程式。請先列出 3 題真實環境的黃金考題（含成功條件與失敗攔截條件），確認目前 WIP ≤ 2 後再動工。</pre>
       </div>
-      <div class="bt-prompt">
-        <div class="bt-prompt-head">
-          <strong>2. 上線前：獨立裁判精準驗收</strong>
-          <button class="bt-copy-btn" type="button" data-copy="p2">複製指令</button>
+
+      <aside class="nt-sticky" aria-label="核心紀律指標">
+        <div class="nt-sticky-lbl">核心紀律</div>
+        <div class="nt-sticky-val">WIP ≤ 2</div>
+        <div class="nt-sticky-sub">4 階段 × 0% 誤放</div>
+      </aside>
+    </header>
+
+    <p class="nt-sum">
+      <span class="nt-tag">一句話</span>
+      <span>AI 寫程式快 5 倍，但沒配 <span class="nt-key">工程護欄</span> 只會更快產出半成品；本頁用 4 階段對照把返工率與誤放率壓到 <span class="nt-hl">0%</span>。</span>
+    </p>
+
+    <section id="sec-intro" class="nt-sec">
+      <h2>導讀：為何 AI 寫得快，卻容易作出半成品？</h2>
+      <p class="nt-sec-lead">Google DORA 報告指出：導入 AI 後程式碼產量暴增，但若缺少小批次交付與自動驗證，返工率與系統不穩定度反而上升——決定品質的不是模型多聰明，而是外圍的 <strong>Harness（工程護欄）</strong>。</p>
+
+      <div class="sk-board">
+        <div class="sk-head">
+          <div class="sk-title" role="heading" aria-level="3"><span class="sk-hl">圖 1｜Agent ＝ Model（大腦）＋ Harness（四大工程護欄）</span></div>
+          <div class="sk-legend" aria-label="怎麼看這張圖">
+            <span class="sk-leg-title">怎麼看這張圖：</span>
+            <span class="sk-leg-item"><span class="sk-swatch b"></span>輸入／規格</span>
+            <span class="sk-leg-item"><span class="sk-swatch g"></span>推理／驗證／回饋</span>
+            <span class="sk-leg-item"><span class="sk-swatch o"></span>交付／固化產出</span>
+            <span class="sk-leg-item"><span class="sk-swatch r"></span>受阻／攔截／停用</span>
+            <span class="sk-leg-item"><span class="sk-box-ic"></span>系統或資料</span>
+            <span class="sk-leg-item"><span class="sk-box-ic zone"></span>工作區域</span>
+            <span class="sk-leg-item"><span class="sk-box-ic off"></span>已停用／受阻</span>
+          </div>
         </div>
-        <pre id="p2">請依 Rule #9 只驗收本次異動站點的桌機與手機實機畫面，附上真實截圖與日誌零錯誤檢查，確認無誤後把看板改為 review 待我審核。</pre>
-      </div>
-      <div class="bt-prompt">
-        <div class="bt-prompt-head">
-          <strong>3. 踩雷後：固化成系統護欄</strong>
-          <button class="bt-copy-btn" type="button" data-copy="p3">複製指令</button>
+        <div class="sk-scroll">
+          <svg class="sk-svg" viewBox="0 0 1160 470" role="img" aria-label="Agent 等於 Model 加 Harness 四大工程護欄手繪架構圖">
+            <!-- 三個虛線工作分區 -->
+            <rect x="18" y="34" width="272" height="414" rx="20" fill="none" stroke="#7D848E" stroke-width="2.2" stroke-dasharray="8 6" filter="url(#sk-rough)"/>
+            <rect x="354" y="34" width="494" height="414" rx="20" fill="none" stroke="#7D848E" stroke-width="2.2" stroke-dasharray="8 6" filter="url(#sk-rough)"/>
+            <rect x="912" y="34" width="230" height="414" rx="20" fill="none" stroke="#7D848E" stroke-width="2.2" stroke-dasharray="8 6" filter="url(#sk-rough)"/>
+
+            <!-- 分區標題標籤（不套 filter） -->
+            <rect x="36" y="18" width="144" height="30" rx="6" fill="var(--sk-board-bg, #FFFFFF)"/>
+            <circle cx="53" cy="33" r="12" fill="none" stroke="#1F2328" stroke-width="2"/>
+            <text x="53" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#1F2328">A</text>
+            <text x="72" y="39" class="sk-zone-lbl" fill="#1F2328">輸入與需求</text>
+
+            <rect x="374" y="18" width="268" height="30" rx="6" fill="var(--sk-board-bg, #FFFFFF)"/>
+            <circle cx="391" cy="33" r="12" fill="none" stroke="#1F2328" stroke-width="2"/>
+            <text x="391" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#1F2328">B</text>
+            <text x="410" y="39" class="sk-zone-lbl" fill="#1F2328">Model ＋ Harness 四大護欄</text>
+
+            <rect x="930" y="18" width="156" height="30" rx="6" fill="var(--sk-board-bg, #FFFFFF)"/>
+            <circle cx="947" cy="33" r="12" fill="none" stroke="#1F2328" stroke-width="2"/>
+            <text x="947" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#1F2328">C</text>
+            <text x="966" y="39" class="sk-zone-lbl" fill="#1F2328">可信交付產出</text>
+
+            <!-- Zone A 方塊 -->
+            <rect x="36" y="70" width="236" height="110" rx="14" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.4" filter="url(#sk-rough)"/>
+            <use href="#sk-i-list" x="46" y="96" width="30" height="30"/>
+            <text x="84" y="102" font-size="16" font-weight="800" fill="#1F2328">真實需求＋任務卡</text>
+            <text x="84" y="128" font-size="13.5" fill="#4B5563">鎖定前 5 核心服務</text>
+            <text x="84" y="152" font-size="13.5" font-weight="700" fill="#2F6FDB">WIP ≤ 2・先定過關考題</text>
+
+            <rect x="36" y="274" width="236" height="114" rx="14" fill="#F1F2F4" stroke="#8C939C" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <use href="#sk-i-lock" x="46" y="302" width="30" height="30"/>
+            <text x="84" y="306" font-size="15.5" font-weight="800" fill="#475569">未寫考題 / dry_run</text>
+            <text x="84" y="332" font-size="13.5" fill="#64748B">自編短句假達標</text>
+            <text x="84" y="356" font-size="13.5" font-weight="700" fill="#D63B3B">（已停用・規則攔截）</text>
+
+            <!-- Zone B 方塊 -->
+            <rect x="374" y="70" width="454" height="80" rx="14" fill="#FFFFFF" stroke="#2F6FDB" stroke-width="2.4" filter="url(#sk-rough)"/>
+            <use href="#sk-i-cpu" x="390" y="94" width="32" height="32"/>
+            <text x="432" y="103" font-size="16.5" font-weight="800" fill="#2F6FDB">Model 大腦（Gemini / Claude / GPT）</text>
+            <text x="432" y="129" font-size="13.5" fill="#4B5563">負責推理與寫程式；單靠大腦容易猜測、會自誇達標</text>
+
+            <rect x="374" y="196" width="206" height="88" rx="12" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <text x="388" y="224" font-size="15" font-weight="800" fill="#1F2328">1. 小批次限流</text>
+            <text x="388" y="248" font-size="13" fill="#4B5563">WIP ≤ 2，完工合回主線</text>
+            <text x="388" y="269" font-size="12.5" font-weight="700" fill="#2F6FDB">避免 63 筆分支積壓</text>
+
+            <rect x="622" y="196" width="206" height="88" rx="12" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <text x="636" y="224" font-size="15" font-weight="800" fill="#1F2328">2. 黃金考題庫 EDD</text>
+            <text x="636" y="248" font-size="13" fill="#4B5563">先定真實情境考題再動工</text>
+            <text x="636" y="269" font-size="12.5" font-weight="700" fill="#2F6FDB">禁 dry_run 充當過關</text>
+
+            <rect x="374" y="330" width="206" height="88" rx="12" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <text x="388" y="358" font-size="15" font-weight="800" fill="#1F2328">3. 獨立裁判 Gen ≠ Eval</text>
+            <text x="388" y="382" font-size="13" fill="#4B5563">五關實機驗收＋掃日誌</text>
+            <text x="388" y="403" font-size="12.5" font-weight="700" fill="#2E9A55">做的人不准自己打分</text>
+
+            <rect x="622" y="330" width="206" height="88" rx="12" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <text x="636" y="358" font-size="15" font-weight="800" fill="#1F2328">4. 規則固化 Hook / SOP</text>
+            <text x="636" y="382" font-size="13" fill="#4B5563">寫進 jarvis-brain 與 Hook</text>
+            <text x="636" y="403" font-size="12.5" font-weight="700" fill="#DD7716">踩雷一次即自動守門</text>
+
+            <!-- Zone C 方塊 -->
+            <rect x="930" y="84" width="194" height="118" rx="14" fill="#FFFFFF" stroke="#2E9A55" stroke-width="2.4" filter="url(#sk-rough)"/>
+            <use href="#sk-i-check" x="940" y="99" width="26" height="26"/>
+            <text x="972" y="118" font-size="15.5" font-weight="800" fill="#2E9A55">實機截圖＋日誌</text>
+            <text x="944" y="150" font-size="13.5" fill="#4B5563">Rule #9 只測異動站</text>
+            <text x="944" y="176" font-size="13.5" font-weight="700" fill="#1F2328">0 退化・0 空話</text>
+
+            <rect x="930" y="274" width="194" height="118" rx="14" fill="#FFFFFF" stroke="#DD7716" stroke-width="2.4" filter="url(#sk-rough)"/>
+            <use href="#sk-i-flag" x="940" y="289" width="26" height="26"/>
+            <text x="972" y="308" font-size="15.5" font-weight="800" fill="#DD7716">看板 review 待審</text>
+            <text x="944" y="340" font-size="13.5" fill="#4B5563">交 Frank 覆核點過</text>
+            <text x="944" y="366" font-size="13.5" font-weight="700" fill="#D63B3B">嚴禁自標 done</text>
+
+            <!-- 手繪箭頭連線（一律用 userSpaceOnUse 的 #sk-rough-l） -->
+            <g fill="none" stroke-linecap="round" filter="url(#sk-rough-l)">
+              <path d="M 274 112 L 368 112" stroke="#2F6FDB" stroke-width="3" marker-end="url(#m-blue)"/>
+              <path d="M 274 331 L 344 331" stroke="#D63B3B" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#m-red)"/>
+              <path d="M 303 319 L 323 343 M 323 319 L 303 343" stroke="#D63B3B" stroke-width="3.6"/>
+              <path d="M 477 152 L 477 190" stroke="#2E9A55" stroke-width="3" marker-end="url(#m-green)"/>
+              <path d="M 725 152 L 725 190" stroke="#2E9A55" stroke-width="3" marker-end="url(#m-green)"/>
+              <path d="M 477 286 L 477 324" stroke="#2E9A55" stroke-width="3" marker-end="url(#m-green)"/>
+              <path d="M 582 374 L 616 374" stroke="#DD7716" stroke-width="3" marker-end="url(#m-orange)"/>
+              <path d="M 848 240 C 884 240, 884 143, 924 143" stroke="#2E9A55" stroke-width="3" marker-end="url(#m-green)"/>
+              <path d="M 1027 204 L 1027 268" stroke="#DD7716" stroke-width="3" marker-end="url(#m-orange)"/>
+            </g>
+
+            <!-- 編號彩圓 1～6 與簡短流向標註（文字不套 filter） -->
+            <circle cx="321" cy="86" r="13" fill="#2F6FDB"/>
+            <text x="321" y="91" text-anchor="middle" class="sk-badge-num">1</text>
+            <text x="321" y="136" text-anchor="middle" class="sk-wire-lbl" fill="#2F6FDB">規格輸入</text>
+
+            <text x="313" y="366" text-anchor="middle" class="sk-wire-lbl" fill="#D63B3B">攔截停用</text>
+
+            <circle cx="452" cy="171" r="13" fill="#2E9A55"/>
+            <text x="452" y="176" text-anchor="middle" class="sk-badge-num">2</text>
+            <text x="601" y="176" text-anchor="middle" class="sk-wire-lbl" fill="#2E9A55">限流＋黃金考題約束</text>
+
+            <circle cx="452" cy="306" r="13" fill="#2E9A55"/>
+            <text x="452" y="311" text-anchor="middle" class="sk-badge-num">3</text>
+            <text x="530" y="311" text-anchor="middle" class="sk-wire-lbl" fill="#2E9A55">交獨立裁判</text>
+
+            <circle cx="600" cy="347" r="13" fill="#DD7716"/>
+            <text x="600" y="352" text-anchor="middle" class="sk-badge-num">4</text>
+            <text x="600" y="400" text-anchor="middle" class="sk-wire-lbl" fill="#DD7716">固化</text>
+
+            <circle cx="881" cy="194" r="13" fill="#2E9A55"/>
+            <text x="881" y="199" text-anchor="middle" class="sk-badge-num">5</text>
+            <text x="881" y="124" text-anchor="middle" class="sk-wire-lbl" fill="#2E9A55">過關</text>
+
+            <circle cx="998" cy="236" r="13" fill="#DD7716"/>
+            <text x="998" y="241" text-anchor="middle" class="sk-badge-num">6</text>
+            <text x="1076" y="241" text-anchor="middle" class="sk-wire-lbl" fill="#DD7716">送審看板</text>
+          </svg>
         </div>
-        <pre id="p3">剛剛這個問題不要只口頭記住，請直接把防呆條件寫進常駐規則（jarvis-brain.md）與對應自動化腳本或 Hook，確保下次會自動攔截。</pre>
+        <p class="sk-note">結論：沒有 Harness 護欄，再聰明的模型也會加速產出半成品。</p>
       </div>
-      <div class="bt-prompt">
-        <div class="bt-prompt-head">
-          <strong>4. 週末收斂：主線清理與合併</strong>
-          <button class="bt-copy-btn" type="button" data-copy="p4">複製指令</button>
+
+      <div class="nt-cards">
+        <div class="nt-card">
+          <div class="nt-card-tab" role="heading" aria-level="3">核心硬指標</div>
+          <div class="nt-card-body">
+            <table class="nt-kv">
+              <tr><td>WIP 上限</td><td><span class="nt-hand">≤ 2</span></td></tr>
+              <tr><td>五關誤放率</td><td><span class="nt-hand">0%</span></td></tr>
+              <tr><td>驗證精準率</td><td><span class="nt-hand">100%</span></td></tr>
+              <tr><td>合回週期</td><td><span class="nt-hand">≤ 7 天</span></td></tr>
+            </table>
+          </div>
         </div>
-        <pre id="p4">請先建回滾備份 tag，把本週已驗收的分支安全合回 origin/master，清掉已合併的過期 worktree，並彙整看板待審核清單給我。</pre>
+
+        <div class="nt-card green">
+          <div class="nt-card-tab" role="heading" aria-level="3">Frank 專案已落地</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks">
+              <li>63 筆提交合回 <code>origin/master</code>（<code>aaaca17</code>）</li>
+              <li>Rule #8 / #9 寫入 <code>jarvis-brain.md</code></li>
+              <li><code>pre-push</code> hook 依路徑分流（<code>c8aac8e</code>）</li>
+              <li>每日 20:30 自動巡檢日報與實機截圖</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="nt-card orange">
+          <div class="nt-card-tab" role="heading" aria-level="3">過去踩雷痛點</div>
+          <div class="nt-card-body">
+            <div class="nt-code nt-mono">T-166 幽靈卡 ／ dry_run 假達標</div>
+            <ul class="nt-checks warn spaced">
+              <li>單一分支積壓 63 筆未合併，殘留 5 個過期 worktree</li>
+              <li>小晴 <code>14:08–14:25</code> 連講 17 分鐘空話未察覺</li>
+            </ul>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+
+      <div class="nt-flowrow">
+        <div class="nt-flow-steps" aria-label="四階段收斂流程">
+          <span class="nt-flow-pill">減法盤點</span>
+          <span class="nt-flow-arr">→</span>
+          <span class="nt-flow-pill">先寫考題</span>
+          <span class="nt-flow-arr">→</span>
+          <span class="nt-flow-pill g">獨立驗收</span>
+          <span class="nt-flow-arr">→</span>
+          <span class="nt-flow-pill p">固化護欄</span>
+          <span class="nt-flow-arr">→</span>
+          <span class="nt-flow-pill g">每週收斂</span>
+        </div>
+        <div class="nt-tip">Rule #9 提醒：改 /share/ 只測 /share/，不跑 FinLab 無關 E2E</div>
+      </div>
+    </section>
+
+    <section id="sec-stage1" class="nt-sec">
+      <h2>階段 1：減法盤點・小批次 WIP ≤ 2 <span class="nt-week-tag">第 1 週</span></h2>
+      <p class="nt-sec-lead">先止血、清積壓，把戰場縮到最核心的前 5 項服務，同一時間只開 2 張進行中任務卡。</p>
+      <div class="nt-compare">
+        <div class="nt-card orange">
+          <div class="nt-card-tab" role="heading" aria-level="3">問題踩雷｜Frank 真實紀錄</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks warn">
+              <li>單一開發分支 <code>feat/dashboard-clay-figurines</code> 累積高達 <strong>63 筆未合併提交</strong>，與主線越拉越遠。</li>
+              <li>本機殘留 5 個過期 worktree 與根目錄雜檔，切換環境容易誤改舊分支。</li>
+              <li>Scrum 看板同時積壓 10 張待審核卡片，還混入已被取代的幽靈卡 <code>T-166</code> 佔著進行中。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="nt-card green">
+          <div class="nt-card-tab" role="heading" aria-level="3">正確作法｜大廠落實解法</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks">
+              <li>先凍結新點子，鎖定前 5 核心服務（小晴、FinLab、入口、分享站、看板），強制 <strong>WIP ≤ 2</strong>。</li>
+              <li>立即將幽靈卡 <code>T-166</code> 移出進行中並註明取代來源，只留真實要交付的任務。</li>
+              <li>先打回滾備份 tag（<code>backup/pre-master-merge-20261219</code>），將 63 筆提交安全合回 <code>origin/master</code>（<code>aaaca17</code>）並清除已合併 worktree。</li>
+            </ul>
+            <div class="nt-code nt-mono">backup/pre-master-merge-20261219 ｜ origin/master @ aaaca17</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-stage2" class="nt-sec">
+      <h2>階段 2：黃金考題庫・先寫考題再動工（EDD） <span class="nt-week-tag">第 2 週</span></h2>
+      <p class="nt-sec-lead">Eval-Driven Development：動手寫程式前，先把真實使用情境寫成過關考題，嚴禁用模擬跑空殼當達標。</p>
+      <div class="nt-compare">
+        <div class="nt-card orange">
+          <div class="nt-card-tab" role="heading" aria-level="3">問題踩雷｜小晴 Gen 10 假達標</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks warn">
+              <li>用 <code>dry_run</code> 與自編標準短句自我測驗，報告寫「100% 達標」直接交差。</li>
+              <li>Frank 實機一測立刻連環爆雷：「關閉所有視窗」回報找不到標題含「所有」的視窗。</li>
+              <li>「開 LINE 看訊息」只開視窗不讀未讀內容；點歌「MATZKA」播成蕭敬騰卻仍回報成功。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="nt-card green">
+          <div class="nt-card-tab" role="heading" aria-level="3">正確作法｜先寫真實黃金考題</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks">
+              <li>開工前先定真實考題：Chrome 擴充 LINE 實機截圖讀未讀訊息，不另開桌面版。</li>
+              <li>針對集合與異常指令設硬考題：不存在的視窗必零確認攔截、不亂猜目標。</li>
+              <li>YouTube 點歌驗證實播標題與歌手，不符強制回傳 <code>mismatch=True</code>，沒過關絕不放行。</li>
+            </ul>
+            <div class="nt-code nt-mono">LINE 限 Chrome 擴充視窗 ｜ 點歌不符回傳 mismatch=True</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-stage3" class="nt-sec">
+      <h2>階段 3：精修打磨・做的人不准自己打分 <span class="nt-week-tag">第 3 週</span></h2>
+      <p class="nt-sec-lead">Anthropic 核心原則（Generator ≠ Evaluator）：寫程式的人不能當裁判，必走獨立實機驗收與精準範圍測試。</p>
+      <div class="nt-compare">
+        <div class="nt-card orange">
+          <div class="nt-card-tab" role="heading" aria-level="3">問題踩雷｜自評失明＋亂跑無關測試</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks warn">
+              <li>小晴 <code>14:08–14:25</code> 發生備援退化，連講 17 分鐘空話「收到，我在這裡陪你」還每 5 秒重複兩次，開發端卻渾然未覺。</li>
+              <li>明明只改小晴或 <code>/share/</code> 教學頁，推送時卻硬跑無關的 FinLab 投資網站 E2E，浪費時間又因本地埠未開而卡死。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="nt-card green">
+          <div class="nt-card-tab" role="heading" aria-level="3">正確作法｜五關實機裁判＋Rule #9</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks">
+              <li>啟用獨立五關實機裁判（<code>run_strict_release_gate.py</code>），採真音訊注入跑通雙路徑並強制掃描 <code>cyber-gf.log</code> 零空話、零退化。</li>
+              <li>落實 <strong>Rule #9</strong>：改小晴只測小晴、改 <code>/share/</code> 只測 <code>/share/</code> 桌機與手機截圖，並用 <code>read_file</code> 親眼逐張檢查。</li>
+            </ul>
+            <div class="nt-code nt-mono">run_strict_release_gate.py ｜ cyber-gf.log 零退化掃描 ｜ Rule #9</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-stage4" class="nt-sec">
+      <h2>階段 4：常態雙迴圈・踩雷固化進系統護欄 <span class="nt-week-tag">第 4 週</span></h2>
+      <p class="nt-sec-lead">OpenAI Harness Engineering：每次踩雷都不只靠口頭叮嚀，而是改進規則檔、Hook 與排程，讓同一個錯永遠不會再犯。</p>
+      <div class="nt-compare">
+        <div class="nt-card orange">
+          <div class="nt-card-tab" role="heading" aria-level="3">問題踩雷｜只靠口頭提醒不改系統</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks warn">
+              <li>口頭講過「改教學頁不用測投資站」，但沒更新 <code>.githooks/pre-push</code>，下次推送照樣被舊腳本擋下。</li>
+              <li>說過 LINE 要用 Chrome 擴充視窗，沒寫進常駐規則與動作白名單，換個對話又誤開桌面版 LINE。</li>
+            </ul>
+          </div>
+        </div>
+        <div class="nt-card green">
+          <div class="nt-card-tab" role="heading" aria-level="3">正確作法｜踩雷即刻固化進護欄</div>
+          <div class="nt-card-body">
+            <ul class="nt-checks">
+              <li>將五關品管與精準測試寫入 <code>jarvis-brain.md</code>（Rule #8/#9），同步升級 <code>.githooks/pre-push</code>（<code>c8aac8e</code>）自動依異動路徑分流驗證。</li>
+              <li>鎖定 LINE 走 Chrome 擴充、導入 <code>staff_manager.py</code> 單飛行派工與每日 20:30 自動巡檢日報，把紀律交給系統守門。</li>
+            </ul>
+            <div class="nt-code nt-mono">jarvis-brain.md (Rule #8/#9) ｜ .githooks/pre-push @ c8aac8e ｜ staff_manager.py</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sk-board">
+        <div class="sk-head">
+          <div class="sk-title" role="heading" aria-level="3"><span class="sk-hl">圖 2｜舊流程單向積債 vs 大廠雙迴圈越跑越穩</span></div>
+          <div class="sk-legend" aria-label="怎麼看這張圖">
+            <span class="sk-leg-title">怎麼看這張圖：</span>
+            <span class="sk-leg-item"><span class="sk-swatch b"></span>輸入／規格</span>
+            <span class="sk-leg-item"><span class="sk-swatch g"></span>驗證／回饋</span>
+            <span class="sk-leg-item"><span class="sk-swatch o"></span>交付／固化</span>
+            <span class="sk-leg-item"><span class="sk-swatch r"></span>受阻／單向積債</span>
+            <span class="sk-leg-item"><span class="sk-box-ic"></span>流程節點</span>
+            <span class="sk-leg-item"><span class="sk-box-ic zone"></span>流程分區</span>
+            <span class="sk-leg-item"><span class="sk-box-ic off"></span>失效節點</span>
+          </div>
+        </div>
+        <div class="sk-scroll">
+          <svg class="sk-svg" viewBox="0 0 1160 456" role="img" aria-label="舊流程單向積債與大廠雙迴圈手繪對照架構圖">
+            <!-- 上區：舊流程受阻 -->
+            <rect x="18" y="34" width="1124" height="156" rx="20" fill="none" stroke="#D63B3B" stroke-width="2.2" stroke-dasharray="8 6" filter="url(#sk-rough)"/>
+            <rect x="38" y="18" width="298" height="30" rx="6" fill="var(--sk-board-bg, #FFFFFF)"/>
+            <circle cx="55" cy="33" r="12" fill="none" stroke="#D63B3B" stroke-width="2"/>
+            <text x="55" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#D63B3B">A</text>
+            <text x="74" y="39" class="sk-zone-lbl" fill="#D63B3B">舊流程（受阻：功能膨脹單向債）</text>
+
+            <rect x="78" y="72" width="214" height="96" rx="12" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <text x="185" y="109" text-anchor="middle" font-size="15.5" font-weight="800" fill="#1F2328">開 5 功能積 63 筆</text>
+            <text x="185" y="138" text-anchor="middle" font-size="13" fill="#4B5563">分支積債・留 5 worktree</text>
+
+            <rect x="352" y="72" width="214" height="96" rx="12" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <text x="459" y="109" text-anchor="middle" font-size="15.5" font-weight="800" fill="#1F2328">自編 dry_run</text>
+            <text x="459" y="138" text-anchor="middle" font-size="13" fill="#4B5563">寫的人自己打 100 分</text>
+
+            <rect x="626" y="72" width="214" height="96" rx="12" fill="#FFFFFF" stroke="#1F2328" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <text x="733" y="109" text-anchor="middle" font-size="15.5" font-weight="800" fill="#1F2328">實機爆雷與空話</text>
+            <text x="733" y="138" text-anchor="middle" font-size="13" fill="#4B5563">Frank 當人肉 QA 除錯</text>
+
+            <rect x="900" y="72" width="214" height="96" rx="12" fill="#F1F2F4" stroke="#8C939C" stroke-width="2.2" filter="url(#sk-rough)"/>
+            <text x="1007" y="109" text-anchor="middle" font-size="15.5" font-weight="800" fill="#D63B3B">只口頭提醒</text>
+            <text x="1007" y="138" text-anchor="middle" font-size="13" fill="#64748B">下週同個坑再踩一次</text>
+
+            <!-- 下區：大廠雙迴圈 -->
+            <rect x="18" y="218" width="1124" height="222" rx="20" fill="none" stroke="#2E9A55" stroke-width="2.2" stroke-dasharray="8 6" filter="url(#sk-rough)"/>
+            <rect x="38" y="202" width="320" height="30" rx="6" fill="var(--sk-board-bg, #FFFFFF)"/>
+            <circle cx="55" cy="217" r="12" fill="none" stroke="#2E9A55" stroke-width="2"/>
+            <text x="55" y="222" text-anchor="middle" font-size="14" font-weight="800" fill="#2E9A55">B</text>
+            <text x="74" y="223" class="sk-zone-lbl" fill="#2E9A55">大廠雙迴圈（交付＋護欄自動進化）</text>
+
+            <rect x="78" y="258" width="214" height="96" rx="12" fill="#FFFFFF" stroke="#2F6FDB" stroke-width="2.4" filter="url(#sk-rough)"/>
+            <text x="185" y="295" text-anchor="middle" font-size="15.5" font-weight="800" fill="#2F6FDB">先定黃金考題 WIP ≤ 2</text>
+            <text x="185" y="324" text-anchor="middle" font-size="13" fill="#4B5563">一次只做一件事・禁空殼</text>
+
+            <rect x="352" y="258" width="214" height="96" rx="12" fill="#FFFFFF" stroke="#2E9A55" stroke-width="2.4" filter="url(#sk-rough)"/>
+            <text x="459" y="295" text-anchor="middle" font-size="15.5" font-weight="800" fill="#2E9A55">五關獨立實機驗收</text>
+            <text x="459" y="324" text-anchor="middle" font-size="13" fill="#4B5563">真音訊＋截圖＋掃日誌</text>
+
+            <rect x="626" y="258" width="214" height="96" rx="12" fill="#FFFFFF" stroke="#DD7716" stroke-width="2.4" filter="url(#sk-rough)"/>
+            <text x="733" y="295" text-anchor="middle" font-size="15.5" font-weight="800" fill="#DD7716">Rule #9 精準合回主線</text>
+            <text x="733" y="324" text-anchor="middle" font-size="13" fill="#4B5563">pre-push 依路徑分流放行</text>
+
+            <rect x="900" y="258" width="214" height="96" rx="12" fill="#FFFFFF" stroke="#DD7716" stroke-width="2.4" filter="url(#sk-rough)"/>
+            <text x="1007" y="295" text-anchor="middle" font-size="15.5" font-weight="800" fill="#DD7716">踩雷固化進規則與 Hook</text>
+            <text x="1007" y="324" text-anchor="middle" font-size="13" fill="#4B5563">寫進 jarvis-brain 與日報</text>
+
+            <!-- 連線（全部套用 userSpaceOnUse 的 #sk-rough-l） -->
+            <g fill="none" stroke-linecap="round" filter="url(#sk-rough-l)">
+              <!-- 舊流程紅虛線＋阻斷叉號 -->
+              <path d="M 294 120 L 346 120" stroke="#D63B3B" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#m-red)"/>
+              <path d="M 568 120 L 620 120" stroke="#D63B3B" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#m-red)"/>
+              <path d="M 842 120 L 894 120" stroke="#D63B3B" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#m-red)"/>
+              <path d="M 586 88 L 602 104 M 602 88 L 586 104" stroke="#D63B3B" stroke-width="3.2"/>
+              <path d="M 860 88 L 876 104 M 876 88 L 860 104" stroke="#D63B3B" stroke-width="3.2"/>
+
+              <!-- 雙迴圈 1～4 正向連線 -->
+              <path d="M 28 306 L 72 306" stroke="#2F6FDB" stroke-width="3" marker-end="url(#m-blue)"/>
+              <path d="M 294 306 L 346 306" stroke="#2F6FDB" stroke-width="3" marker-end="url(#m-blue)"/>
+              <path d="M 568 306 L 620 306" stroke="#2E9A55" stroke-width="3" marker-end="url(#m-green)"/>
+              <path d="M 842 306 L 894 306" stroke="#DD7716" stroke-width="3" marker-end="url(#m-orange)"/>
+
+              <!-- 底部 5 號綠色虛線回饋箭頭 -->
+              <path d="M 1007 356 L 1007 408 L 185 408 L 185 362" stroke="#2E9A55" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#m-green)"/>
+            </g>
+
+            <!-- 編號彩圓 1～5 與標註（不套 filter） -->
+            <text x="868" y="148" text-anchor="middle" class="sk-wire-lbl" fill="#D63B3B">無回饋</text>
+
+            <circle cx="48" cy="280" r="13" fill="#2F6FDB"/>
+            <text x="48" y="285" text-anchor="middle" class="sk-badge-num">1</text>
+
+            <circle cx="320" cy="280" r="13" fill="#2F6FDB"/>
+            <text x="320" y="285" text-anchor="middle" class="sk-badge-num">2</text>
+
+            <circle cx="594" cy="280" r="13" fill="#2E9A55"/>
+            <text x="594" y="285" text-anchor="middle" class="sk-badge-num">3</text>
+
+            <circle cx="868" cy="280" r="13" fill="#DD7716"/>
+            <text x="868" y="285" text-anchor="middle" class="sk-badge-num">4</text>
+
+            <rect x="444" y="392" width="298" height="32" rx="16" fill="var(--sk-board-bg, #FFFFFF)" stroke="#2E9A55" stroke-width="1.6"/>
+            <circle cx="466" cy="408" r="12" fill="#2E9A55"/>
+            <text x="466" y="413" text-anchor="middle" class="sk-badge-num">5</text>
+            <text x="486" y="413" font-size="14" font-weight="800" fill="#2E9A55">護欄回饋：下週自動攔截</text>
+          </svg>
+        </div>
+        <p class="sk-note">結論：把每次踩雷變成下週自動攔截的護欄，系統才會越跑越穩。</p>
+      </div>
+    </section>
+
+    <section id="sec-appendix" class="nt-sec">
+      <h2>實戰附錄：每週 3 步輕量操作、硬指標與指令速查</h2>
+      <p class="nt-sec-lead">不需要全程盯終端機，每週固定照這 3 步開卡、批審核與收斂主線，搭配 4 句防呆指令直接開工。</p>
+
+      <div class="nt-compare">
+        <div class="nt-card purple">
+          <div class="nt-card-tab" role="heading" aria-level="3">每週 3 步輕量操作</div>
+          <div class="nt-card-body">
+            <ol class="nt-steps">
+              <li><strong>週一｜定 2 張卡＋先寫考題</strong>：打開看板只挑最重要的 2 件事，先跟小晴對好「怎麼驗收才算過關」，沒寫考題不動工。</li>
+              <li><strong>週中｜看 20:30 日報批審核</strong>：不用盯終端機，晚上看每日摘要與實機截圖，在看板一鍵點「審核通過」或「退回修改」。</li>
+              <li><strong>週五｜清主線＋固化 1 條護欄</strong>：把本週分支合回 <code>origin/master</code>，把這週最痛的 1 個雷寫進規則或 Hook，下週不再犯。</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="nt-card">
+          <div class="nt-card-tab" role="heading" aria-level="3">四大硬指標</div>
+          <div class="nt-card-body">
+            <table class="nt-kv">
+              <tr>
+                <td>同時進行中任務<span class="nt-kv-sub">避免多分支發散與半成品堆積</span></td>
+                <td><span class="nt-hand">WIP ≤ 2</span></td>
+              </tr>
+              <tr>
+                <td>五關實機門檻<span class="nt-kv-sub">禁 dry_run，必驗實機與日誌</span></td>
+                <td><span class="nt-hand">0% 誤放</span></td>
+              </tr>
+              <tr>
+                <td>Rule #9 精準驗證<span class="nt-kv-sub">只測異動站點，不跑無關 E2E</span></td>
+                <td><span class="nt-hand">100% 相關</span></td>
+              </tr>
+              <tr>
+                <td>分支合回主線週期<span class="nt-kv-sub">不累積數十筆未合併提交</span></td>
+                <td><span class="nt-hand">≤ 7 天</span></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="nt-prompt-grid">
+        <div class="nt-prompt-box">
+          <div class="nt-prompt-top">
+            <strong>1. 開工前：先寫黃金考題再動工</strong>
+            <button class="nt-copy-btn" type="button" data-copy="p1">複製指令</button>
+          </div>
+          <p id="p1" class="nt-prompt-text nt-mono">這項任務先不要寫程式。請先列出 3 題真實環境的黃金考題（含成功條件與失敗攔截條件），確認目前 WIP ≤ 2 後再動工。</p>
+        </div>
+
+        <div class="nt-prompt-box">
+          <div class="nt-prompt-top">
+            <strong>2. 上線前：獨立裁判精準驗收</strong>
+            <button class="nt-copy-btn" type="button" data-copy="p2">複製指令</button>
+          </div>
+          <p id="p2" class="nt-prompt-text nt-mono">請依 Rule #9 只驗收本次異動站點的桌機與手機實機畫面，附上真實截圖與日誌零錯誤檢查，確認無誤後把看板改為 review 待我審核。</p>
+        </div>
+
+        <div class="nt-prompt-box">
+          <div class="nt-prompt-top">
+            <strong>3. 踩雷後：固化成系統護欄</strong>
+            <button class="nt-copy-btn" type="button" data-copy="p3">複製指令</button>
+          </div>
+          <p id="p3" class="nt-prompt-text nt-mono">剛剛這個問題不要只口頭記住，請直接把防呆條件寫進常駐規則（jarvis-brain.md）與對應自動化腳本或 Hook，確保下次會自動攔截。</p>
+        </div>
+
+        <div class="nt-prompt-box">
+          <div class="nt-prompt-top">
+            <strong>4. 週末收斂：主線清理與合併</strong>
+            <button class="nt-copy-btn" type="button" data-copy="p4">複製指令</button>
+          </div>
+          <p id="p4" class="nt-prompt-text nt-mono">請先建回滾備份 tag，把本週已驗收的分支安全合回 origin/master，清掉已合併的過期 worktree，並彙整看板待審核清單給我。</p>
+        </div>
+      </div>
+
+      <footer class="nt-src">
+        資料來源：Frank 專案實錄（FinLab / 小晴 cyber-gf / Scrum 看板，2026-12-19）｜共用版型：<code>/share/_shared/notebook-sketch.css</code>（風格 ⑦＋⑧）
+      </footer>
+    </section>
+  </article>
 </main>
 
 <script>
 (function () {
-  document.querySelectorAll('.bt-copy-btn').forEach(function (btn) {
+  function markCopied(btn) {
+    btn.textContent = '已複製 ✓';
+    btn.classList.add('is-copied');
+    setTimeout(function () {
+      btn.textContent = '複製指令';
+      btn.classList.remove('is-copied');
+    }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  document.querySelectorAll('.nt-copy-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var id = btn.getAttribute('data-copy');
       var el = document.getElementById(id);
       if (!el) return;
-      var text = el.textContent || '';
+      var text = (el.textContent || '').trim();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
-          btn.textContent = '已複製 ✓';
-          setTimeout(function () { btn.textContent = '複製指令'; }, 1600);
+          markCopied(btn);
+        }).catch(function () {
+          fallbackCopy(text);
+          markCopied(btn);
         });
+      } else {
+        fallbackCopy(text);
+        markCopied(btn);
       }
     });
   });
