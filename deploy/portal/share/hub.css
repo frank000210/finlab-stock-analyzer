@@ -336,16 +336,18 @@ body.share-hub .hub-sec-title {
   }
 }
 
-/* 語意色映射（對應筆記本固定語意色） */
-.hub-section[data-cat="ai-eng"] { --cat-c: var(--def); --cat-bg: var(--def-bg); }
-.hub-section[data-cat="gsat"] { --cat-c: var(--thm); --cat-bg: var(--thm-bg); }
-.hub-section[data-cat="tools-life"] { --cat-c: var(--cor); --cat-bg: var(--cor-bg); }
-.hub-section[data-cat="long-courses"] { --cat-c: var(--axm); --cat-bg: var(--axm-bg); }
+/* 語意色映射（對應筆記本固定語意色，同時掛於 section 與 card 避免預設值覆蓋） */
+.hub-section[data-cat="ai-eng"],
+a.hub-card[data-cat="ai-eng"] { --cat-c: var(--def); --cat-bg: var(--def-bg); }
+.hub-section[data-cat="gsat"],
+a.hub-card[data-cat="gsat"] { --cat-c: var(--thm); --cat-bg: var(--thm-bg); }
+.hub-section[data-cat="tools-life"],
+a.hub-card[data-cat="tools-life"] { --cat-c: var(--cor); --cat-bg: var(--cor-bg); }
+.hub-section[data-cat="long-courses"],
+a.hub-card[data-cat="long-courses"] { --cat-c: var(--axm); --cat-bg: var(--axm-bg); }
 
 /* 精簡護眼課程卡：無大圖，單屏可瀏覽 9-12 堂課 */
 a.hub-card {
-  --cat-c: var(--def);
-  --cat-bg: var(--def-bg);
   position: relative;
   display: flex;
   flex-direction: column;
