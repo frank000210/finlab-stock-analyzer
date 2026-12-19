@@ -1,37 +1,42 @@
 #!/bin/sh
-# Pre-push gate: code changes must pass the Playwright E2E suite before push.
-# Requires the app running at BASE_URL (default http://localhost:8000);
-# start it with scripts/run-local.ps1.
+# Pre-push gate: code changes to FinLab app must pass the Playwright E2E suite before push.
+# Per Rule #9 (2026-12-19): changes limited to non-FinLab areas (deploy/portal/,
+# agent-dashboard/, notebooks/, docs/, scripts/, .githooks/, e2e/) skip FinLab E2E.
 #
 # Enable once per clone:  git config core.hooksPath .githooks
-# Emergency bypass:       git push --no-verify   (avoid unless necessary)
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 E2E_DIR="$REPO_ROOT/e2e"
 BASE_URL="${BASE_URL:-http://localhost:8000}"
 
-# 只改晨興聖言頁（靜態網頁，和主站、FinMind 無關）時，不跑整套 E2E，
-# 改跑 scripts/check-morning-revival.py 的靜態檢查。只要有一個檔案在這個
-# 資料夾以外，就照常跑整套。
 MR_DIR="deploy/portal/morning-revival/"
-ONLY_MR=1
+TOUCHED_MR=0
+NEEDS_FINLAB_E2E=0
 SAW_REF=0
+
 while read -r _local_ref local_sha _remote_ref remote_sha; do
   SAW_REF=1
   case "$local_sha" in 0000000000000000000000000000000000000000) continue ;; esac
-  case "$remote_sha" in 0000000000000000000000000000000000000000) ONLY_MR=0; continue ;; esac
-  files="$(git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null)" || { ONLY_MR=0; continue; }
+  case "$remote_sha" in 0000000000000000000000000000000000000000) NEEDS_FINLAB_E2E=1; continue ;; esac
+  files="$(git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null)" || { NEEDS_FINLAB_E2E=1; continue; }
   [ -n "$files" ] || continue
-  if printf '%s\n' "$files" | grep -qv "^$MR_DIR"; then ONLY_MR=0; fi
-done
-if [ "$SAW_REF" = 1 ] && [ "$ONLY_MR" = 1 ]; then
-  echo "[pre-push] Only $MR_DIR changed — running static check instead of E2E ..."
-  if python "$REPO_ROOT/scripts/check-morning-revival.py"; then
-    echo "[pre-push] Static check passed — proceeding with push."
-    exit 0
+  if printf '%s\n' "$files" | grep -q "^$MR_DIR"; then TOUCHED_MR=1; fi
+  if printf '%s\n' "$files" | grep -qvE "^(deploy/portal/|agent-dashboard/|notebooks/|docs/|scripts/|\.githooks/|e2e/)"; then
+    NEEDS_FINLAB_E2E=1
   fi
-  echo "[pre-push] Static check FAILED — push aborted."
-  exit 1
+done
+
+if [ "$SAW_REF" = 1 ] && [ "$NEEDS_FINLAB_E2E" = 0 ]; then
+  echo "[pre-push] Rule #9: No FinLab app code changed — skipping FinLab E2E."
+  if [ "$TOUCHED_MR" = 1 ] && [ -f "$REPO_ROOT/scripts/check-morning-revival.py" ]; then
+    echo "[pre-push] Running morning-revival static check ..."
+    python "$REPO_ROOT/scripts/check-morning-revival.py" || {
+      echo "[pre-push] Static check FAILED — push aborted."
+      exit 1
+    }
+  fi
+  echo "[pre-push] Relevant checks passed — proceeding with push."
+  exit 0
 fi
 
 echo "[pre-push] Checking app is reachable at $BASE_URL ..."
