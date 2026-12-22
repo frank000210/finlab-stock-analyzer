@@ -131,7 +131,7 @@
   function isKnownSectionAnchor(token) {
     if (!token) return false;
     if (findSection(contentEl, token)) return true;
-    return /^(overview|flow|tree|apply|plan|leader|script|outline|p\d+)$/i.test(token);
+    return /^(overview|flow|tree|apply|summary|plan|leader|script|outline|p\d+)$/i.test(token);
   }
 
   // 解析 Hash：支援 #weekId/section、#weekId、以及單純章節錨點 #apply/#overview/#script/#outline

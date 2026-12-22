@@ -262,12 +262,20 @@ a.week-nav-btn:focus-visible, button.week-nav-btn:focus-visible { outline: 2px s
 .sum .tag { display: inline-block; font-size: 13px; font-weight: 700; color: var(--paper); background: var(--axm); border-radius: 6px; padding: 1px 10px; margin-right: 8px; vertical-align: 2px; }
 .key { color: var(--red); font-weight: 700; }
 .hl { background: linear-gradient(transparent 58%, var(--hl) 58%); padding: 0 2px; }
-.cards { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; margin: 10px 0; }
+.cards { display: grid; grid-template-columns: 3fr 2fr; gap: 18px 12px; margin: 14px 0; }
+.cards.even { grid-template-columns: 1fr 1fr; }
+.cards.one { grid-template-columns: 1fr; }
 .card { --c: var(--def); --bg: var(--def-bg); border: 2px solid var(--c); background: var(--bg); border-radius: 14px; padding: 18px 14px 10px; position: relative; }
+.card.green { --c: var(--cor); --bg: var(--cor-bg); }
 .card.purple { --c: var(--axm); --bg: var(--axm-bg); }
 .card.orange { --c: var(--lem); --bg: var(--lem-bg); }
 .card > h5 { position: absolute; top: -12px; left: 12px; margin: 0; font-size: 13.5px; color: var(--paper); background: var(--c); padding: 1px 10px; border-radius: 6px; }
 .card ol.pts > li b:first-child { color: var(--c); }
+.summary-pivots { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.summary-pivot { border-top: 1px dashed var(--rule); padding-top: 10px; }
+.summary-pivot:first-child { border-top: 0; padding-top: 0; }
+.summary-pivot > .mid { margin: 0 0 4px; font-weight: 700; color: var(--c); }
+.summary-quote { margin: 6px 0; padding: 8px 12px; border-radius: 8px; background: var(--paper); border-left: 3px solid var(--c); }
 /* 中點分組：⑧ 的虛線框＝分組 */
 .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 6px; }
 .groups.one { grid-template-columns: 1fr; }
@@ -353,7 +361,7 @@ figure.sketch .legend svg { width: 40px; height: 12px; overflow: visible; displa
   .mr-hero-frame { aspect-ratio: 16 / 9; max-height: 200px; }
   .week-nav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .week-nav .top { grid-column: 1 / -1; order: 3; }
-  .pair, .stages, .cards, .groups { grid-template-columns: 1fr; }
+  .pair, .stages, .cards, .cards.even, .groups { grid-template-columns: 1fr; }
   .content.paper { background: var(--paper); padding-left: 16px; }
   .week-head.has-sticky { padding-right: 0; min-height: 0; }
   .sticky { position: static; width: auto; margin: 10px 0 0; transform: none !important; }
