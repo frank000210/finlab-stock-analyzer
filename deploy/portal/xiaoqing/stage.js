@@ -1250,6 +1250,9 @@
       utter.lang = "zh-TW";
       utter.rate = 1.02;
       utter.pitch = 1.06;
+      if (window.XiaoqingVoiceFx && typeof window.XiaoqingVoiceFx.applyToUtterance === "function") {
+        window.XiaoqingVoiceFx.applyToUtterance(utter);
+      }
       var v = pickTaiwanVoice();
       if (v) utter.voice = v;
       utter.onend = utter.onerror = finish;

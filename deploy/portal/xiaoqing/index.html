@@ -6,9 +6,9 @@
   <title>小晴・賽博女友語音伴侶</title>
   <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版（v6.2）：純關心傾聽待機輪播、6 支古裝語境說話片、說完優雅收尾、心境×晝夜雙軸微光、台灣女聲語音互動與 BYOK Gemini。" />
   <link rel="icon" href="media/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20261219-v65" />
-  <link rel="stylesheet" href="stage.css?v=20261219-v65" />
-  <link rel="stylesheet" href="travel-translate.css?v=20261219-v65" />
+  <link rel="stylesheet" href="style.css?v=20261224-v66" />
+  <link rel="stylesheet" href="stage.css?v=20261224-v66" />
+  <link rel="stylesheet" href="travel-translate.css?v=20261224-v66" />
 </head>
 <body>
   <div id="cinemaRoot" class="cinema-root">
@@ -16,7 +16,7 @@
     <nav class="corner-links" aria-label="站內連結">
       <a class="corner-pill" href="/">← 入口</a>
       <a class="corner-pill" href="/share/xiaoqing-companion/">教學</a>
-      <button id="btnSoulPulse" type="button" class="corner-pill corner-soul-btn" title="查看小晴晝夜心境與進化脈動" aria-label="小晴進化脈動">🌙 Gen 7</button>
+      <button id="btnSoulPulse" type="button" class="corner-pill corner-soul-btn" title="查看小晴晝夜心境與進化脈動" aria-label="小晴進化脈動">🌙 Gen 21</button>
     </nav>
 
     <!-- 右側無框滿高小晴 6 秒電影人像舞台（融黑無縫銜接） -->
@@ -259,6 +259,61 @@
           <div id="byokStatus" class="drawer-sub"></div>
         </div>
 
+        <section id="voiceFxSection" class="vfx-box" aria-label="自訂變聲器參數">
+          <div class="vfx-head">
+            <span class="field-label" style="margin-bottom: 0; font-size: 14.5px;">🎛️ 語音變聲器（自訂參數）</span>
+            <button id="btnVfxToggle" type="button" class="btn-sm">變聲器：關</button>
+          </div>
+          <div id="vfxStatusBadge" class="vfx-status">目前狀態：原聲直通 0ms（僅存於本機瀏覽器）</div>
+          <div class="vfx-row">
+            <div class="vfx-row-top">
+              <label for="vfxSpeed">語速</label>
+              <span id="vfxSpeedVal" class="vfx-val">1.00x</span>
+            </div>
+            <input id="vfxSpeed" class="vfx-slider" type="range" min="0.75" max="1.40" step="0.02" value="1.00" />
+          </div>
+          <div class="vfx-row">
+            <div class="vfx-row-top">
+              <label for="vfxPitch">音高</label>
+              <span id="vfxPitchVal" class="vfx-val">0.0 半音</span>
+            </div>
+            <input id="vfxPitch" class="vfx-slider" type="range" min="-6" max="6" step="0.5" value="0" />
+          </div>
+          <div class="vfx-row">
+            <div class="vfx-row-top">
+              <label for="vfxFormant">聲道共振峰（成熟 ↔ 細嫩）</label>
+              <span id="vfxFormantVal" class="vfx-val">0.0</span>
+            </div>
+            <input id="vfxFormant" class="vfx-slider" type="range" min="-3" max="3" step="0.5" value="0" />
+          </div>
+          <div class="vfx-row">
+            <div class="vfx-row-top">
+              <label for="vfxTreble">高頻亮度（柔和 ↔ 清脆）</label>
+              <span id="vfxTrebleVal" class="vfx-val">0 dB</span>
+            </div>
+            <input id="vfxTreble" class="vfx-slider" type="range" min="-6" max="6" step="1" value="0" />
+          </div>
+          <div class="vfx-row">
+            <div class="vfx-row-top">
+              <label for="vfxBass">低頻厚度（輕盈 ↔ 渾厚）</label>
+              <span id="vfxBassVal" class="vfx-val">0 dB</span>
+            </div>
+            <input id="vfxBass" class="vfx-slider" type="range" min="-6" max="6" step="1" value="0" />
+          </div>
+          <div class="vfx-row">
+            <div class="vfx-row-top">
+              <label for="vfxReverb">空間殘響</label>
+              <span id="vfxReverbVal" class="vfx-val">0%</span>
+            </div>
+            <input id="vfxReverb" class="vfx-slider" type="range" min="0" max="40" step="5" value="0" />
+          </div>
+          <input id="vfxPreviewInput" class="ctrl-input" type="text" maxlength="80" placeholder="自訂試聽句子（留空使用預設台詞）" aria-label="自訂試聽句子" />
+          <div class="vfx-actions">
+            <button id="btnVfxPreview" type="button" class="btn-sm btn-primary" style="flex: 1;">🔊 試聽目前參數</button>
+            <button id="btnVfxReset" type="button" class="btn-sm">↺ 全部歸零</button>
+          </div>
+        </section>
+
         <div>
           <span id="storyboardHeading" class="field-label">🎬 白衣古裝 24 支電影級分鏡預覽（6.0s 全動態）</span>
           <label class="preview-speak-toggle">
@@ -389,10 +444,11 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261219-v65"></script>
-  <script src="stage.js?v=20261219-v65"></script>
-  <script src="singing.js?v=20261219-v65"></script>
-  <script src="travel-translate.js?v=20261219-v65"></script>
-  <script src="app.js?v=20261219-v65"></script>
+  <script src="data.js?v=20261224-v66"></script>
+  <script src="voice-fx.js?v=20261224-v66"></script>
+  <script src="stage.js?v=20261224-v66"></script>
+  <script src="singing.js?v=20261224-v66"></script>
+  <script src="travel-translate.js?v=20261224-v66"></script>
+  <script src="app.js?v=20261224-v66"></script>
 </body>
 </html>

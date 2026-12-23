@@ -633,3 +633,76 @@ html, body {
   line-height: 1.55;
   color: #d1dae8;
 }
+
+
+/* ── 自訂變聲器參數面板（>= 14px 護眼高對比） ── */
+.vfx-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 14px;
+}
+
+.vfx-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vfx-status {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #e0f2fe;
+  background: rgba(12, 74, 110, 0.32);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.vfx-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vfx-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.vfx-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: #7dd3fc;
+  font-variant-numeric: tabular-nums;
+}
+
+.vfx-slider {
+  width: 100%;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+.vfx-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.vfx-actions .btn-sm {
+  font-size: 14px;
+  padding: 8px 12px;
+}
+
+.btn-vfx-on {
+  background: rgba(14, 165, 233, 0.28);
+  border-color: rgba(56, 189, 248, 0.72);
+  color: #f0f9ff;
+}

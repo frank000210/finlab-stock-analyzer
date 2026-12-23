@@ -746,11 +746,17 @@
       }
       var src = ctx.createBufferSource();
       src.buffer = buf;
-      src.connect(ctx.destination);
+      var effRate = 1.0;
+      if (window.XiaoqingVoiceFx && typeof window.XiaoqingVoiceFx.connectSource === "function") {
+        var fxRes = window.XiaoqingVoiceFx.connectSource(ctx, src, ctx.destination);
+        effRate = (fxRes && fxRes.effectiveRate) || 1.0;
+      } else {
+        src.connect(ctx.destination);
+      }
       var now = ctx.currentTime;
       if (liveNextPlayTime < now) liveNextPlayTime = now + 0.02;
       src.start(liveNextPlayTime);
-      liveNextPlayTime += buf.duration;
+      liveNextPlayTime += buf.duration / effRate;
       var remainMs = Math.max(250, Math.round((liveNextPlayTime - now) * 1000) + 180);
       liveEchoLockUntil = Math.max(liveEchoLockUntil, Date.now() + remainMs);
     } catch (_) {}
@@ -1526,6 +1532,9 @@
   updateModeBadges();
   renderSoulUI();
   if (singingCtrl) void singingCtrl.loadCatalog();
+  if (window.XiaoqingVoiceFx && typeof window.XiaoqingVoiceFx.bindUI === "function") {
+    window.XiaoqingVoiceFx.bindUI({ stage: stage });
+  }
 
   window.XIAOQING_APP = {
     isMeaningfulInput: isMeaningfulInput,
