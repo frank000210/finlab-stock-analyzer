@@ -1,0 +1,374 @@
+{
+  "meta": {
+    "id": "finlab-ai-war-room",
+    "brand": "FINLAB HUD 6.3",
+    "title": "台股 AI 風控戰情室",
+    "subtitle": "SIX-GATE RISK ENGINE",
+    "disclaimer": "戰情室模擬示範數據 · 非即時真實盤中報價",
+    "watermark": "Frank FinLab AI 戰情室 ｜ 43-133-44-216.sslip.io",
+    "durationSec": 25,
+    "fps": 30
+  },
+  "topKpis": [
+    { "id": "scan", "label": "全市場掃描", "baseValue": 1842, "suffix": " 檔掃描", "jitter": 6 },
+    { "id": "gates", "label": "風控閘門", "valueText": "6 道風控閘門" },
+    { "id": "discipline", "label": "紀律評分", "baseValue": 92, "suffix": "% 紀律評分", "jitter": 1 },
+    { "id": "clock", "label": "台北時間", "baseClock": "09:05:00" }
+  ],
+  "tickerItems": [
+    "均線多頭排列",
+    "籌碼集中度",
+    "2×ATR 停損紅線",
+    "單筆虧損上限 1.5%",
+    "拒絕向下攤平",
+    "零情緒紀律核准",
+    "戰情室模擬示範數據"
+  ],
+  "phases": [
+    {
+      "id": "scan",
+      "startSec": 0,
+      "endSec": 6.5,
+      "label": "PHASE 01 · MARKET & CHIP SCAN",
+      "activeChecks": [0, 1],
+      "focusTargetIndex": 0
+    },
+    {
+      "id": "risk",
+      "startSec": 6.5,
+      "endSec": 13.5,
+      "label": "PHASE 02 · 2×ATR & POSITION SIZING",
+      "activeChecks": [2, 3],
+      "focusTargetIndex": 1
+    },
+    {
+      "id": "filter",
+      "startSec": 13.5,
+      "endSec": 19.5,
+      "label": "PHASE 03 · OVERHEAT REJECTION",
+      "activeChecks": [4, 5],
+      "focusTargetIndex": 2
+    },
+    {
+      "id": "approve",
+      "startSec": 19.5,
+      "endSec": 25.0,
+      "label": "PHASE 04 · DISCIPLINE VERDICT LOCK",
+      "activeChecks": [0, 1, 2, 3, 4, 5],
+      "focusTargetIndex": 3
+    }
+  ],
+  "scannerStocks": [
+    { "code": "2330", "name": "台積電", "score": 92, "delta": "+2.4%", "status": "BUY", "pulsePhase": 0.0 },
+    { "code": "2454", "name": "聯發科", "score": 86, "delta": "+1.8%", "status": "BUY", "pulsePhase": 0.9 },
+    { "code": "2382", "name": "廣達", "score": 74, "delta": "+0.6%", "status": "WATCH", "pulsePhase": 1.8 },
+    { "code": "2317", "name": "鴻海", "score": 81, "delta": "+1.3%", "status": "BUY", "pulsePhase": 2.6 },
+    { "code": "3017", "name": "奇鋐", "score": 68, "delta": "-0.4%", "status": "WATCH", "pulsePhase": 3.4 },
+    { "code": "2308", "name": "台達電", "score": 84, "delta": "+1.5%", "status": "BUY", "pulsePhase": 4.2 },
+    { "code": "3231", "name": "緯創", "score": 41, "delta": "+6.8%", "status": "BLOCKED", "pulsePhase": 5.0 }
+  ],
+  "equitySimulator": {
+    "title": "EQUITY SIMULATOR",
+    "subtitle": "模擬淨值曲線 · 2×ATR 風控 vs 無風控",
+    "safeZoneLabel": "SAFE DD LIMIT -5.0%",
+    "curves": [
+      {
+        "name": "AI風控",
+        "color": "#34D399",
+        "endValue": "+28.4%",
+        "points": [0, 1.8, 3.2, 2.7, 5.1, 7.6, 6.9, 9.8, 12.4, 14.1, 13.6, 17.2, 20.5, 22.8, 25.1, 28.4]
+      },
+      {
+        "name": "大盤",
+        "color": "#38BDF8",
+        "endValue": "+11.2%",
+        "points": [0, 0.9, 1.4, -0.5, 1.8, 3.1, 2.2, 4.0, 5.5, 4.8, 6.2, 7.9, 8.5, 9.6, 10.4, 11.2]
+      },
+      {
+        "name": "無停損",
+        "color": "#F87171",
+        "endValue": "-8.6%",
+        "points": [0, 2.4, 4.8, 1.2, -3.5, -1.8, -6.2, -4.4, -9.1, -7.2, -11.4, -9.8, -10.5, -7.9, -9.2, -8.6]
+      }
+    ]
+  },
+  "disciplineTrace": [
+    { "t": 0.4, "ts": "09:05:01", "tag": "PASS", "msg": "TAIEX 位階 > 20MA (+2.1%)" },
+    { "t": 2.0, "ts": "09:05:03", "tag": "PASS", "msg": "2330 外資連 5 買 · 籌碼集中 64%" },
+    { "t": 4.2, "ts": "09:05:05", "tag": "PASS", "msg": "2454 量價突破 · 均線多頭排列" },
+    { "t": 6.8, "ts": "09:05:08", "tag": "PASS", "msg": "2330 2×ATR 停損設 4.2% (安全)" },
+    { "t": 9.2, "ts": "09:05:10", "tag": "PASS", "msg": "單筆風險 1.25% <= 1.50% 上限" },
+    { "t": 11.6, "ts": "09:05:12", "tag": "WARN", "msg": "2382 量能不足 · 列入觀察區" },
+    { "t": 14.0, "ts": "09:05:15", "tag": "BLOCK", "msg": "XXXX 乖離 +14.8% · 拒絕追高" },
+    { "t": 16.5, "ts": "09:05:17", "tag": "BLOCK", "msg": "偵測攤平意圖 · 風控閘門強制鎖死" },
+    { "t": 19.0, "ts": "09:05:20", "tag": "PASS", "msg": "2330 新聞可信度 91% · 雜訊低" },
+    { "t": 21.5, "ts": "09:05:22", "tag": "PASS", "msg": "核准單建立 · 嚴守 2×ATR 自動停損" }
+  ],
+  "sixChecks": [
+    {
+      "id": "chk-1",
+      "code": "GATE 01",
+      "name": "大盤多空位階",
+      "metric": "多頭 78 分",
+      "status": "PASS",
+      "color": "#38BDF8",
+      "spark": [48, 52, 55, 60, 58, 66, 71, 74, 78]
+    },
+    {
+      "id": "chk-2",
+      "code": "GATE 02",
+      "name": "籌碼集中度",
+      "metric": "主力 +64%",
+      "status": "PASS",
+      "color": "#60A5FA",
+      "spark": [32, 36, 41, 45, 49, 54, 58, 61, 64]
+    },
+    {
+      "id": "chk-3",
+      "code": "GATE 03",
+      "name": "2×ATR 波動停損",
+      "metric": "紅線 -4.2%",
+      "status": "LOCKED",
+      "color": "#34D399",
+      "spark": [62, 58, 60, 55, 57, 54, 52, 50, 49]
+    },
+    {
+      "id": "chk-4",
+      "code": "GATE 04",
+      "name": "單筆風險 ≤1.5%",
+      "metric": "實佔 1.25%",
+      "status": "PASS",
+      "color": "#2DD4BF",
+      "spark": [70, 65, 58, 52, 48, 44, 42, 40, 38]
+    },
+    {
+      "id": "chk-5",
+      "code": "GATE 05",
+      "name": "量價動能突破",
+      "metric": "量比 1.84×",
+      "status": "PASS",
+      "color": "#818CF8",
+      "spark": [28, 30, 34, 42, 39, 55, 68, 79, 86]
+    },
+    {
+      "id": "chk-6",
+      "code": "GATE 06",
+      "name": "新聞可信度",
+      "metric": "信度 91%",
+      "status": "PASS",
+      "color": "#38BDF8",
+      "spark": [65, 68, 72, 75, 79, 83, 86, 89, 91]
+    }
+  ],
+  "verdictFocusTimeline": [
+    {
+      "startSec": 0,
+      "endSec": 7.5,
+      "code": "#2330",
+      "name": "台積電",
+      "score": 92,
+      "verdict": "BUY",
+      "tone": "buy",
+      "reason": "多頭排列 · 籌碼集中 64% · 符合 2×ATR 停損空間"
+    },
+    {
+      "startSec": 7.5,
+      "endSec": 13.8,
+      "code": "#2382",
+      "name": "廣達",
+      "score": 74,
+      "verdict": "WATCH",
+      "tone": "watch",
+      "reason": "量能尚未放大 · 靜待突破確認再進場"
+    },
+    {
+      "startSec": 13.8,
+      "endSec": 19.6,
+      "code": "#XXXX",
+      "name": "乖離過大",
+      "score": 41,
+      "verdict": "BLOCKED",
+      "tone": "blocked",
+      "reason": "短線乖離 +14.8% · 停損距離超標 · 強制攔截"
+    },
+    {
+      "startSec": 19.6,
+      "endSec": 25.0,
+      "code": "#2330",
+      "name": "台積電",
+      "score": 92,
+      "verdict": "BUY",
+      "tone": "buy",
+      "reason": "6/6 風控閘門全數通過 · 核准進場並鎖定停損"
+    }
+  ],
+  "verdictRegisters": [
+    { "code": "2330", "name": "台積電", "score": 92, "verdict": "BUY", "tone": "buy", "reason": "多頭主升 · 6 道閘門全過" },
+    { "code": "2454", "name": "聯發科", "score": 86, "verdict": "BUY", "tone": "buy", "reason": "量價齊揚 · 風險 1.3% 合格" },
+    { "code": "2308", "name": "台達電", "score": 84, "verdict": "BUY", "tone": "buy", "reason": "法人買超 · 波動穩定" },
+    { "code": "2317", "name": "鴻海", "score": 81, "verdict": "BUY", "tone": "buy", "reason": "均線支撐 · 停損明確" },
+    { "code": "2382", "name": "廣達", "score": 74, "verdict": "WATCH", "tone": "watch", "reason": "量縮整理 · 等待放量突破" },
+    { "code": "3017", "name": "奇鋐", "score": 68, "verdict": "WATCH", "tone": "watch", "reason": "震盪加劇 · 縮減部位觀察" },
+    { "code": "2603", "name": "長榮", "score": 62, "verdict": "WATCH", "tone": "watch", "reason": "籌碼分歧 · 暫不建立新倉" },
+    { "code": "3231", "name": "緯創", "score": 48, "verdict": "BLOCKED", "tone": "blocked", "reason": "跌破月線 · 嚴禁向下攤平" },
+    { "code": "XXXX", "name": "乖離過大", "score": 41, "verdict": "BLOCKED", "tone": "blocked", "reason": "追高風險超標 · 系統攔截" }
+  ],
+  "terminals": [
+    {
+      "id": "analyst",
+      "title": "個股分析師",
+      "roleTag": "STOCK ANALYST",
+      "accent": "#38BDF8",
+      "segments": [
+        {
+          "startSec": 0.2,
+          "endSec": 7.0,
+          "status": "SCANNING",
+          "lines": [
+            "$ scan --twse --top 1842",
+            "> 掃描均線多頭排列與量價動能...",
+            "> #2330 台積電: 趨勢評分 92/100",
+            "> 籌碼集中度 +64% · 量比 1.84×"
+          ]
+        },
+        {
+          "startSec": 7.0,
+          "endSec": 13.6,
+          "status": "MEASURING",
+          "lines": [
+            "$ compare --sym 2330,2382",
+            "> #2382 廣達評分 74 (量能不足)",
+            "> 轉入 WATCH 觀察清單待突破",
+            "> 鎖定 #2330 進入風控精算通道"
+          ]
+        },
+        {
+          "startSec": 13.6,
+          "endSec": 19.2,
+          "status": "FILTERING",
+          "lines": [
+            "$ news-verify --sym 2330",
+            "> 新聞可信度 91% · 無異常雜訊",
+            "> 剔除乖離過大追價標的 (#XXXX)",
+            "> 傳送結構化信號至決策核准官"
+          ]
+        },
+        {
+          "startSec": 19.2,
+          "endSec": 25.0,
+          "status": "READY",
+          "lines": [
+            "$ summary --analyst PASS",
+            "> 標的: #2330 台積電 (模擬示範)",
+            "> 多頭構造完整 · 動能分數 92",
+            "> STATUS: GREEN [分析階段完成]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "risk",
+      "title": "風控紀律官",
+      "roleTag": "RISK OFFICER",
+      "accent": "#FBBF24",
+      "segments": [
+        {
+          "startSec": 0.4,
+          "endSec": 7.0,
+          "status": "ARMED",
+          "lines": [
+            "$ gate-init --risk 1.5% --2atr",
+            "> 載入 6 道不可妥協風控紅線",
+            "> 禁止向下攤平規則: ENFORCED",
+            "> 監控帳面最大回撤 ≤ 5.0%"
+          ]
+        },
+        {
+          "startSec": 7.0,
+          "endSec": 13.6,
+          "status": "SIZING",
+          "lines": [
+            "$ calc-size --sym 2330 --atr 2x",
+            "> 計算 2×ATR 波動停損距離: 4.2%",
+            "> 依 1.25% 淨值上限反推安全張數",
+            "> 停損紅線已自動鎖死於系統"
+          ]
+        },
+        {
+          "startSec": 13.6,
+          "endSec": 19.2,
+          "status": "BLOCKING",
+          "lines": [
+            "$ audit --sym XXXX --bias +14.8%",
+            "> 警告: 乖離過大 41 分 (超標)",
+            "> 觸發單筆停損距離保護機制",
+            "> ACTION: BLOCKED 拒絕情緒追高!"
+          ]
+        },
+        {
+          "startSec": 19.2,
+          "endSec": 25.0,
+          "status": "LOCKED",
+          "lines": [
+            "$ discipline-seal --sym 2330",
+            "> 2×ATR 停損與部位上限已鎖定",
+            "> 單筆最大虧損受控於 1.25%",
+            "> STATUS: PASS [紀律合規 100%]"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decision",
+      "title": "決策核准官",
+      "roleTag": "DECISION LEAD",
+      "accent": "#34D399",
+      "segments": [
+        {
+          "startSec": 0.6,
+          "endSec": 7.0,
+          "status": "WAITING",
+          "lines": [
+            "$ queue --wait-gates 6",
+            "> 等待個股分析與風控閘門彙整",
+            "> 候選名單: 2330, 2454, 2382, 2317",
+            "> 零情緒核准流程待機中..."
+          ]
+        },
+        {
+          "startSec": 7.0,
+          "endSec": 13.6,
+          "status": "EVALUATING",
+          "lines": [
+            "$ review --sym 2382 --score 74",
+            "> 2382 廣達: 暫列 WATCH 不追價",
+            "> #2330 台積電: 停損張數已回傳",
+            "> 進入最終交叉比對驗證..."
+          ]
+        },
+        {
+          "startSec": 13.6,
+          "endSec": 19.2,
+          "status": "REJECTING",
+          "lines": [
+            "$ reject --sym XXXX --bias",
+            "> 攔截 #XXXX 乖離過大買單 (41)",
+            "> 保護資金曲線避開追高回撤",
+            "> 聚焦高勝率紀律標的 #2330"
+          ]
+        },
+        {
+          "startSec": 19.2,
+          "endSec": 25.0,
+          "status": "APPROVED",
+          "lines": [
+            "$ commit-verdict --buy 2330",
+            "> ★ 最終核准: #2330 台積電 [92 BUY]",
+            "> 6/6 風控閘門綠燈 · 零情緒執行",
+            "> 模擬示範結案 · READY FOR ACTION"
+          ]
+        }
+      ]
+    }
+  ]
+}

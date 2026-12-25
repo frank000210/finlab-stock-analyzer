@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinLab 台股 AI 戰情室 HUD｜互動展示＋25 秒 9:16 短片引擎</title>
+<meta name="description" content="高密度暗黑 HUD 動態戰情室雙用引擎：支援電腦／手機即時互動篩查，並可透過 ?record=1 一鍵錄製 1080×1920 25 秒爆款短片（模擬示範數據）。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2304070E'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%2338BDF8' stroke-width='2.5' fill='none'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2334D399'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./hud.css?v=20261225a">
+</head>
+<body class="mode-web">
+  <header class="web-topbar">
+    <nav class="web-crumbs">
+      <a href="/">服務入口</a>
+      <span>›</span>
+      <a href="/share/">知識分享</a>
+      <span>›</span>
+      <strong>FinLab 台股 AI 戰情室 HUD</strong>
+    </nav>
+    <span class="web-sim-badge">戰情室模擬示範數據 · 非即時盤中報價</span>
+  </header>
+
+  <main class="web-workspace">
+    <div class="stage-viewport" id="stage-viewport">
+      <div class="stage-scale-box" id="stage-scale-box">
+        <div class="hud-stage" id="hud-stage">
+          <!-- 1. Top Command Bar -->
+          <section class="hud-panel hud-topbar">
+            <div class="brand-group">
+              <div class="brand-row">
+                <span class="brand-pill" id="hud-brand-pill">FINLAB HUD 6.3</span>
+                <span class="brand-title" id="hud-brand-title">台股 AI 風控戰情室</span>
+              </div>
+              <div class="brand-sub-row">
+                <span class="sim-tag" id="hud-sim-tag">戰情室模擬示範數據</span>
+                <span class="brand-sub" id="hud-brand-sub">SIX-GATE RISK &amp; DISCIPLINE ENGINE</span>
+              </div>
+            </div>
+            <div class="kpi-strip" id="hud-kpi-strip"></div>
+          </section>
+
+          <!-- 2. Marquee Ticker -->
+          <section class="hud-panel hud-ticker">
+            <div class="ticker-tag">
+              <span class="live-dot"></span>
+              <span>SIM STREAM</span>
+            </div>
+            <div class="ticker-viewport">
+              <div class="ticker-track" id="hud-ticker-track"></div>
+            </div>
+          </section>
+
+          <!-- 3. Upper Bento Row -->
+          <section class="upper-bento">
+            <div class="hud-panel">
+              <div class="panel-head">
+                <span class="panel-title">LIVE SCANNER</span>
+                <span class="panel-meta">7 檔模擬強弱</span>
+              </div>
+              <div class="scanner-list" id="hud-scanner-list"></div>
+            </div>
+
+            <div class="hud-panel">
+              <div class="panel-head">
+                <span class="panel-title">EQUITY SIMULATOR</span>
+                <span class="panel-meta">2×ATR vs 無風控</span>
+              </div>
+              <div class="equity-body">
+                <canvas class="equity-canvas" id="hud-equity-canvas"></canvas>
+                <div class="equity-legend" id="hud-equity-legend"></div>
+              </div>
+            </div>
+
+            <div class="hud-panel">
+              <div class="panel-head">
+                <span class="panel-title">DISCIPLINE TRACE</span>
+                <span class="panel-meta">風控稽核日誌</span>
+              </div>
+              <div class="trace-body" id="hud-trace-body"></div>
+            </div>
+          </section>
+
+          <!-- 4. Center Radial Starburst Stage -->
+          <section class="center-stage">
+            <canvas class="starburst-canvas" id="hud-starburst-canvas"></canvas>
+
+            <div class="checks-col">
+              <div class="col-banner">
+                <span class="col-banner-title">SIX CHECKS</span>
+                <span class="col-banner-sub">六道風控檢查</span>
+              </div>
+              <div class="checks-list" id="hud-checks-list"></div>
+            </div>
+
+            <div class="core-overlay">
+              <div class="core-phase-pill" id="hud-core-phase">PHASE 01</div>
+              <div class="core-center-readout">
+                <div class="core-engine-label">AI DISCIPLINE CORE</div>
+                <div class="core-engine-score" id="hud-core-score">#2330 · 92</div>
+              </div>
+              <div class="core-bottom-pill" id="hud-core-bottom">240+ RISK BEAMS</div>
+            </div>
+
+            <div class="verdict-col">
+              <div class="col-banner">
+                <span class="col-banner-title">VERDICT REGISTERS</span>
+                <span class="col-banner-sub">紀律判定表</span>
+              </div>
+              <div class="verdict-focus-card tone-buy" id="hud-verdict-focus"></div>
+              <div class="verdict-list" id="hud-verdict-list"></div>
+            </div>
+          </section>
+
+          <!-- 5. Bottom 3-Column Agent Terminals -->
+          <section class="terminals-grid" id="hud-terminals-grid"></section>
+
+          <!-- 6. Bottom Watermark Footer -->
+          <footer class="hud-panel hud-footer">
+            <span class="footer-left" id="hud-footer-left">SIMULATION DEMO</span>
+            <span class="footer-watermark" id="hud-footer-watermark">Frank FinLab AI 戰情室 ｜ 43-133-44-216.sslip.io</span>
+          </footer>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Control Panel (Hidden in ?record=1) -->
+    <aside class="ctrl-panel" aria-label="戰情室互動控制器">
+      <h1 class="ctrl-title">雙用 HUD 互動控制台</h1>
+      <p class="ctrl-sub">左側為 9:16 <code>1080×1920</code> 暗黑戰情室畫布，由單一 <code>spec-finlab.json</code> 驅動。點選任一道檢查或標的，即可即時鎖定光束。</p>
+
+      <div class="ctrl-row">
+        <button type="button" class="ctrl-btn" id="ctrl-play">⏸ 暫停</button>
+        <button type="button" class="ctrl-btn" id="ctrl-reset">↺ 重播</button>
+        <button type="button" class="ctrl-btn is-active" id="ctrl-speed-1x">1× 速</button>
+        <button type="button" class="ctrl-btn" id="ctrl-speed-05x">0.5× 慢動作</button>
+      </div>
+
+      <div class="scrubber-box">
+        <div class="scrubber-head">
+          <span>TIMELINE (0–25s)</span>
+          <span id="ctrl-time-readout">0.0s / 25.0s</span>
+        </div>
+        <input type="range" class="scrubber-range" id="ctrl-scrubber" min="0" max="25" step="0.1" value="0">
+      </div>
+
+      <div>
+        <div class="ctrl-section-label">鎖定風控檢查光束（再點一次解除）</div>
+        <div class="ctrl-list" id="ctrl-checks"></div>
+      </div>
+
+      <div>
+        <div class="ctrl-section-label">鎖定紀律判定標的（模擬數據）</div>
+        <div class="ctrl-list" id="ctrl-targets"></div>
+      </div>
+
+      <div class="ctrl-note">
+        <div><strong>錄影確定性模式：</strong>加上 <code>?record=1</code> 即隱藏外框與按鈕，並開放 <code>window.__HUD_RENDER_AT(tSec)</code> 供 Playwright + FFmpeg 逐幀輸出 1080×1920 25 秒 MP4。</div>
+      </div>
+    </aside>
+  </main>
+
+<script src="./hud-engine.js?v=20261225a"></script>
+</body>
+</html>
