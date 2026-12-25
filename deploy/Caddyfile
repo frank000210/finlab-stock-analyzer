@@ -9,6 +9,10 @@
 	handle /api/public/* {
 		reverse_proxy dashboard:8080
 	}
+	handle_path /wake/api/* {
+		rewrite * /api/wake{path}
+		reverse_proxy dashboard:8080
+	}
 	handle {
 		root * /srv/portal
 		templates

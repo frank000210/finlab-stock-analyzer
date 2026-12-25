@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-Hant" data-wake-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AtomS3U 遠端喚醒台</title>
+  <meta name="description" content="M5Stack AtomS3U 雲端遠端喚醒 PC、鎖定螢幕與桌邊 RGB 提醒控制面板">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Cpath d='M16 7v8M10.5 11.5a8 8 0 1 0 11 0' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/wake/style.css?v=20261225a">
+</head>
+<body>
+  <div class="wake-shell">
+    <header class="top-bar">
+      <div class="brand-wrap">
+        <span class="brand-badge" aria-hidden="true">USB</span>
+        <div>
+          <h1 class="page-title">AtomS3U 遠端喚醒台</h1>
+          <p class="page-subtitle">手機一鍵喚醒桌機、鎖屏與桌邊 RGB 燈號同步</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="nav-chip" href="/">回服務入口</a>
+        <button id="theme-toggle" class="theme-btn" type="button" aria-pressed="false">
+          <span id="theme-label">暖紙模式</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="wake-grid">
+      <!-- 左欄：裝置狀態＋核心大按鈕 -->
+      <div class="col-primary">
+        <section class="card status-card" aria-labelledby="status-heading">
+          <div class="status-head">
+            <div class="status-pill-wrap">
+              <span id="device-dot" class="status-dot is-offline" aria-hidden="true"></span>
+              <h2 id="status-heading" class="status-title">尚未插上 / 離線待機</h2>
+            </div>
+            <a id="review-badge" class="review-badge" href="https://dashboard.43-133-44-216.sslip.io/sprint" target="_blank" rel="noopener">
+              看板待審核：-- 項
+            </a>
+          </div>
+
+          <div class="status-meta">
+            <div class="meta-item">
+              <span class="meta-label">最後心跳</span>
+              <strong id="last-heartbeat" class="meta-value">尚未連線</strong>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">裝置訊號</span>
+              <strong id="device-signal" class="meta-value">等待 AtomS3U 上線</strong>
+            </div>
+          </div>
+
+          <div id="auth-notice" class="notice-banner is-warning" hidden>
+            <span>尚未設定或密碼錯誤：請先展開下方「存取密碼與設定」輸入密碼。</span>
+            <button id="open-settings-btn" class="inline-action-btn" type="button">輸入密碼</button>
+          </div>
+
+          <div id="live-feedback" class="feedback-bar" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <section class="card actions-card" aria-label="主要控制按鈕">
+          <div class="action-block">
+            <button id="btn-wake" class="btn-primary-wake" type="button">
+              <span class="btn-icon" aria-hidden="true">⏻</span>
+              <span class="btn-copy">
+                <strong class="btn-main-text">喚醒這台 PC</strong>
+                <span class="btn-sub-text">發送 USB 鍵盤訊號（需 BIOS 開啟待機供電）</span>
+              </span>
+              <span class="btn-arrow" aria-hidden="true">→</span>
+            </button>
+            <div id="confirm-wake" class="confirm-strip" hidden>
+              <span class="confirm-text">確認要發送 USB 喚醒訊號給 PC 嗎？</span>
+              <div class="confirm-btns">
+                <button id="confirm-wake-yes" class="btn-confirm-yes" type="button">確認喚醒</button>
+                <button id="confirm-wake-no" class="btn-confirm-no" type="button">取消</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-block">
+            <button id="btn-lock" class="btn-secondary-lock" type="button">
+              <span class="btn-icon is-amber" aria-hidden="true">🔒</span>
+              <span class="btn-copy">
+                <strong class="btn-main-text">遠端鎖定螢幕（Win + L）</strong>
+                <span class="btn-sub-text">離開座位忘記鎖電腦時一鍵上鎖</span>
+              </span>
+              <span class="keycap-tag">Win + L</span>
+            </button>
+            <div id="confirm-lock" class="confirm-strip is-amber" hidden>
+              <span class="confirm-text">確認要立刻鎖定這台 Windows 螢幕嗎？</span>
+              <div class="confirm-btns">
+                <button id="confirm-lock-yes" class="btn-confirm-yes is-amber" type="button">確認鎖屏</button>
+                <button id="confirm-lock-no" class="btn-confirm-no" type="button">取消</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card rgb-card" aria-labelledby="rgb-heading">
+          <div class="section-head">
+            <h2 id="rgb-heading" class="card-title">測試桌邊 RGB 彩燈</h2>
+            <span id="rgb-current" class="rgb-status-tag">目前：關燈</span>
+          </div>
+          <p class="card-hint">控制 AtomS3U 板載 WS2812（GPIO 35）彩燈，驗證雲端到 USB 棒雙向連線。</p>
+          <div class="rgb-pills" role="group" aria-label="RGB 燈色選擇">
+            <button class="rgb-pill" type="button" data-color="purple">
+              <span class="swatch is-purple" aria-hidden="true"></span>紫
+            </button>
+            <button class="rgb-pill" type="button" data-color="green">
+              <span class="swatch is-green" aria-hidden="true"></span>綠
+            </button>
+            <button class="rgb-pill" type="button" data-color="blue">
+              <span class="swatch is-blue" aria-hidden="true"></span>藍
+            </button>
+            <button class="rgb-pill" type="button" data-color="off">
+              <span class="swatch is-off" aria-hidden="true"></span>關燈
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右欄：密碼設定、操作紀錄、到貨 5 分鐘設定提示 -->
+      <div class="col-secondary">
+        <details id="settings-drawer" class="card drawer-card">
+          <summary class="drawer-summary">
+            <span class="card-title">存取密碼與本機設定</span>
+            <span id="token-state-badge" class="token-badge">未儲存密碼</span>
+          </summary>
+          <div class="drawer-body">
+            <p class="card-hint">存取密碼只會存在這支手機瀏覽器的 <code>localStorage</code>，不會上傳或寫進程式碼。</p>
+            <label class="field-label" for="wake-token-input">存取密碼（Wake Token）</label>
+            <div class="token-row">
+              <input id="wake-token-input" class="token-input" type="password" autocomplete="off" placeholder="請輸入雲端管理／喚醒密碼">
+              <button id="toggle-token-vis" class="btn-outline" type="button">顯示</button>
+            </div>
+            <div class="token-actions">
+              <button id="save-token-btn" class="btn-save-token" type="button">儲存並測試連線</button>
+              <button id="clear-token-btn" class="btn-outline-danger" type="button">清除密碼</button>
+            </div>
+            <p id="token-test-msg" class="token-test-msg" aria-live="polite"></p>
+          </div>
+        </details>
+
+        <section class="card history-card" aria-labelledby="history-heading">
+          <div class="section-head">
+            <h2 id="history-heading" class="card-title">最近 5 筆操作紀錄</h2>
+            <button id="refresh-status-btn" class="btn-refresh" type="button">立即刷新</button>
+          </div>
+          <ul id="history-list" class="history-list">
+            <li class="history-empty">輸入存取密碼後，這裡會顯示最近 5 筆喚醒／鎖屏／亮燈紀錄。</li>
+          </ul>
+        </section>
+
+        <details class="card drawer-card">
+          <summary class="drawer-summary">
+            <span class="card-title">AtomS3U 到貨設定步驟（5 分鐘）</span>
+            <span class="token-badge is-neutral">開箱清單</span>
+          </summary>
+          <div class="drawer-body">
+            <ol class="setup-steps">
+              <li><strong>填寫設定檔</strong>：複製 <code>secrets.example.h</code> 成 <code>secrets.h</code>，填入家裡 2.4GHz Wi-Fi 與這組存取密碼。</li>
+              <li><strong>按住按鈕燒錄</strong>：打開 Arduino IDE 選 <code>M5AtomS3</code>（USB-OTG 模式），按住 AtomS3U 側面按鈕 2 秒變綠燈後插上 USB 燒錄。</li>
+              <li><strong>開 BIOS 待機供電</strong>：主機板 BIOS 開啟「USB 待機供電（S3/ERP 關閉）」與 Windows 裝置管理員「允許這個裝置喚醒電腦」，即可實測睡眠喚醒。</li>
+            </ol>
+            <p class="card-hint">完整圖文教學位於專案目錄 <code>hardware/atoms3u-wake/README.md</code>。</p>
+          </div>
+        </details>
+      </div>
+    </main>
+  </div>
+
+  <script src="/wake/app.js?v=20261225a"></script>
+</body>
+</html>

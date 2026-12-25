@@ -17,9 +17,11 @@ from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 import db_store
+import wake_store
 
 WRITE_TOKEN = os.environ.get("AGENT_DASHBOARD_WRITE_TOKEN", "").strip()
 ALT_ADMIN_TOKEN = os.environ.get("AGENT_DASHBOARD_ALT_TOKEN", "").strip()
+WAKE_API_TOKEN = os.environ.get("WAKE_API_TOKEN", "").strip()
 
 _INQUIRY_WINDOW_SECONDS = 900
 _INQUIRY_MAX_PER_WINDOW = 5
@@ -420,6 +422,60 @@ class CreateInquiryRequest(BaseModel):
 class UpdateInquiryRequest(BaseModel):
     status: Optional[str] = None
     note: Optional[str] = Field(default=None, max_length=1000)
+
+
+class WakeCommandRequest(BaseModel):
+    action: str = Field(..., min_length=1, max_length=24)
+    color: str = Field(default="", max_length=24)
+
+
+class WakeDevicePollRequest(BaseModel):
+    deviceId: str = Field(default="atoms3u-main", max_length=64)
+    firmwareVersion: str = Field(default="", max_length=32)
+    rssi: Optional[int] = None
+    usbSuspended: Optional[bool] = None
+    ledColor: str = Field(default="", max_length=24)
+    uptimeSec: Optional[int] = None
+
+
+class WakeDeviceAckRequest(BaseModel):
+    cmdId: str = Field(..., min_length=1, max_length=40)
+    ok: bool = True
+    message: str = Field(default="", max_length=240)
+    deviceId: str = Field(default="atoms3u-main", max_length=64)
+    usbSuspended: Optional[bool] = None
+    ledColor: str = Field(default="", max_length=24)
+
+
+def _valid_wake_tokens() -> list[str]:
+    wake_tok = os.environ.get("WAKE_API_TOKEN", "").strip() or WAKE_API_TOKEN
+    if wake_tok:
+        return [wake_tok]
+    tokens: list[str] = []
+    for candidate in (
+        os.environ.get("AGENT_DASHBOARD_WRITE_TOKEN", "").strip() or WRITE_TOKEN,
+        os.environ.get("AGENT_DASHBOARD_ALT_TOKEN", "").strip() or ALT_ADMIN_TOKEN,
+    ):
+        if candidate:
+            tokens.append(candidate)
+    return tokens
+
+
+def _extract_wake_token(request: Request) -> str:
+    header_tok = request.headers.get("X-Wake-Token", "").strip()
+    if header_tok:
+        return header_tok
+    auth_header = request.headers.get("Authorization", "").strip()
+    if auth_header.lower().startswith("bearer "):
+        return auth_header[7:].strip()
+    return ""
+
+
+def require_wake_auth(request: Request) -> None:
+    provided = _extract_wake_token(request)
+    valid_tokens = _valid_wake_tokens()
+    if not provided or not valid_tokens or not any(hmac.compare_digest(provided, tok) for tok in valid_tokens):
+        raise HTTPException(status_code=401, detail="請輸入正確的遠端喚醒存取密碼（Token）")
 
 
 @app.get("/api/health")
@@ -1234,6 +1290,57 @@ async def api_delete_inquiry(inquiry_id: str):
         return await asyncio.to_thread(db_store.delete_portfolio_inquiry, inquiry_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/api/wake/status", dependencies=[Depends(require_wake_auth)])
+async def api_wake_status():
+    return await asyncio.to_thread(wake_store.get_wake_status)
+
+
+@app.post("/api/wake/command", dependencies=[Depends(require_wake_auth)])
+async def api_wake_command(payload: WakeCommandRequest):
+    try:
+        return await asyncio.to_thread(
+            wake_store.enqueue_wake_command,
+            payload.action,
+            color=payload.color,
+            source="web",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/wake/device/poll", dependencies=[Depends(require_wake_auth)])
+async def api_wake_device_poll(request: Request, payload: Optional[WakeDevicePollRequest] = None):
+    req = payload or WakeDevicePollRequest()
+    return await asyncio.to_thread(
+        wake_store.poll_wake_device,
+        device_id=req.deviceId,
+        firmware_version=req.firmwareVersion,
+        rssi=req.rssi,
+        usb_suspended=req.usbSuspended,
+        led_color=req.ledColor,
+        uptime_sec=req.uptimeSec,
+        client_ip=_extract_client_ip(request),
+    )
+
+
+@app.post("/api/wake/device/ack", dependencies=[Depends(require_wake_auth)])
+async def api_wake_device_ack(payload: WakeDeviceAckRequest):
+    try:
+        return await asyncio.to_thread(
+            wake_store.ack_wake_command,
+            payload.cmdId,
+            ok=payload.ok,
+            message=payload.message,
+            device_id=payload.deviceId,
+            usb_suspended=payload.usbSuspended,
+            led_color=payload.ledColor,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.get("/")

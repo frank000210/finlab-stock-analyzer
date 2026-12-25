@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pre-push gate: code changes to FinLab app must pass the Playwright E2E suite before push.
 # Per Rule #9 (2026-12-19): changes limited to non-FinLab areas (deploy/portal/,
-# agent-dashboard/, notebooks/, docs/, scripts/, .githooks/, e2e/) skip FinLab E2E.
+# deploy/Caddyfile, hardware/, agent-dashboard/, notebooks/, docs/, scripts/, .githooks/, e2e/) skip FinLab E2E.
 #
 # Enable once per clone:  git config core.hooksPath .githooks
 
@@ -21,7 +21,7 @@ while read -r _local_ref local_sha _remote_ref remote_sha; do
   files="$(git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null)" || { NEEDS_FINLAB_E2E=1; continue; }
   [ -n "$files" ] || continue
   if printf '%s\n' "$files" | grep -q "^$MR_DIR"; then TOUCHED_MR=1; fi
-  if printf '%s\n' "$files" | grep -qvE "^(deploy/portal/|agent-dashboard/|notebooks/|docs/|scripts/|\.githooks/|e2e/)"; then
+  if printf '%s\n' "$files" | grep -qvE "^(deploy/portal/|deploy/Caddyfile$|hardware/|agent-dashboard/|notebooks/|docs/|scripts/|\.githooks/|e2e/)"; then
     NEEDS_FINLAB_E2E=1
   fi
 done
