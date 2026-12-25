@@ -108,6 +108,8 @@
   #view-office.active { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 84px; height: auto; }
   .hud-topbar { position: static; width: 100%; }
   .v3-stage-wrap { position: relative; height: 300px; border-radius: 16px; border: 1px solid var(--v3-border); }
+  .v3-pin-badge { display: none !important; }
+  .v3-nameplate { font-size: 11px; padding: 2px 6px; }
   .hud-card, #hud-rooms, #hud-needs-you, #hud-sprint, #hud-xiaoqing, #hud-pulse { position: static; width: 100%; max-height: none; }
   .hud-focus-pill, .cam-controls { position: static; transform: none; width: 100%; justify-content: space-between; }
   .v3-page { padding: 14px 12px 84px; }

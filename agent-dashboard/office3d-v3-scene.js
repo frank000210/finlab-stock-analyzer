@@ -2,33 +2,33 @@
 import * as THREE from './three.module.min.js';
 
 export const ROOM_PRESETS = {
-  overview:  { label: '全局視角',     tx: 0.0,  ty: 1.6, tz: 0.2,  theta: -0.18, phi: 1.02, dist: 34.5 },
+  overview:  { label: '全局視角',     tx: -0.4, ty: 1.5, tz: 0.4,  theta: -0.14, phi: 1.00, dist: 38.5 },
   finlab:    { label: 'FinLab 戰情區', tx: -7.8, ty: 1.5, tz: -4.2, theta: 0.16,  phi: 1.04, dist: 16.5 },
-  portal:    { label: '小晴與入口區', tx: -7.5, ty: 1.4, tz: 5.0,  theta: 0.24,  phi: 1.06, dist: 15.5 },
+  portal:    { label: '小晴與入口區', tx: -7.5, ty: 1.4, tz: 5.5,  theta: 0.24,  phi: 1.06, dist: 15.5 },
   knowledge: { label: '晨興與知識區', tx: 7.5,  ty: 1.5, tz: 4.8,  theta: -0.28, phi: 1.04, dist: 15.5 },
   meeting:   { label: '會議審核區',   tx: 8.0,  ty: 1.8, tz: -4.5, theta: -0.34, phi: 1.02, dist: 16.0 }
 };
 
 export const ROOM_PINS = [
-  { id: 'finlab',    name: '📊 FinLab 戰情區', x: -7.8, y: 4.2, z: -4.5 },
-  { id: 'portal',    name: '💬 小晴與入口區', x: -7.5, y: 3.6, z: 5.0 },
-  { id: 'knowledge', name: '📚 晨興與知識區', x: 7.5,  y: 3.8, z: 4.8 },
-  { id: 'meeting',   name: '🔮 會議審核區',   x: 8.0,  y: 4.4, z: -4.5 }
+  { id: 'finlab',    name: '📊 FinLab 戰情區', x: -8.2, y: 5.1, z: -6.6 },
+  { id: 'portal',    name: '💬 小晴與入口區', x: -7.8, y: 4.6, z: 3.2 },
+  { id: 'knowledge', name: '📚 晨興與知識區', x: 7.7,  y: 4.8, z: 3.6 },
+  { id: 'meeting',   name: '🔮 會議審核區',   x: 8.0,  y: 5.4, z: -6.8 }
 ];
 
 export const AGENT_ZONES = {
   'foreman':               { work: { x: 8.0,  y: 0, z: -6.5, rotY: 0,             pose: 'sit' },
                              idle: { x: 8.0,  y: 0, z: -6.5, rotY: 0,             pose: 'sit' } },
   'finlab-decision-agent': { work: { x: -11.2, y: 0, z: -4.5, rotY: Math.PI,      pose: 'sit' },
-                             idle: { x: -11.5, y: 0, z: 6.4,  rotY: 0.4,           pose: 'sit_idle' } },
+                             idle: { x: -12.1, y: 0, z: 7.1,  rotY: 0.45,          pose: 'sit_idle' } },
   'finlab-stock-agent':    { work: { x: -8.2,  y: 0, z: -4.5, rotY: Math.PI,      pose: 'sit' },
-                             idle: { x: -9.6,  y: 0, z: 6.6,  rotY: 0.2,           pose: 'sit_idle' } },
+                             idle: { x: -9.8,  y: 0, z: 7.2,  rotY: 0.2,           pose: 'sit_idle' } },
   'finlab-market-agent':   { work: { x: -5.2,  y: 0, z: -4.5, rotY: Math.PI,      pose: 'sit' },
-                             idle: { x: -4.4,  y: 0, z: 6.5,  rotY: -0.3,          pose: 'sit_idle' } },
+                             idle: { x: -4.1,  y: 0, z: 7.1,  rotY: -0.35,         pose: 'sit_idle' } },
   'finlab-risk-agent':     { work: { x: -9.7,  y: 0, z: -1.4, rotY: Math.PI,      pose: 'sit' },
-                             idle: { x: -6.4,  y: 0, z: 6.6,  rotY: 0.1,           pose: 'sit_idle' } },
+                             idle: { x: -6.1,  y: 0, z: 7.2,  rotY: 0.05,          pose: 'sit_idle' } },
   'finlab-platform-agent': { work: { x: -6.5,  y: 0, z: -1.4, rotY: Math.PI,      pose: 'sit' },
-                             idle: { x: -3.1,  y: 0, z: 6.4,  rotY: -0.35,         pose: 'sit_idle' } },
+                             idle: { x: -2.4,  y: 0, z: 6.7,  rotY: -0.55,         pose: 'sit_idle' } },
   'portal-agent':          { work: { x: -10.8, y: 0, z: 4.2,  rotY: Math.PI,      pose: 'sit' },
                              idle: { x: -10.8, y: 0, z: 4.2,  rotY: Math.PI,       pose: 'sit_idle' } },
   'share-agent':           { work: { x: 5.5,   y: 0, z: 6.1,  rotY: Math.PI,      pose: 'sit' },
@@ -37,8 +37,8 @@ export const AGENT_ZONES = {
                              idle: { x: 7.7,   y: 0, z: 6.1,  rotY: Math.PI,       pose: 'sit_idle' } },
   'kb-agent':              { work: { x: 9.9,   y: 0, z: 6.1,  rotY: Math.PI,      pose: 'sit' },
                              idle: { x: 9.9,   y: 0, z: 6.1,  rotY: Math.PI,       pose: 'sit_idle' } },
-  'intern-agent':          { work: { x: -8.1,  y: 0.16, z: 6.2, rotY: 0.35,        pose: 'dog_rest' },
-                             idle: { x: -8.1,  y: 0.16, z: 6.2, rotY: 0.35,        pose: 'dog_rest' } }
+  'intern-agent':          { work: { x: -8.0,  y: 0.16, z: 6.6, rotY: 0.35,        pose: 'dog_rest' },
+                             idle: { x: -8.0,  y: 0.16, z: 6.6, rotY: 0.35,        pose: 'dog_rest' } }
 };
 
 export const REVIEW_SLOTS = [
@@ -159,18 +159,18 @@ export function buildOfficeV3Scene(scene) {
 
   // Zone 2: Portal desk + Warm wood lounge sofa, pet cushion & standby chairs
   buildDeskUnit(root, -10.8, 3.05, 0x10b981);
-  addBox(root, 3.0, 0.55, 1.2, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 }), -5.3, 0.28, 4.4);
-  addBox(root, 1.8, 0.32, 1.1, new THREE.MeshStandardMaterial({ color: 0xd9b99b, roughness: 0.65 }), -5.3, 0.16, 6.2);
+  addBox(root, 3.2, 0.55, 1.1, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 }), -5.6, 0.28, 3.2);
+  addBox(root, 1.8, 0.32, 1.0, new THREE.MeshStandardMaterial({ color: 0xd9b99b, roughness: 0.65 }), -5.6, 0.16, 4.7);
   const dogBed = new THREE.Mesh(
     new THREE.CylinderGeometry(0.95, 1.05, 0.22, 24),
     new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85 })
   );
-  dogBed.position.set(-8.1, 0.11, 6.2); root.add(dogBed);
-  buildChair(root, -11.5, 6.4, 0.4, 0x94a3b8);
-  buildChair(root, -9.6, 6.6, 0.2, 0x94a3b8);
-  buildChair(root, -6.4, 6.6, 0.1, 0x94a3b8);
-  buildChair(root, -4.4, 6.5, -0.3, 0x94a3b8);
-  buildChair(root, -3.1, 6.4, -0.35, 0x94a3b8);
+  dogBed.position.set(-8.0, 0.11, 6.6); root.add(dogBed);
+  buildChair(root, -12.1, 7.1, 0.45, 0x94a3b8);
+  buildChair(root, -9.8, 7.2, 0.2, 0x94a3b8);
+  buildChair(root, -6.1, 7.2, 0.05, 0x94a3b8);
+  buildChair(root, -4.1, 7.1, -0.35, 0x94a3b8);
+  buildChair(root, -2.4, 6.7, -0.55, 0x94a3b8);
 
   // Zone 3: Knowledge & Morning Revival collaborative table + bookshelf
   addBox(root, 6.8, 0.10, 2.2, woodM, 7.7, 1.36, 4.9);

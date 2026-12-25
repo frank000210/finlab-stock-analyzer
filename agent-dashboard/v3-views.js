@@ -7,8 +7,8 @@ window.V3_VIEWS = (function () {
   function agentStatus(agent, tasks) {
     var mine = tasks.filter(function (t) { return t.agentId === agent.id; });
     if (agent.status === 'blocked' || mine.some(function (t) { return t.status === 'blocked'; })) return 'blocked';
-    if (mine.some(function (t) { return t.status === 'review'; })) return 'review';
     if (agent.status === 'working' || mine.some(function (t) { return t.status === 'in_progress'; })) return 'working';
+    if (mine.some(function (t) { return t.status === 'review'; })) return 'review';
     return 'idle';
   }
 

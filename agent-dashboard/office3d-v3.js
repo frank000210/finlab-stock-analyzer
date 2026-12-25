@@ -50,6 +50,10 @@ export function createOffice3DV3(canvasEl, overlayEl, callbacks) {
 
   const camCur = Object.assign({}, ROOM_PRESETS.overview);
   const camDst = Object.assign({}, ROOM_PRESETS.overview);
+  if (window.innerWidth < 768) {
+    camCur.dist = 46;
+    camDst.dist = 46;
+  }
   const drag = { active: false, button: 0, sx: 0, sy: 0, moved: false };
   const actors = {};
   const hitMeshes = [];
@@ -130,8 +134,8 @@ export function createOffice3DV3(canvasEl, overlayEl, callbacks) {
   function resolveStatus(agent, tasks) {
     const mine = tasks.filter((t) => t.agentId === agent.id);
     if (agent.status === 'blocked' || mine.some((t) => t.status === 'blocked')) return 'blocked';
-    if (mine.some((t) => t.status === 'review')) return 'review';
     if (agent.status === 'working' || mine.some((t) => t.status === 'in_progress')) return 'working';
+    if (mine.some((t) => t.status === 'review')) return 'review';
     return 'idle';
   }
 
