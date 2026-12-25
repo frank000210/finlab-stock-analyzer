@@ -10,10 +10,10 @@ export const ROOM_PRESETS = {
 };
 
 export const ROOM_PINS = [
-  { id: 'finlab',    name: '📊 FinLab 戰情區', x: -8.2, y: 5.1, z: -6.6 },
-  { id: 'portal',    name: '💬 小晴與入口區', x: -7.8, y: 4.6, z: 3.2 },
-  { id: 'knowledge', name: '📚 晨興與知識區', x: 7.7,  y: 4.8, z: 3.6 },
-  { id: 'meeting',   name: '🔮 會議審核區',   x: 8.0,  y: 5.4, z: -6.8 }
+  { id: 'finlab',    name: '📊 FinLab 戰情區', x: -4.2, y: 4.9, z: -5.8 },
+  { id: 'portal',    name: '💬 小晴與入口區', x: -3.2, y: 3.6, z: 3.6 },
+  { id: 'knowledge', name: '📚 晨興與知識區', x: 7.7,  y: 4.2, z: 2.2 },
+  { id: 'meeting',   name: '🔮 會議審核區',   x: 8.0,  y: 5.2, z: -6.8 }
 ];
 
 export const AGENT_ZONES = {
