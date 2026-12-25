@@ -107,17 +107,26 @@ body.mode-web {
   justify-content: center;
   align-items: flex-start;
   width: 100%;
+  min-width: 0;
 }
 
-.stage-scale-box {
+.stage-frame {
   position: relative;
-  width: 1080px;
-  height: 1920px;
-  transform-origin: top center;
+  overflow: hidden;
   border: 1px solid rgba(96, 165, 250, 0.4);
   box-shadow:
     0 0 40px rgba(56, 189, 248, 0.14),
     0 24px 70px rgba(0, 0, 0, 0.78);
+  background: var(--bg-void);
+}
+
+.stage-scale-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1080px;
+  height: 1920px;
+  transform-origin: top left;
   background: var(--bg-void);
   overflow: hidden;
 }
@@ -282,11 +291,14 @@ body.mode-record .web-workspace {
   display: block;
 }
 
-body.mode-record .stage-viewport {
+body.mode-record .stage-viewport,
+body.mode-record .stage-frame {
   display: block;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
+  border: none;
+  box-shadow: none;
 }
 
 body.mode-record .stage-scale-box {

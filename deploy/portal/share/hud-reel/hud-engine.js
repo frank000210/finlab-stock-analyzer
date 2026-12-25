@@ -28,6 +28,7 @@
 
   const els = {
     viewport: document.getElementById("stage-viewport"),
+    frame: document.getElementById("stage-frame"),
     scaleBox: document.getElementById("stage-scale-box"),
     hudStage: document.getElementById("hud-stage"),
     brandPill: document.getElementById("hud-brand-pill"),
@@ -87,17 +88,27 @@
       const offsetX = Math.max(0, (window.innerWidth - 1080 * s) / 2);
       const offsetY = Math.max(0, (window.innerHeight - 1920 * s) / 2);
       els.scaleBox.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${s})`;
+      if (els.frame) {
+        els.frame.style.width = `${window.innerWidth}px`;
+        els.frame.style.height = `${window.innerHeight}px`;
+      }
       els.viewport.style.height = `${window.innerHeight}px`;
       return;
     }
 
-    const availW = Math.max(280, els.viewport.clientWidth);
-    const maxH = window.innerWidth >= 1121 ? Math.max(540, window.innerHeight - 104) : 920;
+    const availW = Math.max(260, els.viewport.clientWidth - 4);
+    const maxH = window.innerWidth >= 1121 ? Math.max(540, window.innerHeight - 108) : 780;
     const scaleByW = availW / 1080;
     const scaleByH = maxH / 1920;
-    const scale = window.innerWidth >= 1121 ? Math.min(scaleByW, scaleByH, 0.56) : Math.min(scaleByW, 0.55);
+    const scale = window.innerWidth >= 1121 ? Math.min(scaleByW, scaleByH, 0.56) : Math.min(scaleByW, 0.52);
+    const scaledW = Math.round(1080 * scale);
+    const scaledH = Math.round(1920 * scale);
+    if (els.frame) {
+      els.frame.style.width = `${scaledW}px`;
+      els.frame.style.height = `${scaledH}px`;
+    }
     els.scaleBox.style.transform = `scale(${scale})`;
-    els.scaleBox.style.marginBottom = `${-(1920 * (1 - scale))}px`;
+    els.scaleBox.style.marginBottom = "0px";
   }
 
   function initBeamsAndParticles(spec) {
