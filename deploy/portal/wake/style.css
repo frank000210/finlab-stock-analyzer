@@ -228,6 +228,8 @@ body {
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .status-meta {
@@ -580,6 +582,8 @@ body {
   border: 1px solid var(--amber-border);
   font-size: 14px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .token-badge.is-ready {
