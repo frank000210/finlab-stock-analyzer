@@ -224,7 +224,7 @@ import {
   MessageCircle, FileText, FlaskConical, Network, RefreshCw, Scale,
   Gauge, ScanSearch, Search, Shield, Flame, AlertTriangle,
   Calculator, BookOpen, Dices, Bell, Rocket, Newspaper, Puzzle,
-  Settings, Wrench, Brain, Lightbulb, Diamond, Crosshair,
+  Settings, Wrench, Brain, Lightbulb, Diamond, Crosshair, Activity,
   ChevronLeft, ChevronRight, ChevronDown, Key, Layers, CalendarClock,
   Pin, PinOff, Globe, Home,
 } from 'lucide-vue-next'
@@ -325,11 +325,12 @@ const navGroups = [
   {
     id: 'decision',
     title: '決策 & 掃描',
-    matchPaths: ['/decision', '/watchlist', '/command', '/signals', '/ai-signals', '/trade-approval', '/daily-brief', '/events'],
+    matchPaths: ['/decision', '/watchlist', '/command', '/ai-hud', '/ignition-desk', '/signals', '/ai-signals', '/trade-approval', '/daily-brief', '/events'],
     items: [
       { key: 'decision', icon: Target, label: '決策面板', cta: true, to: () => '/decision' },
       { key: 'watchlist', icon: Star, label: '觀察清單', to: () => '/watchlist' },
       { key: 'command', icon: Zap, label: '作戰台', to: () => '/command' },
+      { key: 'ai-hud', icon: Activity, label: 'AI 戰情室 HUD', to: () => '/ai-hud' },
       { key: 'ignition-desk', icon: Crosshair, label: '個股看盤台', to: () => '/ignition-desk' },
       { key: 'signals', icon: Radio, label: '訊號', to: () => '/signals' },
       { key: 'ai-signals', icon: Bot, label: 'AI 交易信號', to: () => '/ai-signals' },

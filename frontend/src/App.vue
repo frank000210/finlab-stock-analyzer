@@ -61,7 +61,7 @@
         <router-link class="ob-go" to="/guide" @click="dismissOnboard">開始導覽 →</router-link>
         <button class="ob-x" @click="dismissOnboard" aria-label="關閉導覽提示">✕</button>
       </div>
-      <main class="main-content">
+      <main class="main-content" :class="{ 'is-hud-full': route.name === 'ai-hud' }">
         <!-- T-026/T-027：移除 :key="themeTick"，切換主題原地重繪圖表，不再重掛整頁與清空表單狀態 -->
         <router-view />
       </main>
@@ -156,6 +156,7 @@ const ROUTE_TITLES = {
   signals: '觀察訊號',
   'daily-brief': '盤後日報',
   command: '作戰台',
+  'ai-hud': 'AI 戰情室 HUD',
   'ignition-desk': '個股看盤台',
   guide: '新手上路',
   settings: '設定',
@@ -446,5 +447,9 @@ onMounted(async () => {
   bottom: 80px;
   right: 16px;
   z-index: 100;
+}
+.main-content.is-hud-full {
+  max-width: none;
+  padding: 12px 16px;
 }
 </style>

@@ -18,6 +18,7 @@ from .api import (
     events_router,
     ignition_desk_router,
     market_hub_router,
+    hud_router,
     ai_summary_router,
     ai_agent_router,
     journal_router,
@@ -105,6 +106,8 @@ async def lifespan(app: FastAPI):
         # 稽核用途，用另一支獨立的升冪 TTL 索引（跟既有的降冪排序索引
         # 分開，不衝突）讓舊資料自動過期。
         await db.user_logs.create_index([("timestamp", 1)], expireAfterSeconds=7776000)
+        await db.hud_turning_points.create_index([("symbol", 1), ("created_at", -1)])
+        await db.hud_turning_points.create_index([("id", 1)], unique=True)
     except Exception as exc:
         logging.warning(f"MongoDB init skipped: {exc}")
 
@@ -203,6 +206,7 @@ app.include_router(etf_compare_router)
 app.include_router(events_router)
 app.include_router(ignition_desk_router)
 app.include_router(market_hub_router)
+app.include_router(hud_router)
 
 
 BUILD_INFO_PATH = Path(__file__).parent / "build_info.json"

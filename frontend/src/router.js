@@ -158,6 +158,11 @@ const routes = [
     component: () => import('./views/IgnitionDeskView.vue'),
   },
   {
+    path: '/ai-hud',
+    name: 'ai-hud',
+    component: () => import('./views/AiHudWarRoomView.vue'),
+  },
+  {
     path: '/guide',
     name: 'guide',
     component: () => import('./views/OnboardingView.vue'),
