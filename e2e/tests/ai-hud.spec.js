@@ -5,7 +5,11 @@ test('AI 戰情室 HUD：載入 16:9 戰情室、切換標的、盤中模擬、�
   const consoleErrors = []
   const pageErrors = []
   page.on('console', (msg) => {
-    if (msg.type() === 'error') consoleErrors.push(msg.text())
+    if (msg.type() === 'error') {
+      const txt = msg.text()
+      // PageCounter 未登入時向 /api/v1/analytics/pageviews/* 取數會回 401（全站預期行為）
+      if (!txt.includes('401')) consoleErrors.push(txt)
+    }
   })
   page.on('pageerror', (err) => pageErrors.push(String(err)))
 

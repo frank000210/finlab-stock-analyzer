@@ -1062,27 +1062,30 @@ def _generate_simulated_quotes(
         prev_c = float(st.get("prev_close") or base)
         avg_v = float(st.get("avg_vol_5d_lots") or 5000.0)
 
-        # 第 0 檔模擬向上轉折買點（放量急拉 + 五檔買盤優勢）
-        # 第 1 檔或最後 1 檔模擬向下轉折賣點（跌破 VWAP + 賣壓放大）
-        phase = tick * 0.65 + idx * 0.9
+        # 第 0 檔持續展現向上轉折買點（放量 + 正斜率 + 站穩 VWAP + 買盤失衡）
+        # 最後 1 檔（且 >=2 檔時）展現向下轉折賣點（放量下殺 + 跌破 VWAP + 賣壓失衡）
+        phase = tick * 0.55 + idx * 0.9
         if idx == 0:
-            wave = 0.008 + 0.004 * math.sin(phase) + min(0.012, tick * 0.0022)
-            imb = round(min(0.68, 0.34 + 0.16 * abs(math.sin(phase))), 3)
-            tv = int(max(45, round(avg_v * (0.018 if tick % 2 == 0 else 0.032))))
-        elif idx == len(symbols) - 1 or idx == 6:
-            wave = -0.006 - 0.005 * abs(math.sin(phase)) - min(0.012, tick * 0.002)
-            imb = round(max(-0.68, -0.36 - 0.16 * abs(math.sin(phase))), 3)
-            tv = int(max(40, round(avg_v * 0.024)))
+            wave = 0.002 + min(0.015, tick * 0.0032) + 0.0012 * abs(math.sin(phase))
+            imb = round(min(0.55, 0.36 + 0.10 * abs(math.sin(phase))), 3)
+            tv = int(max(60, round(avg_v * (0.022 + 0.012 * (tick % 3 == 0)))))
+            vol_mult = 1.48
+        elif len(symbols) >= 2 and idx == len(symbols) - 1:
+            wave = -0.002 - min(0.015, tick * 0.0032) - 0.0012 * abs(math.sin(phase))
+            imb = round(max(-0.55, -0.36 - 0.10 * abs(math.sin(phase))), 3)
+            tv = int(max(55, round(avg_v * (0.021 + 0.010 * (tick % 2 == 0)))))
+            vol_mult = 1.45
         else:
-            wave = 0.007 * math.sin(phase)
-            imb = round(0.32 * math.sin(phase + 0.5), 3)
-            tv = int(max(20, round(avg_v * (0.008 + 0.010 * abs(math.cos(phase))))))
+            wave = 0.006 * math.sin(phase)
+            imb = round(0.26 * math.sin(phase + 0.5), 3)
+            tv = int(max(20, round(avg_v * (0.008 + 0.008 * abs(math.cos(phase))))))
+            vol_mult = 1.05
 
         price = round(base * (1.0 + wave), 2)
-        open_p = round(base * 0.996, 2)
+        open_p = round(base * 0.999, 2)
         high_p = round(max(price, base * 1.011), 2)
         low_p = round(min(price, base * 0.989), 2)
-        cum_vol = int(max(100, round(avg_v * 0.62 + tick * tv)))
+        cum_vol = int(max(200, round(avg_v * vol_mult + tick * tv)))
         chg = round(price - prev_c, 2)
         chg_pct = round((chg / prev_c) * 100.0, 2) if prev_c > 0 else 0.0
 

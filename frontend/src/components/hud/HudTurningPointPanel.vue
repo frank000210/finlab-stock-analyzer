@@ -367,7 +367,7 @@ function handleRecord(direction) {
 }
 .prof-row {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-columns: 1.35fr 1fr 1fr;
   gap: 6px;
   padding: 4px 6px;
   border-radius: 6px;
@@ -377,6 +377,8 @@ function handleRecord(direction) {
 .prof-row.head {
   color: #94a3b8;
   font-weight: 700;
+  font-size: 13.5px;
+  white-space: nowrap;
 }
 .prof-row:not(.head) {
   background: rgba(15, 23, 42, 0.72);

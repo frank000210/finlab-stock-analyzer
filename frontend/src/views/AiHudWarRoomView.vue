@@ -243,7 +243,7 @@
           <div class="tel-cell">
             <span class="tel-lbl">五檔失衡</span>
             <strong class="tel-val" :class="chgClass(selectedStock.orderbook_imbalance)">
-              {{ Number(selectedStock.orderbook_imbalance) >= 0 ? '+' : '' }}{{ selectedStock.orderbook_imbalance }}
+              {{ Number(selectedStock.orderbook_imbalance) >= 0 ? '+' : '' }}{{ Number(selectedStock.orderbook_imbalance).toFixed(2) }}
             </strong>
           </div>
           <div class="tel-cell">
@@ -347,12 +347,8 @@ let lastAlertKey = ''
 
 function syncInitialSymbols() {
   const wl = loadWatchlist().filter((s) => /^[0-9A-Z]{4,6}$/.test(s))
-  const cur = String(stockStore.symbol || '').trim().toUpperCase()
-  const base = [...wl]
-  if (cur && /^[0-9]{4,6}$/.test(cur) && !base.includes(cur)) {
-    base.unshift(cur)
-  }
-  customSymbols.value = base
+  // 僅當使用者已有本地觀察清單時傳入，否則留空讓後端回傳完整觀察池（5～8 檔）
+  customSymbols.value = wl.length ? wl : []
 }
 
 const stocks = computed(() => snapshot.value?.stocks || [])
@@ -949,21 +945,22 @@ onBeforeUnmount(() => {
 
 .telemetry-strip {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 8px;
 }
 .tel-cell {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px 8px;
+  gap: 3px;
+  padding: 8px 6px;
   border-radius: 10px;
   background: rgba(11, 19, 36, 0.92);
   border: 1px solid rgba(56, 189, 248, 0.22);
   text-align: center;
+  white-space: nowrap;
 }
 .tel-lbl { font-size: 13.5px; color: #94a3b8; }
-.tel-val { font-family: var(--font-mono); font-size: 15.5px; font-weight: 800; color: #f8fafc; }
+.tel-val { font-family: var(--font-mono); font-size: 15px; font-weight: 800; color: #f8fafc; }
 
 .specialists-strip {
   display: grid;
