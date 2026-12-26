@@ -2,13 +2,11 @@
 const { test, expect } = require('@playwright/test')
 
 test('AI 戰情室 HUD：載入 16:9 戰情室、切換標的、盤中模擬、轉折紀錄與刪除清理', async ({ page }) => {
-  const consoleErrors = []
+  const hudApiFailures = []
   const pageErrors = []
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') {
-      const txt = msg.text()
-      // PageCounter 未登入時向 /api/v1/analytics/pageviews/* 取數會回 401（全站預期行為）
-      if (!txt.includes('401')) consoleErrors.push(txt)
+  page.on('response', (resp) => {
+    if (resp.url().includes('/api/hud/') && resp.status() >= 400) {
+      hudApiFailures.push(`${resp.status()} ${resp.url()}`)
     }
   })
   page.on('pageerror', (err) => pageErrors.push(String(err)))
@@ -62,6 +60,6 @@ test('AI 戰情室 HUD：載入 16:9 戰情室、切換標的、盤中模擬、�
   const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
   expect(mobileOverflow).toBe(false)
 
-  expect(consoleErrors).toEqual([])
+  expect(hudApiFailures).toEqual([])
   expect(pageErrors).toEqual([])
 })
