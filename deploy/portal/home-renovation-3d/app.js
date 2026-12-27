@@ -243,6 +243,7 @@
     const w = container.clientWidth;
     const h = container.clientHeight;
     if (!w || !h) return;
+    const cRect = container.getBoundingClientRect();
     const placed = [];
 
     const place = (item) => {
@@ -253,12 +254,15 @@
       if (sx < -80 || sx > w + 80 || sy < -60 || sy > h + 60) { item.el.style.display = "none"; return; }
       item.el.style.display = "block";
 
-      const offsets = [[0, 0], [0, -28], [0, 28], [-45, 0], [45, 0]];
+      const offsets = [
+        [0, 0], [0, -28], [0, 28], [-45, 0], [45, 0],
+        [0, 56], [0, -56], [0, 88], [0, -88], [75, 42], [-75, 42], [60, 88], [-60, 88]
+      ];
       for (const [ox, oy] of offsets) {
         item.el.style.left = `${(sx + ox).toFixed(1)}px`;
         item.el.style.top = `${(sy + oy).toFixed(1)}px`;
         const rect = item.el.getBoundingClientRect();
-        if (rect.left < 8 || rect.right > w - 8 || rect.top < 58 || rect.bottom > h - 12) continue;
+        if (rect.left < cRect.left + 8 || rect.right > cRect.right - 8 || rect.top < cRect.top + 58 || rect.bottom > cRect.bottom - 12) continue;
         const box = { l: rect.left - 4, r: rect.right + 4, t: rect.top - 4, b: rect.bottom + 4 };
         if (!placed.some(p => !(box.r < p.l || box.l > p.r || box.b < p.t || box.t > p.b))) {
           placed.push(box);
