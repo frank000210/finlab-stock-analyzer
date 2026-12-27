@@ -99,7 +99,7 @@
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.485;
   controls.minDistance = 3.2;
-  controls.maxDistance = 42;
+  controls.maxDistance = 58;
   controls.target.set(5.3, 0.5, 4.6);
 
   // Lighting
@@ -258,6 +258,7 @@
         item.el.style.left = `${(sx + ox).toFixed(1)}px`;
         item.el.style.top = `${(sy + oy).toFixed(1)}px`;
         const rect = item.el.getBoundingClientRect();
+        if (rect.left < 8 || rect.right > w - 8 || rect.top < 58 || rect.bottom > h - 12) continue;
         const box = { l: rect.left - 4, r: rect.right + 4, t: rect.top - 4, b: rect.bottom + 4 };
         if (!placed.some(p => !(box.r < p.l || box.l > p.r || box.b < p.t || box.t > p.b))) {
           placed.push(box);
@@ -277,9 +278,11 @@
     const cx = layout.totalWm / 2;
     const cz = layout.totalDm / 2;
     const { x1, x2, xTotal, xStair, zTop, zTotal, zBalc } = layout.coords;
+    const aspect = Math.max(0.35, (container.clientWidth || 1) / (container.clientHeight || 1));
+    const portraitScale = aspect < 1 ? Math.min(2.35, 1.22 / Math.sqrt(aspect)) : 1.0;
     const presets = {
-      iso: { pos: [cx, 14.5, cz + 13.5], target: [cx, 0.3, cz - 0.3] },
-      top2d: { pos: [cx, 20.5, cz - 0.2], target: [cx, 0, cz - 0.2] },
+      iso: { pos: [cx, 14.5 * portraitScale, cz + 13.5 * portraitScale], target: [cx, 0.3, cz - 0.3] },
+      top2d: { pos: [cx, 20.5 * portraitScale, cz - 0.2], target: [cx, 0, cz - 0.2] },
       entry: { pos: [xStair + 0.7, 2.3, zTotal - 2.4], target: [x2 - 1.2, 0.8, zTop + 2.2] },
       window: { pos: [x2 - 1.2, 2.4, zTotal - 3.4], target: [(xStair + x2) / 2, 0.7, zTotal - 0.3] },
       master: { pos: [x2 - 1.8, 7.8, zTop + 3.2], target: [(x2 + xTotal) / 2, 0.5, zTop] },
