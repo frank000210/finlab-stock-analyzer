@@ -1,9 +1,16 @@
 #!/bin/sh
-# Pre-push gate: code changes to FinLab app must pass the Playwright E2E suite before push.
-# Per Rule #9 (2026-12-19): changes limited to non-FinLab areas (deploy/portal/,
-# deploy/Caddyfile, hardware/, agent-dashboard/, notebooks/, docs/, scripts/, .githooks/, e2e/) skip FinLab E2E.
+# Pre-push gate (Rule #9 scoped verification):
+# - Non-FinLab areas (deploy/portal/, deploy/Caddyfile, hardware/, agent-dashboard/,
+#   notebooks/, docs/, scripts/, .githooks/, e2e/) skip FinLab build/E2E.
+# - FinLab app changes run:
+#   1) frontend `npm run build` when frontend/ changed
+#   2) matching backend unittest modules when backend/ changed
+#   3) scoped Playwright E2E specs mapped from changed files (excluding non-FinLab
+#      static/portal/dashboard specs and specs requiring ADMIN_SECRET when unset)
 #
-# Enable once per clone:  git config core.hooksPath .githooks
+# Enable once per clone/worktree:  git config core.hooksPath .githooks
+
+set -u
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 E2E_DIR="$REPO_ROOT/e2e"
@@ -13,24 +20,76 @@ MR_DIR="deploy/portal/morning-revival/"
 TOUCHED_MR=0
 NEEDS_FINLAB_E2E=0
 SAW_REF=0
+FALLBACK_CORE=0
+ALL_FILES=""
 
-while read -r _local_ref local_sha _remote_ref remote_sha; do
+CR="$(printf '\r')"
+while read -r _local_ref local_sha _remote_ref remote_sha || [ -n "${_local_ref:-}" ]; do
+  local_sha="${local_sha%"$CR"}"
+  remote_sha="${remote_sha%"$CR"}"
+  [ -n "${local_sha:-}" ] && [ -n "${remote_sha:-}" ] || continue
   SAW_REF=1
   case "$local_sha" in 0000000000000000000000000000000000000000) continue ;; esac
-  case "$remote_sha" in 0000000000000000000000000000000000000000) NEEDS_FINLAB_E2E=1; continue ;; esac
-  files="$(git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null)" || { NEEDS_FINLAB_E2E=1; continue; }
+
+  files=""
+  case "$remote_sha" in
+    0000000000000000000000000000000000000000)
+      base_sha="$(git merge-base origin/master "$local_sha" 2>/dev/null || true)"
+      if [ -n "$base_sha" ]; then
+        files="$(git diff --name-only "$base_sha" "$local_sha" 2>/dev/null)" || {
+          FALLBACK_CORE=1
+          NEEDS_FINLAB_E2E=1
+          continue
+        }
+      else
+        FALLBACK_CORE=1
+        NEEDS_FINLAB_E2E=1
+        continue
+      fi
+      ;;
+    *)
+      files="$(git diff --name-only "$remote_sha" "$local_sha" 2>/dev/null)" || {
+        FALLBACK_CORE=1
+        NEEDS_FINLAB_E2E=1
+        continue
+      }
+      ;;
+  esac
+
   [ -n "$files" ] || continue
-  if printf '%s\n' "$files" | grep -q "^$MR_DIR"; then TOUCHED_MR=1; fi
+  if [ -n "$ALL_FILES" ]; then
+    ALL_FILES="$(printf '%s\n%s' "$ALL_FILES" "$files")"
+  else
+    ALL_FILES="$files"
+  fi
+
+  if printf '%s\n' "$files" | grep -q "^$MR_DIR"; then
+    TOUCHED_MR=1
+  fi
   if printf '%s\n' "$files" | grep -qvE "^(deploy/portal/|deploy/Caddyfile$|hardware/|agent-dashboard/|notebooks/|docs/|scripts/|\.githooks/|e2e/)"; then
     NEEDS_FINLAB_E2E=1
   fi
 done
 
+ALL_FILES="$(printf '%s\n' "$ALL_FILES" | sed '/^$/d' | sort -u)"
+
+PYTHON_BIN=""
+if command -v python >/dev/null 2>&1; then
+  PYTHON_BIN="python"
+elif command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN="python3"
+fi
+
+# 1. Non-FinLab changes: skip FinLab build & E2E (keep morning-revival static check)
 if [ "$SAW_REF" = 1 ] && [ "$NEEDS_FINLAB_E2E" = 0 ]; then
   echo "[pre-push] Rule #9: No FinLab app code changed — skipping FinLab E2E."
   if [ "$TOUCHED_MR" = 1 ] && [ -f "$REPO_ROOT/scripts/check-morning-revival.py" ]; then
     echo "[pre-push] Running morning-revival static check ..."
-    python "$REPO_ROOT/scripts/check-morning-revival.py" || {
+    if [ -z "$PYTHON_BIN" ]; then
+      echo "[pre-push] ABORT: python not found for morning-revival check."
+      exit 1
+    fi
+    "$PYTHON_BIN" "$REPO_ROOT/scripts/check-morning-revival.py" || {
       echo "[pre-push] Static check FAILED — push aborted."
       exit 1
     }
@@ -39,6 +98,77 @@ if [ "$SAW_REF" = 1 ] && [ "$NEEDS_FINLAB_E2E" = 0 ]; then
   exit 0
 fi
 
+# 2. Frontend build check (when frontend/ changed)
+if printf '%s\n' "$ALL_FILES" | grep -q '^frontend/'; then
+  echo "[pre-push] Frontend code changed — running frontend build check ..."
+  if [ ! -d "$REPO_ROOT/frontend/node_modules" ]; then
+    echo "[pre-push] Installing frontend deps (first run) ..."
+    ( cd "$REPO_ROOT/frontend" && npm install --silent ) || {
+      echo "[pre-push] Frontend npm install FAILED — push aborted."
+      exit 1
+    }
+  fi
+  ( cd "$REPO_ROOT/frontend" && npm run build ) || {
+    echo "[pre-push] Frontend build FAILED — push aborted."
+    exit 1
+  }
+fi
+
+# 3. Backend unit tests (scoped to changed backend modules)
+if printf '%s\n' "$ALL_FILES" | grep -q '^backend/'; then
+  UNIT_TESTS=""
+  add_unit_test() {
+    case " $UNIT_TESTS " in
+      *" $1 "*) ;;
+      *)
+        if [ -f "$REPO_ROOT/$1" ]; then
+          UNIT_TESTS="${UNIT_TESTS:+$UNIT_TESTS }$1"
+        fi
+        ;;
+    esac
+  }
+
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    case "$f" in
+      backend/tests/test_*.py) add_unit_test "$f" ;;
+    esac
+    case "$f" in
+      *hud*|*AiHud*|*ai-hud*) add_unit_test "backend/tests/test_hud_realtime.py" ;;
+      *course*|*learn*) add_unit_test "backend/tests/test_course.py" ;;
+      *etf*)
+        add_unit_test "backend/tests/test_etf_compare.py"
+        add_unit_test "backend/tests/test_etf_distribution.py"
+        add_unit_test "backend/tests/test_etf_dividend_alerts.py"
+        add_unit_test "backend/tests/test_etf_dividend_health.py"
+        ;;
+      *event*) add_unit_test "backend/tests/test_event_desk.py" ;;
+      *ignition*) add_unit_test "backend/tests/test_ignition_desk.py" ;;
+      *market_hub*) add_unit_test "backend/tests/test_market_hub.py" ;;
+      *market_quota*) add_unit_test "backend/tests/test_market_quota_opt.py" ;;
+      *open_data*) add_unit_test "backend/tests/test_open_data.py" ;;
+      *scorecard*) add_unit_test "backend/tests/test_stock_scorecard.py" ;;
+      *stock_store*) add_unit_test "backend/tests/test_stock_store.py" ;;
+      *db_first*|*md_*) add_unit_test "backend/tests/test_db_first_read.py" ;;
+    esac
+  done <<EOF
+$ALL_FILES
+EOF
+
+  if [ -n "$UNIT_TESTS" ]; then
+    echo "[pre-push] Running scoped backend unit tests: $UNIT_TESTS"
+    if [ -z "$PYTHON_BIN" ]; then
+      echo "[pre-push] ABORT: python not found for backend unit tests."
+      exit 1
+    fi
+    ( cd "$REPO_ROOT" && PYTHONPATH="$REPO_ROOT/backend" "$PYTHON_BIN" -m unittest $UNIT_TESTS -v ) || {
+      echo "[pre-push] Backend unit tests FAILED — push aborted."
+      exit 1
+    }
+  fi
+fi
+
+# 4. Scoped Playwright E2E tests (Rule #9)
 echo "[pre-push] Checking app is reachable at $BASE_URL ..."
 if ! curl -sf -o /dev/null "$BASE_URL/api/health"; then
   echo "[pre-push] ABORT: app not reachable at $BASE_URL."
@@ -46,17 +176,163 @@ if ! curl -sf -o /dev/null "$BASE_URL/api/health"; then
   exit 1
 fi
 
-echo "[pre-push] Running Playwright E2E tests ..."
 if [ ! -d "$E2E_DIR/node_modules" ]; then
   echo "[pre-push] Installing e2e deps (first run) ..."
-  ( cd "$E2E_DIR" && npm install --silent )
+  ( cd "$E2E_DIR" && npm install --silent ) || {
+    echo "[pre-push] e2e npm install FAILED — push aborted."
+    exit 1
+  }
 fi
 
-( cd "$E2E_DIR" && BASE_URL="$BASE_URL" npm test )
+HAS_ADMIN_SECRET=0
+if [ -n "${ADMIN_SECRET:-}" ]; then
+  HAS_ADMIN_SECRET=1
+elif [ -f "$REPO_ROOT/.env" ] && grep -qE '^ADMIN_SECRET=.+' "$REPO_ROOT/.env"; then
+  HAS_ADMIN_SECRET=1
+fi
+
+is_excluded_spec() {
+  case "$1" in
+    # Non-FinLab portal/docs/dashboard/kb specs (never run on FinLab app changes)
+    tests/portal-static-smoke.spec.js | \
+    tests/share-contrast.spec.js | \
+    tests/morning-revival-ux.spec.js | \
+    tests/kb-web-smoke.spec.js | \
+    tests/spline-dashboard-smoke.spec.js | \
+    tests/sprint-dashboard-smoke.spec.js)
+      return 0
+      ;;
+    # Specs requiring ADMIN_SECRET in env or worktree .env
+    tests/daily-brief-page.spec.js | \
+    tests/daily-brief.spec.js | \
+    tests/event-desk.spec.js | \
+    tests/open-data.spec.js | \
+    tests/price-alerts.spec.js | \
+    tests/security-regressions.spec.js | \
+    tests/stock-store.spec.js | \
+    tests/trade-api.spec.js | \
+    tests/trade-approval.spec.js)
+      [ "$HAS_ADMIN_SECRET" = 0 ] && return 0
+      ;;
+  esac
+  return 1
+}
+
+SELECTED_SPECS=""
+add_spec() {
+  spec="$1"
+  [ -f "$E2E_DIR/$spec" ] || return 0
+  is_excluded_spec "$spec" && return 0
+  case " $SELECTED_SPECS " in
+    *" $spec "*) ;;
+    *) SELECTED_SPECS="${SELECTED_SPECS:+$SELECTED_SPECS }$spec" ;;
+  esac
+}
+
+if [ "$FALLBACK_CORE" = 0 ] && [ -n "$ALL_FILES" ]; then
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    case "$f" in
+      e2e/tests/*.spec.js)
+        add_spec "${f#e2e/}"
+        ;;
+    esac
+    case "$f" in
+      *hud*|*AiHud*|*ai-hud*|*Hud*)
+        add_spec "tests/ai-hud.spec.js"
+        add_spec "tests/command.spec.js"
+        add_spec "tests/watchlist.spec.js"
+        add_spec "tests/decision-refresh.spec.js"
+        ;;
+      *command*|*Command*) add_spec "tests/command.spec.js" ;;
+      *watchlist*|*Watchlist*) add_spec "tests/watchlist.spec.js" ;;
+      *decision*|*Decision*)
+        add_spec "tests/decision-refresh.spec.js"
+        add_spec "tests/command.spec.js"
+        ;;
+      *backtest*|*Backtest*)
+        add_spec "tests/backtest-compare.spec.js"
+        add_spec "tests/backtest-costs.spec.js"
+        add_spec "tests/backtest-custom-expr.spec.js"
+        add_spec "tests/backtest-mfe-mae.spec.js"
+        add_spec "tests/backtest-overfit.spec.js"
+        add_spec "tests/backtest-sweep.spec.js"
+        ;;
+      *journal*|*Journal*)
+        add_spec "tests/journal.spec.js"
+        add_spec "tests/journal-csv.spec.js"
+        add_spec "tests/journal-timezone.spec.js"
+        ;;
+      *etf*|*Etf*)
+        add_spec "tests/etf-compare.spec.js"
+        add_spec "tests/etf-dividend-health.spec.js"
+        ;;
+      *event*|*Event*) add_spec "tests/event-desk.spec.js" ;;
+      *ignition*|*Ignition*) add_spec "tests/ignition-desk.spec.js" ;;
+      *market_hub*|*MarketHub*) add_spec "tests/market-hub.spec.js" ;;
+      *market_lights*|*MarketLights*) add_spec "tests/market-lights.spec.js" ;;
+      *monte*|*Monte*) add_spec "tests/monte-carlo.spec.js" ;;
+      *news*|*News*)
+        add_spec "tests/news-checker.spec.js"
+        add_spec "tests/ai-news-summary.spec.js"
+        ;;
+      *open_data*|*OpenData*) add_spec "tests/open-data.spec.js" ;;
+      *portfolio*|*Portfolio*|*heat*)
+        add_spec "tests/portfolio-heat.spec.js"
+        add_spec "tests/portfolio-stress-test.spec.js"
+        ;;
+      *alert*|*Alert*)
+        add_spec "tests/price-alerts.spec.js"
+        add_spec "tests/alert-types-history.spec.js"
+        ;;
+      *risk*|*Risk*)
+        add_spec "tests/risk-monitor.spec.js"
+        add_spec "tests/risk-sizing.spec.js"
+        ;;
+      *screener*|*Screener*) add_spec "tests/screener.spec.js" ;;
+      *seasonal*|*Seasonal*) add_spec "tests/seasonal-public-data.spec.js" ;;
+      *signal*|*Signal*)
+        add_spec "tests/signals.spec.js"
+        add_spec "tests/signal-rules-api.spec.js"
+        ;;
+      *social*|*Social*|*buzz*) add_spec "tests/social-buzz.spec.js" ;;
+      *stock_store*|*StockStore*) add_spec "tests/stock-store.spec.js" ;;
+      *trade*|*Trade*)
+        add_spec "tests/trade-api.spec.js"
+        add_spec "tests/trade-approval.spec.js"
+        add_spec "tests/trade-dashboard.spec.js"
+        ;;
+      *chip*|*Chip*) add_spec "tests/chip-analysis.spec.js" ;;
+      *graph*|*Graph*)
+        add_spec "tests/graph-spinner.spec.js"
+        add_spec "tests/watchlist.spec.js"
+        ;;
+      *major_players*|*MajorPlayers*) add_spec "tests/turnover-whale-trend.spec.js" ;;
+      *settings*|*Settings*) add_spec "tests/settings-api.spec.js" ;;
+      *admin*|*Admin*) add_spec "tests/admin-panel.spec.js" ;;
+      *feedback*|*Feedback*) add_spec "tests/feedback.spec.js" ;;
+      *learn*|*course*|*Course*) add_spec "tests/learning-center.spec.js" ;;
+      *onboarding*|*Onboarding*) add_spec "tests/onboarding.spec.js" ;;
+      *build_guide*|*BuildGuide*) add_spec "tests/build-guide.spec.js" ;;
+      *colorThemes*|*color-themes*) add_spec "tests/color-themes.spec.js" ;;
+      *App.vue*|*router.js*) add_spec "tests/app-shell.spec.js" ;;
+    esac
+  done <<EOF
+$ALL_FILES
+EOF
+fi
+
+if [ -z "$SELECTED_SPECS" ]; then
+  add_spec "tests/smoke.spec.js"
+  add_spec "tests/app-shell.spec.js"
+fi
+
+echo "[pre-push] Running scoped Playwright E2E tests (ADMIN_SECRET=$HAS_ADMIN_SECRET): $SELECTED_SPECS"
+( cd "$E2E_DIR" && BASE_URL="$BASE_URL" npx playwright test $SELECTED_SPECS )
 if [ $? -ne 0 ]; then
   echo "[pre-push] E2E tests FAILED — push aborted."
   exit 1
 fi
 
-echo "[pre-push] E2E tests passed — proceeding with push."
+echo "[pre-push] Scoped verification passed — proceeding with push."
 exit 0
