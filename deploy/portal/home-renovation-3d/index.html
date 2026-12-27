@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>老屋翻新 5F 33坪 互動 3D 格局與家具設計台</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar" aria-label="格局與家具設計控制面板">
+      <div class="sidebar-header">
+        <div>
+          <h1 class="app-title">老屋翻新 5F 3D 設計台</h1>
+          <p class="app-subtitle" id="sidebar-ping-summary">5F 含陽台共 33.00 坪（主屋 29.82 坪 ＋ 後陽台 3.18 坪）</p>
+        </div>
+        <button id="btn-close-sidebar" class="icon-btn" type="button" title="收合面板" aria-label="收合面板">✕</button>
+      </div>
+
+      <!-- 主分頁切換 -->
+      <nav class="tab-bar" role="tablist" aria-label="功能分頁">
+        <button class="tab-btn active" data-tab="plan" role="tab" aria-selected="true" type="button">🏠 格局方案</button>
+        <button class="tab-btn" data-tab="dims" role="tab" aria-selected="false" type="button">📐 房間尺寸</button>
+        <button class="tab-btn" data-tab="furniture" role="tab" aria-selected="false" type="button">🛋️ 家具擺設</button>
+      </nav>
+
+      <div class="sidebar-scroll">
+        <!-- Tab 1: 格局與方案 -->
+        <section class="tab-pane active" data-pane="plan">
+          <div class="estimate-notice" id="plan-dim-notice">
+            📏 5F 含陽台共 <strong>33.00 坪</strong>（主屋 29.82 坪 ＋ 後陽台 3.18 坪），可於「📐 房間尺寸」即時調整公分。
+          </div>
+
+          <div class="section-block">
+            <div class="section-label"><span>1. 視角快速切換</span></div>
+            <div class="cam-grid" role="group" aria-label="視角預設">
+              <button class="cam-btn active" data-cam="iso" type="button">🏠 3D 鳥瞰</button>
+              <button class="cam-btn" data-cam="top2d" type="button">📐 2D 平面尺寸</button>
+              <button class="cam-btn" data-cam="entry" type="button">🚪 玄關看客廳</button>
+              <button class="cam-btn" data-cam="window" type="button">🛋️ 沙發看窗台</button>
+              <button class="cam-btn" data-cam="master" type="button">🛏️ 主臥與雙衛</button>
+              <button class="cam-btn" data-cam="kitchen" type="button">🍳 廚房與陽台</button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label"><span>2. 牆面剖面高度</span></div>
+            <div class="seg-group cols-2" role="group" aria-label="牆高切換">
+              <button class="seg-btn active" data-wall="cut" type="button">剖面牆 1.5m<br><small>看格局最清楚</small></button>
+              <button class="seg-btn" data-wall="full" type="button"><span id="btn-full-wall-label">全高牆 2.85m</span><br><small>體驗真實層高</small></button>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label"><span>3. 5F 家人討論方案切換</span></div>
+            <div class="options-card">
+              <div class="option-row">
+                <div class="option-title">客廳大窗台風格</div>
+                <div class="seg-group" role="group" aria-label="窗台風格">
+                  <button class="seg-btn active" data-opt-window="basic" type="button">基本櫃</button>
+                  <button class="seg-btn" data-opt-window="leisure" type="button">① 休閒風</button>
+                  <button class="seg-btn" data-opt-window="study" type="button">② 努力風</button>
+                </div>
+              </div>
+              <div class="option-row">
+                <div class="option-title">玄關入門污衣櫃</div>
+                <div class="seg-group cols-2" role="group" aria-label="玄關收納">
+                  <button class="seg-btn active" data-opt-entry="shoe_coat" type="button">① 污衣＋鞋櫃</button>
+                  <button class="seg-btn" data-opt-entry="coat_only" type="button">② 僅污衣掛架</button>
+                </div>
+              </div>
+              <div class="option-row">
+                <div class="option-title">主臥浴室配置</div>
+                <div class="seg-group cols-2" role="group" aria-label="主臥浴室">
+                  <button class="seg-btn active" data-opt-bath="shower" type="button">① 乾濕分離</button>
+                  <button class="seg-btn" data-opt-bath="tub" type="button">② 泡澡浴缸</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label"><span>4. 顯示圖層開關</span></div>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <span>房間名稱與即時尺寸（cm / 坪）</span>
+                <input id="chk-labels" type="checkbox" checked />
+              </label>
+              <label class="toggle-item">
+                <span>翻新、抓漏、3 台冷氣與防水牆標記</span>
+                <input id="chk-reno" type="checkbox" checked />
+              </label>
+              <label class="toggle-item">
+                <span>僅看空屋純格局（隱藏固定與動態家具）</span>
+                <input id="chk-empty" type="checkbox" />
+              </label>
+            </div>
+          </div>
+
+          <details class="common-details">
+            <summary>📋 5F 共通翻新 6 大項目速查</summary>
+            <ol class="common-list">
+              <li><strong>全室油漆</strong>：天花板與牆面重刷防霉乳膠漆</li>
+              <li><strong>木地板更換</strong>：客餐廳／臥室／書房耐磨超耐磨地板</li>
+              <li><strong>天花板重作</strong>：廚房與書房抓漏後重新封板與檢修孔</li>
+              <li><strong>燈具更新</strong>：全室護眼 LED 吸頂燈與嵌燈</li>
+              <li><strong>全室電線更換</strong>：老舊線路抽換、獨立迴路與配電箱</li>
+              <li><strong>全室水管更換</strong>：冷熱水管全面更新與衛浴防水層</li>
+            </ol>
+          </details>
+        </section>
+
+        <!-- Tab 2: 房間尺寸設定 -->
+        <section class="tab-pane" data-pane="dims">
+          <div class="dim-summary-card">
+            <div class="dim-summary-top">
+              <span class="dim-total-badge" id="dim-total-ping">5F 含陽台共 33.00 坪</span>
+              <button id="btn-reset-dims" class="mini-btn" type="button">↺ 恢復預設 33 坪</button>
+            </div>
+            <div class="dim-sub-line" id="dim-breakdown-line">主屋 29.82 坪 ＋ 後陽台 3.18 坪（1060 × 930 cm）</div>
+          </div>
+
+          <div class="options-card">
+            <div class="dim-group-title">總面寬分割（左 → 右，合計 <span id="dim-sum-w">1060</span> cm）</div>
+            <div class="dim-grid">
+              <label class="dim-field"><span>廚房寬 (cm)</span><input type="number" data-dim="kitchenW" min="150" max="420" step="5" /></label>
+              <label class="dim-field"><span>客餐廳／次臥寬 (cm)</span><input type="number" data-dim="midW" min="280" max="650" step="5" /></label>
+              <label class="dim-field"><span>客用浴室寬 (cm)</span><input type="number" data-dim="bathGuestW" min="130" max="320" step="5" /></label>
+              <label class="dim-field"><span>主臥浴室寬 (cm)</span><input type="number" data-dim="bathMasterW" min="130" max="320" step="5" /></label>
+            </div>
+            <div class="dim-derived-note">主臥與書房寬 ＝ 客衛寬 ＋ 主衛寬 ＝ <strong id="dim-right-w">390</strong> cm</div>
+          </div>
+
+          <div class="options-card">
+            <div class="dim-group-title">左中進深與玄關（合計 <span id="dim-sum-d">930</span> cm）</div>
+            <div class="dim-grid">
+              <label class="dim-field"><span>廚房／次臥深 (cm)</span><input type="number" data-dim="topRowD" min="180" max="420" step="5" /></label>
+              <label class="dim-field"><span>客餐廳深 (cm)</span><input type="number" data-dim="livingD" min="420" max="850" step="5" /></label>
+              <label class="dim-field"><span>梯間玄關寬 (cm)</span><input type="number" data-dim="stairW" min="95" max="240" step="5" /></label>
+              <label class="dim-field"><span>玄關深 (cm)</span><input type="number" data-dim="stairD" min="240" max="620" step="5" /></label>
+            </div>
+          </div>
+
+          <div class="options-card">
+            <div class="dim-group-title">右側進深、陽台與層高</div>
+            <div class="dim-grid">
+              <label class="dim-field"><span>主臥室深 (cm)</span><input type="number" data-dim="masterD" min="220" max="520" step="5" /></label>
+              <label class="dim-field"><span>雙浴室深 (cm)</span><input type="number" data-dim="bathD" min="140" max="320" step="5" /></label>
+              <label class="dim-field"><span>後陽台寬 (cm)</span><input type="number" data-dim="balconyW" min="240" max="1060" step="10" /></label>
+              <label class="dim-field"><span>後陽台深 (cm)</span><input type="number" data-dim="balconyD" min="90" max="260" step="5" /></label>
+              <label class="dim-field"><span>天花板層高 (cm)</span><input type="number" data-dim="ceilingH" min="230" max="360" step="5" /></label>
+              <div class="dim-derived-box"><span>書房深 (自動)</span><strong id="dim-study-d">380 cm</strong></div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label"><span>各區即時面積表</span><span class="section-hint">1 坪 = 3.305785 m²</span></div>
+            <div id="room-area-table" class="area-table"></div>
+          </div>
+        </section>
+
+        <!-- Tab 3: 動態家具擺設 -->
+        <section class="tab-pane" data-pane="furniture">
+          <div class="options-card">
+            <div class="option-row">
+              <label class="option-title" for="sel-target-room">1. 選擇要放入的房間</label>
+              <select id="sel-target-room" class="form-select"></select>
+            </div>
+            <div class="option-row">
+              <div class="option-title">2. 點擊一鍵新增家具（共 25 款）</div>
+              <div id="furniture-catalog" class="catalog-grid"></div>
+            </div>
+          </div>
+
+          <!-- 選中家具屬性編輯器 -->
+          <div id="furn-editor" class="furn-editor hidden">
+            <div class="furn-editor-head">
+              <div>
+                <div class="furn-ed-title" id="ed-name">已選取家具</div>
+                <div class="furn-ed-sub" id="ed-room-hint">畫布可直接按住拖曳移動（5cm 格線吸附）</div>
+              </div>
+              <div class="furn-ed-actions">
+                <button id="btn-furn-dup" class="mini-btn" type="button" title="複製家具">複製</button>
+                <button id="btn-furn-del" class="mini-btn danger" type="button" title="刪除家具">刪除</button>
+              </div>
+            </div>
+
+            <!-- Size (cm) -->
+            <div class="ed-block">
+              <div class="ed-label">尺寸 Size（公分 cm）</div>
+              <div class="dim-slider-row">
+                <span>寬 W</span>
+                <input id="ed-w-range" type="range" min="20" max="420" step="2" />
+                <input id="ed-w-num" type="number" min="15" max="500" step="1" />
+              </div>
+              <div class="dim-slider-row">
+                <span>深 D</span>
+                <input id="ed-d-range" type="range" min="15" max="360" step="2" />
+                <input id="ed-d-num" type="number" min="10" max="450" step="1" />
+              </div>
+              <div class="dim-slider-row">
+                <span>高 H</span>
+                <input id="ed-h-range" type="range" min="15" max="280" step="2" />
+                <input id="ed-h-num" type="number" min="10" max="320" step="1" />
+              </div>
+            </div>
+
+            <!-- Color -->
+            <div class="ed-block">
+              <div class="ed-label-row">
+                <span>顏色（10 色票 ＋ 自訂）</span>
+                <input id="ed-color-picker" type="color" title="自訂顏色" />
+              </div>
+              <div id="ed-swatches" class="swatch-grid"></div>
+            </div>
+
+            <!-- Material -->
+            <div class="ed-block">
+              <div class="ed-label">材質（PBR 程式紋理）</div>
+              <div id="ed-materials" class="mat-grid"></div>
+            </div>
+
+            <!-- Position X / Z / Y -->
+            <div class="ed-block">
+              <div class="ed-label">位置移動（X / Z 平面 ±10cm ＋ 離地高度 Y）</div>
+              <div class="nudge-pad">
+                <button class="mini-btn" data-nudge="0,-10" type="button">↑ 後 -10</button>
+                <button class="mini-btn" data-nudge="0,10" type="button">↓ 前 +10</button>
+                <button class="mini-btn" data-nudge="-10,0" type="button">← 左 -10</button>
+                <button class="mini-btn" data-nudge="10,0" type="button">→ 右 +10</button>
+              </div>
+              <div class="dim-grid cols-3">
+                <label class="dim-field"><span>X (cm)</span><input id="ed-x-num" type="number" step="5" /></label>
+                <label class="dim-field"><span>Z (cm)</span><input id="ed-z-num" type="number" step="5" /></label>
+                <label class="dim-field"><span>離地 Y</span><input id="ed-y-num" type="number" min="0" max="280" step="5" /></label>
+              </div>
+              <div class="dim-slider-row">
+                <span>高度 Y</span>
+                <input id="ed-y-range" type="range" min="0" max="280" step="5" />
+                <span class="unit-tag" id="ed-y-tag">0 cm</span>
+              </div>
+            </div>
+
+            <!-- Rotation Yaw / Pitch / Roll -->
+            <div class="ed-block">
+              <div class="ed-label-row">
+                <span>上下左右轉動（Yaw / Pitch / Roll）</span>
+                <button id="btn-rot-zero" class="mini-btn" type="button">角度歸零</button>
+              </div>
+              <div class="nudge-pad">
+                <button class="mini-btn" data-yaw="-90" type="button">↺ -90°</button>
+                <button class="mini-btn" data-yaw="-15" type="button">↺ -15°</button>
+                <button class="mini-btn" data-yaw="15" type="button">↻ +15°</button>
+                <button class="mini-btn" data-yaw="90" type="button">↻ +90°</button>
+              </div>
+              <div class="dim-slider-row">
+                <span>左右 Yaw</span>
+                <input id="ed-yaw-range" type="range" min="0" max="360" step="5" />
+                <input id="ed-yaw-num" type="number" min="0" max="360" step="1" />
+              </div>
+              <div class="dim-slider-row">
+                <span>仰俯 Pitch</span>
+                <input id="ed-pitch-range" type="range" min="-180" max="180" step="5" />
+                <input id="ed-pitch-num" type="number" min="-180" max="180" step="1" />
+              </div>
+              <div class="dim-slider-row">
+                <span>側傾 Roll</span>
+                <input id="ed-roll-range" type="range" min="-180" max="180" step="5" />
+                <input id="ed-roll-num" type="number" min="-180" max="180" step="1" />
+              </div>
+            </div>
+          </div>
+
+          <div id="furn-empty-hint" class="estimate-notice">
+            👆 點選 3D 場景中的任一件家具（或下方清單），即可即時改尺寸、顏色、材質、拖曳移動或上下左右旋轉。
+          </div>
+
+          <!-- 已擺放清單與整批管理 -->
+          <div class="section-block">
+            <div class="section-label">
+              <span>已擺放家具清單（<span id="furn-count">0</span> 件）</span>
+            </div>
+            <div class="batch-actions">
+              <button id="btn-load-default-furn" class="mini-btn primary" type="button">一鍵載入 5F 預設家具</button>
+              <button id="btn-clear-furn" class="mini-btn danger" type="button">一鍵清空（純空屋）</button>
+              <button id="btn-export-json" class="mini-btn" type="button">匯出 JSON</button>
+              <button id="btn-import-json" class="mini-btn" type="button">匯入 JSON</button>
+              <input id="file-import-json" type="file" accept=".json,application/json" hidden />
+            </div>
+            <div id="placed-furn-list" class="placed-list"></div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <div id="mobile-backdrop" class="mobile-backdrop"></div>
+
+    <!-- Main 3D Viewport -->
+    <main class="viewport-wrap">
+      <div class="top-hud">
+        <div class="hud-group">
+          <button id="btn-toggle-sidebar" class="hud-btn" type="button" aria-label="開啟或收合面板">☰ 控制面板</button>
+          <div class="hud-pill">
+            <span class="hud-badge" id="hud-area-badge">5F 共 33.00 坪</span>
+            <span id="hud-spec-text">主屋 29.82 坪 ＋ 後陽台 3.18 坪 · 基本窗台 · 污衣＋鞋櫃 · 乾濕分離</span>
+          </div>
+        </div>
+        <div class="hud-group">
+          <button id="btn-reset-view" class="hud-btn" type="button">↻ 重置鳥瞰</button>
+        </div>
+      </div>
+
+      <div id="canvas-container"></div>
+      <div id="labels-layer" aria-hidden="true"></div>
+
+      <div class="bottom-hud">
+        <div class="legend-card" id="reno-legend">
+          <span><i class="legend-dot" style="background:#DC2626"></i>抓漏／防水工程</span>
+          <span><i class="legend-dot" style="background:#0284C7"></i>冷氣換新（3台）</span>
+          <span><i class="legend-dot" style="background:#D97706"></i>櫃體／廚衛翻新</span>
+        </div>
+        <div class="room-summary-pill" id="drag-status-pill">點選家具可拖曳移動・左鍵旋轉・滾輪縮放・右鍵平移</div>
+      </div>
+
+      <div id="engine-status">
+        <div class="status-box">
+          <h2 id="engine-status-title">正在載入 3D 建築模型引擎…</h2>
+          <p id="engine-status-desc">初次開啟需從 CDN 載入 Three.js 元件，載入完成即顯示 5F 互動模型。</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"
+          onerror="this.onerror=null;this.src='https://unpkg.com/three@0.147.0/build/three.min.js';"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"
+          onerror="this.onerror=null;this.src='https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js';"></script>
+  <script src="./textures.js"></script>
+  <script src="./furniture.js"></script>
+  <script src="./layout.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
