@@ -34,16 +34,16 @@
 ### 步驟 2：填寫個人設定檔 `secrets.h`
 1. 到資料夾 `hardware/atoms3u-wake/atoms3u_wake/`。
 2. 複製 `secrets.example.h` 並改名為 **`secrets.h`**（已被 `.gitignore` 忽略，不會誤推上 GitHub）。
-3. 用記事本打開 `secrets.h` 修改這 3 個欄位：
-   - `WIFI_SSID`：家裡 **2.4GHz Wi-Fi 名稱**（ESP32-S3 不支援 5GHz）
-   - `WIFI_PASSWORD`：Wi-Fi 密碼
-   - `WAKE_API_TOKEN`：填入雲端存取密碼（與伺服器 `AGENT_DASHBOARD_WRITE_TOKEN` 或 `WAKE_API_TOKEN` 相同）
+3. 用記事本打開 `secrets.h` 修改以下欄位：
+   - `WIFI_SSID` / `WIFI_PASSWORD`：主要 **2.4GHz Wi-Fi 名稱與密碼**（ESP32-S3 不支援 5GHz）
+   - `WIFI_SSID_2` / `WIFI_PASSWORD_2`：備援 **2.4GHz Wi-Fi 名稱與密碼**（例如延伸器；韌體會透過 `WiFiMulti` 自動選訊號最強者連線，無備援可留 `""`）
+   - `WAKE_API_TOKEN`：填入雲端存取密碼（與伺服器 `WAKE_API_TOKEN` 或 `AGENT_DASHBOARD_WRITE_TOKEN` 相同）
 
 ### 步驟 3：切換下載模式並燒錄
 1. 在 Arduino IDE 頂部 **Tools** 選單確認以下設定：
    - **Board**：`M5AtomS3`（或 `ESP32S3 Dev Module`）
    - **USB Mode**：`USB-OTG (TinyUSB)`
-   - **USB CDC On Boot**：`Enabled`
+   - **USB CDC On Boot**：`Disabled`（由韌體於 `USB.usbAttributes(...)` 後手動啟用 `USBSerial`，才能讓 Windows 取得 `Remote Wakeup` 喚醒權限）
 2. **進入下載模式**：先**按住 AtomS3U 側邊的小按鈕不放**，直接插上電腦 USB 孔，等內部**綠燈亮起後放開**（約 2 秒）。
 3. 在 **Tools → Port** 選取新出現的 COM Port，按下左上角 **Upload（→）** 燒錄。
 4. 燒錄完成後拔掉重插一次，就開始連上家裡 Wi-Fi 並每 3 秒向雲端回報心跳。
