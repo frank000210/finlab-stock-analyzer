@@ -12,7 +12,7 @@
     topRowD: 280,
     livingD: 650,
     stairW: 130,
-    stairD: 480,
+    stairD: 395,
     masterD: 340,
     bathD: 210,
     balconyW: 700,
@@ -35,7 +35,7 @@
 
     const totalD = d.topRowD + d.livingD;
     d.stairW = clamp(Number(d.stairW) || 130, 95, Math.min(240, d.kitchenW + d.midW - 180));
-    d.stairD = clamp(Number(d.stairD) || 480, 220, d.livingD - 50);
+    d.stairD = clamp(Number(d.stairD) || 395, 220, d.livingD - 50);
 
     d.masterD = clamp(Number(d.masterD) || 340, 200, totalD - 250);
     d.bathD = clamp(Number(d.bathD) || 210, 140, totalD - d.masterD - 100);
@@ -96,17 +96,7 @@
     const balconyPing = balconySqm / PING_SQM;
     const totalPing = (mainSqm + balconySqm) / PING_SQM;
 
-    const renoMarkers = [
-      { id: "r5_balcony", text: "後陽台翻新", type: "work", pos: [xBalc * 0.52, 0.72, zBalc * 0.92] },
-      { id: "r5_kitchen_leak", text: "廚房：流理台／天花板抓漏", type: "leak", pos: [0.55, 0.85, 0.35] },
-      { id: "r5_ac1", text: "冷氣① 客廳換新", type: "ac", pos: [x1 + (x2 - x1) * 0.5, 0.75, zTop + 0.25] },
-      { id: "r5_wardrobe", text: "衣櫃翻新", type: "work", pos: [x2 + 0.35, 0.90, 0.55] },
-      { id: "r5_ac2", text: "冷氣② 主臥換新", type: "ac", pos: [x2 + rightW / 200, 1.05, 0.14] },
-      { id: "r5_cabinet", text: "收納櫃翻新", type: "work", pos: [0.22, 0.75, (zTop + zStairTop) / 2] },
-      { id: "r5_ac3", text: "冷氣③ 書房換新", type: "ac", pos: [x2 + rightW / 200 - 0.35, 0.68, zBathEnd + 0.38] },
-      { id: "r5_study_leak", text: "書房：右牆防水水泥・天花板抓漏", type: "leak", pos: [xTotal - 0.5, 0.85, zBathEnd + studyD / 200] },
-      { id: "r5_curtain", text: "窗台收納櫃＋窗簾換新", type: "work", pos: [(xStair + x2) / 2, 0.52, zTotal - 0.05] }
-    ];
+    const renoMarkers = [];
 
     return {
       dims: d,
@@ -342,7 +332,8 @@
     addWallSegment(root, 0, 0, 0, zStairTop, wExt, H, mats);
     addWallSegment(root, 0, zStairTop, xStair, zStairTop, wInt, H, mats);
     addWallWithOpenings(root, xStair, zStairTop, xStair, zTotal, wInt, H, [
-      { type: "door", start: zStairTop + 0.25, end: zStairTop + 1.15, swing: 1 }
+      // Entry door (90cm) near the window end of the stair-hall / living wall
+      { type: "door", start: zTotal - 1.90, end: zTotal - 1.00, swing: 1 }
     ], mats);
     addWallSegment(root, 0, zStairTop, 0, zTotal, wExt, Math.min(0.65, H), mats);
     addWallSegment(root, 0, zTotal, xStair, zTotal, wExt, Math.min(0.65, H), mats);
@@ -366,22 +357,7 @@
     addWallSegment(root, xBathSplit, zMaster, xBathSplit, zBathEnd, wInt, H, mats);
     addWallSegment(root, x2, zBathEnd, xTotal, zBathEnd, wInt, H, mats);
 
-    // Reno Highlights: Waterproof Study Wall + 3 AC Units
-    if (state.showReno) {
-      addSimpleBox(root, xTotal - 0.11, 0.01, xTotal - 0.07, H - 0.04, zBathEnd + 0.05, zTotal - 0.05, mats.waterproofWall);
-      const acY = Math.min(H - 0.24, 2.35);
-      [[x1 + (x2 - x1) * 0.5, acY, zTop + 0.14], [x2 + (xTotal - x2) * 0.5, acY, 0.14], [x2 + (xTotal - x2) * 0.45, acY, zBathEnd + 0.14]].forEach(([ax, ay, az]) => {
-        const g = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.28, 0.22), mats.acWhite);
-        body.castShadow = true;
-        g.add(body);
-        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.04, 0.05), mats.darkMetal);
-        vent.position.set(0, -0.09, 0.09);
-        g.add(vent);
-        g.position.set(ax, ay, az);
-        root.add(g);
-      });
-    }
+    // Hardcoded reno highlights removed; repair annotations are now user-managed.
 
     // Stair Steps
     const steps = 10;
@@ -442,18 +418,7 @@
         addSimpleBox(root, xTotal - 0.74, 0.50, xTotal - 0.16, 0.535, zMaster + 0.22, zBathEnd - 0.25, wMat, false);
       }
 
-      // Entryway Coat/Shoe Option
-      const ez1 = zStairTop + 1.40, ez2 = Math.min(zTotal - 0.40, zStairTop + 3.00);
-      const eh = Math.min(2.05, H + 0.2);
-      if (state.optEntry === "shoe_coat") {
-        const mid = ez1 + 0.82;
-        addSimpleBox(root, xStair + 0.06, 0, xStair + 0.46, eh, ez1, mid, mats.whiteMatte);
-        addSimpleBox(root, xStair + 0.06, 0, xStair + 0.46, 0.44, mid, ez2, mats.woodWarm);
-        addSimpleBox(root, xStair + 0.06, 0.44, xStair + 0.10, eh - 0.1, mid, ez2, mats.whiteMatte);
-      } else {
-        addSimpleBox(root, xStair + 0.06, 0.45, xStair + 0.10, Math.min(1.65, H), ez1, ez2, mats.woodWarm);
-        addSimpleBox(root, xStair + 0.06, 0, xStair + 0.40, 0.42, ez1 + 0.1, ez2 - 0.1, mats.woodWarm);
-      }
+      // Entryway built-in cabinet removed: entry door now sits on this wall.
 
       // Window Option (Living Room Big Window)
       const wx1 = xStair + 0.55, wx2 = x2 - 0.35, wz1 = zTotal - 0.60, wz2 = zTotal - 0.08;

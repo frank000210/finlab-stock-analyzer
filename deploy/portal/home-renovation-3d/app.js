@@ -41,6 +41,9 @@
 
   const saved = loadSavedState();
   const initialDims = saved?.dims ? { ...DEFAULT_DIMS, ...saved.dims } : { ...DEFAULT_DIMS };
+  if (saved && !saved.migratedV3 && initialDims.stairD === 480) {
+    initialDims.stairD = DEFAULT_DIMS.stairD;
+  }
   let layout = computeLayout(initialDims);
 
   const state = {
@@ -55,12 +58,17 @@
     emptyMode: saved?.emptyMode || false,
     targetRoom: "living",
     selectedId: null,
-    furniture: Array.isArray(saved?.furniture) ? saved.furniture : getDefault5FFurniture(layout)
+    furniture: Array.isArray(saved?.furniture) ? saved.furniture : getDefault5FFurniture(layout),
+    repairNotes: Array.isArray(saved?.repairNotes) ? saved.repairNotes : [],
+    selectedNoteId: null,
+    newNoteType: "leak",
+    notePickMode: null
   };
 
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        migratedV3: true,
         dims: state.dims,
         wallMode: state.wallMode,
         optWindow: state.optWindow,
@@ -69,7 +77,8 @@
         showLabels: state.showLabels,
         showReno: state.showReno,
         emptyMode: state.emptyMode,
-        furniture: state.furniture
+        furniture: state.furniture,
+        repairNotes: state.repairNotes
       }));
     } catch (_) {}
   }
@@ -229,13 +238,25 @@
 
     if (state.showReno) {
       const H = state.wallMode === "full" ? layout.dims.ceilingH / 100 : 1.50;
-      layout.renoMarkers.forEach(m => {
+      const pinY = Math.min(0.85, H * 0.55);
+      state.repairNotes.forEach(note => {
         const el = document.createElement("div");
-        el.className = `reno-pin ${m.type}`;
-        el.textContent = m.text;
+        el.className = `reno-pin ${note.type || "leak"}${note.id === state.selectedNoteId ? " selected" : ""}`;
+        el.textContent = note.text;
+        el.title = "點擊編輯或移動此修繕註記";
+        el.addEventListener("pointerdown", e => e.stopPropagation());
+        el.addEventListener("click", e => {
+          e.stopPropagation();
+          selectNote(note.id, true);
+        });
         labelsLayer.appendChild(el);
-        activePins.push({ el, pos: new THREE.Vector3(m.pos[0], m.pos[1] * (H / 1.5), m.pos[2]) });
+        activePins.push({ el, pos: new THREE.Vector3(note.x / 100, pinY, note.z / 100) });
       });
+    }
+
+    const legendEl = document.getElementById("reno-legend");
+    if (legendEl) {
+      legendEl.style.display = (state.showReno && state.repairNotes.length > 0) ? "flex" : "none";
     }
   }
 
@@ -318,7 +339,7 @@
     document.getElementById("sidebar-ping-summary").textContent = `5F 含陽台共 ${totalTxt} 坪（主屋 ${mainTxt} 坪 ＋ 後陽台 ${balcTxt} 坪）`;
     document.getElementById("hud-area-badge").textContent = `5F 共 ${totalTxt} 坪`;
     document.getElementById("hud-spec-text").textContent =
-      `主屋 ${mainTxt} 坪 ＋ 後陽台 ${balcTxt} 坪 · ${winMap[state.optWindow]} · ${entMap[state.optEntry]} · ${bathMap[state.optBath]}`;
+      `主屋 ${mainTxt} 坪 ＋ 後陽台 ${balcTxt} 坪 · ${winMap[state.optWindow]} · ${bathMap[state.optBath]}`;
     document.getElementById("plan-dim-notice").innerHTML =
       `📏 5F 含陽台共 <strong>${totalTxt} 坪</strong>（主屋 ${mainTxt} 坪 ＋ 後陽台 ${balcTxt} 坪），可於「📐 房間尺寸」即時調整公分。`;
     document.getElementById("btn-full-wall-label").textContent = `全高牆 ${(layout.dims.ceilingH / 100).toFixed(2)}m`;
@@ -592,7 +613,7 @@
     });
 
     document.getElementById("btn-export-json").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify({ dims: state.dims, furniture: state.furniture }, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify({ dims: state.dims, furniture: state.furniture, repairNotes: state.repairNotes }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "5F_33坪_格局與家具配置.json";
@@ -609,11 +630,15 @@
         const parsed = JSON.parse(await file.text());
         if (parsed.dims) state.dims = { ...DEFAULT_DIMS, ...parsed.dims };
         if (Array.isArray(parsed.furniture)) state.furniture = parsed.furniture;
+        if (Array.isArray(parsed.repairNotes)) state.repairNotes = parsed.repairNotes;
         state.selectedId = null;
+        state.selectedNoteId = null;
         state.emptyMode = false;
         document.getElementById("chk-empty").checked = false;
         rebuildArchitecture();
         rebuildAllFurniture();
+        renderNotesList();
+        renderNoteEditor();
         saveState();
       } catch (_) {}
       fileInput.value = "";
@@ -635,9 +660,253 @@
     pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
+  const DEFAULT_STATUS_TEXT = "點選家具可拖曳移動・左鍵旋轉・滾輪縮放・右鍵平移";
+  const NOTE_TYPE_COLORS = { leak: "#DC2626", ac: "#0284C7", work: "#D97706", other: "#059669" };
+  const floorPickPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      const on = b.dataset.tab === tabName;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.dataset.pane === tabName));
+  }
+
+  function setNotePickMode(mode) {
+    state.notePickMode = mode;
+    const placing = Boolean(mode);
+    container.classList.toggle("placing-note", placing);
+    const hintEl = document.getElementById("note-pick-hint");
+    const pickBtn = document.getElementById("btn-note-pick-pos");
+    const repoBtn = document.getElementById("btn-note-reposition");
+    const pill = document.getElementById("drag-status-pill");
+    if (hintEl) hintEl.classList.toggle("hidden", mode !== "add");
+    if (pickBtn) pickBtn.textContent = mode === "add" ? "✕ 取消點選圖面" : "📍 點選圖面放置";
+    if (repoBtn) repoBtn.textContent = mode === "move" ? "✕ 取消重選" : "📍 重新點選位置";
+    if (pill) {
+      if (mode === "add") pill.textContent = "請點擊 3D／2D 圖面上的位置來新增修繕註記";
+      else if (mode === "move") pill.textContent = "請點擊 3D／2D 圖面上的新位置來移動修繕註記";
+      else pill.textContent = DEFAULT_STATUS_TEXT;
+    }
+    if (placing && window.innerWidth <= 960) {
+      sidebar.classList.add("collapsed");
+      setTimeout(onResize, 300);
+    }
+  }
+
+  function findRoomNameAt(xCm, zCm) {
+    const xm = xCm / 100, zm = zCm / 100;
+    const r = layout.rooms.find(rm => xm >= rm.x1 && xm <= rm.x2 && zm >= rm.z1 && zm <= rm.z2);
+    return r ? r.name : "室內";
+  }
+
+  function selectNote(id, openTab = false) {
+    state.selectedNoteId = id;
+    if (openTab) {
+      switchTab("notes");
+      if (window.innerWidth <= 960 && sidebar.classList.contains("collapsed")) {
+        sidebar.classList.remove("collapsed");
+        setTimeout(onResize, 300);
+      }
+    }
+    rebuildLabels();
+    renderNotesList();
+    renderNoteEditor();
+  }
+
+  function addRepairNote(xCm, zCm) {
+    const inp = document.getElementById("note-text-input");
+    const rawText = (inp ? inp.value : "").trim();
+    const text = rawText || "待修繕項目";
+    const note = {
+      id: `n_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      text,
+      type: state.newNoteType || "leak",
+      x: Math.round(xCm / 5) * 5,
+      z: Math.round(zCm / 5) * 5
+    };
+    state.repairNotes.push(note);
+    state.selectedNoteId = note.id;
+    if (!state.showReno) {
+      state.showReno = true;
+      document.getElementById("chk-reno").checked = true;
+    }
+    if (inp) inp.value = "";
+    rebuildLabels();
+    renderNotesList();
+    renderNoteEditor();
+    saveState();
+  }
+
+  function renderNotesList() {
+    const countEl = document.getElementById("note-count");
+    const listEl = document.getElementById("repair-notes-list");
+    if (!listEl) return;
+    if (countEl) countEl.textContent = state.repairNotes.length;
+    if (state.repairNotes.length === 0) {
+      listEl.innerHTML = `<div class="estimate-notice">目前尚無修繕註記。請在上方輸入修繕內容，再點「📍 點選圖面放置」或「＋ 加到所選房間」。</div>`;
+      return;
+    }
+    listEl.innerHTML = state.repairNotes.map(n => {
+      const color = NOTE_TYPE_COLORS[n.type] || "#DC2626";
+      const active = n.id === state.selectedNoteId ? " active" : "";
+      const roomName = findRoomNameAt(n.x, n.z);
+      const safeText = n.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return `<div class="placed-item${active}" data-note-select="${n.id}">
+        <div style="display:flex;align-items:center;min-width:0;gap:4px;">
+          <i class="note-dot" style="background:${color}"></i>
+          <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${safeText}</strong>
+          <span class="placed-meta">(${roomName})</span>
+        </div>
+        <button class="mini-btn danger" data-note-quick-del="${n.id}" type="button" title="刪除">✕</button>
+      </div>`;
+    }).join("");
+
+    listEl.querySelectorAll("[data-note-select]").forEach(el => {
+      el.addEventListener("click", () => selectNote(el.dataset.noteSelect, false));
+    });
+    listEl.querySelectorAll("[data-note-quick-del]").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const delId = btn.dataset.noteQuickDel;
+        state.repairNotes = state.repairNotes.filter(n => n.id !== delId);
+        if (state.selectedNoteId === delId) state.selectedNoteId = null;
+        if (state.notePickMode === "move" && !state.selectedNoteId) setNotePickMode(null);
+        rebuildLabels();
+        renderNotesList();
+        renderNoteEditor();
+        saveState();
+      });
+    });
+  }
+
+  function renderNoteEditor() {
+    const editor = document.getElementById("note-editor");
+    if (!editor) return;
+    const note = state.repairNotes.find(n => n.id === state.selectedNoteId) || null;
+    if (!note) {
+      editor.classList.add("hidden");
+      return;
+    }
+    editor.classList.remove("hidden");
+    const txtInp = document.getElementById("note-ed-text");
+    if (txtInp && document.activeElement !== txtInp) txtInp.value = note.text;
+    document.querySelectorAll("[data-ed-note-type]").forEach(b => {
+      b.classList.toggle("active", b.dataset.edNoteType === note.type);
+    });
+  }
+
+  function initNotesUI() {
+    const sel = document.getElementById("note-room-select");
+    if (!sel) return;
+    const preferredOrder = ["living", "kitchen", "master", "study", "bed2", "bath_guest", "bath_master", "stair5", "balcony"];
+    sel.innerHTML = preferredOrder.map(id => {
+      const r = layout.roomMap[id];
+      return `<option value="${id}">${r.name}</option>`;
+    }).join("");
+
+    document.querySelectorAll("[data-note-type]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.newNoteType = btn.dataset.noteType;
+        document.querySelectorAll("[data-note-type]").forEach(b => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    document.getElementById("btn-note-pick-pos").addEventListener("click", () => {
+      setNotePickMode(state.notePickMode === "add" ? null : "add");
+    });
+
+    const addToSelectedRoom = () => {
+      setNotePickMode(null);
+      const room = layout.roomMap[sel.value] || layout.roomMap.living;
+      let px = Math.round(((room.x1 + room.x2) / 2) * 100 / 5) * 5;
+      let pz = Math.round(((room.z1 + room.z2) / 2) * 100 / 5) * 5;
+      for (let step = 0; step < 8; step++) {
+        const clash = state.repairNotes.some(n => Math.abs(n.x - px) < 40 && Math.abs(n.z - pz) < 40);
+        if (!clash) break;
+        px += ((step % 3) - 1) * 55;
+        pz += (Math.floor(step / 3) - 1) * 55;
+      }
+      addRepairNote(px, pz);
+    };
+
+    document.getElementById("btn-note-add-room").addEventListener("click", addToSelectedRoom);
+    document.getElementById("note-text-input").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addToSelectedRoom();
+      }
+    });
+
+    document.getElementById("note-ed-text").addEventListener("input", e => {
+      const note = state.repairNotes.find(n => n.id === state.selectedNoteId);
+      if (!note) return;
+      note.text = e.target.value.trim() || "待修繕項目";
+      rebuildLabels();
+      renderNotesList();
+      saveState();
+    });
+
+    document.querySelectorAll("[data-ed-note-type]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const note = state.repairNotes.find(n => n.id === state.selectedNoteId);
+        if (!note) return;
+        note.type = btn.dataset.edNoteType;
+        rebuildLabels();
+        renderNotesList();
+        renderNoteEditor();
+        saveState();
+      });
+    });
+
+    document.getElementById("btn-note-reposition").addEventListener("click", () => {
+      if (!state.selectedNoteId) return;
+      setNotePickMode(state.notePickMode === "move" ? null : "move");
+    });
+
+    document.querySelectorAll("[data-note-nudge]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const note = state.repairNotes.find(n => n.id === state.selectedNoteId);
+        if (!note) return;
+        const [dx, dz] = btn.dataset.noteNudge.split(",").map(Number);
+        note.x = Math.max(-40, Math.min(layout.totalW + 40, note.x + dx));
+        note.z = Math.max(-layout.dims.balconyD - 10, Math.min(layout.totalD + 40, note.z + dz));
+        rebuildLabels();
+        renderNotesList();
+        saveState();
+      });
+    });
+
+    document.getElementById("btn-note-del").addEventListener("click", () => {
+      if (!state.selectedNoteId) return;
+      state.repairNotes = state.repairNotes.filter(n => n.id !== state.selectedNoteId);
+      state.selectedNoteId = null;
+      setNotePickMode(null);
+      rebuildLabels();
+      renderNotesList();
+      renderNoteEditor();
+      saveState();
+    });
+
+    document.getElementById("btn-clear-notes").addEventListener("click", () => {
+      state.repairNotes = [];
+      state.selectedNoteId = null;
+      setNotePickMode(null);
+      rebuildLabels();
+      renderNotesList();
+      renderNoteEditor();
+      saveState();
+    });
+
+    renderNotesList();
+    renderNoteEditor();
+  }
+
   renderer.domElement.addEventListener("pointerdown", e => {
-    if (e.button !== 0 || state.emptyMode) return;
+    if (e.button !== 0) return;
     downPos = { x: e.clientX, y: e.clientY };
+    if (state.notePickMode || state.emptyMode) return;
     updateNDC(e);
     raycaster.setFromCamera(pointerNDC, camera);
     const hits = raycaster.intersectObjects(dynamicFurnGroup.children, true);
@@ -684,13 +953,33 @@
     if (isDraggingFurn) {
       isDraggingFurn = false;
       controls.enabled = true;
-      document.getElementById("drag-status-pill").textContent = "點選家具可拖曳移動・左鍵旋轉・滾輪縮放・右鍵平移";
+      document.getElementById("drag-status-pill").textContent = DEFAULT_STATUS_TEXT;
       saveState();
       return;
     }
-    if (e.target === renderer.domElement && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 5) {
+    if (e.target === renderer.domElement && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 6) {
       updateNDC(e);
       raycaster.setFromCamera(pointerNDC, camera);
+      if (state.notePickMode) {
+        if (raycaster.ray.intersectPlane(floorPickPlane, hitPt)) {
+          const snapX = Math.max(-40, Math.min(layout.totalW + 40, Math.round((hitPt.x * 100) / 5) * 5));
+          const snapZ = Math.max(-layout.dims.balconyD - 10, Math.min(layout.totalD + 40, Math.round((hitPt.z * 100) / 5) * 5));
+          if (state.notePickMode === "add") {
+            addRepairNote(snapX, snapZ);
+          } else if (state.notePickMode === "move") {
+            const note = state.repairNotes.find(n => n.id === state.selectedNoteId);
+            if (note) {
+              note.x = snapX;
+              note.z = snapZ;
+              rebuildLabels();
+              renderNotesList();
+              saveState();
+            }
+          }
+          setNotePickMode(null);
+        }
+        return;
+      }
       const hits = raycaster.intersectObjects(dynamicFurnGroup.children, true);
       if (hits.length === 0 && state.selectedId) {
         selectFurniture(null);
@@ -700,15 +989,7 @@
 
   // Tab & Plan Event Bindings
   document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const t = btn.dataset.tab;
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        const on = b === btn;
-        b.classList.toggle("active", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.dataset.pane === t));
-    });
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
   document.querySelectorAll("[data-dim]").forEach(inp => {
@@ -774,8 +1055,7 @@
   });
   document.getElementById("chk-reno").addEventListener("change", e => {
     state.showReno = e.target.checked;
-    document.getElementById("reno-legend").style.display = state.showReno ? "flex" : "none";
-    rebuildArchitecture();
+    rebuildLabels();
     saveState();
   });
   document.getElementById("chk-empty").addEventListener("change", e => {
@@ -789,7 +1069,6 @@
   document.getElementById("chk-labels").checked = state.showLabels;
   document.getElementById("chk-reno").checked = state.showReno;
   document.getElementById("chk-empty").checked = state.emptyMode;
-  document.getElementById("reno-legend").style.display = state.showReno ? "flex" : "none";
   document.querySelectorAll("[data-wall]").forEach(b => b.classList.toggle("active", b.dataset.wall === state.wallMode));
   document.querySelectorAll("[data-opt-window]").forEach(b => b.classList.toggle("active", b.dataset.optWindow === state.optWindow));
   document.querySelectorAll("[data-opt-entry]").forEach(b => b.classList.toggle("active", b.dataset.optEntry === state.optEntry));
@@ -820,6 +1099,7 @@
 
   // Boot
   initFurnitureUI();
+  initNotesUI();
   bindEditorEvents();
   rebuildArchitecture();
   rebuildAllFurniture();

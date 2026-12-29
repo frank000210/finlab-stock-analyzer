@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>老屋翻新 5F 33坪 互動 3D 格局與家具設計台</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -20,9 +20,10 @@
 
       <!-- 主分頁切換 -->
       <nav class="tab-bar" role="tablist" aria-label="功能分頁">
-        <button class="tab-btn active" data-tab="plan" role="tab" aria-selected="true" type="button">🏠 格局方案</button>
-        <button class="tab-btn" data-tab="dims" role="tab" aria-selected="false" type="button">📐 房間尺寸</button>
-        <button class="tab-btn" data-tab="furniture" role="tab" aria-selected="false" type="button">🛋️ 家具擺設</button>
+        <button class="tab-btn active" data-tab="plan" role="tab" aria-selected="true" type="button">🏠 格局</button>
+        <button class="tab-btn" data-tab="dims" role="tab" aria-selected="false" type="button">📐 尺寸</button>
+        <button class="tab-btn" data-tab="furniture" role="tab" aria-selected="false" type="button">🛋️ 家具</button>
+        <button class="tab-btn" data-tab="notes" role="tab" aria-selected="false" type="button">🔧 修繕</button>
       </nav>
 
       <div class="sidebar-scroll">
@@ -64,13 +65,6 @@
                 </div>
               </div>
               <div class="option-row">
-                <div class="option-title">玄關入門污衣櫃</div>
-                <div class="seg-group cols-2" role="group" aria-label="玄關收納">
-                  <button class="seg-btn active" data-opt-entry="shoe_coat" type="button">① 污衣＋鞋櫃</button>
-                  <button class="seg-btn" data-opt-entry="coat_only" type="button">② 僅污衣掛架</button>
-                </div>
-              </div>
-              <div class="option-row">
                 <div class="option-title">主臥浴室配置</div>
                 <div class="seg-group cols-2" role="group" aria-label="主臥浴室">
                   <button class="seg-btn active" data-opt-bath="shower" type="button">① 乾濕分離</button>
@@ -88,7 +82,7 @@
                 <input id="chk-labels" type="checkbox" checked />
               </label>
               <label class="toggle-item">
-                <span>翻新、抓漏、3 台冷氣與防水牆標記</span>
+                <span>顯示修繕註記標記（可於「🔧 修繕」新增）</span>
                 <input id="chk-reno" type="checkbox" checked />
               </label>
               <label class="toggle-item">
@@ -291,6 +285,82 @@
             <div id="placed-furn-list" class="placed-list"></div>
           </div>
         </section>
+
+        <!-- Tab 4: 修繕註記 -->
+        <section class="tab-pane" data-pane="notes">
+          <div class="options-card">
+            <div class="option-row">
+              <label class="option-title" for="note-text-input">1. 修繕項目內容</label>
+              <input id="note-text-input" class="form-input" type="text" maxlength="40" placeholder="例如：廚房流理台抓漏、換冷氣、牆面補土…" />
+            </div>
+            <div class="option-row">
+              <div class="option-title">2. 標記顏色分類</div>
+              <div class="seg-group cols-2" id="note-type-group" role="group" aria-label="修繕分類">
+                <button class="seg-btn active" data-note-type="leak" type="button"><i class="legend-dot" style="background:#DC2626"></i>抓漏／防水</button>
+                <button class="seg-btn" data-note-type="ac" type="button"><i class="legend-dot" style="background:#0284C7"></i>冷氣／水電</button>
+                <button class="seg-btn" data-note-type="work" type="button"><i class="legend-dot" style="background:#D97706"></i>櫃體／木作</button>
+                <button class="seg-btn" data-note-type="other" type="button"><i class="legend-dot" style="background:#059669"></i>其他修繕</button>
+              </div>
+            </div>
+            <div class="option-row">
+              <label class="option-title" for="note-room-select">3. 放置位置</label>
+              <select id="note-room-select" class="form-select"></select>
+              <div class="batch-actions" style="margin-top:6px;">
+                <button id="btn-note-pick-pos" class="mini-btn primary" type="button">📍 點選圖面放置</button>
+                <button id="btn-note-add-room" class="mini-btn" type="button">＋ 加到所選房間</button>
+              </div>
+              <div id="note-pick-hint" class="estimate-notice hidden" style="margin-top:6px;">
+                🎯 請直接點擊右側 3D／2D 圖面上的位置來放置修繕註記（再按一次按鈕可取消）。
+              </div>
+            </div>
+          </div>
+
+          <!-- 選中修繕註記編輯器 -->
+          <div id="note-editor" class="furn-editor hidden">
+            <div class="furn-editor-head">
+              <div>
+                <div class="furn-ed-title">編輯修繕註記</div>
+                <div class="furn-ed-sub">可修改文字、顏色或重新點選圖面位置</div>
+              </div>
+              <div class="furn-ed-actions">
+                <button id="btn-note-del" class="mini-btn danger" type="button">刪除</button>
+              </div>
+            </div>
+            <div class="ed-block">
+              <label class="ed-label" for="note-ed-text">註記內容</label>
+              <input id="note-ed-text" class="form-input" type="text" maxlength="40" />
+            </div>
+            <div class="ed-block">
+              <div class="ed-label">標記顏色</div>
+              <div class="seg-group cols-2" id="note-ed-type-group">
+                <button class="seg-btn" data-ed-note-type="leak" type="button"><i class="legend-dot" style="background:#DC2626"></i>抓漏／防水</button>
+                <button class="seg-btn" data-ed-note-type="ac" type="button"><i class="legend-dot" style="background:#0284C7"></i>冷氣／水電</button>
+                <button class="seg-btn" data-ed-note-type="work" type="button"><i class="legend-dot" style="background:#D97706"></i>櫃體／木作</button>
+                <button class="seg-btn" data-ed-note-type="other" type="button"><i class="legend-dot" style="background:#059669"></i>其他修繕</button>
+              </div>
+            </div>
+            <div class="ed-block">
+              <div class="ed-label-row">
+                <span>位置微調（±20cm）</span>
+                <button id="btn-note-reposition" class="mini-btn primary" type="button">📍 重新點選位置</button>
+              </div>
+              <div class="nudge-pad">
+                <button class="mini-btn" data-note-nudge="0,-20" type="button">↑ 後 -20</button>
+                <button class="mini-btn" data-note-nudge="0,20" type="button">↓ 前 +20</button>
+                <button class="mini-btn" data-note-nudge="-20,0" type="button">← 左 -20</button>
+                <button class="mini-btn" data-note-nudge="20,0" type="button">→ 右 +20</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-label">
+              <span>已新增修繕註記（<span id="note-count">0</span> 項）</span>
+              <button id="btn-clear-notes" class="mini-btn danger" type="button">全部清除</button>
+            </div>
+            <div id="repair-notes-list" class="placed-list"></div>
+          </div>
+        </section>
       </div>
     </aside>
 
@@ -303,7 +373,7 @@
           <button id="btn-toggle-sidebar" class="hud-btn" type="button" aria-label="開啟或收合面板">☰ 控制面板</button>
           <div class="hud-pill">
             <span class="hud-badge" id="hud-area-badge">5F 共 33.00 坪</span>
-            <span id="hud-spec-text">主屋 29.82 坪 ＋ 後陽台 3.18 坪 · 基本窗台 · 污衣＋鞋櫃 · 乾濕分離</span>
+            <span id="hud-spec-text">主屋 29.82 坪 ＋ 後陽台 3.18 坪 · 基本窗台 · 乾濕分離</span>
           </div>
         </div>
         <div class="hud-group">
@@ -315,10 +385,11 @@
       <div id="labels-layer" aria-hidden="true"></div>
 
       <div class="bottom-hud">
-        <div class="legend-card" id="reno-legend">
-          <span><i class="legend-dot" style="background:#DC2626"></i>抓漏／防水工程</span>
-          <span><i class="legend-dot" style="background:#0284C7"></i>冷氣換新（3台）</span>
-          <span><i class="legend-dot" style="background:#D97706"></i>櫃體／廚衛翻新</span>
+        <div class="legend-card" id="reno-legend" style="display:none">
+          <span><i class="legend-dot" style="background:#DC2626"></i>抓漏／防水</span>
+          <span><i class="legend-dot" style="background:#0284C7"></i>冷氣／水電</span>
+          <span><i class="legend-dot" style="background:#D97706"></i>櫃體／木作</span>
+          <span><i class="legend-dot" style="background:#059669"></i>其他修繕</span>
         </div>
         <div class="room-summary-pill" id="drag-status-pill">點選家具可拖曳移動・左鍵旋轉・滾輪縮放・右鍵平移</div>
       </div>
@@ -336,9 +407,9 @@
           onerror="this.onerror=null;this.src='https://unpkg.com/three@0.147.0/build/three.min.js';"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"
           onerror="this.onerror=null;this.src='https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js';"></script>
-  <script src="./textures.js"></script>
-  <script src="./furniture.js"></script>
-  <script src="./layout.js"></script>
-  <script src="./app.js"></script>
+  <script src="./textures.js?v=3"></script>
+  <script src="./furniture.js?v=3"></script>
+  <script src="./layout.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,2750 @@
+{
+  "nodes": {
+    "slab_main": {
+      "object": "node",
+      "id": "slab_main",
+      "type": "slab",
+      "name": "室內樓板",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          -5.3,
+          -4.65
+        ],
+        [
+          5.3,
+          -4.65
+        ],
+        [
+          5.3,
+          4.65
+        ],
+        [
+          -5.3,
+          4.65
+        ]
+      ],
+      "holes": [],
+      "elevation": 0.05,
+      "thickness": 0.18,
+      "holeMetadata": [],
+      "autoFromWalls": false,
+      "associatedZoneIds": [
+        "zone_bath_guest",
+        "zone_bath_master",
+        "zone_bed2",
+        "zone_kitchen",
+        "zone_living",
+        "zone_master",
+        "zone_stair",
+        "zone_study"
+      ],
+      "recessed": false,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "slab"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "children": []
+    },
+    "slab_balcony": {
+      "object": "node",
+      "id": "slab_balcony",
+      "type": "slab",
+      "name": "後陽台樓板",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          -5.3,
+          -6.15
+        ],
+        [
+          1.7,
+          -6.15
+        ],
+        [
+          1.7,
+          -4.65
+        ],
+        [
+          -5.3,
+          -4.65
+        ]
+      ],
+      "holes": [],
+      "elevation": 0.03,
+      "thickness": 0.18,
+      "holeMetadata": [],
+      "autoFromWalls": false,
+      "associatedZoneIds": [
+        "zone_balcony"
+      ],
+      "recessed": false,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "slab"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "children": []
+    },
+    "wall_balc_north": {
+      "object": "node",
+      "id": "wall_balc_north",
+      "type": "wall",
+      "name": "後陽台護欄(北)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        -5.3,
+        -6.15
+      ],
+      "end": [
+        1.7,
+        -6.15
+      ],
+      "thickness": 0.1,
+      "frontSide": "exterior",
+      "backSide": "exterior",
+      "height": 1.05,
+      "wallType": "railing",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_balc_east",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_balc_west",
+          "targetPort": "start",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_balc_west": {
+      "object": "node",
+      "id": "wall_balc_west",
+      "type": "wall",
+      "name": "後陽台護欄(西)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        -5.3,
+        -6.15
+      ],
+      "end": [
+        -5.3,
+        -4.65
+      ],
+      "thickness": 0.1,
+      "frontSide": "exterior",
+      "backSide": "exterior",
+      "height": 1.05,
+      "wallType": "railing",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_north",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "end",
+          "target": "wall_ext_west_upper",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_balc_north",
+          "targetPort": "start",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_balc_east": {
+      "object": "node",
+      "id": "wall_balc_east",
+      "type": "wall",
+      "name": "後陽台護欄(東)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        1.7,
+        -6.15
+      ],
+      "end": [
+        1.7,
+        -4.65
+      ],
+      "thickness": 0.1,
+      "frontSide": "exterior",
+      "backSide": "exterior",
+      "height": 1.05,
+      "wallType": "railing",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_north",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_balc_north",
+          "targetPort": "end",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_ext_north": {
+      "object": "node",
+      "id": "wall_ext_north",
+      "type": "wall",
+      "name": "北側外牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "door_balcony",
+        "win_bed2",
+        "win_master"
+      ],
+      "start": [
+        -5.3,
+        -4.65
+      ],
+      "end": [
+        5.3,
+        -4.65
+      ],
+      "thickness": 0.15,
+      "frontSide": "interior",
+      "backSide": "exterior",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_east",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_balc_west",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_ext_west_upper",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_balc_east",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_kitchen_bed2",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_spine",
+          "targetPort": "start",
+          "mode": "linked"
+        }
+      ]
+    },
+    "door_balcony": {
+      "object": "node",
+      "id": "door_balcony",
+      "type": "door",
+      "name": "後陽台門",
+      "parentId": "wall_ext_north",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        1.325,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ext_north",
+      "width": 0.95,
+      "height": 2.1,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "exterior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "garagePanelCount": 4,
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "door"
+      },
+      "containedIn": "level_home5f",
+      "hostedBy": {
+        "hostId": "wall_ext_north",
+        "surfaceId": "a",
+        "cutMode": "through"
+      },
+      "params": {},
+      "children": []
+    },
+    "win_bed2": {
+      "object": "node",
+      "id": "win_bed2",
+      "type": "window",
+      "name": "次臥窗",
+      "parentId": "wall_ext_north",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        4.593,
+        1.525,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ext_north",
+      "width": 2.15,
+      "height": 1.25,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "sliding",
+      "operationState": 0,
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "columnRatios": [
+        1,
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "window"
+      },
+      "containedIn": "level_home5f",
+      "hostedBy": {
+        "hostId": "wall_ext_north",
+        "surfaceId": "a",
+        "cutMode": "through"
+      },
+      "params": {},
+      "children": []
+    },
+    "win_master": {
+      "object": "node",
+      "id": "win_master",
+      "type": "window",
+      "name": "主臥窗",
+      "parentId": "wall_ext_north",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        8.65,
+        1.525,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ext_north",
+      "width": 2.028,
+      "height": 1.25,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "sliding",
+      "operationState": 0,
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "columnRatios": [
+        1,
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "window"
+      },
+      "containedIn": "level_home5f",
+      "hostedBy": {
+        "hostId": "wall_ext_north",
+        "surfaceId": "a",
+        "cutMode": "through"
+      },
+      "params": {},
+      "children": []
+    },
+    "wall_ext_east": {
+      "object": "node",
+      "id": "wall_ext_east",
+      "type": "wall",
+      "name": "東側外牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "win_bath_master"
+      ],
+      "start": [
+        5.3,
+        -4.65
+      ],
+      "end": [
+        5.3,
+        4.65
+      ],
+      "thickness": 0.15,
+      "frontSide": "interior",
+      "backSide": "exterior",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_south",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_ext_north",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_bath_study",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_master_bath",
+          "targetPort": "end",
+          "mode": "linked"
+        }
+      ]
+    },
+    "win_bath_master": {
+      "object": "node",
+      "id": "win_bath_master",
+      "type": "window",
+      "name": "主浴高窗",
+      "parentId": "wall_ext_east",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        4.45,
+        1.9,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ext_east",
+      "width": 1.2,
+      "height": 0.7,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "awning",
+      "operationState": 0,
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "columnRatios": [
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "window"
+      },
+      "containedIn": "level_home5f",
+      "hostedBy": {
+        "hostId": "wall_ext_east",
+        "surfaceId": "a",
+        "cutMode": "through"
+      },
+      "params": {},
+      "children": []
+    },
+    "wall_ext_south": {
+      "object": "node",
+      "id": "wall_ext_south",
+      "type": "wall",
+      "name": "南側外牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "win_living",
+        "win_study"
+      ],
+      "start": [
+        -4,
+        4.65
+      ],
+      "end": [
+        5.3,
+        4.65
+      ],
+      "thickness": 0.15,
+      "frontSide": "exterior",
+      "backSide": "interior",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_east",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_stair_inner",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_stair_south_low",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_spine",
+          "targetPort": "end",
+          "mode": "linked"
+        }
+      ]
+    },
+    "win_living": {
+      "object": "node",
+      "id": "win_living",
+      "type": "window",
+      "name": "客廳大落地景觀窗",
+      "parentId": "wall_ext_south",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        2.8,
+        1.435,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ext_south",
+      "width": 4.5,
+      "height": 1.63,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "sliding",
+      "operationState": 0,
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "columnRatios": [
+        1,
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "window"
+      },
+      "containedIn": "level_home5f",
+      "hostedBy": {
+        "hostId": "wall_ext_south",
+        "surfaceId": "a",
+        "cutMode": "through"
+      },
+      "params": {},
+      "children": []
+    },
+    "win_study": {
+      "object": "node",
+      "id": "win_study",
+      "type": "window",
+      "name": "書房窗",
+      "parentId": "wall_ext_south",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        7.35,
+        1.525,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_ext_south",
+      "width": 2.6,
+      "height": 1.35,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "openingKind": "window",
+      "windowType": "sliding",
+      "operationState": 0,
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "columnRatios": [
+        1,
+        1
+      ],
+      "rowRatios": [
+        1
+      ],
+      "columnDividerThickness": 0.03,
+      "rowDividerThickness": 0.03,
+      "sill": true,
+      "sillDepth": 0.08,
+      "sillThickness": 0.03,
+      "awningDirection": "up",
+      "casementStyle": "single",
+      "hingesSide": "left",
+      "openingRadiusMode": "all",
+      "openingCornerRadii": [
+        0.15,
+        0.15,
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.35,
+      "openingRevealRadius": 0.025,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "window"
+      },
+      "containedIn": "level_home5f",
+      "hostedBy": {
+        "hostId": "wall_ext_south",
+        "surfaceId": "a",
+        "cutMode": "through"
+      },
+      "params": {},
+      "children": []
+    },
+    "wall_ext_west_upper": {
+      "object": "node",
+      "id": "wall_ext_west_upper",
+      "type": "wall",
+      "name": "西側外牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        -5.3,
+        -4.65
+      ],
+      "end": [
+        -5.3,
+        -0.15
+      ],
+      "thickness": 0.15,
+      "frontSide": "exterior",
+      "backSide": "interior",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_stair_top",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "end",
+          "target": "wall_stair_west_low",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_balc_west",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_ext_north",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_top_row",
+          "targetPort": "start",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_stair_top": {
+      "object": "node",
+      "id": "wall_stair_top",
+      "type": "wall",
+      "name": "梯間北牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        -5.3,
+        -0.15
+      ],
+      "end": [
+        -4,
+        -0.15
+      ],
+      "thickness": 0.1,
+      "frontSide": "exterior",
+      "backSide": "interior",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_stair_inner",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_ext_west_upper",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_stair_west_low",
+          "targetPort": "start",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_stair_inner": {
+      "object": "node",
+      "id": "wall_stair_inner",
+      "type": "wall",
+      "name": "玄關大門牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "door_entry"
+      ],
+      "start": [
+        -4,
+        -0.15
+      ],
+      "end": [
+        -4,
+        4.65
+      ],
+      "thickness": 0.1,
+      "frontSide": "exterior",
+      "backSide": "interior",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_south",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "end",
+          "target": "wall_stair_south_low",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_stair_top",
+          "targetPort": "end",
+          "mode": "linked"
+        }
+      ]
+    },
+    "door_entry": {
+      "object": "node",
+      "id": "door_entry",
+      "type": "door",
+      "name": "大門玄關",
+      "parentId": "wall_stair_inner",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        0.7,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_stair_inner",
+      "width": 0.9,
+      "height": 2.1,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "exterior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "garagePanelCount": 4,
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "door"
+      },
+      "containedIn": "level_home5f",
+      "hostedBy": {
+        "hostId": "wall_stair_inner",
+        "surfaceId": "a",
+        "cutMode": "through"
+      },
+      "params": {},
+      "children": []
+    },
+    "wall_stair_west_low": {
+      "object": "node",
+      "id": "wall_stair_west_low",
+      "type": "wall",
+      "name": "梯間西側矮牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        -5.3,
+        -0.15
+      ],
+      "end": [
+        -5.3,
+        4.65
+      ],
+      "thickness": 0.15,
+      "frontSide": "exterior",
+      "backSide": "exterior",
+      "height": 1.05,
+      "wallType": "railing",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_stair_south_low",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_ext_west_upper",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_stair_top",
+          "targetPort": "start",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_stair_south_low": {
+      "object": "node",
+      "id": "wall_stair_south_low",
+      "type": "wall",
+      "name": "梯間南側矮牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        -5.3,
+        4.65
+      ],
+      "end": [
+        -4,
+        4.65
+      ],
+      "thickness": 0.15,
+      "frontSide": "exterior",
+      "backSide": "exterior",
+      "height": 1.05,
+      "wallType": "railing",
+      "isExternal": true,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_south",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "end",
+          "target": "wall_stair_inner",
+          "targetPort": "end",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_stair_west_low",
+          "targetPort": "end",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_int_top_row": {
+      "object": "node",
+      "id": "wall_int_top_row",
+      "type": "wall",
+      "name": "廚房與次臥隔間牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "open_kitchen",
+        "door_bed2"
+      ],
+      "start": [
+        -5.3,
+        -1.85
+      ],
+      "end": [
+        1.4,
+        -1.85
+      ],
+      "thickness": 0.1,
+      "frontSide": "interior",
+      "backSide": "interior",
+      "isExternal": false,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_int_spine",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_ext_west_upper",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_kitchen_bed2",
+          "targetPort": "end",
+          "mode": "linked"
+        }
+      ]
+    },
+    "open_kitchen": {
+      "object": "node",
+      "id": "open_kitchen",
+      "type": "door",
+      "name": "廚房開口",
+      "parentId": "wall_int_top_row",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        1.736,
+        1.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_int_top_row",
+      "width": 1.168,
+      "height": 2.2,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "openingKind": "opening",
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "threshold": false,
+      "thresholdHeight": 0.02,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "garagePanelCount": 4,
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "door"
+      },
+      "containedIn": "level_home5f",
+      "hostedBy": {
+        "hostId": "wall_int_top_row",
+        "surfaceId": "a",
+        "cutMode": "through"
+      },
+      "params": {},
+      "children": []
+    },
+    "door_bed2": {
+      "object": "node",
+      "id": "door_bed2",
+      "type": "door",
+      "name": "次臥房門",
+      "parentId": "wall_int_top_row",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        6.2,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_int_top_row",
+      "width": 0.8,
+      "height": 2.1,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "containedIn": "level_home5f",
+      "params": {},
+      "children": [],
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "door"
+      },
+      "garagePanelCount": 4,
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1,
+      "hostedBy": {
+        "hostId": "wall_int_top_row",
+        "surfaceId": "a",
+        "cutMode": "through"
+      }
+    },
+    "wall_int_kitchen_bed2": {
+      "object": "node",
+      "id": "wall_int_kitchen_bed2",
+      "type": "wall",
+      "name": "廚房／次臥分界牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        -2.9,
+        -4.65
+      ],
+      "end": [
+        -2.9,
+        -1.85
+      ],
+      "thickness": 0.1,
+      "frontSide": "interior",
+      "backSide": "interior",
+      "isExternal": false,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_int_top_row",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_ext_north",
+          "targetPort": "through",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_int_spine": {
+      "object": "node",
+      "id": "wall_int_spine",
+      "type": "wall",
+      "name": "中央縱向隔間牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "door_master",
+        "door_bath_guest",
+        "door_study"
+      ],
+      "start": [
+        1.4,
+        -4.65
+      ],
+      "end": [
+        1.4,
+        4.65
+      ],
+      "thickness": 0.1,
+      "frontSide": "interior",
+      "backSide": "interior",
+      "isExternal": false,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_south",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_ext_north",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_bath_study",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_master_bath",
+          "targetPort": "start",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_top_row",
+          "targetPort": "end",
+          "mode": "linked"
+        }
+      ]
+    },
+    "door_master": {
+      "object": "node",
+      "id": "door_master",
+      "type": "door",
+      "name": "主臥房門",
+      "parentId": "wall_int_spine",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        2.925,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_int_spine",
+      "width": 0.75,
+      "height": 2.1,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "containedIn": "level_home5f",
+      "params": {},
+      "children": [],
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "door"
+      },
+      "garagePanelCount": 4,
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1,
+      "hostedBy": {
+        "hostId": "wall_int_spine",
+        "surfaceId": "a",
+        "cutMode": "through"
+      }
+    },
+    "door_bath_guest": {
+      "object": "node",
+      "id": "door_bath_guest",
+      "type": "door",
+      "name": "客浴門",
+      "parentId": "wall_int_spine",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        3.9,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_int_spine",
+      "width": 0.7,
+      "height": 2.1,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "containedIn": "level_home5f",
+      "params": {},
+      "children": [],
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "door"
+      },
+      "garagePanelCount": 4,
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1,
+      "hostedBy": {
+        "hostId": "wall_int_spine",
+        "surfaceId": "a",
+        "cutMode": "through"
+      }
+    },
+    "door_study": {
+      "object": "node",
+      "id": "door_study",
+      "type": "door",
+      "name": "書房門",
+      "parentId": "wall_int_spine",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        6.065,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_int_spine",
+      "width": 0.77,
+      "height": 2.1,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "containedIn": "level_home5f",
+      "params": {},
+      "children": [],
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "door"
+      },
+      "garagePanelCount": 4,
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1,
+      "hostedBy": {
+        "hostId": "wall_int_spine",
+        "surfaceId": "a",
+        "cutMode": "through"
+      }
+    },
+    "wall_int_master_bath": {
+      "object": "node",
+      "id": "wall_int_master_bath",
+      "type": "wall",
+      "name": "主臥／浴室隔間牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "door_bath_master"
+      ],
+      "start": [
+        1.4,
+        -1.25
+      ],
+      "end": [
+        5.3,
+        -1.25
+      ],
+      "thickness": 0.1,
+      "frontSide": "interior",
+      "backSide": "interior",
+      "isExternal": false,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_east",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_int_spine",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_bath_split",
+          "targetPort": "start",
+          "mode": "linked"
+        }
+      ]
+    },
+    "door_bath_master": {
+      "object": "node",
+      "id": "door_bath_master",
+      "type": "door",
+      "name": "主浴門",
+      "parentId": "wall_int_master_bath",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        2.5,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "floorThresholdVersion": 1,
+      "wallId": "wall_int_master_bath",
+      "width": 0.7,
+      "height": 2.1,
+      "constructionType": "framed",
+      "dimensionReference": "nominal",
+      "doorCategory": "interior",
+      "doorType": "hinged",
+      "leafCount": 1,
+      "operationState": 0,
+      "slideDirection": "left",
+      "trackStyle": "none",
+      "openingKind": "door",
+      "openingShape": "rectangle",
+      "frameThickness": 0.05,
+      "threshold": true,
+      "thresholdHeight": 0.02,
+      "hingesSide": "left",
+      "swingDirection": "inward",
+      "swingAngle": 0,
+      "containedIn": "level_home5f",
+      "params": {},
+      "children": [],
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "door"
+      },
+      "garagePanelCount": 4,
+      "openingRadiusMode": "all",
+      "openingTopRadii": [
+        0.15,
+        0.15
+      ],
+      "cornerRadius": 0.15,
+      "archHeight": 0.45,
+      "openingRevealRadius": 0.025,
+      "segments": [
+        {
+          "type": "panel",
+          "heightRatio": 0.4,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        },
+        {
+          "type": "panel",
+          "heightRatio": 0.6,
+          "columnRatios": [
+            1
+          ],
+          "dividerThickness": 0.03,
+          "panelDepth": 0.01,
+          "panelInset": 0.04
+        }
+      ],
+      "handle": true,
+      "handleHeight": 1.05,
+      "handleSide": "right",
+      "contentPadding": [
+        0.11,
+        0.11
+      ],
+      "doorCloser": false,
+      "panicBar": false,
+      "panicBarStyle": "crossbar",
+      "panicBarRods": false,
+      "panicBarHeight": 1,
+      "hostedBy": {
+        "hostId": "wall_int_master_bath",
+        "surfaceId": "a",
+        "cutMode": "through"
+      }
+    },
+    "wall_int_bath_split": {
+      "object": "node",
+      "id": "wall_int_bath_split",
+      "type": "wall",
+      "name": "客浴／主浴隔間牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        3.35,
+        -1.25
+      ],
+      "end": [
+        3.35,
+        0.85
+      ],
+      "thickness": 0.1,
+      "frontSide": "interior",
+      "backSide": "interior",
+      "isExternal": false,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_int_bath_study",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_int_master_bath",
+          "targetPort": "through",
+          "mode": "linked"
+        }
+      ]
+    },
+    "wall_int_bath_study": {
+      "object": "node",
+      "id": "wall_int_bath_study",
+      "type": "wall",
+      "name": "浴室／書房隔間牆",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [],
+      "start": [
+        1.4,
+        0.85
+      ],
+      "end": [
+        5.3,
+        0.85
+      ],
+      "thickness": 0.1,
+      "frontSide": "interior",
+      "backSide": "interior",
+      "isExternal": false,
+      "shapeSource": {
+        "kind": "native",
+        "recipeId": "wall"
+      },
+      "containedIn": "level_home5f",
+      "params": {},
+      "links": [
+        {
+          "port": "end",
+          "target": "wall_ext_east",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "start",
+          "target": "wall_int_spine",
+          "targetPort": "through",
+          "mode": "linked"
+        },
+        {
+          "port": "through",
+          "target": "wall_int_bath_split",
+          "targetPort": "end",
+          "mode": "linked"
+        }
+      ]
+    },
+    "zone_balcony": {
+      "object": "node",
+      "id": "zone_balcony",
+      "type": "zone",
+      "name": "後陽台 (3.18坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          -5.3,
+          -6.15
+        ],
+        [
+          1.7,
+          -6.15
+        ],
+        [
+          1.7,
+          -4.65
+        ],
+        [
+          1.4,
+          -4.65
+        ],
+        [
+          -2.9,
+          -4.65
+        ],
+        [
+          -5.3,
+          -4.65
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_balc_east",
+        "wall_balc_north",
+        "wall_balc_west",
+        "wall_ext_north"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#10b981",
+      "seed": [
+        -1.8000000000000005,
+        -5.3999999999999995
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_balcony"
+      }
+    },
+    "zone_kitchen": {
+      "object": "node",
+      "id": "zone_kitchen",
+      "type": "zone",
+      "name": "廚房 (2.03坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          -5.3,
+          -4.65
+        ],
+        [
+          -2.9,
+          -4.65
+        ],
+        [
+          -2.9,
+          -1.85
+        ],
+        [
+          -5.3,
+          -1.85
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_ext_north",
+        "wall_ext_west_upper",
+        "wall_int_kitchen_bed2",
+        "wall_int_top_row"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#f59e0b",
+      "seed": [
+        -4.1000000000000005,
+        -3.2500000000000004
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_main"
+      }
+    },
+    "zone_bed2": {
+      "object": "node",
+      "id": "zone_bed2",
+      "type": "zone",
+      "name": "次臥／中上房 (3.64坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          -2.9,
+          -4.65
+        ],
+        [
+          1.4,
+          -4.65
+        ],
+        [
+          1.4,
+          -1.85
+        ],
+        [
+          -2.9,
+          -1.85
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_ext_north",
+        "wall_int_kitchen_bed2",
+        "wall_int_spine",
+        "wall_int_top_row"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#8b5cf6",
+      "seed": [
+        -0.7500000000000001,
+        -3.2500000000000004
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_main"
+      }
+    },
+    "zone_master": {
+      "object": "node",
+      "id": "zone_master",
+      "type": "zone",
+      "name": "主臥室 (4.01坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          1.4,
+          -4.65
+        ],
+        [
+          1.7,
+          -4.65
+        ],
+        [
+          5.3,
+          -4.65
+        ],
+        [
+          5.3,
+          -1.25
+        ],
+        [
+          3.35,
+          -1.25
+        ],
+        [
+          1.4,
+          -1.25
+        ],
+        [
+          1.4,
+          -1.85
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_ext_east",
+        "wall_ext_north",
+        "wall_int_master_bath",
+        "wall_int_spine"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#ec4899",
+      "seed": [
+        3.35,
+        -2.95
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_main"
+      }
+    },
+    "zone_bath_guest": {
+      "object": "node",
+      "id": "zone_bath_guest",
+      "type": "zone",
+      "name": "客用浴室 (1.24坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          1.4,
+          -1.25
+        ],
+        [
+          3.35,
+          -1.25
+        ],
+        [
+          3.35,
+          0.85
+        ],
+        [
+          1.4,
+          0.85
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_int_bath_split",
+        "wall_int_bath_study",
+        "wall_int_master_bath",
+        "wall_int_spine"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#06b6d4",
+      "seed": [
+        2.375,
+        -0.19999999999999996
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_main"
+      }
+    },
+    "zone_bath_master": {
+      "object": "node",
+      "id": "zone_bath_master",
+      "type": "zone",
+      "name": "主臥浴室 (1.24坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          3.35,
+          -1.25
+        ],
+        [
+          5.3,
+          -1.25
+        ],
+        [
+          5.3,
+          0.85
+        ],
+        [
+          3.35,
+          0.85
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_ext_east",
+        "wall_int_bath_split",
+        "wall_int_bath_study",
+        "wall_int_master_bath"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#0ea5e9",
+      "seed": [
+        4.325,
+        -0.20000000000000007
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_main"
+      }
+    },
+    "zone_study": {
+      "object": "node",
+      "id": "zone_study",
+      "type": "zone",
+      "name": "書房 (4.48坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          1.4,
+          0.85
+        ],
+        [
+          3.35,
+          0.85
+        ],
+        [
+          5.3,
+          0.85
+        ],
+        [
+          5.3,
+          4.65
+        ],
+        [
+          1.4,
+          4.65
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_ext_east",
+        "wall_ext_south",
+        "wall_int_bath_study",
+        "wall_int_spine"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#6366f1",
+      "seed": [
+        3.3500000000000005,
+        2.750000000000001
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_main"
+      }
+    },
+    "zone_living": {
+      "object": "node",
+      "id": "zone_living",
+      "type": "zone",
+      "name": "客餐廳 (11.29坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          -5.3,
+          -1.85
+        ],
+        [
+          -2.9,
+          -1.85
+        ],
+        [
+          1.4,
+          -1.85
+        ],
+        [
+          1.4,
+          -1.25
+        ],
+        [
+          1.4,
+          0.85
+        ],
+        [
+          1.4,
+          4.65
+        ],
+        [
+          -4,
+          4.65
+        ],
+        [
+          -4,
+          -0.15
+        ],
+        [
+          -5.3,
+          -0.15
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_ext_south",
+        "wall_ext_west_upper",
+        "wall_int_spine",
+        "wall_int_top_row",
+        "wall_stair_inner",
+        "wall_stair_top"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#3b82f6",
+      "seed": [
+        -1.4984320557491286,
+        1.2578397212543553
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_main"
+      }
+    },
+    "zone_stair": {
+      "object": "node",
+      "id": "zone_stair",
+      "type": "zone",
+      "name": "梯間玄關 (1.89坪)",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "polygon": [
+        [
+          -5.3,
+          -0.15
+        ],
+        [
+          -4,
+          -0.15
+        ],
+        [
+          -4,
+          4.65
+        ],
+        [
+          -5.3,
+          4.65
+        ]
+      ],
+      "holes": [],
+      "autoFromWalls": true,
+      "boundaryWallIds": [
+        "wall_stair_inner",
+        "wall_stair_south_low",
+        "wall_stair_top",
+        "wall_stair_west_low"
+      ],
+      "boundarySeparatorIds": [],
+      "spaceRole": "room",
+      "roomNumber": "",
+      "enclosureStatus": "enclosed",
+      "floorFinish": "",
+      "wallFinish": "",
+      "ceilingFinish": "",
+      "ceilingHeight": 2.85,
+      "occupancy": "",
+      "clearDimensionPolicy": "none",
+      "color": "#64748b",
+      "seed": [
+        -4.65,
+        2.2500000000000004
+      ],
+      "hasCeiling": false,
+      "floor": {
+        "sourceSlabId": "slab_main"
+      }
+    },
+    "spawn_home5f": {
+      "object": "node",
+      "id": "spawn_home5f",
+      "type": "spawn",
+      "name": "室內視角起點",
+      "parentId": "level_home5f",
+      "visible": true,
+      "metadata": {},
+      "position": [
+        -1.3,
+        0.05,
+        1.85
+      ],
+      "rotation": 0
+    },
+    "site_home5f": {
+      "object": "node",
+      "id": "site_home5f",
+      "type": "site",
+      "name": "5F 33坪 居家格局",
+      "parentId": null,
+      "visible": true,
+      "metadata": {},
+      "polygon": {
+        "type": "polygon",
+        "points": [
+          [
+            -15,
+            -15
+          ],
+          [
+            15,
+            -15
+          ],
+          [
+            15,
+            15
+          ],
+          [
+            -15,
+            15
+          ]
+        ]
+      },
+      "children": [
+        "building_home5f"
+      ]
+    },
+    "building_home5f": {
+      "object": "node",
+      "id": "building_home5f",
+      "type": "building",
+      "name": "5F 住宅",
+      "parentId": "site_home5f",
+      "visible": true,
+      "metadata": {},
+      "children": [
+        "level_home5f"
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    "level_home5f": {
+      "object": "node",
+      "id": "level_home5f",
+      "type": "level",
+      "name": "5F 主樓層 (285cm)",
+      "parentId": "building_home5f",
+      "visible": true,
+      "metadata": {
+        "floorOwnershipMigrated": true
+      },
+      "children": [
+        "slab_main",
+        "slab_balcony",
+        "wall_balc_north",
+        "wall_balc_west",
+        "wall_balc_east",
+        "wall_ext_north",
+        "wall_ext_east",
+        "wall_ext_south",
+        "wall_ext_west_upper",
+        "wall_stair_top",
+        "wall_stair_inner",
+        "wall_stair_west_low",
+        "wall_stair_south_low",
+        "wall_int_top_row",
+        "wall_int_kitchen_bed2",
+        "wall_int_spine",
+        "wall_int_master_bath",
+        "wall_int_bath_split",
+        "wall_int_bath_study",
+        "zone_balcony",
+        "zone_kitchen",
+        "zone_bed2",
+        "zone_master",
+        "zone_bath_guest",
+        "zone_bath_master",
+        "zone_study",
+        "zone_living",
+        "zone_stair",
+        "spawn_home5f"
+      ],
+      "level": 0,
+      "baseElevation": 0,
+      "height": 2.85
+    }
+  },
+  "rootNodeIds": [
+    "site_home5f"
+  ],
+  "familyVersions": {
+    "beam": 2,
+    "block": 6,
+    "chimney": 3,
+    "column": 4,
+    "cupola": 6,
+    "door": 3,
+    "dormer": 5,
+    "downspout": 4,
+    "duct-fitting": 5,
+    "duct-segment": 4,
+    "duct-terminal": 4,
+    "element": 7,
+    "element-type": 4,
+    "elevator": 3,
+    "gutter": 6,
+    "hvac-equipment": 4,
+    "item": 3,
+    "lineset": 3,
+    "liquid-line": 3,
+    "pipe-fitting": 4,
+    "pipe-segment": 4,
+    "pipe-trap": 4,
+    "procedural-item": 2,
+    "robot": 2,
+    "roof": 5,
+    "roof-segment": 8,
+    "roof-vent": 1,
+    "shelf": 3,
+    "site": 2,
+    "skylight": 3,
+    "slab": 2,
+    "solar-panel": 3,
+    "spawn": 2,
+    "stair": 3,
+    "stair-segment": 3,
+    "structural-grid": 2,
+    "wall": 13,
+    "window": 5
+  },
+  "installedPlugins": []
+}
