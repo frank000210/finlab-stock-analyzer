@@ -24,6 +24,18 @@ html[data-wake-theme="dark"] {
   --err: #f87171;
   --err-bg: #35191b;
   --offline: #94a3b8;
+  --pc-awake-bg: #112a22;
+  --pc-awake-border: #22c55e;
+  --pc-awake-badge: #164e3f;
+  --pc-awake-ink: #86efac;
+  --pc-sleep-bg: #14223d;
+  --pc-sleep-border: #60a5fa;
+  --pc-sleep-badge: #1e3a8a;
+  --pc-sleep-ink: #93c5fd;
+  --pc-off-bg: #232a32;
+  --pc-off-border: #475569;
+  --pc-off-badge: #334155;
+  --pc-off-ink: #cbd5e1;
   --shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
@@ -50,6 +62,18 @@ html[data-wake-theme="paper"] {
   --err: #dc2626;
   --err-bg: #fee2e2;
   --offline: #64748b;
+  --pc-awake-bg: #ecfdf5;
+  --pc-awake-border: #16a34a;
+  --pc-awake-badge: #dcfce7;
+  --pc-awake-ink: #166534;
+  --pc-sleep-bg: #eff6ff;
+  --pc-sleep-border: #2563eb;
+  --pc-sleep-badge: #dbeafe;
+  --pc-sleep-ink: #1e40af;
+  --pc-off-bg: #f3efe6;
+  --pc-off-border: #94a3b8;
+  --pc-off-badge: #e2e8f0;
+  --pc-off-ink: #334155;
   --shadow: 0 2px 0 rgba(31, 36, 43, 0.08);
   color-scheme: light;
 }
@@ -238,6 +262,169 @@ body {
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.pc-status-hero {
+  margin-bottom: 14px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 2px solid var(--pc-off-border);
+  background: var(--pc-off-bg);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.pc-status-hero[data-pc-state="awake"] {
+  background: var(--pc-awake-bg);
+  border-color: var(--pc-awake-border);
+}
+
+.pc-status-hero[data-pc-state="sleeping"] {
+  background: var(--pc-sleep-bg);
+  border-color: var(--pc-sleep-border);
+}
+
+.pc-status-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pc-status-eyebrow {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+
+.pc-status-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pc-source-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--offline);
+  flex: none;
+}
+
+.pc-status-hero[data-pc-state="awake"] .pc-source-dot {
+  background: var(--ok);
+}
+
+.pc-status-hero[data-pc-state="sleeping"] .pc-source-dot {
+  background: var(--sleep);
+}
+
+.pc-status-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.pc-status-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--pc-off-badge);
+  border: 1.5px solid var(--pc-off-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  line-height: 1;
+  flex: none;
+}
+
+.pc-status-hero[data-pc-state="awake"] .pc-status-icon {
+  background: var(--pc-awake-badge);
+  border-color: var(--pc-awake-border);
+}
+
+.pc-status-hero[data-pc-state="sleeping"] .pc-status-icon {
+  background: var(--pc-sleep-badge);
+  border-color: var(--pc-sleep-border);
+}
+
+.pc-status-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.pc-status-label {
+  font-size: clamp(22px, 3vw, 26px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--pc-off-ink);
+}
+
+.pc-status-hero[data-pc-state="awake"] .pc-status-label {
+  color: var(--pc-awake-ink);
+}
+
+.pc-status-hero[data-pc-state="sleeping"] .pc-status-label {
+  color: var(--pc-sleep-ink);
+}
+
+.pc-status-sub {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.pc-status-detail {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.pc-status-duration {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: var(--pc-off-badge);
+  border: 1px solid var(--pc-off-border);
+  color: var(--pc-off-ink);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.pc-status-hero[data-pc-state="awake"] .pc-status-duration {
+  background: var(--pc-awake-badge);
+  border-color: var(--pc-awake-border);
+  color: var(--pc-awake-ink);
+}
+
+.pc-status-hero[data-pc-state="sleeping"] .pc-status-duration {
+  background: var(--pc-sleep-badge);
+  border-color: var(--pc-sleep-border);
+  color: var(--pc-sleep-ink);
+}
+
+@media (max-width: 460px) {
+  .pc-status-main {
+    align-items: flex-start;
+  }
+  .pc-status-icon {
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+  }
 }
 
 .status-meta {

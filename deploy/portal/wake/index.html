@@ -6,7 +6,7 @@
   <title>AtomS3U 遠端喚醒台</title>
   <meta name="description" content="M5Stack AtomS3U 雲端遠端喚醒 PC、鎖定螢幕與桌邊 RGB 提醒控制面板">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Cpath d='M16 7v8M10.5 11.5a8 8 0 1 0 11 0' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/wake/style.css?v=20261230a">
+  <link rel="stylesheet" href="/wake/style.css?v=20261230b">
 </head>
 <body>
   <div class="wake-shell">
@@ -38,6 +38,26 @@
             <a id="review-badge" class="review-badge" href="https://dashboard.43-133-44-216.sslip.io/sprint" target="_blank" rel="noopener">
               看板待審核：-- 項
             </a>
+          </div>
+
+          <div id="pc-status-hero" class="pc-status-hero" data-pc-state="offline" aria-live="polite">
+            <div class="pc-status-top">
+              <span class="pc-status-eyebrow">💻 PC 目前狀態</span>
+              <span id="pc-status-source" class="pc-status-source">
+                <span class="pc-source-dot" aria-hidden="true"></span>
+                <span id="pc-status-source-text">每 3 秒偵測 USB 電源訊號</span>
+              </span>
+            </div>
+            <div class="pc-status-main">
+              <div id="pc-status-icon" class="pc-status-icon" aria-hidden="true">⚫</div>
+              <div class="pc-status-copy">
+                <div id="pc-status-label" class="pc-status-label">等待輸入存取密碼</div>
+                <div class="pc-status-sub">
+                  <span id="pc-status-detail" class="pc-status-detail">輸入存取密碼後即顯示 PC 即時電源狀態</span>
+                  <span id="pc-status-duration" class="pc-status-duration">尚未連線驗證</span>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="status-meta">
@@ -190,6 +210,6 @@
     </main>
   </div>
 
-  <script src="/wake/app.js?v=20261230a"></script>
+  <script src="/wake/app.js?v=20261230b"></script>
 </body>
 </html>

@@ -313,6 +313,76 @@ class TestWakeAPI(unittest.TestCase):
         self.assertEqual(st_data["lastCommand"]["cmdId"], cmd["cmdId"])
         self.assertEqual(st_data["lastCommand"]["action"], "sleep")
         self.assertEqual(st_data["lastCommand"]["status"], "success")
+        self.assertEqual(st_data["pcStatus"]["state"], "awake")
+        self.assertEqual(st_data["pcStatus"]["label"], "PC 開機運作中")
+
+    def test_pc_status_transitions_since_and_duration(self):
+        tz = timezone(timedelta(hours=8))
+        t0 = datetime(2026, 12, 30, 9, 0, 0, tzinfo=tz)
+
+        # 1) Never connected -> offline
+        st0 = wake_store.get_wake_status(db=self.fake_db, now_dt=t0)
+        self.assertEqual(st0["pcStatus"]["state"], "offline")
+        self.assertEqual(st0["pcStatus"]["label"], "PC 離線／已關機")
+        self.assertEqual(st0["pcStatus"]["since"], "")
+        self.assertIsNone(st0["pcStatus"]["durationSec"])
+
+        # 2) offline -> awake (t1)
+        t1 = t0 + timedelta(seconds=10)
+        wake_store.poll_wake_device(db=self.fake_db, usb_suspended=False, now_dt=t1)
+        st1 = wake_store.get_wake_status(db=self.fake_db, now_dt=t1 + timedelta(seconds=8))
+        self.assertEqual(st1["pcStatus"]["state"], "awake")
+        self.assertEqual(st1["pcStatus"]["label"], "PC 開機運作中")
+        self.assertEqual(st1["pcStatus"]["since"], "2026-12-30 09:00:10")
+        self.assertEqual(st1["pcStatus"]["durationSec"], 8)
+
+        # Still awake at t1 + 12s -> since must remain t1
+        t1b = t1 + timedelta(seconds=12)
+        wake_store.poll_wake_device(db=self.fake_db, usb_suspended=False, now_dt=t1b)
+        st1b = wake_store.get_wake_status(db=self.fake_db, now_dt=t1b + timedelta(seconds=5))
+        self.assertEqual(st1b["pcStatus"]["state"], "awake")
+        self.assertEqual(st1b["pcStatus"]["since"], "2026-12-30 09:00:10")
+        self.assertEqual(st1b["pcStatus"]["durationSec"], 17)
+
+        # 3) awake -> sleeping (t2)
+        t2 = t1b + timedelta(seconds=8)
+        wake_store.poll_wake_device(db=self.fake_db, usb_suspended=True, now_dt=t2)
+        st2 = wake_store.get_wake_status(db=self.fake_db, now_dt=t2 + timedelta(seconds=6))
+        self.assertEqual(st2["pcStatus"]["state"], "sleeping")
+        self.assertEqual(st2["pcStatus"]["label"], "PC 睡眠中")
+        self.assertEqual(st2["pcStatus"]["since"], "2026-12-30 09:00:30")
+        self.assertEqual(st2["pcStatus"]["durationSec"], 6)
+
+        # 4) sleeping -> awake via ack (t3)
+        t3 = t2 + timedelta(seconds=10)
+        res = wake_store.enqueue_wake_command("wake", db=self.fake_db, now_dt=t3)
+        wake_store.ack_wake_command(
+            res["command"]["cmdId"],
+            ok=True,
+            message="已送出喚醒訊號",
+            usb_suspended=False,
+            db=self.fake_db,
+            now_dt=t3,
+        )
+        st3 = wake_store.get_wake_status(db=self.fake_db, now_dt=t3 + timedelta(seconds=9))
+        self.assertEqual(st3["pcStatus"]["state"], "awake")
+        self.assertEqual(st3["pcStatus"]["since"], "2026-12-30 09:00:40")
+        self.assertEqual(st3["pcStatus"]["durationSec"], 9)
+
+        # 5) awake -> offline when heartbeat exceeds 15s
+        st_off = wake_store.get_wake_status(db=self.fake_db, now_dt=t3 + timedelta(seconds=20))
+        self.assertEqual(st_off["pcStatus"]["state"], "offline")
+        self.assertEqual(st_off["pcStatus"]["label"], "PC 離線／已關機")
+        self.assertEqual(st_off["pcStatus"]["since"], "2026-12-30 09:00:40")
+        self.assertEqual(st_off["pcStatus"]["durationSec"], 20)
+
+        # 6) Reconnect after offline resets since even if usbSuspended is still False
+        t4 = t3 + timedelta(seconds=60)
+        wake_store.poll_wake_device(db=self.fake_db, usb_suspended=False, now_dt=t4)
+        st4 = wake_store.get_wake_status(db=self.fake_db, now_dt=t4 + timedelta(seconds=4))
+        self.assertEqual(st4["pcStatus"]["state"], "awake")
+        self.assertEqual(st4["pcStatus"]["since"], "2026-12-30 09:01:40")
+        self.assertEqual(st4["pcStatus"]["durationSec"], 4)
 
 
 if __name__ == "__main__":

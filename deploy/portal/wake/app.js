@@ -35,6 +35,12 @@
     deviceDot: document.getElementById("device-dot"),
     statusHeading: document.getElementById("status-heading"),
     reviewBadge: document.getElementById("review-badge"),
+    pcStatusHero: document.getElementById("pc-status-hero"),
+    pcStatusIcon: document.getElementById("pc-status-icon"),
+    pcStatusLabel: document.getElementById("pc-status-label"),
+    pcStatusDetail: document.getElementById("pc-status-detail"),
+    pcStatusDuration: document.getElementById("pc-status-duration"),
+    pcStatusSourceText: document.getElementById("pc-status-source-text"),
     lastHeartbeat: document.getElementById("last-heartbeat"),
     deviceSignal: document.getElementById("device-signal"),
     authNotice: document.getElementById("auth-notice"),
@@ -241,6 +247,106 @@
     });
   }
 
+  function formatDuration(seconds) {
+    if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds < 0) {
+      return "";
+    }
+    const s = Math.floor(seconds);
+    if (s < 60) {
+      return s + " 秒";
+    }
+    const mins = Math.floor(s / 60);
+    if (mins < 60) {
+      return mins + " 分鐘";
+    }
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    if (hrs < 24) {
+      return remMins > 0 ? hrs + " 小時 " + remMins + " 分鐘" : hrs + " 小時";
+    }
+    const days = Math.floor(hrs / 24);
+    const remHrs = hrs % 24;
+    return remHrs > 0 ? days + " 天 " + remHrs + " 小時" : days + " 天";
+  }
+
+  function renderPcStatus(pc, online, dev) {
+    if (!els.pcStatusHero) {
+      return;
+    }
+    const PC_ICONS = {
+      awake: "🟢",
+      sleeping: "🌙",
+      offline: "⚫",
+    };
+
+    let state = pc && pc.state ? pc.state : "";
+    if (!state) {
+      if (online && dev && dev.usbSuspended === false) {
+        state = "awake";
+      } else if (online && dev && dev.usbSuspended === true) {
+        state = "sleeping";
+      } else {
+        state = "offline";
+      }
+    }
+
+    const DEFAULT_LABELS = {
+      awake: "PC 開機運作中",
+      sleeping: "PC 睡眠中",
+      offline: "PC 離線／已關機",
+    };
+    const DEFAULT_DETAILS = {
+      awake: "可遠端鎖定螢幕或進入睡眠",
+      sleeping: "USB 待機供電中，點「喚醒這台 PC」即可叫醒",
+      offline: "超過心跳逾時（可能已關機、休眠或 Wi-Fi 斷線）",
+    };
+
+    els.pcStatusHero.setAttribute("data-pc-state", state);
+    els.pcStatusIcon.textContent = PC_ICONS[state] || "⚫";
+    els.pcStatusLabel.textContent = (pc && pc.label) || DEFAULT_LABELS[state] || "PC 離線／已關機";
+    els.pcStatusDetail.textContent = (pc && pc.detail) || DEFAULT_DETAILS[state] || "";
+
+    let durationText = "尚無上線紀錄";
+    if (state === "awake") {
+      const dur = pc && typeof pc.durationSec === "number" ? formatDuration(pc.durationSec) : "";
+      durationText = dur ? "已運作 " + dur : "即時運作中";
+    } else if (state === "sleeping") {
+      const dur = pc && typeof pc.durationSec === "number" ? formatDuration(pc.durationSec) : "";
+      durationText = dur ? "已睡眠 " + dur : "USB 待機中";
+    } else if (pc && pc.since) {
+      durationText = "最後上線於 " + pc.since;
+    } else if (dev && dev.lastHeartbeatAt && dev.lastHeartbeatAt !== "尚未連線") {
+      durationText = "最後上線於 " + dev.lastHeartbeatAt;
+    }
+    els.pcStatusDuration.textContent = durationText;
+    if (pc && pc.since) {
+      els.pcStatusDuration.title = "狀態起始時間：" + pc.since;
+    } else {
+      els.pcStatusDuration.removeAttribute("title");
+    }
+
+    if (els.pcStatusSourceText) {
+      els.pcStatusSourceText.textContent = online
+        ? "每 3 秒偵測 USB 電源訊號"
+        : "等待 AtomS3U 回報訊號";
+    }
+  }
+
+  function resetPcStatusWaitingAuth() {
+    if (!els.pcStatusHero) {
+      return;
+    }
+    els.pcStatusHero.setAttribute("data-pc-state", "offline");
+    els.pcStatusIcon.textContent = "⚫";
+    els.pcStatusLabel.textContent = "等待輸入存取密碼";
+    els.pcStatusDetail.textContent = "輸入存取密碼後即顯示 PC 即時電源狀態";
+    els.pcStatusDuration.textContent = "尚未連線驗證";
+    els.pcStatusDuration.removeAttribute("title");
+    if (els.pcStatusSourceText) {
+      els.pcStatusSourceText.textContent = "每 3 秒偵測 USB 電源訊號";
+    }
+  }
+
   function renderStatus(data) {
     els.authNotice.hidden = true;
     const online = Boolean(data.online);
@@ -249,6 +355,8 @@
     els.deviceDot.classList.toggle("is-online", online);
     els.deviceDot.classList.toggle("is-offline", !online);
     els.statusHeading.textContent = online ? "USB 喚醒器在線" : "尚未插上 / 離線待機";
+
+    renderPcStatus(data.pcStatus || null, online, dev);
 
     const reviewCount = Number.isFinite(data.reviewCount) ? data.reviewCount : 0;
     els.reviewBadge.textContent = "看板待審核：" + reviewCount + " 項";
@@ -259,11 +367,6 @@
     const signalParts = [];
     if (typeof dev.rssi === "number") {
       signalParts.push("Wi-Fi " + dev.rssi + " dBm");
-    }
-    if (dev.usbSuspended === true) {
-      signalParts.push("PC 待機中");
-    } else if (dev.usbSuspended === false) {
-      signalParts.push("PC 運作中");
     }
     if (dev.firmwareVersion) {
       signalParts.push("韌體 v" + dev.firmwareVersion);
@@ -304,6 +407,7 @@
         els.deviceDot.classList.remove("is-online");
         els.deviceDot.classList.add("is-offline");
         els.statusHeading.textContent = "等待輸入存取密碼";
+        resetPcStatusWaitingAuth();
         if (!silent) {
           showFeedback("存取密碼錯誤或尚未設定，請在右側／下方設定區輸入正確密碼。", true);
         }
@@ -427,6 +531,7 @@
       els.statusHeading.textContent = "尚未插上 / 離線待機";
       els.deviceDot.classList.remove("is-online");
       els.deviceDot.classList.add("is-offline");
+      resetPcStatusWaitingAuth();
     });
 
     els.refreshStatusBtn.addEventListener("click", function () {

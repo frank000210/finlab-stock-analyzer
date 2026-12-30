@@ -18,6 +18,21 @@ COMMAND_TTL_SECONDS = 60
 VALID_WAKE_ACTIONS = {"wake", "lock", "sleep", "led_test", "sync_led"}
 VALID_LED_COLORS = {"purple", "green", "blue", "off", "amber"}
 
+PC_STATUS_META = {
+    "awake": {
+        "label": "PC 開機運作中",
+        "detail": "可遠端鎖定螢幕或進入睡眠",
+    },
+    "sleeping": {
+        "label": "PC 睡眠中",
+        "detail": "USB 待機供電中，點「喚醒這台 PC」即可叫醒",
+    },
+    "offline": {
+        "label": "PC 離線／已關機",
+        "detail": "超過心跳逾時（可能已關機、休眠或 Wi-Fi 斷線）",
+    },
+}
+
 _indexes_ensured = False
 
 
@@ -91,6 +106,74 @@ def _serialize_command(doc: Optional[dict[str, Any]]) -> Optional[dict[str, Any]
     }
 
 
+def _build_pc_status(
+    dev_doc: dict[str, Any],
+    *,
+    online: bool,
+    hb_dt: Optional[datetime],
+    cur_dt: datetime,
+) -> dict[str, Any]:
+    usb_suspended = dev_doc.get("usbSuspended")
+    if online and usb_suspended is False:
+        state = "awake"
+    elif online and usb_suspended is True:
+        state = "sleeping"
+    else:
+        state = "offline"
+
+    meta = PC_STATUS_META[state]
+    detail = meta["detail"]
+    if state == "offline" and hb_dt is None:
+        detail = "尚未收到裝置心跳（請確認 AtomS3U 已插上並連上 Wi-Fi）"
+
+    since = ""
+    duration_sec: Optional[int] = None
+    if state in ("awake", "sleeping"):
+        if dev_doc.get("pcState") == state and dev_doc.get("pcStateChangedAtIso"):
+            changed_dt = _parse_iso(dev_doc.get("pcStateChangedAtIso"))
+            since = dev_doc.get("pcStateChangedAt") or (_display(changed_dt) if changed_dt else "")
+        else:
+            changed_dt = hb_dt
+            since = dev_doc.get("lastHeartbeatAt") or (_display(hb_dt) if hb_dt else "")
+        if changed_dt is not None:
+            duration_sec = max(0, int(round((cur_dt - changed_dt).total_seconds())))
+        else:
+            duration_sec = 0
+    elif hb_dt is not None:
+        since = dev_doc.get("lastHeartbeatAt") or _display(hb_dt)
+        duration_sec = max(0, int(round((cur_dt - hb_dt).total_seconds())))
+
+    return {
+        "state": state,
+        "label": meta["label"],
+        "detail": detail,
+        "since": since,
+        "durationSec": duration_sec,
+    }
+
+
+def _apply_pc_state_transition(
+    target_db,
+    clean_device_id: str,
+    dev_updates: dict[str, Any],
+    usb_suspended: Optional[bool],
+    cur_dt: datetime,
+) -> None:
+    if usb_suspended is None:
+        return
+    new_state = "sleeping" if bool(usb_suspended) else "awake"
+    existing = target_db.wake_device.find_one({"_id": clean_device_id}, {"_id": 0}) or {}
+    prev_state = existing.get("pcState")
+    prev_changed_iso = existing.get("pcStateChangedAtIso")
+    prev_hb_dt = _parse_iso(existing.get("lastHeartbeatIso"))
+    was_offline = prev_hb_dt is None or (cur_dt - prev_hb_dt).total_seconds() > HEARTBEAT_ONLINE_SECONDS
+
+    dev_updates["pcState"] = new_state
+    if was_offline or prev_state != new_state or not prev_changed_iso:
+        dev_updates["pcStateChangedAtIso"] = _iso(cur_dt)
+        dev_updates["pcStateChangedAt"] = _display(cur_dt)
+
+
 def _count_review_tasks(target_db) -> int:
     return int(target_db.tasks.count_documents({"status": "review"}))
 
@@ -128,6 +211,7 @@ def get_wake_status(
         "online": online,
         "heartbeatWindowSec": HEARTBEAT_ONLINE_SECONDS,
         "reviewCount": _count_review_tasks(target_db),
+        "pcStatus": _build_pc_status(dev_doc, online=online, hb_dt=hb_dt, cur_dt=cur_dt),
         "device": {
             "deviceId": dev_doc.get("deviceId") or device_id,
             "lastHeartbeatAt": dev_doc.get("lastHeartbeatAt") or "尚未連線",
@@ -226,6 +310,8 @@ def poll_wake_device(
     if client_ip:
         device_update["lastIp"] = client_ip.strip()[:64]
 
+    _apply_pc_state_transition(target_db, clean_device_id, device_update, usb_suspended, cur_dt)
+
     target_db.wake_device.update_one(
         {"_id": clean_device_id},
         {"$set": device_update},
@@ -292,6 +378,7 @@ def ack_wake_command(
         dev_updates["usbSuspended"] = bool(usb_suspended)
     if led_color and led_color.strip().lower() in VALID_LED_COLORS:
         dev_updates["ledColor"] = led_color.strip().lower()
+    _apply_pc_state_transition(target_db, dev_updates["deviceId"], dev_updates, usb_suspended, cur_dt)
     target_db.wake_device.update_one(
         {"_id": dev_updates["deviceId"]},
         {"$set": dev_updates},
