@@ -258,6 +258,62 @@ class TestWakeAPI(unittest.TestCase):
         cmd_doc = self.fake_db.wake_commands.find_one({"_id": cmd_id})
         self.assertEqual(cmd_doc["status"], "expired")
 
+    def test_sleep_command_enqueue_poll_ack_and_invalid_action(self):
+        headers = {"X-Wake-Token": "unit-test-secret-wake-token"}
+
+        # Unsupported action returns 400
+        bad = self.client.post("/api/wake/command", json={"action": "reboot"}, headers=headers)
+        self.assertEqual(bad.status_code, 400)
+
+        # Enqueue sleep command
+        res = self.client.post("/api/wake/command", json={"action": "sleep"}, headers=headers)
+        self.assertEqual(res.status_code, 200)
+        cmd = res.json()["command"]
+        self.assertEqual(cmd["action"], "sleep")
+        self.assertEqual(cmd["status"], "pending")
+
+        # Device poll claims sleep command and reports v1.2.0 firmware
+        polled = self.client.post(
+            "/api/wake/device/poll",
+            json={"deviceId": "atoms3u-main", "firmwareVersion": "1.2.0", "rssi": -52, "usbSuspended": False},
+            headers=headers,
+        )
+        self.assertEqual(polled.status_code, 200)
+        polled_data = polled.json()
+        self.assertIsNotNone(polled_data["command"])
+        self.assertEqual(polled_data["command"]["cmdId"], cmd["cmdId"])
+        self.assertEqual(polled_data["command"]["action"], "sleep")
+        self.assertEqual(polled_data["command"]["status"], "dispatched")
+
+        # Device acks sleep command before triggering HID sleep
+        ack = self.client.post(
+            "/api/wake/device/ack",
+            json={
+                "cmdId": cmd["cmdId"],
+                "ok": True,
+                "message": "已送出硬體系統睡眠鍵，PC 即將進入睡眠",
+                "deviceId": "atoms3u-main",
+                "usbSuspended": False,
+                "ledColor": "blue",
+            },
+            headers=headers,
+        )
+        self.assertEqual(ack.status_code, 200)
+        ack_cmd = ack.json()["command"]
+        self.assertEqual(ack_cmd["status"], "success")
+        self.assertEqual(ack_cmd["action"], "sleep")
+        self.assertIn("睡眠", ack_cmd["resultMessage"])
+
+        # Status reflects v1.2.0 and sleep command history
+        st = self.client.get("/api/wake/status", headers=headers)
+        self.assertEqual(st.status_code, 200)
+        st_data = st.json()
+        self.assertTrue(st_data["online"])
+        self.assertEqual(st_data["device"]["firmwareVersion"], "1.2.0")
+        self.assertEqual(st_data["lastCommand"]["cmdId"], cmd["cmdId"])
+        self.assertEqual(st_data["lastCommand"]["action"], "sleep")
+        self.assertEqual(st_data["lastCommand"]["status"], "success")
+
 
 if __name__ == "__main__":
     unittest.main()

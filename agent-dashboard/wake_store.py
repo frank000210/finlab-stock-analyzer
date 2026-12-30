@@ -15,7 +15,7 @@ DEFAULT_DEVICE_ID = "atoms3u-main"
 HEARTBEAT_ONLINE_SECONDS = 15
 COMMAND_TTL_SECONDS = 60
 
-VALID_WAKE_ACTIONS = {"wake", "lock", "led_test", "sync_led"}
+VALID_WAKE_ACTIONS = {"wake", "lock", "sleep", "led_test", "sync_led"}
 VALID_LED_COLORS = {"purple", "green", "blue", "off", "amber"}
 
 _indexes_ensured = False

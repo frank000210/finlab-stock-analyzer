@@ -6,7 +6,7 @@
   <title>AtomS3U 遠端喚醒台</title>
   <meta name="description" content="M5Stack AtomS3U 雲端遠端喚醒 PC、鎖定螢幕與桌邊 RGB 提醒控制面板">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Cpath d='M16 7v8M10.5 11.5a8 8 0 1 0 11 0' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/wake/style.css?v=20261225c">
+  <link rel="stylesheet" href="/wake/style.css?v=20261230a">
 </head>
 <body>
   <div class="wake-shell">
@@ -15,7 +15,7 @@
         <span class="brand-badge" aria-hidden="true">USB</span>
         <div>
           <h1 class="page-title">AtomS3U 遠端喚醒台</h1>
-          <p class="page-subtitle">手機一鍵喚醒桌機、鎖屏與桌邊 RGB 燈號同步</p>
+          <p class="page-subtitle">手機一鍵喚醒桌機、鎖屏、睡眠與桌邊 RGB 燈號同步</p>
         </div>
       </div>
       <div class="top-actions">
@@ -95,6 +95,26 @@
               </div>
             </div>
           </div>
+
+          <div class="action-block">
+            <button id="btn-sleep" class="btn-secondary-sleep" type="button">
+              <span class="btn-icon is-sleep" aria-hidden="true">🌙</span>
+              <span class="btn-copy">
+                <strong class="btn-main-text">讓這台 PC 進入睡眠</strong>
+                <span class="btn-sub-text">發送硬體系統睡眠鍵（需二次確認，5 秒未按自動取消）</span>
+              </span>
+              <span class="keycap-tag is-sleep">Sleep</span>
+            </button>
+            <div id="confirm-sleep" class="confirm-strip is-sleep" hidden>
+              <span class="confirm-text">
+                確定要讓 PC 立即進入睡眠嗎？<span id="sleep-countdown-text" class="countdown-pill">（5 秒後自動取消）</span>
+              </span>
+              <div class="confirm-btns">
+                <button id="confirm-sleep-yes" class="btn-confirm-yes is-sleep" type="button">確認立即睡眠</button>
+                <button id="confirm-sleep-no" class="btn-confirm-no" type="button">取消</button>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section class="card rgb-card" aria-labelledby="rgb-heading">
@@ -148,7 +168,7 @@
             <button id="refresh-status-btn" class="btn-refresh" type="button">立即刷新</button>
           </div>
           <ul id="history-list" class="history-list">
-            <li class="history-empty">輸入存取密碼後，這裡會顯示最近 5 筆喚醒／鎖屏／亮燈紀錄。</li>
+            <li class="history-empty">輸入存取密碼後，這裡會顯示最近 5 筆喚醒／鎖屏／睡眠／亮燈紀錄。</li>
           </ul>
         </section>
 
@@ -170,6 +190,6 @@
     </main>
   </div>
 
-  <script src="/wake/app.js?v=20261225a"></script>
+  <script src="/wake/app.js?v=20261230a"></script>
 </body>
 </html>

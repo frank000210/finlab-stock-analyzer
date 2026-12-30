@@ -13,7 +13,7 @@
 |---|---|---|
 | **WS2812 RGB LED** | **GPIO 35** | 桌邊狀態燈／看板待審琥珀呼吸燈 |
 | **實體按鈕（SW）** | **GPIO 41** | 短按切換燈色、長按 1.5 秒本機測試喚醒鍵 |
-| **USB Type-A（OTG）** | **GPIO 19 (D−) / GPIO 20 (D+)** | 模擬 USB 鍵盤＋發送 `Remote Wakeup` 喚醒訊號 |
+| **USB Type-A（OTG）** | **GPIO 19 (D−) / GPIO 20 (D+)** | 模擬 USB 鍵盤＋`USBHIDSystemControl` 系統電源鍵＋`Remote Wakeup` 喚醒訊號 |
 | **IR 紅外線發射** | **GPIO 12** | 預留（可擴充冷氣／螢幕紅外線遙控） |
 | **PDM 麥克風** | **GPIO 38 (DATA) / GPIO 39 (CLK)** | 預留 |
 | **Grove PORT.A** | **GPIO 2 (Yellow) / GPIO 1 (White)** | 預留擴充槽 |
@@ -29,7 +29,7 @@
    https://espressif.github.io/arduino-esp32/package_esp32_index.json
    ```
 3. 到 **Tools → Board → Boards Manager** 搜尋 `esp32`（建議安裝 **3.0.x 以上**，內建 `rgbLedWrite` 與完整 TinyUSB）。
-4. **免裝額外第三方套件**：本程式僅使用內建 `WiFi`、`HTTPClient`、`USB`、`USBHIDKeyboard` 與 `tusb.h`。
+4. **免裝額外第三方套件**：本程式僅使用內建 `WiFi`、`WiFiMulti`、`HTTPClient`、`USB`、`USBHIDKeyboard`、`USBHIDSystemControl` 與 `tusb.h`。
 
 ### 步驟 2：填寫個人設定檔 `secrets.h`
 1. 到資料夾 `hardware/atoms3u-wake/atoms3u_wake/`。
@@ -63,4 +63,5 @@
 3. 看到頂部綠燈亮起 **「USB 喚醒器在線」** 後：
    - 點 **紫／綠／藍** 測試桌邊 RGB 燈是否同步變色。
    - 點 **遠端鎖定螢幕（Win + L）** 確認電腦立刻鎖屏。
+   - 點 **讓這台 PC 進入睡眠**（經二次確認＋5 秒自動取消防誤觸），韌體（`v1.2.0`）會先閃藍紫燈並回報雲端成功，再送出硬體系統睡眠鍵（`SYSTEM_CONTROL_STANDBY` / HID System Sleep）。
    - 讓電腦進入睡眠，再用手機點 **喚醒這台 PC** 實測喚醒！

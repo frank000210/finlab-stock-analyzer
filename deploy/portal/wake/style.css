@@ -15,6 +15,10 @@ html[data-wake-theme="dark"] {
   --amber: #f59e0b;
   --amber-bg: #2d220d;
   --amber-border: #b45309;
+  --sleep: #60a5fa;
+  --sleep-bg: #172554;
+  --sleep-border: #3b82f6;
+  --sleep-ink: #0b152c;
   --ok: #22c55e;
   --warn: #fbbf24;
   --err: #f87171;
@@ -37,6 +41,10 @@ html[data-wake-theme="paper"] {
   --amber: #b45309;
   --amber-bg: #fef3c7;
   --amber-border: #d97706;
+  --sleep: #1d4ed8;
+  --sleep-bg: #dbeafe;
+  --sleep-border: #2563eb;
+  --sleep-ink: #ffffff;
   --ok: #16a34a;
   --warn: #b45309;
   --err: #dc2626;
@@ -321,7 +329,8 @@ body {
 }
 
 .btn-primary-wake,
-.btn-secondary-lock {
+.btn-secondary-lock,
+.btn-secondary-sleep {
   width: 100%;
   min-height: 76px;
   padding: 14px 16px;
@@ -356,13 +365,25 @@ body {
   border-color: var(--amber);
 }
 
+.btn-secondary-sleep {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 2px solid var(--sleep-border);
+}
+
+.btn-secondary-sleep:hover:not(:disabled) {
+  border-color: var(--sleep);
+}
+
 .btn-primary-wake:active:not(:disabled),
-.btn-secondary-lock:active:not(:disabled) {
+.btn-secondary-lock:active:not(:disabled),
+.btn-secondary-sleep:active:not(:disabled) {
   transform: scale(0.99);
 }
 
 .btn-primary-wake:disabled,
-.btn-secondary-lock:disabled {
+.btn-secondary-lock:disabled,
+.btn-secondary-sleep:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -382,6 +403,10 @@ body {
 
 .btn-icon.is-amber {
   background: var(--amber-bg);
+}
+
+.btn-icon.is-sleep {
+  background: var(--sleep-bg);
 }
 
 .btn-copy {
@@ -421,6 +446,11 @@ body {
   flex: none;
 }
 
+.keycap-tag.is-sleep {
+  background: var(--sleep-bg);
+  border-color: var(--sleep-border);
+}
+
 .confirm-strip {
   padding: 12px 14px;
   border-radius: 10px;
@@ -435,6 +465,18 @@ body {
 
 .confirm-strip.is-amber {
   border-color: var(--amber-border);
+}
+
+.confirm-strip.is-sleep {
+  border-color: var(--sleep-border);
+  background: var(--sleep-bg);
+}
+
+.countdown-pill {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sleep);
 }
 
 .confirm-text {
@@ -468,6 +510,12 @@ body {
   background: var(--amber);
   color: #111827;
   border-color: var(--amber);
+}
+
+.btn-confirm-yes.is-sleep {
+  background: var(--sleep);
+  color: var(--sleep-ink);
+  border-color: var(--sleep);
 }
 
 .btn-confirm-no {

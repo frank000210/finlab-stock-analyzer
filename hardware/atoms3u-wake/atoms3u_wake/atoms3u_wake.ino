@@ -20,6 +20,7 @@
  *   - 琥珀呼吸 : 已連上線且看板有待審核任務
  *   - 紫燈快閃 : 收到「喚醒 PC」指令並送出 USB HID 訊號
  *   - 黃燈快閃 : 收到「遠端鎖屏」指令
+ *   - 藍紫快閃 : 收到「遠端睡眠」指令並送出 HID System Sleep 鍵
  *   - 紅燈閃爍 : Wi-Fi 斷線或雲端連線失敗重試中
  */
 
@@ -33,6 +34,7 @@
 
 #include "USB.h"
 #include "USBHIDKeyboard.h"
+#include "USBHIDSystemControl.h"
 #include "tusb.h"
 
 #if !ARDUINO_USB_MODE && !ARDUINO_USB_CDC_ON_BOOT
@@ -67,12 +69,13 @@ static constexpr uint8_t ATOM_PIN_IR_TX    = 12;
 static constexpr uint8_t ATOM_PIN_MIC_DATA = 38;
 static constexpr uint8_t ATOM_PIN_MIC_CLK  = 39;
 
-static constexpr char FW_VERSION[] = "1.1.0";
+static constexpr char FW_VERSION[] = "1.2.0";
 static constexpr unsigned long POLL_INTERVAL_MS = 3000;
 static constexpr unsigned long WIFI_RETRY_MS    = 8000;
 static constexpr unsigned long LED_TICK_MS      = 35;
 
 USBHIDKeyboard Keyboard;
+USBHIDSystemControl SystemControl;
 WiFiMulti wifiMulti;
 
 // ---- 狀態變數 ----
@@ -84,7 +87,7 @@ unsigned long actionFlashUntilMs = 0;
 int     reviewCount           = 0;
 String  activeLedMode         = "auto";   // "auto" | "purple" | "green" | "blue" | "off"
 String  reportedLedColor      = "off";
-String  actionFlashType       = "";       // "wake" | "lock"
+String  actionFlashType       = "";       // "wake" | "lock" | "sleep"
 String  connectedSsid         = "";
 bool    isWifiConnecting      = false;
 uint8_t consecutiveCloudFails = 0;
@@ -129,6 +132,8 @@ void updateLedAnimation(unsigned long nowMs) {
     bool pulse = ((nowMs / 110) % 2) == 0;
     if (actionFlashType == "wake") {
       setRgbColor(pulse ? 40 : 10, pulse ? 6 : 2, pulse ? 48 : 14);
+    } else if (actionFlashType == "sleep") {
+      setRgbColor(pulse ? 18 : 4, pulse ? 10 : 2, pulse ? 48 : 14);
     } else {
       setRgbColor(pulse ? 44 : 10, pulse ? 28 : 6, 0);
     }
@@ -312,6 +317,20 @@ void handleCommand(const String& cmdId, const String& action, const String& colo
     actionFlashUntilMs = millis() + 900;
     setRgbColor(44, 28, 0);
     ok = performLockPc(msg);
+  } else if (action == "sleep") {
+    actionFlashType = "sleep";
+    actionFlashUntilMs = millis() + 900;
+    setRgbColor(18, 10, 48);
+    msg = "已送出硬體系統睡眠鍵，PC 即將進入睡眠";
+    // 先回報雲端成功再送出 HID 睡眠鍵，確保手機端立即收到執行紀錄
+    sendAck(cmdId, true, msg);
+    WAKE_SERIAL.printf("[CMD] %s (%s) -> %s\n", cmdId.c_str(), action.c_str(), msg.c_str());
+    delay(150);
+    // ESP32 Arduino v4 USBHIDSystemControl.h: SYSTEM_CONTROL_STANDBY (2) 對應 TinyUSB HID_USAGE_DESKTOP_SYSTEM_SLEEP
+    SystemControl.press(SYSTEM_CONTROL_STANDBY);
+    delay(80);
+    SystemControl.release();
+    return;
   } else if (action == "led_test") {
     if (color == "off" || color.length() == 0) {
       activeLedMode = "off";
@@ -455,11 +474,12 @@ void setup() {
   USB.usbAttributes(TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP);
   WAKE_SERIAL.begin(115200);
   Keyboard.begin();
+  SystemControl.begin();
   USB.begin();
 
   initWifiMulti();
   ensureWifi(millis());
-  WAKE_SERIAL.println("AtomS3U Remote Wake Ready (Dual-WiFi WiFiMulti v1.1.0).");
+  WAKE_SERIAL.println("AtomS3U Remote Wake Ready (Dual-WiFi WiFiMulti v1.2.0).");
 }
 
 void loop() {

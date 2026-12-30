@@ -8,6 +8,7 @@
   const ACTION_LABELS = {
     wake: "喚醒這台 PC",
     lock: "遠端鎖屏 (Win + L)",
+    sleep: "讓這台 PC 進入睡眠",
     led_test: "RGB 桌燈測試",
     sync_led: "同步看板燈號",
   };
@@ -47,6 +48,11 @@
     confirmLock: document.getElementById("confirm-lock"),
     confirmLockYes: document.getElementById("confirm-lock-yes"),
     confirmLockNo: document.getElementById("confirm-lock-no"),
+    btnSleep: document.getElementById("btn-sleep"),
+    confirmSleep: document.getElementById("confirm-sleep"),
+    confirmSleepYes: document.getElementById("confirm-sleep-yes"),
+    confirmSleepNo: document.getElementById("confirm-sleep-no"),
+    sleepCountdownText: document.getElementById("sleep-countdown-text"),
     rgbCurrent: document.getElementById("rgb-current"),
     rgbPills: Array.from(document.querySelectorAll(".rgb-pill")),
     settingsDrawer: document.getElementById("settings-drawer"),
@@ -62,6 +68,8 @@
 
   let pollTimer = null;
   let trackedCmdId = null;
+  let sleepCountdownTimer = null;
+  let sleepSecondsLeft = 0;
 
   function getSavedToken() {
     try {
@@ -121,9 +129,44 @@
     els.liveFeedback.hidden = false;
   }
 
+  function clearSleepConfirmTimer() {
+    if (sleepCountdownTimer) {
+      clearInterval(sleepCountdownTimer);
+      sleepCountdownTimer = null;
+    }
+    sleepSecondsLeft = 0;
+  }
+
+  function closeSleepConfirm() {
+    clearSleepConfirmTimer();
+    if (els.confirmSleep) {
+      els.confirmSleep.hidden = true;
+    }
+  }
+
+  function openSleepConfirm() {
+    clearSleepConfirmTimer();
+    sleepSecondsLeft = 5;
+    if (els.sleepCountdownText) {
+      els.sleepCountdownText.textContent = "（5 秒後自動取消）";
+    }
+    els.confirmSleep.hidden = false;
+    sleepCountdownTimer = setInterval(function () {
+      sleepSecondsLeft -= 1;
+      if (sleepSecondsLeft <= 0) {
+        closeSleepConfirm();
+        return;
+      }
+      if (els.sleepCountdownText) {
+        els.sleepCountdownText.textContent = "（" + sleepSecondsLeft + " 秒後自動取消）";
+      }
+    }, 1000);
+  }
+
   function hideConfirms() {
     els.confirmWake.hidden = true;
     els.confirmLock.hidden = true;
+    closeSleepConfirm();
   }
 
   async function apiFetch(path, options) {
@@ -222,6 +265,9 @@
     } else if (dev.usbSuspended === false) {
       signalParts.push("PC 運作中");
     }
+    if (dev.firmwareVersion) {
+      signalParts.push("韌體 v" + dev.firmwareVersion);
+    }
     els.deviceSignal.textContent = signalParts.length ? signalParts.join(" · ") : "等待 AtomS3U 上線";
 
     renderRgbState(dev.ledColor || "off");
@@ -309,6 +355,7 @@
 
     els.btnWake.addEventListener("click", function () {
       els.confirmLock.hidden = true;
+      closeSleepConfirm();
       els.confirmWake.hidden = !els.confirmWake.hidden;
     });
     els.confirmWakeNo.addEventListener("click", function () {
@@ -320,6 +367,7 @@
 
     els.btnLock.addEventListener("click", function () {
       els.confirmWake.hidden = true;
+      closeSleepConfirm();
       els.confirmLock.hidden = !els.confirmLock.hidden;
     });
     els.confirmLockNo.addEventListener("click", function () {
@@ -327,6 +375,22 @@
     });
     els.confirmLockYes.addEventListener("click", function () {
       sendCommand("lock", "");
+    });
+
+    els.btnSleep.addEventListener("click", function () {
+      els.confirmWake.hidden = true;
+      els.confirmLock.hidden = true;
+      if (els.confirmSleep.hidden) {
+        openSleepConfirm();
+      } else {
+        closeSleepConfirm();
+      }
+    });
+    els.confirmSleepNo.addEventListener("click", function () {
+      closeSleepConfirm();
+    });
+    els.confirmSleepYes.addEventListener("click", function () {
+      sendCommand("sleep", "");
     });
 
     els.rgbPills.forEach(function (btn) {
