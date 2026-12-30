@@ -13,7 +13,7 @@
 |---|---|---|
 | **WS2812 RGB LED** | **GPIO 35** | 桌邊狀態燈／看板待審琥珀呼吸燈 |
 | **實體按鈕（SW）** | **GPIO 41** | 短按切換燈色、長按 1.5 秒本機測試喚醒鍵 |
-| **USB Type-A（OTG）** | **GPIO 19 (D−) / GPIO 20 (D+)** | 模擬 USB 鍵盤＋`USBHIDSystemControl` 系統電源鍵＋`Remote Wakeup` 喚醒訊號 |
+| **USB Type-A（OTG）** | **GPIO 19 (D−) / GPIO 20 (D+)** | 模擬 USB 鍵盤＋自訂 `HID_VARIABLE` 系統電源鍵＋`Remote Wakeup` 喚醒訊號 |
 | **IR 紅外線發射** | **GPIO 12** | 預留（可擴充冷氣／螢幕紅外線遙控） |
 | **PDM 麥克風** | **GPIO 38 (DATA) / GPIO 39 (CLK)** | 預留 |
 | **Grove PORT.A** | **GPIO 2 (Yellow) / GPIO 1 (White)** | 預留擴充槽 |
@@ -29,7 +29,7 @@
    https://espressif.github.io/arduino-esp32/package_esp32_index.json
    ```
 3. 到 **Tools → Board → Boards Manager** 搜尋 `esp32`（建議安裝 **3.0.x 以上**，內建 `rgbLedWrite` 與完整 TinyUSB）。
-4. **免裝額外第三方套件**：本程式僅使用內建 `WiFi`、`WiFiMulti`、`HTTPClient`、`USB`、`USBHIDKeyboard`、`USBHIDSystemControl` 與 `tusb.h`。
+4. **免裝額外第三方套件**：本程式僅使用內建 `WiFi`、`WiFiMulti`、`HTTPClient`、`USB`、`USBHID`、`USBHIDKeyboard` 與 `tusb.h`。
 
 ### 步驟 2：填寫個人設定檔 `secrets.h`
 1. 到資料夾 `hardware/atoms3u-wake/atoms3u_wake/`。
@@ -56,6 +56,9 @@
 2. **主機板 BIOS**：
    - 開機按 `Del` / `F2` 進 BIOS → 找到電源設定（Power Management / APM / Wake Up Event）。
    - 開啟 **USB Wake Support / Wake by USB Keyboard**，並將 **ErP Ready** 設為 **Disabled**（否則主機板睡眠時會斷掉 USB 5V 電源）。
+3. **Windows 電源按鈕行為（遠端睡眠必設）**：
+   - 開啟「控制台 → 硬體和音效 → 電源選項 → 選擇按下電源按鈕時的行為」（或執行 `powercfg /query SCHEME_CURRENT SUB_BUTTONS SBUTTONACTION`）。
+   - 確認 **「按下睡眠按鈕時」**（接上電源 / 使用電池）設為 **「睡眠」**（而非「不進行動作」），否則 Windows 收到 HID System Sleep 按鍵會略過不睡。
 
 ### 步驟 5：打開手機實測
 1. 手機打開 **https://43-133-44-216.sslip.io/wake/**。
@@ -63,5 +66,5 @@
 3. 看到頂部綠燈亮起 **「USB 喚醒器在線」** 後：
    - 點 **紫／綠／藍** 測試桌邊 RGB 燈是否同步變色。
    - 點 **遠端鎖定螢幕（Win + L）** 確認電腦立刻鎖屏。
-   - 點 **讓這台 PC 進入睡眠**（經二次確認＋5 秒自動取消防誤觸），韌體（`v1.2.0`）會先閃藍紫燈並回報雲端成功，再送出硬體系統睡眠鍵（`SYSTEM_CONTROL_STANDBY` / HID System Sleep）。
+   - 點 **讓這台 PC 進入睡眠**（經二次確認＋5 秒自動取消防誤觸），韌體（`v1.2.1`）會先閃藍紫燈並回報雲端成功，再送出 Windows 相容的 `HID_VARIABLE` 硬體系統睡眠鍵（System Sleep `0x82` / bit1 `0x02`）。
    - 讓電腦進入睡眠，再用手機點 **喚醒這台 PC** 實測喚醒！

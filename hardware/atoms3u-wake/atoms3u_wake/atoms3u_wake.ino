@@ -33,8 +33,8 @@
 #include <string.h>
 
 #include "USB.h"
+#include "USBHID.h"
 #include "USBHIDKeyboard.h"
-#include "USBHIDSystemControl.h"
 #include "tusb.h"
 
 #if !ARDUINO_USB_MODE && !ARDUINO_USB_CDC_ON_BOOT
@@ -69,13 +69,58 @@ static constexpr uint8_t ATOM_PIN_IR_TX    = 12;
 static constexpr uint8_t ATOM_PIN_MIC_DATA = 38;
 static constexpr uint8_t ATOM_PIN_MIC_CLK  = 39;
 
-static constexpr char FW_VERSION[] = "1.2.0";
+static constexpr char FW_VERSION[] = "1.2.1";
 static constexpr unsigned long POLL_INTERVAL_MS = 3000;
 static constexpr unsigned long WIFI_RETRY_MS    = 8000;
 static constexpr unsigned long LED_TICK_MS      = 35;
 
+static const uint8_t kWinSystemControlDesc[] = {
+  0x05, 0x01,       // Usage Page (Generic Desktop)
+  0x09, 0x80,       // Usage (System Control)
+  0xA1, 0x01,       // Collection (Application)
+  0x85, HID_REPORT_ID_SYSTEM_CONTROL,
+  0x15, 0x00,       // Logical Minimum (0)
+  0x25, 0x01,       // Logical Maximum (1)
+  0x75, 0x01,       // Report Size (1 bit)
+  0x95, 0x03,       // Report Count (3)
+  0x09, 0x81,       // Usage (System Power Down) -> bit 0 (0x01)
+  0x09, 0x82,       // Usage (System Sleep)      -> bit 1 (0x02)
+  0x09, 0x83,       // Usage (System Wake Up)    -> bit 2 (0x04)
+  0x81, 0x02,       // Input (Data, Variable, Absolute)
+  0x75, 0x05,       // Report Size (5 bits padding)
+  0x95, 0x01,       // Report Count (1)
+  0x81, 0x01,       // Input (Constant)
+  0xC0              // End Collection
+};
+
+class WindowsSleepHID : public USBHIDDevice {
+private:
+  USBHID hid;
+
+public:
+  WindowsSleepHID() : hid() {
+    static bool initialized = false;
+    if (!initialized) {
+      initialized = true;
+      hid.addDevice(this, sizeof(kWinSystemControlDesc));
+    }
+  }
+  void begin() { hid.begin(); }
+  uint16_t _onGetDescriptor(uint8_t *dst) override {
+    memcpy(dst, kWinSystemControlDesc, sizeof(kWinSystemControlDesc));
+    return sizeof(kWinSystemControlDesc);
+  }
+  void sendSleep() {
+    uint8_t pressVal = 0x02;
+    hid.SendReport(HID_REPORT_ID_SYSTEM_CONTROL, &pressVal, 1);
+    delay(80);
+    uint8_t relVal = 0x00;
+    hid.SendReport(HID_REPORT_ID_SYSTEM_CONTROL, &relVal, 1);
+  }
+};
+
 USBHIDKeyboard Keyboard;
-USBHIDSystemControl SystemControl;
+WindowsSleepHID WinSleepHid;
 WiFiMulti wifiMulti;
 
 // ---- 狀態變數 ----
@@ -326,10 +371,8 @@ void handleCommand(const String& cmdId, const String& action, const String& colo
     sendAck(cmdId, true, msg);
     WAKE_SERIAL.printf("[CMD] %s (%s) -> %s\n", cmdId.c_str(), action.c_str(), msg.c_str());
     delay(150);
-    // ESP32 Arduino v4 USBHIDSystemControl.h: SYSTEM_CONTROL_STANDBY (2) 對應 TinyUSB HID_USAGE_DESKTOP_SYSTEM_SLEEP
-    SystemControl.press(SYSTEM_CONTROL_STANDBY);
-    delay(80);
-    SystemControl.release();
+    // 使用自訂 HID_VARIABLE (bit1=0x02) 取代 TinyUSB HID_ARRAY，確保 Windows 驅動觸發系統睡眠
+    WinSleepHid.sendSleep();
     return;
   } else if (action == "led_test") {
     if (color == "off" || color.length() == 0) {
@@ -474,12 +517,12 @@ void setup() {
   USB.usbAttributes(TUSB_DESC_CONFIG_ATT_REMOTE_WAKEUP);
   WAKE_SERIAL.begin(115200);
   Keyboard.begin();
-  SystemControl.begin();
+  WinSleepHid.begin();
   USB.begin();
 
   initWifiMulti();
   ensureWifi(millis());
-  WAKE_SERIAL.println("AtomS3U Remote Wake Ready (Dual-WiFi WiFiMulti v1.2.0).");
+  WAKE_SERIAL.println("AtomS3U Remote Wake Ready (Dual-WiFi WiFiMulti v1.2.1).");
 }
 
 void loop() {
