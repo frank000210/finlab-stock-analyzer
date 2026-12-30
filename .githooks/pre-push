@@ -150,6 +150,7 @@ if printf '%s\n' "$ALL_FILES" | grep -q '^backend/'; then
       *scorecard*) add_unit_test "backend/tests/test_stock_scorecard.py" ;;
       *stock_store*) add_unit_test "backend/tests/test_stock_store.py" ;;
       *db_first*|*md_*) add_unit_test "backend/tests/test_db_first_read.py" ;;
+      *auto_trade*|*TradeApproval*) add_unit_test "backend/tests/test_auto_trade.py" ;;
     esac
   done <<EOF
 $ALL_FILES
@@ -211,7 +212,8 @@ is_excluded_spec() {
     tests/security-regressions.spec.js | \
     tests/stock-store.spec.js | \
     tests/trade-api.spec.js | \
-    tests/trade-approval.spec.js)
+    tests/trade-approval.spec.js | \
+    tests/auto-trade.spec.js)
       [ "$HAS_ADMIN_SECRET" = 0 ] && return 0
       ;;
   esac

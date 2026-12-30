@@ -51,7 +51,7 @@ test('交易核准中心 核准後寫入交易日誌成為紙上交易 (C1)', as
   await page.reload()
 
   await expect(page.locator('.trade-card')).toHaveCount(1)
-  await page.getByRole('button', { name: '核准' }).click()
+  await page.locator('.trade-card').getByRole('button', { name: '核准', exact: true }).click()
 
   await expect(page.locator('.log-msg')).toContainText('已核准 2330 並記錄到交易日誌')
   await expect(page.locator('.log-msg')).toContainText('停損 95') // 100 − 2×ATR(2.5)
@@ -73,7 +73,7 @@ test('交易核准中心 同代碼已有進行中部位時不重複寫入 (C1)',
   })
   await page.reload()
 
-  await page.getByRole('button', { name: '核准' }).click()
+  await page.locator('.trade-card').getByRole('button', { name: '核准', exact: true }).click()
   await expect(page.locator('.log-msg')).toContainText('未重複寫入')
 
   const journal = await page.evaluate(() => JSON.parse(localStorage.getItem('finlab_trade_journal') || '[]'))

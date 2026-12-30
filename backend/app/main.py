@@ -48,6 +48,7 @@ from .api import (
     social_buzz_router,
     stock_router,
     trade_router,
+    auto_trade_router,
 )
 from .config.settings import get_settings
 
@@ -108,6 +109,9 @@ async def lifespan(app: FastAPI):
         await db.user_logs.create_index([("timestamp", 1)], expireAfterSeconds=7776000)
         await db.hud_turning_points.create_index([("symbol", 1), ("created_at", -1)])
         await db.hud_turning_points.create_index([("id", 1)], unique=True)
+        await db.auto_trade_orders.create_index([("order_id", 1)], unique=True)
+        await db.auto_trade_orders.create_index([("status", 1), ("created_at", -1)])
+        await db.auto_trade_audit.create_index([("timestamp", -1)])
     except Exception as exc:
         logging.warning(f"MongoDB init skipped: {exc}")
 
@@ -180,6 +184,7 @@ app.include_router(risk_router)
 app.include_router(stock_store_router)
 app.include_router(open_data_router)
 app.include_router(trade_router)
+app.include_router(auto_trade_router)
 app.include_router(signal_rules_router)
 app.include_router(news_checker_router)
 app.include_router(seasonal_router)

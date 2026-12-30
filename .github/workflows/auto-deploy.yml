@@ -146,6 +146,8 @@ jobs:
           pip install -r backend/requirements.txt
           python -m compileall -q backend/app
           PYTHONPATH=backend python -m unittest backend/tests/test_hud_realtime.py -v
+          PYTHONPATH=backend python -m unittest backend/tests/test_auto_trade.py -v
+          PYTHONPATH=. python -m unittest local_trader/test_sim_broker.py -v
 
       - name: Set up Node.js (for FinLab / kb-web frontend)
         if: needs.detect.outputs.finlab == 'true' || (needs.detect.outputs.kb_web == 'true' && hashFiles('kb-web/frontend/package.json') != '')

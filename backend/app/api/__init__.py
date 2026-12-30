@@ -8,6 +8,7 @@ from .risk import router as risk_router
 from .open_data import router as open_data_router
 from .stock_store import router as stock_store_router
 from .trade import router as trade_router
+from .auto_trade import router as auto_trade_router
 from .signal_rules import router as signal_rules_router
 from .news_checker import router as news_checker_router
 from .seasonal import router as seasonal_router
@@ -47,6 +48,7 @@ __all__ = [
     "open_data_router",
     "stock_store_router",
     "trade_router",
+    "auto_trade_router",
     "signal_rules_router",
     "news_checker_router",
     "seasonal_router",

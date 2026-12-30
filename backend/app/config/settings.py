@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     # list still lives in Mongo settings (`allowed_admin_emails`); this is
     # only the fallback used when that store has nothing set yet.
     allowed_admin_emails: str = "frank210@gmail.com"
+    auto_trade_executor_token: str = ""
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
 
