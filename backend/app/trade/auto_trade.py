@@ -375,7 +375,7 @@ def compute_proposal_from_stats(
         condition_op = "<="
         trigger_price = round(max(ma20, close - 0.35 * atr_14), 2)
         strategy_desc = (
-            f"收盤 {close:.2f} 站穩月線 MA20（{ma20:.2f}），采支撐回測低接承接（現價 <= {trigger_price:.2f}）。"
+            f"收盤 {close:.2f} 站穩月線 MA20（{ma20:.2f}），採支撐回測低接承接（現價 <= {trigger_price:.2f}）。"
         )
     else:
         condition_op = ">="
@@ -383,7 +383,7 @@ def compute_proposal_from_stats(
         if trigger_price <= close:
             trigger_price = round(close + 0.3 * atr_14, 2)
         strategy_desc = (
-            f"收盤 {close:.2f} 位於月線 MA20（{ma20:.2f}）下方，采突破轉強確認進場（現價 >= {trigger_price:.2f}）。"
+            f"收盤 {close:.2f} 位於月線 MA20（{ma20:.2f}）下方，採突破轉強確認進場（現價 >= {trigger_price:.2f}）。"
         )
 
     stop_loss_price = round(max(0.01, trigger_price - 2.0 * atr_14), 2)
