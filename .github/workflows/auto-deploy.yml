@@ -1,0 +1,276 @@
+name: Auto Test & Deploy (43.133.44.216)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deploy target (auto detects changed paths)"
+        required: true
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - config
+          - dashboard
+          - finlab
+          - kb-web
+
+concurrency:
+  group: prod-deploy-43-133-44-216
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      config: ${{ steps.changes.outputs.config }}
+      dashboard: ${{ steps.changes.outputs.dashboard }}
+      finlab: ${{ steps.changes.outputs.finlab }}
+      kb_web: ${{ steps.changes.outputs.kb_web }}
+      any: ${{ steps.changes.outputs.any }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect changed services
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_TARGET: ${{ inputs.target }}
+          BEFORE_SHA: ${{ github.event.before }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          config=false
+          dashboard=false
+          finlab=false
+          kb_web=false
+
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DISPATCH_TARGET" != "auto" ]; then
+            case "$DISPATCH_TARGET" in
+              config) config=true ;;
+              dashboard) dashboard=true ;;
+              finlab) finlab=true ;;
+              kb-web) kb_web=true ;;
+              *) echo "Unknown target: $DISPATCH_TARGET" >&2; exit 2 ;;
+            esac
+          else
+            if [ -n "${BEFORE_SHA:-}" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+              changed_files="$(git diff --name-only "$BEFORE_SHA" "$CURRENT_SHA")"
+            elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+              changed_files="$(git diff --name-only HEAD~1 HEAD)"
+            else
+              changed_files="$(git diff-tree --no-commit-id --name-only -r HEAD)"
+            fi
+
+            echo "Changed files:"
+            printf '%s\n' "$changed_files"
+
+            if printf '%s\n' "$changed_files" | grep -qE '^deploy/'; then
+              config=true
+            fi
+            if printf '%s\n' "$changed_files" | grep -qE '^agent-dashboard/'; then
+              dashboard=true
+            fi
+            if printf '%s\n' "$changed_files" | grep -qE '^(backend|frontend)/'; then
+              finlab=true
+            fi
+            if printf '%s\n' "$changed_files" | grep -qE '^kb-web/'; then
+              kb_web=true
+            fi
+          fi
+
+          any=false
+          if [ "$config" = true ] || [ "$dashboard" = true ] || [ "$finlab" = true ] || [ "$kb_web" = true ]; then
+            any=true
+          fi
+
+          {
+            echo "config=$config"
+            echo "dashboard=$dashboard"
+            echo "finlab=$finlab"
+            echo "kb_web=$kb_web"
+            echo "any=$any"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Detected targets: config=$config dashboard=$dashboard finlab=$finlab kb_web=$kb_web any=$any"
+
+  test:
+    needs: detect
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Base syntax checks (always)
+        run: |
+          set -euo pipefail
+          bash -n deploy/scripts/ship.sh
+          test -s .github/workflows/auto-deploy.yml
+
+      - name: Config checks
+        if: needs.detect.outputs.config == 'true'
+        run: |
+          set -euo pipefail
+          test -s deploy/Caddyfile
+          test -s deploy/portal/index.html
+          test -s deploy/docker-compose.yml
+
+      - name: Set up Python (for backend / dashboard / kb-web)
+        if: needs.detect.outputs.dashboard == 'true' || needs.detect.outputs.finlab == 'true' || needs.detect.outputs.kb_web == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Dashboard unit tests
+        if: needs.detect.outputs.dashboard == 'true'
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r agent-dashboard/requirements.txt httpx
+          if compgen -G "agent-dashboard/test_*.py" > /dev/null; then
+            PYTHONPATH=agent-dashboard python -m unittest discover -s agent-dashboard -p "test_*.py" -v
+          fi
+
+      - name: FinLab backend compile & unit tests
+        if: needs.detect.outputs.finlab == 'true'
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          python -m compileall -q backend/app
+          PYTHONPATH=backend python -m unittest backend/tests/test_hud_realtime.py -v
+
+      - name: Set up Node.js (for FinLab / kb-web frontend)
+        if: needs.detect.outputs.finlab == 'true' || (needs.detect.outputs.kb_web == 'true' && hashFiles('kb-web/frontend/package.json') != '')
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: FinLab frontend build
+        if: needs.detect.outputs.finlab == 'true'
+        run: |
+          set -euo pipefail
+          cd frontend
+          npm ci
+          npm run build
+
+      - name: KB-Web backend compile & frontend build
+        if: needs.detect.outputs.kb_web == 'true'
+        run: |
+          set -euo pipefail
+          python -m compileall -q kb-web/backend
+          if [ -f kb-web/frontend/package.json ]; then
+            cd kb-web/frontend
+            npm ci
+            npm run build
+          fi
+
+  deploy:
+    needs: [detect, test]
+    if: needs.detect.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Configure SSH deploy key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.ssh"
+          chmod 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/deploy_key"
+          chmod 600 "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+      - name: Ship config
+        if: needs.detect.outputs.config == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          DEPLOY_HOST="$DEPLOY_HOST" DEPLOY_KEY="$HOME/.ssh/deploy_key" bash deploy/scripts/ship.sh config
+
+      - name: Ship dashboard
+        if: needs.detect.outputs.dashboard == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          DEPLOY_HOST="$DEPLOY_HOST" DEPLOY_KEY="$HOME/.ssh/deploy_key" bash deploy/scripts/ship.sh dashboard
+
+      - name: Ship finlab
+        if: needs.detect.outputs.finlab == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          DEPLOY_HOST="$DEPLOY_HOST" DEPLOY_KEY="$HOME/.ssh/deploy_key" bash deploy/scripts/ship.sh finlab
+
+      - name: Ship kb-web
+        if: needs.detect.outputs.kb_web == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          DEPLOY_HOST="$DEPLOY_HOST" DEPLOY_KEY="$HOME/.ssh/deploy_key" bash deploy/scripts/ship.sh kb-web
+
+      - name: Smoke check config / portal
+        if: needs.detect.outputs.config == 'true'
+        run: |
+          set -euo pipefail
+          for url in \
+            "https://43-133-44-216.sslip.io/" \
+            "https://43-133-44-216.sslip.io/wake/" \
+            "https://43-133-44-216.sslip.io/home-renovation-3d/"; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 6 --retry-delay 3 --retry-all-errors "$url")"
+            echo "$code $url"
+            test "$code" = "200"
+          done
+
+      - name: Smoke check dashboard
+        if: needs.detect.outputs.dashboard == 'true'
+        run: |
+          set -euo pipefail
+          code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 8 --retry-delay 3 --retry-all-errors "https://dashboard.43-133-44-216.sslip.io/api/state")"
+          echo "$code https://dashboard.43-133-44-216.sslip.io/api/state"
+          test "$code" = "200"
+          wake_code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 5 --retry-delay 2 "https://43-133-44-216.sslip.io/wake/api/status")"
+          echo "$wake_code https://43-133-44-216.sslip.io/wake/api/status"
+          test "$wake_code" = "401"
+
+      - name: Smoke check finlab
+        if: needs.detect.outputs.finlab == 'true'
+        run: |
+          set -euo pipefail
+          for url in \
+            "https://finlab.43-133-44-216.sslip.io/ai-hud" \
+            "https://finlab.43-133-44-216.sslip.io/api/hud/realtime?symbols=2330&simulate=1"; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 10 --retry-delay 5 --retry-all-errors "$url")"
+            echo "$code $url"
+            test "$code" = "200"
+          done
+
+      - name: Smoke check kb-web
+        if: needs.detect.outputs.kb_web == 'true'
+        run: |
+          set -euo pipefail
+          code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 10 --retry-delay 5 --retry-all-errors "https://kb.43-133-44-216.sslip.io/")"
+          echo "$code https://kb.43-133-44-216.sslip.io/"
+          test "$code" = "200"
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
