@@ -334,6 +334,107 @@ class TestAutoTradeApiAndStateMachine(unittest.TestCase):
         self.assertEqual(over_daily.status_code, 400)
         self.assertIn("單日上限", over_daily.json()["detail"])
 
+    def test_live_quotes_push_and_overview(self):
+        # 未帶 X-Executor-Token 一律 401
+        sample_payload = {
+            "quotes": [
+                {
+                    "symbol": "2498",
+                    "name": "宏達電",
+                    "date": "2026-12-31",
+                    "reference_price": 46.5,
+                    "last_price": 47.2,
+                    "close_price": 47.2,
+                    "change": 0.7,
+                    "change_percent": 1.51,
+                    "total_volume": 8420,
+                    "bid_price": 47.15,
+                    "ask_price": 47.2,
+                    "quote_time": "13:30:00",
+                    "source": "TAISHIN_NOVA_READONLY",
+                },
+                {
+                    "symbol": "0050",
+                    "name": "元大台灣50",
+                    "date": "2026-12-31",
+                    "reference_price": 90.8,
+                    "last_price": 91.5,
+                    "close_price": 91.5,
+                    "change": 0.7,
+                    "change_percent": 0.77,
+                    "total_volume": 21500,
+                    "bid_price": 91.45,
+                    "ask_price": 91.5,
+                    "quote_time": "13:30:00",
+                    "source": "TAISHIN_NOVA_READONLY",
+                },
+                {
+                    "symbol": "3041",
+                    "name": "揚智",
+                    "date": "2026-12-31",
+                    "reference_price": 28.4,
+                    "last_price": 28.1,
+                    "close_price": 28.1,
+                    "change": -0.3,
+                    "change_percent": -1.06,
+                    "total_volume": 3120,
+                    "bid_price": 28.05,
+                    "ask_price": 28.1,
+                    "quote_time": "13:30:00",
+                    "source": "TAISHIN_NOVA_READONLY",
+                },
+            ],
+            "runner_mode": "SIMULATION",
+            "market_open": False,
+            "pushed_at": "2026-12-31T13:35:00+08:00",
+            "host": "FRANK-HOME-PC",
+        }
+        self.assertEqual(self.client.post("/api/v1/auto-trade/quotes/push", json=sample_payload).status_code, 401)
+        self.assertEqual(
+            self.client.post("/api/v1/auto-trade/quotes/push", headers=self.admin_headers, json=sample_payload).status_code,
+            401,
+        )
+
+        # 拒絕 LIVE 模式推播 -> 400
+        bad_mode = {**sample_payload, "runner_mode": "LIVE"}
+        self.assertEqual(
+            self.client.post("/api/v1/auto-trade/quotes/push", headers=self.exec_headers, json=bad_mode).status_code,
+            400,
+        )
+
+        # 正確 Token 推播成功 -> 200
+        push_res = self.client.post(
+            "/api/v1/auto-trade/quotes/push",
+            headers=self.exec_headers,
+            json=sample_payload,
+        )
+        self.assertEqual(push_res.status_code, 200)
+        push_data = push_res.json()["data"]
+        self.assertTrue(push_data["ok"])
+        self.assertEqual(push_data["count"], 3)
+        self.assertTrue(push_data["runner_status"]["is_online"])
+        self.assertEqual(push_data["runner_status"]["quote_source"], "TAISHIN_NOVA_READONLY")
+
+        # overview 未登入維持 401
+        self.assertEqual(self.client.get("/api/v1/auto-trade/overview").status_code, 401)
+
+        # overview 登入後完整帶回 live_quotes（依白名單順序 0050 / 3041 / 2498）與 runner_status
+        ov = self.client.get("/api/v1/auto-trade/overview", headers=self.admin_headers)
+        self.assertEqual(ov.status_code, 200)
+        ov_data = ov.json()["data"]
+        self.assertEqual([q["symbol"] for q in ov_data["live_quotes"]], ["0050", "3041", "2498"])
+        self.assertEqual(ov_data["live_quotes"][0]["last_price"], 91.5)
+        self.assertEqual(ov_data["live_quotes"][1]["change"], -0.3)
+        self.assertTrue(ov_data["runner_status"]["is_online"])
+        self.assertEqual(ov_data["runner_status"]["symbols_count"], 3)
+        self.assertEqual(ov_data["runner_status"]["host"], "FRANK-HOME-PC")
+
+        # 超過 90 秒判定離線（is_online=False）
+        stale_ts = (at.taipei_now() - timedelta(seconds=120)).isoformat(timespec="seconds")
+        stale_status = at._build_runner_status({"last_quote_push_at": stale_ts, "symbols_count": 3})
+        self.assertFalse(stale_status["is_online"])
+        self.assertGreaterEqual(stale_status["seconds_ago"], 115)
+
 
 if __name__ == "__main__":
     unittest.main()

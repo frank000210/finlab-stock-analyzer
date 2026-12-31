@@ -30,6 +30,7 @@ DEFAULT_INITIAL_CAPITAL = 1_000_000.0
 DEFAULT_MAX_ORDER_AMOUNT = 100_000.0
 DEFAULT_MAX_DAILY_AMOUNT = 300_000.0
 HEARTBEAT_ONLINE_TTL_SEC = 60.0
+RUNNER_ONLINE_TTL_SEC = 90.0
 
 FEE_RATE = 0.001425
 MIN_FEE_TWD = 20
@@ -41,6 +42,7 @@ _SYMBOL_RE = re.compile(r"^[0-9A-Z]{4,6}$")
 CONFIG_COLL = "auto_trade_config"
 ORDERS_COLL = "auto_trade_orders"
 AUDIT_COLL = "auto_trade_audit"
+QUOTES_COLL = "auto_trade_live_quotes"
 
 VALID_STATUSES = {"PENDING", "ARMED", "FILLED", "CLOSED", "REJECTED", "CANCELLED", "EXPIRED"}
 
@@ -155,6 +157,7 @@ class _InMemoryAutoTradeDb:
         self.auto_trade_config = _InMemoryCollection()
         self.auto_trade_orders = _InMemoryCollection()
         self.auto_trade_audit = _InMemoryCollection()
+        self.auto_trade_live_quotes = _InMemoryCollection()
         self.md_price = _InMemoryCollection()
         self.cache = _InMemoryCollection()
 
@@ -270,22 +273,63 @@ def _default_config_doc() -> dict[str, Any]:
             "online": False,
             "last_note": "",
         },
+        "runner_heartbeat": {
+            "last_quote_push_at": None,
+            "pushed_at": None,
+            "quote_source": "",
+            "runner_mode": EXECUTION_MODE,
+            "market_open": False,
+            "symbols_count": 0,
+            "host": "",
+            "is_online": False,
+        },
         "updated_at": now_iso(),
     }
+
+
+def _calc_age_seconds(ts_raw: Any, ref_dt: Optional[datetime] = None) -> Optional[int]:
+    if not ts_raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(ts_raw))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=TAIPEI_TZ)
+        now_dt = ref_dt or taipei_now()
+        return max(0, int(round((now_dt - dt).total_seconds())))
+    except Exception:
+        return None
 
 
 def _is_heartbeat_online(hb: Optional[dict[str, Any]], ref_dt: Optional[datetime] = None) -> tuple[bool, Optional[int]]:
     if not isinstance(hb, dict) or not hb.get("last_seen"):
         return False, None
-    try:
-        dt = datetime.fromisoformat(str(hb["last_seen"]))
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=TAIPEI_TZ)
-        now_dt = ref_dt or taipei_now()
-        age = max(0, int(round((now_dt - dt).total_seconds())))
-        return age <= HEARTBEAT_ONLINE_TTL_SEC, age
-    except Exception:
+    age = _calc_age_seconds(hb.get("last_seen"), ref_dt=ref_dt)
+    if age is None:
         return False, None
+    return age <= HEARTBEAT_ONLINE_TTL_SEC, age
+
+
+def _build_runner_status(
+    rhb: Optional[dict[str, Any]],
+    *,
+    live_quotes_count: int = 0,
+    ref_dt: Optional[datetime] = None,
+) -> dict[str, Any]:
+    data = dict(rhb or {})
+    last_push = data.get("last_quote_push_at")
+    age_sec = _calc_age_seconds(last_push, ref_dt=ref_dt)
+    is_online = age_sec is not None and age_sec <= RUNNER_ONLINE_TTL_SEC
+    return {
+        "is_online": is_online,
+        "seconds_ago": age_sec,
+        "last_quote_push_at": last_push,
+        "pushed_at": data.get("pushed_at") or last_push,
+        "quote_source": str(data.get("quote_source") or ""),
+        "runner_mode": str(data.get("runner_mode") or EXECUTION_MODE),
+        "market_open": bool(data.get("market_open", False)),
+        "symbols_count": int(data.get("symbols_count") or live_quotes_count),
+        "host": str(data.get("host") or ""),
+    }
 
 
 def validate_order_risk(
@@ -434,6 +478,7 @@ async def ensure_indexes(db=None) -> None:
     await mongo[ORDERS_COLL].create_index([("order_id", 1)], unique=True)
     await mongo[ORDERS_COLL].create_index([("status", 1), ("created_at", -1)])
     await mongo[AUDIT_COLL].create_index([("timestamp", -1)])
+    await mongo[QUOTES_COLL].create_index([("symbol", 1)], unique=True)
 
 
 async def _append_audit(
@@ -476,6 +521,7 @@ async def get_config(db=None) -> dict[str, Any]:
     hb["online"] = online
     hb["seconds_ago"] = age_sec
     out["executor_heartbeat"] = hb
+    out["runner_heartbeat"] = _build_runner_status(out.get("runner_heartbeat"))
     return out
 
 
@@ -582,6 +628,109 @@ async def record_heartbeat(
         "mode": EXECUTION_MODE,
         "paused": bool(cfg.get("kill_switch")),
         "executor_heartbeat": hb,
+    }
+
+
+def _opt_float(val: Any) -> Optional[float]:
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        f = float(val)
+        return round(f, 4)
+    except (TypeError, ValueError):
+        return None
+
+
+def _opt_int(val: Any) -> Optional[int]:
+    if val is None or isinstance(val, bool):
+        return None
+    try:
+        return int(round(float(val)))
+    except (TypeError, ValueError):
+        return None
+
+
+def _normalize_runner_mode(raw: Any) -> str:
+    mode_u = str(raw or EXECUTION_MODE).strip().upper()
+    if mode_u in {"SIM", "SIMULATION", "READONLY", "SIM_READONLY"}:
+        return EXECUTION_MODE
+    raise AutoTradeValidationError("第一期僅開放 SIMULATION 模擬模式，拒絕未授權實盤報價推播")
+
+
+async def push_live_quotes(payload: dict[str, Any], db=None) -> dict[str, Any]:
+    """接收家中 PC 推播的台新 Nova API 唯讀即時行情並持久化於資料庫。"""
+    runner_mode = _normalize_runner_mode(payload.get("runner_mode"))
+    mongo = await _resolve_db(db)
+    cfg = await get_config(db=mongo)
+
+    raw_quotes = payload.get("quotes")
+    if not isinstance(raw_quotes, list):
+        raise AutoTradeValidationError("quotes 必須為陣列格式")
+
+    now_ts = now_iso()
+    pushed_at = str(payload.get("pushed_at") or now_ts).strip()[:40]
+    market_open = bool(payload.get("market_open", False))
+    host = str(payload.get("host") or (cfg.get("executor_heartbeat") or {}).get("host") or "home-pc")[:80]
+
+    saved_quotes: list[dict[str, Any]] = []
+    sources: list[str] = []
+
+    for item in raw_quotes:
+        if not isinstance(item, dict):
+            continue
+        sym = normalize_symbol(item.get("symbol"))
+        src = str(item.get("source") or "TAISHIN_NOVA_READONLY").strip()[:48]
+        if src and src not in sources:
+            sources.append(src)
+        doc = {
+            "symbol": sym,
+            "name": str(item.get("name") or BUILTIN_NAMES.get(sym, sym)).strip()[:40],
+            "date": str(item.get("date") or today_str()).strip()[:20],
+            "reference_price": _opt_float(item.get("reference_price")),
+            "last_price": _opt_float(item.get("last_price")),
+            "close_price": _opt_float(item.get("close_price")),
+            "change": _opt_float(item.get("change")),
+            "change_percent": _opt_float(item.get("change_percent")),
+            "total_volume": _opt_int(item.get("total_volume")),
+            "bid_price": _opt_float(item.get("bid_price")),
+            "ask_price": _opt_float(item.get("ask_price")),
+            "quote_time": str(item.get("quote_time") or "").strip()[:32],
+            "source": src,
+            "pushed_at": pushed_at,
+            "updated_at": now_ts,
+        }
+        await mongo[QUOTES_COLL].update_one({"symbol": sym}, {"$set": doc}, upsert=True)
+        saved_quotes.append(doc)
+
+    quote_source = sources[0] if sources else "TAISHIN_NOVA_READONLY"
+    runner_hb = {
+        "last_quote_push_at": now_ts,
+        "pushed_at": pushed_at,
+        "quote_source": quote_source,
+        "runner_mode": runner_mode,
+        "market_open": market_open,
+        "symbols_count": len(saved_quotes),
+        "host": host,
+        "is_online": True,
+    }
+    exec_hb = {
+        "last_seen": now_ts,
+        "host": host,
+        "broker_name": "SimBroker (Taishin ReadOnly)" if "TAISHIN" in quote_source.upper() else "SimBroker",
+        "online": True,
+        "last_note": f"quotes_push:{len(saved_quotes)}",
+    }
+    await mongo[CONFIG_COLL].update_one(
+        {"_id": "singleton"},
+        {"$set": {"runner_heartbeat": runner_hb, "executor_heartbeat": exec_hb, "updated_at": now_ts}},
+        upsert=True,
+    )
+
+    return {
+        "ok": True,
+        "count": len(saved_quotes),
+        "quotes": saved_quotes,
+        "runner_status": _build_runner_status(runner_hb, live_quotes_count=len(saved_quotes)),
     }
 
 
@@ -930,6 +1079,7 @@ async def list_armed_for_executor(db=None) -> dict[str, Any]:
         return {
             "mode": EXECUTION_MODE,
             "paused": True,
+            "whitelist": list(cfg.get("whitelist") or DEFAULT_WHITELIST),
             "orders": [],
             "open_positions": [],
         }
@@ -938,6 +1088,7 @@ async def list_armed_for_executor(db=None) -> dict[str, Any]:
     return {
         "mode": EXECUTION_MODE,
         "paused": False,
+        "whitelist": list(cfg.get("whitelist") or DEFAULT_WHITELIST),
         "orders": armed,
         "open_positions": filled,
     }
@@ -1065,11 +1216,26 @@ async def get_overview(status: Optional[str] = None, db=None) -> dict[str, Any]:
     all_orders = await mongo[ORDERS_COLL].find({}, {"_id": 0}).sort("created_at", -1).to_list(length=500)
     orders = [o for o in all_orders if not query or o.get("status") == query["status"]]
     audit = await mongo[AUDIT_COLL].find({}, {"_id": 0}).sort("timestamp", -1).limit(50).to_list(length=50)
+    raw_live_quotes = await mongo[QUOTES_COLL].find({}, {"_id": 0}).to_list(length=200)
+
+    whitelist = list(cfg["whitelist"])
+    wl_rank = {sym: idx for idx, sym in enumerate(whitelist)}
+    live_quotes = sorted(
+        raw_live_quotes,
+        key=lambda q: (wl_rank.get(str(q.get("symbol") or "").upper(), 999), str(q.get("symbol") or "")),
+    )
+    live_quote_map: dict[str, dict[str, Any]] = {
+        str(q.get("symbol") or "").upper(): q for q in live_quotes if q.get("symbol")
+    }
+    runner_status = _build_runner_status(cfg.get("runner_heartbeat"), live_quotes_count=len(live_quotes))
 
     watch_syms = list(cfg["whitelist"])
     for o in all_orders:
         if o.get("symbol") and o["symbol"] not in watch_syms:
             watch_syms.append(o["symbol"])
+    for sym in live_quote_map:
+        if sym not in watch_syms:
+            watch_syms.append(sym)
     stats_map, name_map = await _load_symbol_stats_and_names(watch_syms, mongo)
 
     today_used = await _compute_today_used_amount(mongo)
@@ -1093,22 +1259,25 @@ async def get_overview(status: Optional[str] = None, db=None) -> dict[str, Any]:
             entry_p = float(o.get("filled_price") or o.get("trigger_price") or 0.0)
             qty = int(o.get("quantity") or 0)
             open_positions_cost += entry_p * qty
-            ref_p = float(stats_map.get(o["symbol"], {}).get("close") or entry_p)
+            lq = live_quote_map.get(o["symbol"], {})
+            live_p = lq.get("last_price") or lq.get("close_price")
+            ref_p = float(live_p or stats_map.get(o["symbol"], {}).get("close") or entry_p)
             est_exit_fee = calc_commission_fee(ref_p * qty)
             est_exit_tax = calc_securities_tax(o["symbol"], ref_p * qty)
             unrealized_pnl += (ref_p - entry_p) * qty - int(o.get("fee") or 0) - est_exit_fee - est_exit_tax
 
-    quotes = {
-        sym: {
-            "symbol": sym,
-            "name": name_map.get(sym, sym),
-            "close": stats_map[sym]["close"],
-            "ma20": stats_map[sym]["ma20"],
-            "atr_14": stats_map[sym]["atr_14"],
-        }
-        for sym in watch_syms
-        if sym in stats_map
-    }
+    quotes = {}
+    for sym in watch_syms:
+        if sym in stats_map:
+            lq = live_quote_map.get(sym)
+            live_p = (lq.get("last_price") or lq.get("close_price")) if lq else None
+            quotes[sym] = {
+                "symbol": sym,
+                "name": (lq.get("name") if lq and lq.get("name") else None) or name_map.get(sym, sym),
+                "close": float(live_p) if live_p else stats_map[sym]["close"],
+                "ma20": stats_map[sym]["ma20"],
+                "atr_14": stats_map[sym]["atr_14"],
+            }
 
     summary = {
         "mode": EXECUTION_MODE,
@@ -1129,4 +1298,6 @@ async def get_overview(status: Optional[str] = None, db=None) -> dict[str, Any]:
         "orders": orders,
         "audit": audit,
         "quotes": quotes,
+        "live_quotes": live_quotes,
+        "runner_status": runner_status,
     }

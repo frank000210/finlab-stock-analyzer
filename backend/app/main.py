@@ -112,6 +112,7 @@ async def lifespan(app: FastAPI):
         await db.auto_trade_orders.create_index([("order_id", 1)], unique=True)
         await db.auto_trade_orders.create_index([("status", 1), ("created_at", -1)])
         await db.auto_trade_audit.create_index([("timestamp", -1)])
+        await db.auto_trade_live_quotes.create_index([("symbol", 1)], unique=True)
     except Exception as exc:
         logging.warning(f"MongoDB init skipped: {exc}")
 

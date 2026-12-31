@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import sys
 import unittest
+from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -20,15 +22,30 @@ from local_trader.sim_broker import (
     parse_cnyes_quotes,
     parse_mis_quotes,
 )
+from local_trader.taishin_quote_provider import (
+    TAIPEI_TZ,
+    TaishinQuoteProvider,
+    is_tw_market_open,
+    parse_taishin_quote,
+)
 
 
 class _FakeApiClient:
-    def __init__(self, *, paused: bool = False, armed: list[dict] | None = None, positions: list[dict] | None = None):
+    def __init__(
+        self,
+        *,
+        paused: bool = False,
+        armed: list[dict] | None = None,
+        positions: list[dict] | None = None,
+        whitelist: list[str] | None = None,
+    ):
         self.paused = paused
         self.armed = list(armed or [])
         self.positions = list(positions or [])
+        self.whitelist = list(whitelist or ["0050", "3041", "2498"])
         self.heartbeats: list[dict] = []
         self.reports: list[dict] = []
+        self.pushed_payloads: list[dict] = []
 
     def send_heartbeat(self, host: str, broker_name: str, mode: str, note: str = "") -> dict:
         self.heartbeats.append({"host": host, "broker_name": broker_name, "mode": mode, "note": note})
@@ -37,9 +54,29 @@ class _FakeApiClient:
     def get_armed(self) -> dict:
         return {
             "paused": self.paused,
+            "whitelist": list(self.whitelist),
             "orders": [] if self.paused else list(self.armed),
             "open_positions": [] if self.paused else list(self.positions),
         }
+
+    def push_quotes(
+        self,
+        *,
+        quotes: list[dict],
+        runner_mode: str = "SIMULATION",
+        market_open: bool = False,
+        pushed_at: str | None = None,
+        host: str | None = None,
+    ) -> dict:
+        rec = {
+            "quotes": quotes,
+            "runner_mode": runner_mode,
+            "market_open": market_open,
+            "pushed_at": pushed_at,
+            "host": host,
+        }
+        self.pushed_payloads.append(rec)
+        return {"ok": True, "count": len(quotes), "quotes": quotes}
 
     def report_fill(self, *, order_id: str, event: str, price: float, broker_name: str, mode: str, reason: str = "") -> dict:
         rec = {
@@ -117,6 +154,140 @@ class TestSimBrokerAndRunner(unittest.TestCase):
         res_paused = run_cycle(api_client=api_paused, broker=broker, simulate=True, host_name="TEST-PC")
         self.assertTrue(res_paused["paused"])
         self.assertEqual(len(api_paused.reports), 0)
+
+    def test_parse_taishin_quote_and_market_hours(self):
+        raw = {
+            "date": "2026-12-31",
+            "symbol": "0050",
+            "name": "元大台灣50",
+            "referencePrice": 90.8,
+            "lastPrice": 91.5,
+            "closePrice": 91.5,
+            "change": 0.7,
+            "changePercent": 0.77,
+            "total": {"tradeVolume": 21500},
+            "bids": [{"price": 91.45, "size": 120}],
+            "asks": [{"price": 91.5, "size": 85}],
+            "lastUpdated": 1798695000000000,
+        }
+        parsed = parse_taishin_quote(raw, "0050")
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["symbol"], "0050")
+        self.assertEqual(parsed["name"], "元大台灣50")
+        self.assertEqual(parsed["last_price"], 91.5)
+        self.assertEqual(parsed["total_volume"], 21500)
+        self.assertEqual(parsed["bid_price"], 91.45)
+        self.assertEqual(parsed["ask_price"], 91.5)
+        self.assertEqual(parsed["source"], "TAISHIN_NOVA_READONLY")
+        self.assertIsNone(parse_taishin_quote({}, "0050"))
+
+        # 盤中 10:30（週四）vs 盤後 15:00（週四）vs 週六
+        self.assertTrue(is_tw_market_open(datetime(2026, 12, 31, 10, 30, tzinfo=TAIPEI_TZ)))
+        self.assertFalse(is_tw_market_open(datetime(2026, 12, 31, 15, 0, tzinfo=TAIPEI_TZ)))
+        self.assertFalse(is_tw_market_open(datetime(2026, 12, 26, 10, 30, tzinfo=TAIPEI_TZ)))
+
+    def test_taishin_provider_and_runner_push_and_sim_trigger(self):
+        fake_quotes_data = {
+            "0050": {
+                "date": "2026-12-31",
+                "symbol": "0050",
+                "name": "元大台灣50",
+                "referencePrice": 91.0,
+                "lastPrice": 90.2,
+                "closePrice": 90.2,
+                "change": -0.8,
+                "changePercent": -0.88,
+                "total": {"tradeVolume": 18000},
+                "bids": [{"price": 90.15}],
+                "asks": [{"price": 90.2}],
+            },
+            "3041": {
+                "date": "2026-12-31",
+                "symbol": "3041",
+                "name": "揚智",
+                "referencePrice": 28.4,
+                "lastPrice": 26.0,
+                "closePrice": 26.0,
+                "change": -2.4,
+                "changePercent": -8.45,
+                "total": {"tradeVolume": 4200},
+            },
+            "2498": {},  # 測試空值安全跳過不崩潰
+        }
+
+        class _FakeTaishinSDK:
+            def __init__(self):
+                self.logged_in = False
+                self.realtime_ready = False
+                self.marketdata = SimpleNamespace(
+                    rest_client=SimpleNamespace(
+                        stock=SimpleNamespace(
+                            intraday=SimpleNamespace(quote=self._quote)
+                        )
+                    )
+                )
+
+            def login(self, pid, pwd, cert_path, cert_pass):
+                self.logged_in = True
+                return [SimpleNamespace(account="0001234")]
+
+            def get_market_time(self, acc, date_str):
+                return {"date": date_str}
+
+            def init_realtime(self, acc):
+                self.realtime_ready = True
+
+            def _quote(self, symbol: str):
+                return fake_quotes_data.get(symbol)
+
+        provider = TaishinQuoteProvider(
+            sdk_factory=_FakeTaishinSDK,
+            credentials_loader=lambda: {
+                "personal_id": "A100000000",
+                "password": "dummy",
+                "cert_path": "dummy.pfx",
+                "cert_pass": "dummy",
+            },
+        )
+        armed = [{
+            "order_id": "AT-0050",
+            "symbol": "0050",
+            "side": "BUY",
+            "condition_op": "<=",
+            "trigger_price": 90.5,
+            "quantity": 1000,
+        }]
+        positions = [{
+            "order_id": "AT-3041",
+            "symbol": "3041",
+            "side": "BUY",
+            "filled_price": 28.4,
+            "stop_loss_price": 26.5,
+            "take_profit_price": 32.0,
+            "quantity": 2000,
+        }]
+        api = _FakeApiClient(paused=False, armed=armed, positions=positions)
+        broker = SimBroker()
+
+        res = run_cycle(
+            api_client=api,
+            broker=broker,
+            quote_source="taishin",
+            quote_provider=provider,
+            host_name="FRANK-HOME-PC",
+        )
+        # 驗證 2 檔有效報價已推播（2498 空值被安全略過，不崩潰）
+        self.assertEqual(len(api.pushed_payloads), 1)
+        pushed = api.pushed_payloads[0]
+        self.assertEqual(pushed["runner_mode"], "SIMULATION")
+        self.assertEqual([q["symbol"] for q in pushed["quotes"]], ["0050", "3041"])
+        # 驗證以台新真實價格驅動 SimBroker：0050 低接成交、3041 觸及停損平倉（全程模擬倉）
+        self.assertEqual(len(res["filled"]), 1)
+        self.assertEqual(res["filled"][0]["order_id"], "AT-0050")
+        self.assertEqual(res["filled"][0]["price"], 90.2)
+        self.assertEqual(len(res["closed"]), 1)
+        self.assertEqual(res["closed"][0]["order_id"], "AT-3041")
+        self.assertEqual(res["closed"][0]["reason"], "STOP_LOSS")
 
 
 if __name__ == "__main__":

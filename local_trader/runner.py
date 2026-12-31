@@ -1,4 +1,4 @@
-"""本機 Windows PC 自動條件單輪詢執行器（支援 --once / --simulate / --interval）。"""
+"""本機 Windows PC 自動條件單與台新唯讀即時報價推播執行器（SimBroker，0 筆真單）。"""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import os
 import socket
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Optional
 
@@ -19,6 +20,7 @@ if __package__ in (None, ""):
 from local_trader.broker_base import BrokerAdapter, OrderRequest, Quote
 from local_trader.masterlink_broker import MasterLinkBroker
 from local_trader.sim_broker import SimBroker
+from local_trader.taishin_quote_provider import TaishinQuoteProvider, is_tw_market_open
 
 logging.basicConfig(
     level=logging.INFO,
@@ -27,8 +29,10 @@ logging.basicConfig(
 )
 logger = logging.getLogger("local_trader")
 
+TAIPEI_TZ = timezone(timedelta(hours=8))
 DEFAULT_ENV_PATH = Path(r"C:\Users\frank\.gemini\antigravity\scratch\local-trader-config\.env")
 DEFAULT_BASE_URL = "https://finlab.43-133-44-216.sslip.io"
+DEFAULT_WHITELIST: list[str] = ["0050", "3041", "2498"]
 
 
 def load_env_file(env_path: Path) -> dict[str, str]:
@@ -115,6 +119,31 @@ class CloudAutoTradeClient:
             resp.raise_for_status()
             return resp.json()["data"]
 
+    def push_quotes(
+        self,
+        *,
+        quotes: list[dict[str, Any]],
+        runner_mode: str = "SIMULATION",
+        market_open: bool = False,
+        pushed_at: Optional[str] = None,
+        host: Optional[str] = None,
+    ) -> dict[str, Any]:
+        ts = pushed_at or datetime.now(TAIPEI_TZ).isoformat(timespec="seconds")
+        with httpx.Client(timeout=self.timeout) as client:
+            resp = client.post(
+                f"{self.base_url}/api/v1/auto-trade/quotes/push",
+                headers=self._headers,
+                json={
+                    "quotes": quotes,
+                    "runner_mode": runner_mode,
+                    "market_open": bool(market_open),
+                    "pushed_at": ts,
+                    "host": host or socket.gethostname(),
+                },
+            )
+            resp.raise_for_status()
+            return resp.json()["data"]
+
     def report_fill(
         self,
         *,
@@ -148,40 +177,80 @@ def run_cycle(
     broker: BrokerAdapter,
     simulate: bool = False,
     host_name: Optional[str] = None,
+    quote_source: str = "mock",
+    quote_provider: Optional[TaishinQuoteProvider] = None,
+    default_symbols: Optional[list[str]] = None,
 ) -> dict[str, Any]:
-    """執行單輪心跳、拉取待命單、檢查進場與停損/停利平倉。"""
+    """執行單輪心跳、抓台新唯讀報價並推播雲端、拉取待命單、檢查進場與停損/停利平倉。"""
     host = host_name or socket.gethostname()
+    source_kind = str(quote_source or "mock").strip().lower()
+    broker_label = (
+        f"{broker.broker_name} (Taishin ReadOnly)"
+        if source_kind == "taishin"
+        else broker.broker_name
+    )
     hb = api_client.send_heartbeat(
         host=host,
-        broker_name=broker.broker_name,
+        broker_name=broker_label,
         mode=broker.mode,
-        note="simulate" if simulate else "poll",
+        note="taishin_readonly" if source_kind == "taishin" else ("simulate" if simulate else "poll"),
     )
-    if hb.get("paused"):
-        logger.warning("🛑 緊急煞車啟動中，略過本輪條件檢查")
-        return {"paused": True, "filled": [], "closed": []}
+    paused = bool(hb.get("paused"))
 
     armed_payload = api_client.get_armed()
-    if armed_payload.get("paused"):
-        logger.warning("🛑 緊急煞車啟動中，待命單已暫停")
-        return {"paused": True, "filled": [], "closed": []}
+    paused = paused or bool(armed_payload.get("paused"))
+    armed_orders: list[dict[str, Any]] = [] if paused else (armed_payload.get("orders") or [])
+    open_positions: list[dict[str, Any]] = [] if paused else (armed_payload.get("open_positions") or [])
 
-    armed_orders: list[dict[str, Any]] = armed_payload.get("orders") or []
-    open_positions: list[dict[str, Any]] = armed_payload.get("open_positions") or []
+    whitelist_syms = list(default_symbols or armed_payload.get("whitelist") or DEFAULT_WHITELIST)
+    order_syms = [
+        str(o.get("symbol") or "").upper()
+        for o in (armed_orders + open_positions)
+        if o.get("symbol")
+    ]
 
-    watch_syms = sorted(
-        {str(o.get("symbol") or "").upper() for o in (armed_orders + open_positions) if o.get("symbol")}
-    )
+    pushed_quotes: list[dict[str, Any]] = []
+    quotes: dict[str, Quote] = {}
+
+    if source_kind == "taishin":
+        provider = quote_provider or TaishinQuoteProvider()
+        taishin_syms: list[str] = []
+        for s in whitelist_syms + order_syms:
+            sym = str(s or "").strip().upper()
+            if sym and sym not in taishin_syms:
+                taishin_syms.append(sym)
+        rich_quotes, taishin_quote_map = provider.fetch_quotes(taishin_syms)
+        if rich_quotes:
+            push_res = api_client.push_quotes(
+                quotes=rich_quotes,
+                runner_mode=broker.mode,
+                market_open=is_tw_market_open(),
+                host=host,
+            )
+            pushed_quotes = push_res.get("quotes") or rich_quotes
+            summary_parts = [
+                f"{q['symbol']}={q.get('last_price') or q.get('close_price')} ({q.get('change_percent')}%)"
+                for q in rich_quotes
+            ]
+            logger.info("📡 已推播台新唯讀報價（%d 檔）：%s", len(rich_quotes), " | ".join(summary_parts))
+        quotes = taishin_quote_map
+
+    if paused:
+        logger.warning("🛑 緊急煞車啟動中，已完成行情同步但略過本輪模擬條件檢查")
+        return {"paused": True, "filled": [], "closed": [], "pushed_quotes": pushed_quotes}
+
+    watch_syms = sorted(set(order_syms))
     if not watch_syms:
-        logger.info("心跳正常（%s）：目前無 ARMED 待命單或未平倉部位", broker.broker_name)
-        return {"paused": False, "filled": [], "closed": []}
+        logger.info("心跳正常（%s）：目前無 ARMED 待命單或未平倉部位", broker_label)
+        return {"paused": False, "filled": [], "closed": [], "pushed_quotes": pushed_quotes}
 
-    quotes: dict[str, Quote] = broker.get_quotes(
-        watch_syms,
-        simulate=simulate,
-        armed_orders=armed_orders,
-        open_positions=open_positions,
-    )
+    if source_kind != "taishin":
+        quotes = broker.get_quotes(
+            watch_syms,
+            simulate=simulate,
+            armed_orders=armed_orders,
+            open_positions=open_positions,
+        )
 
     filled_results: list[dict[str, Any]] = []
     closed_results: list[dict[str, Any]] = []
@@ -243,7 +312,7 @@ def run_cycle(
             closed_results.append(res)
             logger.info("🔔 模擬平倉（%s）：%s %s 股 @ %.2f", exit_reason, sym, report.quantity, report.filled_price)
 
-    return {"paused": False, "filled": filled_results, "closed": closed_results}
+    return {"paused": False, "filled": filled_results, "closed": closed_results, "pushed_quotes": pushed_quotes}
 
 
 def build_broker(kind: str) -> BrokerAdapter:
@@ -253,10 +322,24 @@ def build_broker(kind: str) -> BrokerAdapter:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="FinLab 本機 Windows PC 自動條件單執行器（SimBroker）")
-    parser.add_argument("--once", action="store_true", help="僅執行一輪心跳與監看後結束")
+    parser = argparse.ArgumentParser(description="FinLab 本機 Windows PC 模擬條件單與台新唯讀報價推播執行器")
+    parser.add_argument("--mode", choices=["sim"], default="sim", help="執行模式（第一期硬鎖定 sim 模擬倉，0 筆真單）")
+    parser.add_argument(
+        "--quote-source",
+        choices=["taishin", "mock"],
+        default="mock",
+        help="報價來源：taishin（台新 Nova API 100%% 唯讀）或 mock（公開報價／演練）",
+    )
+    parser.add_argument("--loop", action="store_true", help="持續輪詢執行（未帶 --once 時預設即為持續輪詢）")
+    parser.add_argument("--once", action="store_true", help="僅執行一輪心跳、推播與監看後結束")
     parser.add_argument("--simulate", action="store_true", help="演練模式（休市期間模擬價格觸發測試）")
-    parser.add_argument("--interval", type=int, default=5, help="輪詢間隔秒數（預設 5 秒）")
+    parser.add_argument(
+        "--interval",
+        type=int,
+        default=None,
+        help="輪詢間隔秒數（未指定時：taishin 盤中 10 秒／盤後 60 秒；mock 5 秒）",
+    )
+    parser.add_argument("--symbols", type=str, default="", help="選填：指定監看代號（逗號分隔，如 0050,3041,2498）")
     parser.add_argument("--broker", choices=["sim", "masterlink"], default=None, help="下單引擎（預設 sim）")
     parser.add_argument("--env-file", type=Path, default=None, help="自訂設定檔路徑（預設 repo 外 local-trader-config/.env）")
     args = parser.parse_args(argv)
@@ -264,11 +347,28 @@ def main(argv: list[str] | None = None) -> int:
     base_url, token, env_broker = resolve_runtime_config(args.env_file)
     broker = build_broker(args.broker or env_broker)
     api_client = CloudAutoTradeClient(base_url=base_url, executor_token=token)
-    logger.info("啟動本機執行器：target=%s broker=%s mode=%s simulate=%s", base_url, broker.broker_name, broker.mode, args.simulate)
+    quote_provider = TaishinQuoteProvider() if args.quote_source == "taishin" else None
+    custom_symbols = [s.strip().upper() for s in args.symbols.split(",") if s.strip()] or None
+
+    logger.info(
+        "啟動本機執行器：target=%s broker=%s mode=%s quote_source=%s simulate=%s",
+        base_url,
+        broker.broker_name,
+        broker.mode,
+        args.quote_source,
+        args.simulate,
+    )
 
     while True:
         try:
-            run_cycle(api_client=api_client, broker=broker, simulate=args.simulate)
+            run_cycle(
+                api_client=api_client,
+                broker=broker,
+                simulate=args.simulate,
+                quote_source=args.quote_source,
+                quote_provider=quote_provider,
+                default_symbols=custom_symbols,
+            )
         except KeyboardInterrupt:
             logger.info("使用者中斷，安全退出")
             return 0
@@ -276,7 +376,13 @@ def main(argv: list[str] | None = None) -> int:
             logger.error("輪詢發生例外：%s", exc)
         if args.once:
             return 0
-        time.sleep(max(1, args.interval))
+        if args.interval is not None:
+            sleep_sec = max(1, args.interval)
+        elif quote_provider is not None:
+            sleep_sec = quote_provider.recommended_interval()
+        else:
+            sleep_sec = 5
+        time.sleep(sleep_sec)
 
 
 if __name__ == "__main__":

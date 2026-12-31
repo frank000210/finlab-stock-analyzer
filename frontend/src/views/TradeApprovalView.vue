@@ -59,11 +59,11 @@
             <span class="sim-pill" data-testid="sim-mode-badge">🧪 模擬模式（SIMULATION — 不動真錢）</span>
             <span
               class="pc-pill"
-              :class="config.executor_heartbeat?.online ? 'is-online' : 'is-offline'"
+              :class="isPcOnline ? 'is-online' : 'is-offline'"
               data-testid="pc-heartbeat-pill"
             >
               <span class="dot"></span>
-              {{ config.executor_heartbeat?.online ? '本機 PC 在線' : '本機 PC 離線' }}
+              {{ isPcOnline ? '本機 PC 在線' : '本機 PC 離線' }}
               <small v-if="heartbeatText">（{{ heartbeatText }}）</small>
             </span>
           </div>
@@ -111,6 +111,105 @@
       <p v-if="feedbackMsg" class="feedback-bar" :class="feedbackIsError ? 'is-err' : 'is-ok'" role="status">
         {{ feedbackMsg }}
       </p>
+
+      <!-- 家中 PC 台新即時行情看盤區（100% 唯讀） -->
+      <section class="card live-quotes-panel" data-testid="taishin-live-quotes-panel">
+        <div class="live-head">
+          <div class="live-title-group">
+            <h2>📡 家中 PC 台新即時行情（100% 唯讀）</h2>
+            <div class="live-badges">
+              <span
+                class="runner-pill"
+                :class="runnerStatus.is_online ? 'is-online' : (runnerStatus.last_quote_push_at ? 'is-standby' : 'is-idle')"
+                data-testid="live-runner-status"
+              >
+                <span class="dot"></span>
+                {{ runnerStatusText }}
+              </span>
+              <span class="source-pill" data-testid="live-source-badge">🛡️ 台新 Nova API 唯讀・0 筆真單</span>
+            </div>
+          </div>
+
+          <div class="live-controls">
+            <button
+              type="button"
+              class="btn btn-outline btn-sm"
+              data-testid="live-quotes-refresh-btn"
+              :disabled="refreshingQuotes"
+              @click="manualRefreshQuotes"
+            >
+              {{ refreshingQuotes ? '刷新中…' : '🔄 立即刷新' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm poll-toggle-btn"
+              :class="autoPollEnabled ? 'is-on' : 'is-off'"
+              data-testid="live-quotes-autopoll-btn"
+              :aria-pressed="autoPollEnabled"
+              @click="toggleAutoPoll"
+            >
+              {{ autoPollEnabled ? '⏱ 自動更新 10s：開' : '⏸ 自動更新：已暫停' }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="liveQuotes.length" class="live-quote-grid">
+          <article
+            v-for="q in liveQuotes"
+            :key="q.symbol"
+            class="live-quote-card"
+            :class="quoteChangeClass(q.change)"
+            :data-testid="`live-quote-card-${q.symbol}`"
+          >
+            <div class="lq-top">
+              <div class="lq-ident">
+                <strong class="lq-symbol">{{ q.symbol }}</strong>
+                <span class="lq-name">{{ q.name || quotes[q.symbol]?.name || '' }}</span>
+              </div>
+              <span class="lq-time">{{ formatQuoteStamp(q) }}</span>
+            </div>
+
+            <div class="lq-price-row">
+              <strong class="lq-price" :class="quoteChangeClass(q.change)">
+                {{ formatPrice(effectiveLivePrice(q)) }}
+              </strong>
+              <span class="lq-change-pill" :class="quoteChangeClass(q.change)">
+                {{ formatQuoteChange(q) }}
+              </span>
+            </div>
+
+            <div class="lq-metrics">
+              <div class="lq-metric">
+                <span>參考價</span>
+                <strong>{{ formatPrice(q.reference_price) }}</strong>
+              </div>
+              <div class="lq-metric">
+                <span>總成交量</span>
+                <strong>{{ formatVolume(q.total_volume) }}</strong>
+              </div>
+              <div class="lq-metric">
+                <span>{{ q.bid_price || q.ask_price ? '委買 / 委賣' : '收盤價' }}</span>
+                <strong v-if="q.bid_price || q.ask_price">
+                  {{ formatPrice(q.bid_price) }} / {{ formatPrice(q.ask_price) }}
+                </strong>
+                <strong v-else>{{ formatPrice(q.close_price) }}</strong>
+              </div>
+            </div>
+
+            <div class="lq-strategy" :class="strategyHint(q).tone">
+              {{ strategyHint(q).text }}
+            </div>
+          </article>
+        </div>
+
+        <div v-else class="live-empty" data-testid="live-quotes-empty">
+          <p>
+            尚未收到家中 PC 的台新即時報價。請在家中 PC 雙擊
+            <code>4_start_sim_live_quotes.bat</code>
+            （或從 <a href="/wake/" class="wake-link">/wake/</a> 喚醒電腦）開始同步台新報價。
+          </p>
+        </div>
+      </section>
 
       <!-- 手動建立條件單抽屜 -->
       <section v-if="showManualForm" class="card manual-panel" data-testid="manual-order-form">
@@ -596,6 +695,20 @@ const summary = ref({
 const orders = ref([])
 const auditLogs = ref([])
 const quotes = ref({})
+const liveQuotes = ref([])
+const runnerStatus = ref({
+  is_online: false,
+  seconds_ago: null,
+  last_quote_push_at: null,
+  pushed_at: null,
+  quote_source: '',
+  runner_mode: 'SIMULATION',
+  market_open: false,
+  symbols_count: 0,
+  host: '',
+})
+const autoPollEnabled = ref(true)
+const refreshingQuotes = ref(false)
 const orderEdits = reactive({})
 
 const draftWhitelist = ref(['0050', '3041', '2498'])
@@ -627,11 +740,132 @@ const dailyUsedPct = computed(() => {
   return Math.min(100, Math.round((Number(summary.value.today_used_amount || 0) / cap) * 100))
 })
 
+const isPcOnline = computed(() => {
+  return Boolean(config.value.executor_heartbeat?.online || runnerStatus.value.is_online)
+})
+
 const heartbeatText = computed(() => {
   const hb = config.value.executor_heartbeat
+  if (runnerStatus.value.is_online && runnerStatus.value.seconds_ago != null) {
+    return `${runnerStatus.value.seconds_ago} 秒前 · 台新唯讀`
+  }
   if (!hb || hb.seconds_ago == null) return '尚未連線'
   return `${hb.seconds_ago} 秒前 · ${hb.broker_name || 'SimBroker'}`
 })
+
+const runnerStatusText = computed(() => {
+  const rs = runnerStatus.value
+  if (rs.is_online) {
+    const sec = rs.seconds_ago != null ? rs.seconds_ago : 0
+    const sessionTag = rs.market_open ? '盤中' : '盤後'
+    return `家中 PC 在線（${sec} 秒前更新 · ${sessionTag}）`
+  }
+  if (rs.last_quote_push_at) {
+    return `盤後待命／離線（最後更新 ${formatClock(rs.last_quote_push_at)}）`
+  }
+  return '盤後待命／尚未推播'
+})
+
+function effectiveLivePrice(q) {
+  const raw = q?.last_price ?? q?.close_price ?? q?.reference_price
+  const n = Number(raw)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+function formatPrice(val) {
+  if (val == null || val === '') return '—'
+  const n = Number(val)
+  return Number.isFinite(n) ? n.toFixed(2) : '—'
+}
+
+function formatVolume(val) {
+  if (val == null || val === '') return '—'
+  const n = Number(val)
+  if (!Number.isFinite(n)) return '—'
+  return `${new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 0 }).format(n)} 張`
+}
+
+function formatClock(isoStr) {
+  if (!isoStr) return '—'
+  const s = String(isoStr)
+  if (s.includes('T')) return s.split('T')[1].slice(0, 5)
+  if (s.includes(' ')) return s.split(' ')[1].slice(0, 5)
+  return s.slice(0, 5)
+}
+
+function formatQuoteStamp(q) {
+  const d = q?.date ? String(q.date).slice(5) : ''
+  const t = q?.quote_time ? String(q.quote_time).slice(0, 8) : ''
+  return [d, t].filter(Boolean).join(' ') || '最新報價'
+}
+
+function quoteChangeClass(change) {
+  const n = Number(change || 0)
+  if (n > 0) return 'is-up'
+  if (n < 0) return 'is-down'
+  return 'is-flat'
+}
+
+function formatQuoteChange(q) {
+  const chg = q?.change != null ? Number(q.change) : null
+  const pct = q?.change_percent != null ? Number(q.change_percent) : null
+  if (chg == null && pct == null) return '平盤 0.00%'
+  const arrow = chg > 0 ? '▲ ' : chg < 0 ? '▼ ' : ''
+  const chgStr = chg != null ? `${chg > 0 ? '+' : ''}${chg.toFixed(2)}` : ''
+  const pctStr = pct != null ? `(${pct > 0 ? '+' : ''}${pct.toFixed(2)}%)` : ''
+  return `${arrow}${chgStr} ${pctStr}`.trim()
+}
+
+function strategyHint(q) {
+  const sym = String(q?.symbol || '').toUpperCase()
+  const cur = effectiveLivePrice(q)
+  const armed = orders.value.find(o => o.symbol === sym && o.status === 'ARMED')
+  const filled = orders.value.find(o => o.symbol === sym && o.status === 'FILLED')
+  const pending = orders.value.find(o => o.symbol === sym && o.status === 'PENDING')
+
+  const pctDiff = (target) => {
+    if (!cur || !target) return '—'
+    const p = ((Number(target) - cur) / cur) * 100
+    return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`
+  }
+
+  if (armed) {
+    return {
+      tone: 'is-armed',
+      text: `🎯 已核准觸發 ${armed.condition_op} ${armed.trigger_price}（距 ${pctDiff(armed.trigger_price)}）｜停損 ${armed.stop_loss_price}（距 ${pctDiff(armed.stop_loss_price)}）`,
+    }
+  }
+  if (filled) {
+    return {
+      tone: 'is-filled',
+      text: `📌 模擬持有 均價 ${filled.filled_price}｜停損 ${filled.stop_loss_price}（距 ${pctDiff(filled.stop_loss_price)}）`,
+    }
+  }
+  if (pending) {
+    return {
+      tone: 'is-pending',
+      text: `📝 待審提案 ${pending.condition_op} ${pending.trigger_price}（距 ${pctDiff(pending.trigger_price)}）｜停損 ${pending.stop_loss_price}`,
+    }
+  }
+  return {
+    tone: 'is-none',
+    text: '目前無進行中條件單，可點上方「🤖 產生 AI 盤前提案」建立監看。',
+  }
+}
+
+async function manualRefreshQuotes() {
+  if (refreshingQuotes.value) return
+  refreshingQuotes.value = true
+  try {
+    await loadOverview(false)
+  } finally {
+    refreshingQuotes.value = false
+  }
+}
+
+function toggleAutoPoll() {
+  autoPollEnabled.value = !autoPollEnabled.value
+}
 
 function getEdit(order) {
   if (!orderEdits[order.order_id]) {
@@ -700,6 +934,8 @@ async function loadOverview(syncDraft = true) {
     orders.value = Array.isArray(data?.orders) ? data.orders : []
     auditLogs.value = Array.isArray(data?.audit) ? data.audit : []
     quotes.value = data?.quotes || {}
+    liveQuotes.value = Array.isArray(data?.live_quotes) ? data.live_quotes : []
+    if (data?.runner_status) runnerStatus.value = data.runner_status
   } catch (err) {
     // 若處於未連線測試環境，保持安全空狀態
     setFeedback(err.message || '載入條件單資料失敗', true)
@@ -992,11 +1228,20 @@ async function refreshAll() {
 }
 
 let pollTimer = null
+function handleVisibilityChange() {
+  if (!document.hidden && authStore.isAdmin && autoPollEnabled.value) {
+    loadOverview(false)
+  }
+}
+
 onMounted(async () => {
   await refreshAll()
+  document.addEventListener('visibilitychange', handleVisibilityChange)
   pollTimer = setInterval(() => {
-    if (authStore.isAdmin && !document.hidden) loadOverview(false)
-  }, 5000)
+    if (authStore.isAdmin && autoPollEnabled.value && !document.hidden) {
+      loadOverview(false)
+    }
+  }, 10000)
 })
 
 watch(() => authStore.isAdmin, (isAdm) => {
@@ -1004,6 +1249,7 @@ watch(() => authStore.isAdmin, (isAdm) => {
 })
 
 onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   if (pollTimer) clearInterval(pollTimer)
 })
 </script>
@@ -1249,6 +1495,297 @@ onBeforeUnmount(() => {
 }
 
 /* 手動條件單表單 & 風控條 */
+/* 家中 PC 台新即時行情看盤區（100% 唯讀） */
+.live-quotes-panel {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.live-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.live-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.live-title-group h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--text-primary);
+}
+
+.live-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.runner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  border: 1px solid var(--border-color);
+  background: var(--bg-well);
+  color: var(--text-primary);
+}
+
+.runner-pill .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.runner-pill.is-online {
+  border-color: var(--color-down);
+  background: var(--down-soft);
+}
+
+.runner-pill.is-online .dot {
+  background: var(--color-down);
+}
+
+.runner-pill.is-standby {
+  border-color: var(--color-warning);
+  background: var(--warn-soft);
+}
+
+.runner-pill.is-standby .dot {
+  background: var(--color-warning);
+}
+
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  background: var(--blue-soft);
+  color: var(--accent-blue);
+  border: 1px solid var(--accent-blue);
+}
+
+.live-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.poll-toggle-btn.is-on {
+  background: var(--down-soft);
+  color: var(--color-down);
+  border-color: var(--color-down);
+}
+
+.poll-toggle-btn.is-off {
+  background: var(--bg-well);
+  color: var(--text-secondary);
+  border-color: var(--border-color);
+}
+
+.live-quote-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.live-quote-card {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.live-quote-card.is-up {
+  border-top: 4px solid var(--color-up);
+}
+
+.live-quote-card.is-down {
+  border-top: 4px solid var(--color-down);
+}
+
+.live-quote-card.is-flat {
+  border-top: 4px solid var(--accent-blue);
+}
+
+.lq-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.lq-ident {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.lq-symbol {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.lq-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.lq-time {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.lq-price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.lq-price {
+  font-size: 2rem;
+  line-height: 1.15;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.lq-price.is-up {
+  color: var(--color-up);
+}
+
+.lq-price.is-down {
+  color: var(--color-down);
+}
+
+.lq-change-pill {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-well);
+  color: var(--text-primary);
+}
+
+.lq-change-pill.is-up {
+  background: var(--up-soft);
+  color: var(--color-up);
+}
+
+.lq-change-pill.is-down {
+  background: var(--down-soft);
+  color: var(--color-down);
+}
+
+.lq-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-color);
+}
+
+.lq-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lq-metric span {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.lq-metric strong {
+  font-size: 0.98rem;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.lq-strategy {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.45;
+  background: var(--bg-well);
+  color: var(--text-secondary);
+  border: 1px dashed var(--border-color);
+}
+
+.lq-strategy.is-armed {
+  background: var(--blue-soft);
+  color: var(--accent-blue);
+  border-style: solid;
+  border-color: var(--accent-blue);
+}
+
+.lq-strategy.is-filled {
+  background: var(--down-soft);
+  color: var(--color-down);
+  border-style: solid;
+  border-color: var(--color-down);
+}
+
+.lq-strategy.is-pending {
+  background: var(--warn-soft);
+  color: var(--text-primary);
+  border-style: solid;
+  border-color: var(--color-warning);
+}
+
+.live-empty {
+  padding: 18px 20px;
+  border-radius: 12px;
+  background: var(--bg-well);
+  border: 1px dashed var(--border-color);
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.live-empty p {
+  margin: 0;
+}
+
+.wake-link {
+  color: var(--accent-blue);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .manual-panel,
 .risk-bar {
   padding: 18px 20px;
@@ -1687,7 +2224,21 @@ onBeforeUnmount(() => {
 .sell { background: var(--color-down); }
 .pending { background: var(--color-warning); }
 
+@media (max-width: 1080px) {
+  .live-quote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 720px) {
+  .live-quote-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lq-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .order-grid,
   .trade-grid {
     grid-template-columns: 1fr;

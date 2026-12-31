@@ -28,6 +28,7 @@ from ..trade.auto_trade import (
     generate_proposals,
     get_overview,
     list_armed_for_executor,
+    push_live_quotes,
     record_heartbeat,
     reject_order,
     report_executor_fill,
@@ -116,6 +117,30 @@ class ReportFillPayload(BaseModel):
     reason: str = Field(default="", max_length=120)
     broker_name: str = Field(default="SimBroker", max_length=40)
     mode: str = EXECUTION_MODE
+
+
+class LiveQuoteItem(BaseModel):
+    symbol: str = Field(..., min_length=1, max_length=12)
+    name: Optional[str] = Field(default=None, max_length=40)
+    date: Optional[str] = Field(default=None, max_length=20)
+    reference_price: Optional[float] = None
+    last_price: Optional[float] = None
+    close_price: Optional[float] = None
+    change: Optional[float] = None
+    change_percent: Optional[float] = None
+    total_volume: Optional[int] = None
+    bid_price: Optional[float] = None
+    ask_price: Optional[float] = None
+    quote_time: Optional[str] = Field(default=None, max_length=32)
+    source: str = Field(default="TAISHIN_NOVA_READONLY", max_length=48)
+
+
+class PushQuotesPayload(BaseModel):
+    quotes: list[LiveQuoteItem] = Field(default_factory=list, max_length=50)
+    runner_mode: str = Field(default=EXECUTION_MODE, max_length=32)
+    market_open: bool = False
+    pushed_at: Optional[str] = Field(default=None, max_length=40)
+    host: Optional[str] = Field(default=None, max_length=80)
 
 
 def _actor_label(admin: dict) -> str:
@@ -286,4 +311,15 @@ async def api_executor_report_fill(payload: ReportFillPayload):
     except Exception as exc:
         _raise_mapped(exc)
         logger.exception("executor report-fill failed")
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.post("/quotes/push", dependencies=[Depends(require_executor)])
+async def api_push_live_quotes(payload: PushQuotesPayload):
+    try:
+        res = await push_live_quotes(payload.model_dump())
+        return {"success": True, "data": res}
+    except Exception as exc:
+        _raise_mapped(exc)
+        logger.exception("live quotes push failed")
         raise HTTPException(status_code=500, detail=str(exc))
