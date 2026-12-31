@@ -1,0 +1,1100 @@
+/* ==========================================================================
+   晨興聖言・風格 ⑩ 康乃爾方格手寫筆記（cornell-handwritten）可複用元件樣式
+   - 嚴格限定於 .content.is-cornell / .content:has(.cornell-week)，零影響舊週次。
+   - 支援 16:9 寬螢幕雙欄（左欄紅字眉批 + 貫穿紅線 + 右欄正文筆記）、
+     手機版自動收斂眉批標籤與零水平溢位、以及全站 6 套淺色／深色護眼主題。
+   ========================================================================== */
+
+/* ── 淺色主題 Token（手帳米白預設） ── */
+.content.is-cornell,
+.content:has(.cornell-week) {
+  --cn-cue-w: 200px;
+  --cn-paper: #FCFBF6;
+  --cn-grid: #E8ECF2;
+  --cn-red-line: #DF8B8B;
+  --cn-ink: #252A34;
+  --cn-navy: #1B3B6F;
+  --cn-sub-blue: #3B5F93;
+  --cn-red: #B82B2B;
+  --cn-red-vivid: #C02A2A;
+  --cn-notice-hd-bg: #C02A2A;
+  --cn-blush: #FDF3F2;
+  --cn-hl-y: #FFF078;
+  --cn-hl-g: #C9F2D0;
+  --cn-wave: #D63B3B;
+  --cn-tbl-head: #DCEBFA;
+  --cn-tbl-bg: #FFFFFF;
+  --cn-bar-pink: #FADBD8;
+  --cn-bar-yellow: #FCF3CF;
+  --cn-bar-blue: #D6EAF8;
+  --cn-bar-green: #D4EFDF;
+  --cn-verse-bg: #F6FAFE;
+  --cn-zone-bg: rgba(255, 255, 255, 0.72);
+  --cn-why-bg: #FDF7F6;
+  --cn-muted: #55657A;
+  --cn-toolbar-bg: rgba(252, 251, 246, 0.94);
+  --cn-font-hand: "LXGW WenKai TC", "Klee One", "DFKai-SB", "BiauKai", "標楷體", "Noto Serif TC", serif;
+  --cn-font-term: "Klee One", "LXGW WenKai TC", "DFKai-SB", "BiauKai", serif;
+
+  position: relative;
+  overflow-x: clip;
+  padding: 28px 0 38px 0;
+  background-color: var(--cn-paper);
+  background-image:
+    linear-gradient(to right, var(--cn-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cn-grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-color: var(--cn-grid);
+  color: var(--cn-ink);
+  font-family: var(--cn-font-hand);
+  font-size: 17.5px;
+  line-height: 1.68;
+}
+
+/* Solarized 淺色微調：暖羊皮紙底仍維持康乃爾高對比墨水 */
+html[data-theme="solarized"] .content.is-cornell,
+html[data-theme="solarized"] .content:has(.cornell-week) {
+  --cn-paper: #FDF6E3;
+  --cn-grid: #E6DFC8;
+  --cn-red-line: #DC8C86;
+  --cn-tbl-bg: #FFFBF0;
+  --cn-verse-bg: #F6F0DC;
+  --cn-zone-bg: rgba(255, 251, 240, 0.75);
+  --cn-toolbar-bg: rgba(253, 246, 227, 0.94);
+}
+
+/* 深色主題相容（dark / nord / dracula / gruvbox）：柔化高對比方格紙與手寫墨色 */
+html[data-theme="dark"] .content.is-cornell,
+html[data-theme="dark"] .content:has(.cornell-week),
+html[data-theme="nord"] .content.is-cornell,
+html[data-theme="nord"] .content:has(.cornell-week),
+html[data-theme="dracula"] .content.is-cornell,
+html[data-theme="dracula"] .content:has(.cornell-week),
+html[data-theme="gruvbox"] .content.is-cornell,
+html[data-theme="gruvbox"] .content:has(.cornell-week) {
+  --cn-paper: var(--paper);
+  --cn-grid: rgba(148, 163, 184, 0.14);
+  --cn-red-line: rgba(240, 128, 128, 0.48);
+  --cn-ink: var(--ink);
+  --cn-navy: #93C5FD;
+  --cn-sub-blue: #9FB9DC;
+  --cn-red: #FCA5A5;
+  --cn-red-vivid: #F87171;
+  --cn-notice-hd-bg: #991B1B;
+  --cn-blush: rgba(185, 28, 28, 0.18);
+  --cn-hl-y: rgba(250, 204, 21, 0.30);
+  --cn-hl-g: rgba(74, 222, 128, 0.25);
+  --cn-wave: #F87171;
+  --cn-tbl-head: rgba(59, 130, 246, 0.24);
+  --cn-tbl-bg: rgba(15, 23, 42, 0.52);
+  --cn-bar-pink: rgba(248, 113, 113, 0.26);
+  --cn-bar-yellow: rgba(250, 204, 21, 0.24);
+  --cn-bar-blue: rgba(96, 165, 250, 0.26);
+  --cn-bar-green: rgba(74, 222, 128, 0.24);
+  --cn-verse-bg: rgba(30, 48, 78, 0.46);
+  --cn-zone-bg: rgba(15, 23, 42, 0.40);
+  --cn-why-bg: rgba(185, 28, 28, 0.14);
+  --cn-muted: var(--muted);
+  --cn-toolbar-bg: color-mix(in srgb, var(--paper) 92%, transparent);
+}
+
+/* 貫穿整頁的康乃爾紅直線（對齊 20px 方格線） */
+.content.is-cornell::before,
+.content:has(.cornell-week)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--cn-cue-w);
+  width: 1.8px;
+  background: var(--cn-red-line);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── 康乃爾雙欄列骨架 ── */
+.cornell-week .cn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.cornell-week .cn-row {
+  display: grid;
+  grid-template-columns: var(--cn-cue-w) minmax(0, 1fr);
+  align-items: start;
+}
+.cornell-week .cn-cue {
+  padding: 5px 18px 0 14px;
+  text-align: right;
+  color: var(--cn-red);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  box-sizing: border-box;
+  word-break: keep-all;
+}
+.cornell-week .cn-cue span {
+  display: block;
+}
+.cornell-week .cn-cue.cn-cue-sub {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.cornell-week .cn-body {
+  padding: 0 32px 0 28px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+/* ── 頁首封面區 ── */
+.content.is-cornell header.week-head.cornell-week {
+  border-bottom: 0;
+  padding-bottom: 0;
+  margin-bottom: 18px;
+}
+.cornell-week .cn-hero {
+  text-align: center;
+  padding: 2px 0 10px;
+}
+.cornell-week h2.week-title.cn-title {
+  margin: 0;
+  font-family: var(--cn-font-hand);
+  font-size: clamp(23px, 2.2vw, 34px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--cn-navy);
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.cornell-week .cn-brush-line {
+  display: block;
+  width: min(560px, 92%);
+  height: auto;
+  margin: 5px auto 8px;
+}
+.cornell-week .cn-brush-line path {
+  fill: var(--cn-red-vivid);
+}
+.cornell-week .cn-subtitle {
+  margin: 0;
+  font-family: var(--cn-font-term);
+  font-size: 17px;
+  font-style: italic;
+  color: var(--cn-sub-blue);
+  letter-spacing: 0.02em;
+}
+
+/* ── 黏性導覽工具列（精準貼齊右側筆記欄，不遮擋康乃爾紅線） ── */
+.content.is-cornell .mr-toolbar {
+  margin: 0 32px 22px calc(var(--cn-cue-w) + 28px);
+  padding: 7px 11px;
+  gap: 6px 8px;
+  background: var(--cn-toolbar-bg);
+  border: 1.5px solid var(--cn-navy);
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(27, 59, 111, 0.09);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+.content.is-cornell .jump {
+  gap: 5px;
+}
+.content.is-cornell .jump a {
+  background: var(--cn-tbl-bg);
+  border-color: color-mix(in srgb, var(--cn-navy) 45%, transparent);
+  color: var(--cn-navy);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 2px 9px;
+}
+.content.is-cornell .jump a:hover {
+  border-color: var(--cn-red-vivid);
+  color: var(--cn-red);
+}
+.content.is-cornell .jump a.is-active {
+  background: var(--cn-red-vivid);
+  border-color: var(--cn-red-vivid);
+  color: #FFFFFF;
+}
+.content.is-cornell .verse-toggle {
+  background: var(--cn-tbl-bg);
+  border-color: var(--cn-navy);
+  color: var(--cn-navy);
+  font-size: 13.5px;
+  padding: 3px 10px;
+}
+.content.is-cornell .verse-toggle:hover {
+  border-color: var(--cn-red-vivid);
+  color: var(--cn-red);
+}
+.content.is-cornell .verse-toggle.is-active {
+  background: var(--cn-navy);
+  border-color: var(--cn-navy);
+  color: var(--cn-paper);
+}
+
+/* ── 兩款紅框卡：Variant A 通知卡 & Variant B 金句總結卡 ── */
+.cornell-week .cn-notice {
+  border: 2px solid var(--cn-red-vivid);
+  border-radius: 14px;
+  background: var(--cn-blush);
+  overflow: hidden;
+  margin-top: 10px;
+}
+.cornell-week .cn-notice-hd {
+  background: var(--cn-notice-hd-bg);
+  color: #FFFFFF;
+  padding: 9px 20px;
+  font-size: 17.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.cornell-week .cn-notice-bd {
+  padding: 13px 20px;
+  color: var(--cn-ink);
+  font-size: 16.5px;
+  line-height: 1.66;
+}
+.cornell-week .cn-notice-bd p {
+  margin: 0 0 7px;
+}
+.cornell-week .cn-notice-bd p:last-child {
+  margin-bottom: 0;
+}
+.cornell-week .cn-notice-bd .cn-legend-line {
+  color: var(--cn-red);
+  font-size: 15.5px;
+}
+
+.cornell-week .cn-quote {
+  border: 2px solid var(--cn-red-vivid);
+  border-radius: 14px;
+  background: var(--cn-blush);
+  padding: 13px 20px;
+  font-size: 17px;
+  line-height: 1.66;
+  color: var(--cn-ink);
+  margin: 12px 0 4px;
+}
+
+/* ── 章節標題＋手繪紅圈章號＋亮黃螢光底條 ── */
+.cornell-week .cn-ch-row {
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 6px;
+}
+.cornell-week .cn-circle-wrap {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-right: 18px;
+}
+.cornell-week .cn-circle {
+  width: 50px;
+  height: 46px;
+  display: block;
+  flex: none;
+}
+.cornell-week .cn-circle-stroke {
+  fill: none;
+  stroke: var(--cn-red-vivid);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.cornell-week .cn-circle-txt {
+  fill: var(--cn-red);
+  font-family: var(--cn-font-term);
+  font-weight: 700;
+}
+.cornell-week .cn-ch-title {
+  margin: 0;
+  font-family: var(--cn-font-hand);
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--cn-navy);
+}
+.cornell-week .cn-ch-title span {
+  display: inline;
+  padding: 0 10px 2px 3px;
+  background: linear-gradient(transparent 54%, var(--cn-hl-y) 54%, var(--cn-hl-y) 94%, transparent 94%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ── 小節標題（◆ 紅菱形＋深藍墨水） ── */
+.cornell-week .cn-h3 {
+  margin: 4px 0 9px;
+  font-family: var(--cn-font-hand);
+  font-size: 19.5px;
+  font-weight: 700;
+  line-height: 1.42;
+  color: var(--cn-navy);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.cornell-week .cn-dia {
+  color: var(--cn-red-vivid);
+  font-size: 15px;
+  flex: none;
+}
+
+/* ── 三色重點標記＋鋼筆專詞 ── */
+.cornell-week .hl-y {
+  background: linear-gradient(transparent 16%, var(--cn-hl-y) 16%, var(--cn-hl-y) 92%, transparent 92%);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+.cornell-week .hl-g {
+  background: linear-gradient(transparent 16%, var(--cn-hl-g) 16%, var(--cn-hl-g) 92%, transparent 92%);
+  padding: 0 4px;
+  border-radius: 2px;
+}
+.cornell-week .u-wave {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--cn-wave);
+  text-decoration-thickness: 1.8px;
+  text-underline-offset: 4px;
+}
+.cornell-week .em-red {
+  color: var(--cn-red);
+  font-weight: 700;
+}
+.cornell-week .term {
+  font-family: var(--cn-font-term);
+  color: var(--cn-navy);
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* ── 正文段落與空心藍圓點條列（○） ── */
+.cornell-week .cn-p {
+  margin: 0 0 10px;
+  font-size: 17.5px;
+  line-height: 1.72;
+  color: var(--cn-ink);
+}
+.cornell-week .cn-p:last-child {
+  margin-bottom: 0;
+}
+.cornell-week .cn-ul {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.cornell-week .cn-ul li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 17.5px;
+  line-height: 1.66;
+  color: var(--cn-ink);
+}
+.cornell-week .cn-ul li::before {
+  content: "○";
+  position: absolute;
+  left: 0;
+  top: 1px;
+  color: var(--cn-navy);
+  font-weight: 700;
+  font-size: 15.5px;
+}
+.cornell-week .cn-ul li b {
+  color: var(--cn-navy);
+}
+
+/* ── 恢復本經文條（清爽藍線方格經文卡，保留精簡模式切換） ── */
+.content.is-cornell ul.verses {
+  background: var(--cn-verse-bg);
+  border: 1.5px solid color-mix(in srgb, var(--cn-navy) 55%, transparent);
+  border-left: 4px solid var(--cn-navy);
+  border-radius: 0 10px 10px 0;
+  padding: 10px 16px;
+  margin: 2px 0 6px;
+}
+.content.is-cornell ul.verses > li {
+  margin: 6px 0;
+  padding-left: 1.25em;
+  text-indent: -1.25em;
+  line-height: 1.72;
+}
+.content.is-cornell ul.verses > li::before {
+  content: "◆ ";
+  color: var(--cn-red-vivid);
+  font-size: 12px;
+}
+.content.is-cornell ul.verses .ref {
+  color: var(--cn-navy);
+  font-weight: 700;
+  font-family: var(--cn-font-term);
+  margin-right: 6px;
+}
+.content.is-cornell ul.verses .ref:hover {
+  color: var(--cn-red);
+}
+.content.is-cornell .verse-text {
+  font-family: var(--cn-font-hand);
+  font-size: 17px;
+  color: var(--cn-ink);
+}
+.content.is-cornell .verse-text sup {
+  color: var(--cn-sub-blue);
+  font-size: 11.5px;
+}
+.content.is-cornell.verses-compact ul.verses {
+  padding: 7px 14px;
+}
+.content.is-cornell.verses-compact ul.verses .ref {
+  font-size: 15px;
+}
+
+/* ── 雙欄與多欄輔助版型 ── */
+.cornell-week .cn-cols2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.cornell-week .cn-cols-55-45 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+/* ── 粉彩手繪水平長條圖 ── */
+.cornell-week .cn-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 8px;
+}
+.cornell-week .cn-bar-row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 104px;
+  align-items: center;
+  gap: 10px;
+}
+.cornell-week .cn-bar-lbl {
+  text-align: right;
+  font-size: 15px;
+  color: var(--cn-ink);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.cornell-week .cn-bar-track {
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+.cornell-week .cn-bar-fill {
+  height: 24px;
+  min-width: 10px;
+  border: 1.8px solid var(--cn-navy);
+  border-radius: 2px;
+  box-sizing: border-box;
+  position: relative;
+}
+.cornell-week .cn-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: -3px -1px;
+  border-left: 1.4px solid var(--cn-navy);
+  border-right: 1.4px solid var(--cn-navy);
+  pointer-events: none;
+  opacity: 0.65;
+}
+.cornell-week .cn-bar-fill.pink { background: var(--cn-bar-pink); }
+.cornell-week .cn-bar-fill.yellow { background: var(--cn-bar-yellow); }
+.cornell-week .cn-bar-fill.blue { background: var(--cn-bar-blue); }
+.cornell-week .cn-bar-fill.green { background: var(--cn-bar-green); }
+.cornell-week .cn-bar-pct {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--cn-red);
+  white-space: nowrap;
+}
+.cornell-week .cn-bar-note {
+  margin-top: 10px;
+  font-size: 15.5px;
+  color: var(--cn-muted);
+  line-height: 1.55;
+}
+
+/* ── 藍線白底整理表格 ── */
+.cornell-week .cn-tbl-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.cornell-week .cn-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--cn-tbl-bg);
+  border: 1.8px solid var(--cn-navy);
+}
+.cornell-week .cn-tbl th {
+  background: var(--cn-tbl-head);
+  color: var(--cn-navy);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  padding: 9px 12px;
+  border: 1.5px solid var(--cn-navy);
+  line-height: 1.4;
+}
+.cornell-week .cn-tbl td {
+  padding: 8px 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--cn-ink);
+  border: 1.5px solid var(--cn-navy);
+  vertical-align: top;
+}
+
+/* ── 風格 ⑩ 粉彩手繪脈絡圖 SVG ── */
+.cornell-week .cn-flow-fig {
+  margin: 4px 0 8px;
+}
+.cornell-week .cn-flow-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--cn-font-hand);
+}
+.cornell-week .cn-flow-fig .v { display: none; }
+.cornell-week .cn-svg-zone {
+  fill: none;
+  stroke: var(--cn-sub-blue);
+  stroke-width: 1.8;
+  stroke-dasharray: 8 6;
+}
+.cornell-week .cn-svg-zone-bg {
+  fill: var(--cn-paper);
+}
+.cornell-week .cn-svg-box {
+  stroke: var(--cn-navy);
+  stroke-width: 2;
+}
+.cornell-week .cn-svg-box.blue { fill: var(--cn-bar-blue); }
+.cornell-week .cn-svg-box.yellow { fill: var(--cn-bar-yellow); }
+.cornell-week .cn-svg-box.pink { fill: var(--cn-bar-pink); }
+.cornell-week .cn-svg-box.green { fill: var(--cn-bar-green); }
+.cornell-week .cn-svg-overstroke {
+  stroke: var(--cn-navy);
+  stroke-width: 1.2;
+  opacity: 0.55;
+  fill: none;
+}
+.cornell-week .cn-svg-zl {
+  fill: var(--cn-red);
+  font-size: 16.5px;
+  font-weight: 700;
+}
+.cornell-week .cn-svg-t {
+  fill: var(--cn-navy);
+  font-size: 19px;
+  font-weight: 700;
+}
+.cornell-week .cn-svg-s {
+  fill: var(--cn-ink);
+  font-size: 15px;
+}
+.cornell-week .cn-svg-al {
+  fill: var(--cn-red);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.cornell-week .cn-svg-arrow {
+  fill: none;
+  stroke: var(--cn-red-vivid);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cornell-week .cn-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  margin-top: 10px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--cn-navy);
+  border-radius: 10px;
+  background: var(--cn-tbl-bg);
+  font-size: 14.5px;
+  color: var(--cn-ink);
+}
+.cornell-week .cn-legend b {
+  color: var(--cn-navy);
+  font-size: 14.5px;
+}
+.cornell-week .cn-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.cornell-week .cn-sw {
+  display: inline-block;
+  width: 22px;
+  height: 14px;
+  border: 1.6px solid var(--cn-navy);
+  border-radius: 3px;
+}
+.cornell-week .cn-sw.blue { background: var(--cn-bar-blue); }
+.cornell-week .cn-sw.yellow { background: var(--cn-bar-yellow); }
+.cornell-week .cn-sw.pink { background: var(--cn-bar-pink); }
+.cornell-week .cn-sw.green { background: var(--cn-bar-green); }
+.cornell-week .cn-sw.arrow {
+  border: 0;
+  width: 24px;
+  height: 3px;
+  background: var(--cn-red-vivid);
+  border-radius: 2px;
+}
+
+/* ── 中點分組框（康乃爾虛線框＋紅圈序號＋講者大意） ── */
+.cornell-week .cn-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 6px 0 8px;
+}
+.cornell-week .cn-groups.one {
+  grid-template-columns: 1fr;
+}
+.cornell-week .cn-zone {
+  border: 1.8px dashed var(--cn-navy);
+  border-radius: 12px;
+  padding: 20px 16px 13px;
+  position: relative;
+  background: var(--cn-zone-bg);
+}
+.cornell-week .cn-zone > .cn-zl {
+  position: absolute;
+  left: 14px;
+  top: -14px;
+  background: var(--cn-paper);
+  padding: 0 9px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--cn-navy);
+  line-height: 1.5;
+}
+.cornell-week .cn-zone > .cn-zl i {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 2px solid var(--cn-red-vivid);
+  color: var(--cn-red);
+  background: var(--cn-blush);
+  margin-right: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.cornell-week .cn-zone .mid {
+  margin: 6px 0;
+  font-weight: 700;
+  font-size: 16.5px;
+  line-height: 1.62;
+  color: var(--cn-ink);
+}
+.cornell-week .cn-zone ul.subs {
+  margin: 5px 0 8px;
+  padding-left: 0.4em;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.cornell-week .cn-zone ul.subs > li::before {
+  content: "◦ ";
+  color: var(--cn-red-vivid);
+  font-weight: 700;
+}
+.cornell-week .cn-zone .why {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-top: 1px dashed var(--cn-red-line);
+  border-left: 3px solid var(--cn-red-vivid);
+  border-radius: 0 8px 8px 0;
+  background: var(--cn-why-bg);
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: var(--cn-ink);
+}
+
+/* ── 四層樹狀圖（風格 ⑩ 粉彩節點＋深藍墨線＋紅箭線） ── */
+.content.is-cornell .tree-fig {
+  margin: 4px 0 8px;
+}
+.content.is-cornell .tree ul:not(.t-root)::before,
+.content.is-cornell .tree ul:not(.t-root) > li::before {
+  border-top-color: var(--cn-red-vivid);
+}
+.content.is-cornell .tree ul:not(.t-root) > li::after {
+  border-left-color: var(--cn-red-vivid);
+}
+.content.is-cornell .tree .n {
+  font-family: var(--cn-font-hand);
+  border-radius: 8px;
+  color: var(--cn-ink);
+}
+.content.is-cornell .tree .n.l1 {
+  width: 124px;
+  padding: 10px 10px;
+  border: 2px solid var(--cn-navy);
+  background: var(--cn-bar-pink);
+  color: var(--cn-navy);
+  font-size: 16px;
+  font-weight: 700;
+}
+.content.is-cornell .tree .n.l2 {
+  width: 176px;
+  padding: 8px 10px;
+  border: 1.8px solid var(--cn-navy);
+  background: var(--cn-bar-yellow);
+  color: var(--cn-navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+.content.is-cornell .tree .n.l3 {
+  width: 158px;
+  padding: 6px 10px;
+  border: 1.6px dashed var(--cn-navy);
+  background: var(--cn-bar-blue);
+  color: var(--cn-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.content.is-cornell .tree .n.l4 {
+  width: 280px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--cn-red-vivid);
+  border-radius: 0 6px 6px 0;
+  background: var(--cn-zone-bg);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.content.is-cornell .tree-fig .legend {
+  border: 1.5px solid var(--cn-navy);
+  background: var(--cn-tbl-bg);
+  font-size: 14.5px;
+}
+.content.is-cornell .tree-fig .legend .sw.l1 { border: 2px solid var(--cn-navy); background: var(--cn-bar-pink); }
+.content.is-cornell .tree-fig .legend .sw.l2 { border: 1.8px solid var(--cn-navy); background: var(--cn-bar-yellow); }
+.content.is-cornell .tree-fig .legend .sw.l3 { border: 1.6px dashed var(--cn-navy); background: var(--cn-bar-blue); }
+.content.is-cornell .tree-fig .legend .sw.l4 { border: 0; border-left: 3px solid var(--cn-red-vivid); background: var(--cn-zone-bg); height: 14px; border-radius: 0; }
+
+/* ── 核對說明與出處摘述框 ── */
+.cornell-week .cn-verify-note {
+  font-size: 15.5px;
+  line-height: 1.65;
+  background: var(--cn-tbl-bg);
+  border: 1.6px dashed var(--cn-navy);
+  border-radius: 10px;
+  padding: 12px 16px;
+  color: var(--cn-ink);
+}
+.cornell-week .cn-verify-note b {
+  color: var(--cn-red);
+}
+.cornell-week .cn-verify-note code {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 14px;
+  color: var(--cn-navy);
+}
+
+/* ── 生活應用雙卡（真理要點藍卡＋實際操練薄荷綠卡） ── */
+.cornell-week .cn-app-card {
+  border: 1.8px solid var(--cn-navy);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: var(--cn-tbl-bg);
+  font-size: 16.5px;
+  line-height: 1.68;
+}
+.cornell-week .cn-app-card.truth-card {
+  background: color-mix(in srgb, var(--cn-bar-blue) 45%, var(--cn-tbl-bg));
+}
+.cornell-week .cn-app-card.prac-card {
+  background: color-mix(in srgb, var(--cn-bar-green) 45%, var(--cn-tbl-bg));
+}
+.cornell-week .cn-app-tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--cn-navy);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+}
+html[data-theme="dark"] .cornell-week .cn-app-tag,
+html[data-theme="nord"] .cornell-week .cn-app-tag,
+html[data-theme="dracula"] .cornell-week .cn-app-tag,
+html[data-theme="gruvbox"] .cornell-week .cn-app-tag {
+  color: #0F172A;
+}
+.cornell-week .cn-app-card.prac-card .cn-app-tag {
+  background: var(--cn-red-vivid);
+  color: #FFFFFF;
+}
+
+.cornell-week .cn-source-box {
+  margin-top: 12px;
+  border: 1.6px dashed var(--cn-navy);
+  border-radius: 12px;
+  padding: 18px 16px 12px;
+  position: relative;
+  background: var(--cn-zone-bg);
+  font-size: 15.5px;
+  line-height: 1.66;
+}
+.cornell-week .cn-source-box > .cn-zl {
+  position: absolute;
+  left: 14px;
+  top: -13px;
+  background: var(--cn-paper);
+  padding: 0 8px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--cn-navy);
+}
+.cornell-week .cn-source-box > .cn-zl i {
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.8px solid var(--cn-red-vivid);
+  color: var(--cn-red);
+  background: var(--cn-blush);
+  margin-right: 6px;
+  font-size: 13px;
+}
+.cornell-week .cn-source-box a {
+  color: var(--cn-navy);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cornell-week .cn-source-box a:hover {
+  color: var(--cn-red);
+}
+
+/* ── 主日總結 4 色康乃爾分段卡與禱告詞 ── */
+.cornell-week .cn-sum-card {
+  border: 2px solid var(--cn-navy);
+  border-radius: 14px;
+  padding: 16px 20px;
+  background: var(--cn-tbl-bg);
+  font-size: 17px;
+  line-height: 1.72;
+}
+.cornell-week .cn-sum-card.green {
+  background: color-mix(in srgb, var(--cn-bar-green) 42%, var(--cn-tbl-bg));
+}
+.cornell-week .cn-sum-card.blue {
+  background: color-mix(in srgb, var(--cn-bar-blue) 42%, var(--cn-tbl-bg));
+}
+.cornell-week .cn-sum-card.yellow {
+  background: color-mix(in srgb, var(--cn-bar-yellow) 45%, var(--cn-tbl-bg));
+}
+.cornell-week .cn-sum-card.pink {
+  border-color: var(--cn-red-vivid);
+  background: var(--cn-blush);
+}
+.cornell-week .cn-sum-hd {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--cn-navy);
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--cn-navy) 40%, transparent);
+}
+.cornell-week .cn-sum-card.pink .cn-sum-hd {
+  color: var(--cn-red);
+  border-bottom-color: var(--cn-red-line);
+}
+.cornell-week .cn-sum-card p {
+  margin: 0 0 10px;
+}
+.cornell-week .cn-sum-card p:last-child {
+  margin-bottom: 0;
+}
+.cornell-week .cn-sum-card .summary-quote.pray {
+  margin: 12px 0 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--cn-tbl-bg);
+  border: 1.8px solid var(--cn-red-vivid);
+  border-left: 5px solid var(--cn-red-vivid);
+  font-family: var(--cn-font-hand);
+  font-size: 17.5px;
+  line-height: 1.78;
+  color: var(--cn-navy);
+}
+
+/* ── 文末上下週導覽列與頁尾（貼齊右欄筆記區） ── */
+.content.is-cornell .week-nav {
+  margin: 28px 32px 12px calc(var(--cn-cue-w) + 28px);
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+.content.is-cornell .week-nav-btn {
+  background: var(--cn-tbl-bg);
+  border: 1.5px solid var(--cn-navy);
+}
+.content.is-cornell .week-nav-btn .wn-dir {
+  color: var(--cn-red);
+}
+.content.is-cornell .foot.cornell-foot {
+  margin: 16px 32px 0 calc(var(--cn-cue-w) + 28px);
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--cn-red-line);
+  font-size: 14.5px;
+  color: var(--cn-muted);
+}
+
+/* ── 中窄螢幕（901px–1120px）：縮窄左欄眉批至 160px（仍對齊 20px 方格線） ── */
+@media (max-width: 1120px) {
+  .content.is-cornell,
+  .content:has(.cornell-week) {
+    --cn-cue-w: 160px;
+  }
+  .cornell-week .cn-body {
+    padding: 0 22px 0 20px;
+  }
+  .content.is-cornell .mr-toolbar,
+  .content.is-cornell .week-nav,
+  .content.is-cornell .foot.cornell-foot {
+    margin-left: calc(var(--cn-cue-w) + 20px);
+    margin-right: 22px;
+  }
+  .cornell-week .cn-cols-55-45 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── 900px 以下：單欄卡片與直向脈絡圖 ── */
+@media (max-width: 900px) {
+  .cornell-week .cn-groups,
+  .cornell-week .cn-cols2 {
+    grid-template-columns: 1fr;
+  }
+  .cornell-week .cn-flow-fig .h { display: none; }
+  .cornell-week .cn-flow-fig .v { display: block; }
+}
+
+/* ── 手機版（<= 768px）：眉批收斂為頂部紅線標籤，零水平溢位 ── */
+@media (max-width: 768px) {
+  .content.is-cornell,
+  .content:has(.cornell-week) {
+    padding: 18px 0 28px 0;
+    font-size: 16.5px;
+  }
+  .content.is-cornell::before,
+  .content:has(.cornell-week)::before {
+    display: none;
+  }
+  .cornell-week .cn-stack {
+    gap: 16px;
+  }
+  .cornell-week .cn-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cornell-week .cn-cue:empty {
+    display: none;
+  }
+  .cornell-week .cn-cue {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    justify-self: start;
+    text-align: left;
+    margin: 0 16px 8px 16px;
+    padding: 4px 12px;
+    border-left: 3.5px solid var(--cn-red-vivid);
+    border-radius: 0 8px 8px 0;
+    background: var(--cn-blush);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .cornell-week .cn-cue span {
+    display: inline;
+  }
+  .cornell-week .cn-ch-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 6px 16px 0;
+  }
+  .cornell-week .cn-ch-row .cn-circle-wrap {
+    padding: 0;
+    justify-content: flex-start;
+    margin-top: 2px;
+  }
+  .cornell-week .cn-circle {
+    width: 38px;
+    height: 36px;
+  }
+  .cornell-week .cn-ch-row .cn-body {
+    padding: 0;
+    flex: 1;
+  }
+  .cornell-week .cn-ch-title {
+    font-size: 20px;
+  }
+  .cornell-week .cn-body {
+    padding: 0 16px;
+  }
+  .cornell-week h2.week-title.cn-title {
+    font-size: 24px;
+  }
+  .cornell-week .cn-subtitle {
+    font-size: 15px;
+  }
+  .cornell-week .cn-notice-hd {
+    padding: 8px 14px;
+    font-size: 16px;
+  }
+  .cornell-week .cn-notice-bd {
+    padding: 11px 14px;
+    font-size: 15.5px;
+  }
+  .content.is-cornell .mr-toolbar {
+    margin: 0 12px 16px;
+  }
+  .content.is-cornell .week-nav,
+  .content.is-cornell .foot.cornell-foot {
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+  .cornell-week .cn-bar-row {
+    grid-template-columns: minmax(0, 1fr) 98px;
+    gap: 4px 10px;
+  }
+  .cornell-week .cn-bar-lbl {
+    grid-column: 1 / -1;
+    text-align: left;
+    font-size: 15px;
+  }
+  .cornell-week .cn-tbl th,
+  .cornell-week .cn-tbl td {
+    padding: 7px 9px;
+    font-size: 14.5px;
+  }
+  .cornell-week .cn-sum-card {
+    padding: 14px 14px;
+    font-size: 16px;
+  }
+  .cornell-week .cn-sum-card .summary-quote.pray {
+    padding: 12px 14px;
+    font-size: 16px;
+  }
+}

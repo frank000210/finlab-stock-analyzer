@@ -496,6 +496,7 @@
     var seq = ++loadSeq;
     markCurrent(w.id);
     document.title = w.no + ' ' + w.title + '｜晨興聖言';
+    contentEl.classList.remove('is-cornell');
     contentEl.innerHTML = '<p class="muted">載入中…</p>';
     side.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
@@ -506,6 +507,7 @@
         if (seq !== loadSeq) return;
         currentWeekId = w.id;
         contentEl.innerHTML = html;
+        contentEl.classList.toggle('is-cornell', !!contentEl.querySelector('.cornell-week'));
         enhanceToolbar(w.id);
         renderWeekMedia(w);
         appendWeekNav(w.id);
@@ -527,6 +529,7 @@
       .catch(function () {
         if (seq !== loadSeq) return;
         currentWeekId = null;
+        contentEl.classList.remove('is-cornell');
         contentEl.innerHTML = '<p class="muted">這一週的內容載入失敗，請重新整理再試一次。</p>';
       });
   }
