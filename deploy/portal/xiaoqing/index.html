@@ -6,9 +6,9 @@
   <title>小晴 × 小師妹・語音伴侶</title>
   <meta name="description" content="純黑劇院美學的小晴 × 小師妹語音伴侶線上版（v6.7）：雙角色同台、小晴三種個性轉換、純關心傾聽待機輪播、自訂變聲器、心境×晝夜雙軸微光與 BYOK Gemini。" />
   <link rel="icon" href="media/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20270101-v68" />
-  <link rel="stylesheet" href="stage.css?v=20270101-v68" />
-  <link rel="stylesheet" href="travel-translate.css?v=20270101-v68" />
+  <link rel="stylesheet" href="style.css?v=20270101-v69" />
+  <link rel="stylesheet" href="stage.css?v=20270101-v69" />
+  <link rel="stylesheet" href="travel-translate.css?v=20270101-v69" />
 </head>
 <body>
   <div id="cinemaRoot" class="cinema-root" data-character="xiaoqing" data-stage-mode="single">
@@ -143,6 +143,10 @@
 
       <button id="tabSinging" type="button" class="tool-icon-btn" title="點歌台・聽小晴唱歌（🎤）" aria-label="點歌台抽屜">
         <span>🎤</span>
+      </button>
+
+      <button id="tabReader" type="button" class="tool-icon-btn" title="讀經朗讀台・雅歌 1–8 章（📖）" aria-label="讀經朗讀台抽屜">
+        <span>📖</span>
       </button>
 
       <button id="btnQuickCharacter" type="button" class="tool-icon-btn char-btn" title="一鍵切換：小晴 / 小師妹" aria-label="切換人物">
@@ -383,6 +387,15 @@
       </div>
       <div id="singingBody" class="drawer-body"></div>
     </aside>
+
+    <!-- Drawer 6: 📖 讀經朗讀台（聖經恢復本・雅歌 1–8 章） -->
+    <aside id="drawerReader" class="drawer" aria-label="讀經朗讀台">
+      <div class="drawer-head">
+        <span>📖 讀經朗讀台（恢復本・雅歌 1–8 章）</span>
+        <button type="button" class="drawer-close" data-close="drawerReader" aria-label="關閉">✕</button>
+      </div>
+      <div id="readerBody" class="drawer-body"></div>
+    </aside>
     <!-- 專屬旅遊一機雙向口譯面板 -->
     <section id="travelPanel" class="travel-panel" aria-label="旅遊雙向口譯模式">
       <header class="travel-topbar">
@@ -485,11 +498,12 @@
     </div>
   </div>
 
-  <script src="data.js?v=20270101-v68"></script>
-  <script src="voice-fx.js?v=20270101-v68"></script>
-  <script src="stage.js?v=20270101-v68"></script>
-  <script src="singing.js?v=20270101-v68"></script>
-  <script src="travel-translate.js?v=20270101-v68"></script>
-  <script src="app.js?v=20270101-v68"></script>
+  <script src="data.js?v=20270101-v69"></script>
+  <script src="voice-fx.js?v=20270101-v69"></script>
+  <script src="stage.js?v=20270101-v69"></script>
+  <script src="singing.js?v=20270101-v69"></script>
+  <script src="reader.js?v=20270101-v69"></script>
+  <script src="travel-translate.js?v=20270101-v69"></script>
+  <script src="app.js?v=20270101-v69"></script>
 </body>
 </html>

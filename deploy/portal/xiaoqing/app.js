@@ -6,6 +6,7 @@
 
   var travelMod = window.XIAOQING_TRAVEL || null;
   var singingMod = window.XIAOQING_SINGING || null;
+  var readerMod = window.XIAOQING_READER || null;
   var KEY_STORAGE = "xiaoqing_byok_gemini_key";
   var MODEL_STORAGE = "xiaoqing_byok_live_model";
   var PERSONA_STORAGE = "xiaoqing_persona_preset";
@@ -52,6 +53,7 @@
   var tabChat = $("tabChat");
   var tabSettings = $("tabSettings");
   var tabSinging = $("tabSinging");
+  var tabReader = $("tabReader");
   var dotSettings = $("dotSettings");
   var speakerPill = $("speakerPill");
   var btnQuickCharacter = $("btnQuickCharacter");
@@ -79,6 +81,7 @@
   var drawerSettings = $("drawerSettings");
   var drawerSoul = $("drawerSoul");
   var drawerSinging = $("drawerSinging");
+  var drawerReader = $("drawerReader");
   var btnSoulPulse = $("btnSoulPulse");
   var soulDrawerBody = $("soulDrawerBody");
   var quickSceneList = $("quickSceneList");
@@ -230,7 +233,8 @@
       { id: "drawerChat", el: drawerChat, tab: tabChat },
       { id: "drawerSettings", el: drawerSettings, tab: tabSettings },
       { id: "drawerSoul", el: drawerSoul, tab: btnSoulPulse },
-      { id: "drawerSinging", el: drawerSinging, tab: tabSinging }
+      { id: "drawerSinging", el: drawerSinging, tab: tabSinging },
+      { id: "drawerReader", el: drawerReader, tab: tabReader }
     ];
     map.forEach(function (item) {
       var on = openDrawerId === item.id;
@@ -244,6 +248,7 @@
     if (openDrawerId === "drawerSettings" && byokKeyInput) byokKeyInput.value = getByokKey();
     if (openDrawerId === "drawerSoul") renderSoulDrawer();
     if (singingCtrl) singingCtrl.setDrawerOpen(openDrawerId === "drawerSinging");
+    if (readerCtrl) readerCtrl.setDrawerOpen(openDrawerId === "drawerReader");
   }
 
   function renderHistory() {
@@ -1131,6 +1136,7 @@
     if (!isMeaningfulInput(clean)) return;
     if (!addMessage("user", clean)) return;
 
+    if (readerCtrl && readerCtrl.tryHandleCommand(clean)) return;
     if (singingCtrl && singingCtrl.tryHandleCommand(clean)) return;
     if (/同時顯示雙角色|雙人模式|雙角色同台|兩個一起/.test(clean)) { switchStageMode("dual", true); return; }
     if (/單人模式|單角色聚焦|切回單角色/.test(clean)) { switchStageMode("single", true); return; }
@@ -1496,6 +1502,7 @@
   }
   if (tabSettings) tabSettings.addEventListener("click", function () { setDrawer("drawerSettings"); });
   if (tabSinging) tabSinging.addEventListener("click", function () { setDrawer("drawerSinging"); });
+  if (tabReader) tabReader.addEventListener("click", function () { setDrawer("drawerReader"); });
   if (btnSoulPulse) btnSoulPulse.addEventListener("click", function () { setDrawer("drawerSoul"); });
   window.addEventListener("xiaoqing:ambient", renderSoulUI);
   if (btnRailHandle) {
@@ -1530,6 +1537,11 @@
       if (liveTailTimer) {
         clearTimeout(liveTailTimer);
         liveTailTimer = null;
+      }
+      if (readerCtrl && readerCtrl.isActiveSession()) {
+        readerCtrl.stop();
+        if (speakerPill) speakerPill.textContent = "小晴";
+        return;
       }
       if (singingCtrl && singingCtrl.isActiveSession()) {
         singingCtrl.stop(false);
@@ -1727,6 +1739,8 @@
     onPanelToggle: function (open) {
       if (open) {
         stopListening();
+        if (readerCtrl && readerCtrl.isActiveSession()) readerCtrl.stop();
+        if (singingCtrl && singingCtrl.isActiveSession()) singingCtrl.stop(false);
       }
       updateModeBadges();
     }
@@ -1735,6 +1749,7 @@
   var singingCtrl = singingMod ? singingMod.createController({
     onBeforeSing: function () {
       stopListening();
+      if (readerCtrl && readerCtrl.isActiveSession()) readerCtrl.stop();
       if (travelCtrl && travelCtrl.isOpen()) travelCtrl.close();
     },
     onSubtitle: function (speaker, text) {
@@ -1752,6 +1767,24 @@
     }
   }) : null;
 
+  var readerCtrl = readerMod ? readerMod.createController({
+    openDrawer: function () {
+      if (openDrawerId !== "drawerReader") setDrawer("drawerReader");
+    },
+    onBeforeRead: function () {
+      stopListening();
+      if (singingCtrl && singingCtrl.isActiveSession()) singingCtrl.stop(false);
+      if (travelCtrl && travelCtrl.isOpen()) travelCtrl.close();
+    },
+    onSubtitle: function (speaker, text) {
+      if (speakerPill) speakerPill.textContent = speaker || "小晴朗讀";
+      if (subtitleText) subtitleText.textContent = text;
+    },
+    onEnded: function (item) {
+      addMessage("assistant", "《" + item.title + "》朗讀完畢。");
+    }
+  }) : null;
+
   // 初始化
   renderQuickDrawer();
   renderWardrobeUI();
@@ -1759,6 +1792,7 @@
   updateModeBadges();
   renderSoulUI();
   if (singingCtrl) void singingCtrl.loadCatalog();
+  if (readerCtrl) void readerCtrl.loadCatalog();
   if (window.XiaoqingVoiceFx && typeof window.XiaoqingVoiceFx.bindUI === "function") {
     window.XiaoqingVoiceFx.bindUI({ stage: stage });
   }
@@ -1771,6 +1805,7 @@
     handleUserInput: handleUserInput,
     getHistory: function () { return history.slice(); },
     travel: travelCtrl,
-    singing: singingCtrl
+    singing: singingCtrl,
+    reader: readerCtrl
   };
 })();

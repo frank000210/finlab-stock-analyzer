@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "book": "雅歌",
+  "source": "聖經恢復本原文（recoveryversion.com.tw）",
+  "voice": "小晴專屬聲線（cv_00854168）",
+  "items": [
+    {
+      "id": "song_01",
+      "book_bx": 22,
+      "book_name": "雅歌",
+      "chapter": 1,
+      "title": "聖經恢復本・雅歌第1章",
+      "voice_name": "小晴專屬聲線",
+      "verse_count": 17,
+      "duration_s": 139.75,
+      "audio": "song_01.mp3",
+      "lrc": "song_01.lrc",
+      "size_bytes": 1678220
+    },
+    {
+      "id": "song_02",
+      "book_bx": 22,
+      "book_name": "雅歌",
+      "chapter": 2,
+      "title": "聖經恢復本・雅歌第2章",
+      "voice_name": "小晴專屬聲線",
+      "verse_count": 17,
+      "duration_s": 142.02,
+      "audio": "song_02.mp3",
+      "lrc": "song_02.lrc",
+      "size_bytes": 1705292
+    },
+    {
+      "id": "song_03",
+      "book_bx": 22,
+      "book_name": "雅歌",
+      "chapter": 3,
+      "title": "聖經恢復本・雅歌第3章",
+      "voice_name": "小晴專屬聲線",
+      "verse_count": 11,
+      "duration_s": 105.58,
+      "audio": "song_03.mp3",
+      "lrc": "song_03.lrc",
+      "size_bytes": 1268108
+    },
+    {
+      "id": "song_04",
+      "book_bx": 22,
+      "book_name": "雅歌",
+      "chapter": 4,
+      "title": "聖經恢復本・雅歌第4章",
+      "voice_name": "小晴專屬聲線",
+      "verse_count": 16,
+      "duration_s": 150.5,
+      "audio": "song_04.mp3",
+      "lrc": "song_04.lrc",
+      "size_bytes": 1806956
+    },
+    {
+      "id": "song_05",
+      "book_bx": 22,
+      "book_name": "雅歌",
+      "chapter": 5,
+      "title": "聖經恢復本・雅歌第5章",
+      "voice_name": "小晴專屬聲線",
+      "verse_count": 16,
+      "duration_s": 159.75,
+      "audio": "song_05.mp3",
+      "lrc": "song_05.lrc",
+      "size_bytes": 1918124
+    },
+    {
+      "id": "song_06",
+      "book_bx": 22,
+      "book_name": "雅歌",
+      "chapter": 6,
+      "title": "聖經恢復本・雅歌第6章",
+      "voice_name": "小晴專屬聲線",
+      "verse_count": 13,
+      "duration_s": 114.19,
+      "audio": "song_06.mp3",
+      "lrc": "song_06.lrc",
+      "size_bytes": 1371500
+    },
+    {
+      "id": "song_07",
+      "book_bx": 22,
+      "book_name": "雅歌",
+      "chapter": 7,
+      "title": "聖經恢復本・雅歌第7章",
+      "voice_name": "小晴專屬聲線",
+      "verse_count": 13,
+      "duration_s": 108.14,
+      "audio": "song_07.mp3",
+      "lrc": "song_07.lrc",
+      "size_bytes": 1298636
+    },
+    {
+      "id": "song_08",
+      "book_bx": 22,
+      "book_name": "雅歌",
+      "chapter": 8,
+      "title": "聖經恢復本・雅歌第8章",
+      "voice_name": "小晴專屬聲線",
+      "verse_count": 14,
+      "duration_s": 144.29,
+      "audio": "song_08.mp3",
+      "lrc": "song_08.lrc",
+      "size_bytes": 1732652
+    }
+  ]
+}
