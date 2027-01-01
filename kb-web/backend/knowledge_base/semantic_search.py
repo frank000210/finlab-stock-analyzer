@@ -236,6 +236,8 @@ def semantic_search(
     min_score: float = 0.15,
     include_collections: list[str] | None = None,
     scope: str = "all",
+    include_tags: list[str] | None = None,
+    exclude_doc_types: set[str] | frozenset[str] | list[str] | None = None,
 ) -> list[dict[str, Any]]:
     query_vector, _ = _embed(query_text)
     matcher: dict[str, Any] = {}
@@ -243,6 +245,13 @@ def semantic_search(
         matcher["collection"] = {"$in": include_collections}
     if scope != "all":
         matcher["knowledge_scope"] = scope
+
+    excluded_lower = {
+        str(d).strip().lower() for d in (exclude_doc_types or ()) if str(d).strip()
+    }
+    include_tags_lower = {
+        str(t).strip().lower() for t in (include_tags or ()) if str(t).strip()
+    }
 
     rows = list(db[SEMANTIC_COLLECTION].find(matcher))
     scored: list[dict[str, Any]] = []
@@ -258,6 +267,15 @@ def semantic_search(
     }
 
     for row in rows:
+        if excluded_lower:
+            row_tags = {
+                str(t).strip().lower()
+                for t in (row.get("tags") or [])
+                if str(t).strip()
+            }
+            if row_tags & excluded_lower:
+                continue
+
         vector = row.get("vector", [])
         if not isinstance(vector, list):
             continue
@@ -271,6 +289,20 @@ def semantic_search(
         source_doc = db[collection].find_one({key_field: key_value}) if collection and key_field else None
         if source_doc is None:
             continue
+
+        doc_type_lower = str(source_doc.get("doc_type") or "").strip().lower()
+        doc_tags_lower = {
+            str(t).strip().lower()
+            for t in (source_doc.get("tags") or [])
+            if str(t).strip()
+        }
+        if excluded_lower:
+            if doc_type_lower in excluded_lower or (doc_tags_lower & excluded_lower):
+                continue
+
+        if include_tags_lower:
+            if doc_type_lower not in include_tags_lower and not (doc_tags_lower & include_tags_lower):
+                continue
 
         scored.append(
             {

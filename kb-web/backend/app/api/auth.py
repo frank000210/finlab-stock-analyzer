@@ -1,11 +1,13 @@
 import time
 from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 import jwt
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
 from ..config import get_settings
+from ..deps import get_optional_auth, is_authenticated_identity
 
 router = APIRouter(prefix="/api", tags=["auth"])
 
@@ -38,6 +40,16 @@ def _is_locked_out(key: str) -> bool:
 def auth_mode() -> dict:
     """前端用來判斷要不要顯示登入頁（公開模式下不需要）。"""
     return {"public": get_settings().kb_web_public}
+
+
+@router.get("/auth/status")
+def auth_status(identity: Optional[str] = Depends(get_optional_auth)) -> dict:
+    """回傳目前請求是否已驗證管理員身份（不洩漏私密領域名稱）。"""
+    return {
+        "public": get_settings().kb_web_public,
+        "authenticated": is_authenticated_identity(identity),
+        "identity": identity or "anonymous",
+    }
 
 
 class LoginPayload(BaseModel):

@@ -26,7 +26,14 @@ from pymongo import ReturnDocument
 from pymongo.database import Database
 
 from ..config import get_settings
-from ..deps import get_db, read_auth
+from ..deps import (
+    get_db,
+    get_private_domains,
+    is_authenticated_identity,
+    is_private_domain,
+    read_auth,
+    require_domain_access,
+)
 from knowledge_base.query import rrf_merge, search_knowledge
 
 logger = logging.getLogger(__name__)
@@ -234,14 +241,29 @@ def _multi_query_retrieve(
     domain: str | None,
     candidate_k: int = 20,
     final_k: int = 8,
+    excluded_domains: frozenset[str] | set[str] | None = None,
 ) -> list[dict[str, Any]]:
     """PP2：為每個查詢跑 search_knowledge，RRF 合併後取前 final_k 筆。"""
     tags = [domain] if domain else None
     result_lists = [
-        search_knowledge(db=db, query_text=q, top_k=candidate_k, include_tags=tags, scope="spec")
+        search_knowledge(
+            db=db,
+            query_text=q,
+            top_k=candidate_k,
+            include_tags=tags,
+            scope="spec",
+            exclude_doc_types=excluded_domains,
+        )
         for q in queries
     ]
-    return rrf_merge(result_lists)[:final_k]
+    merged = rrf_merge(result_lists)
+    if excluded_domains:
+        merged = [
+            item
+            for item in merged
+            if not is_private_domain((item.get("doc") or {}).get("doc_type"))
+        ]
+    return merged[:final_k]
 
 
 # ─── PP5: 編號段落與引用解析 ──────────────────────────────────────────────────
@@ -338,8 +360,12 @@ def _store_qa(db: Database, question_id: str, question: str, answer: str, steps:
 async def ask(
     payload: AskPayload,
     db: Database = Depends(get_db),
-    _: str = Depends(read_auth),
+    identity: str = Depends(read_auth),
 ):
+    # 私密領域鎖：未登入禁止指定私密領域提問，且全域檢索強制排除所有私密領域
+    require_domain_access(payload.domain, identity)
+    excluded_domains = None if is_authenticated_identity(identity) else get_private_domains()
+
     settings = get_settings()
     if not settings.opencode_api_key:
         raise HTTPException(status_code=503, detail="OPENCODE_API_KEY 未設定，問答功能暫時無法使用。")
@@ -359,7 +385,9 @@ async def ask(
         queries = [payload.question]
 
     # ── PP2: 多查詢 RRF 檢索 ──────────────────────────────────────────────────
-    passage_pool = _multi_query_retrieve(db, queries, payload.domain)
+    passage_pool = _multi_query_retrieve(
+        db, queries, payload.domain, excluded_domains=excluded_domains
+    )
     steps.append(SearchStep(type="kb", query=queries[0], hits=len(passage_pool)))
     next_passage_idx = len(passage_pool) + 1
 
@@ -390,7 +418,14 @@ async def ask(
 
         if action == "kb_search":
             query = str(tool_call.get("query", ""))
-            new_passages = _multi_query_retrieve(db, [query], payload.domain, candidate_k=10, final_k=4)
+            new_passages = _multi_query_retrieve(
+                db,
+                [query],
+                payload.domain,
+                candidate_k=10,
+                final_k=4,
+                excluded_domains=excluded_domains,
+            )
             steps.append(SearchStep(type="kb", query=query, hits=len(new_passages)))
             if new_passages:
                 extra = []

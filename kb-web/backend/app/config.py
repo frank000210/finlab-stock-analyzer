@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     # 公開模式：瀏覽 notebook 與問答不需登入（網頁不再要密碼）；匯入（寫入）
     # 仍需 KB_API_TOKEN 或登入 JWT。問答的 LLM 成本由 llm_daily_call_limit 兜底。
     kb_web_public: bool = False
+    # 私密領域清單（逗號分隔，大小寫不敏感）：即使在 KB_WEB_PUBLIC=True 模式下，
+    # 未登入請求也完全隱藏、禁止讀取與檢索，需有效管理員 JWT 或 KB_API_TOKEN 才可存取。
+    kb_private_domains: str = "gratitude_journal"
     jwt_secret: str = "dev-secret-change-me"
 
     # LLM: OpenCode Go, OpenAI-compatible /chat/completions. Same gateway
@@ -52,6 +55,12 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def private_domain_set(self) -> frozenset[str]:
+        return frozenset(
+            d.strip().lower() for d in self.kb_private_domains.split(",") if d.strip()
+        )
 
 
 @lru_cache

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import Login from './views/Login.vue'
 import Notebooks from './views/Notebooks.vue'
+import NotebookDetail from './views/NotebookDetail.vue'
 import Import from './views/Import.vue'
 import Ask from './views/Ask.vue'
 import PatentReport from './views/PatentReport.vue'
@@ -13,6 +14,7 @@ const router = createRouter({
   routes: [
     { path: '/login', component: Login },
     { path: '/', component: Notebooks },
+    { path: '/notebooks/:domain', component: NotebookDetail },
     { path: '/import', component: Import },
     { path: '/ask', component: Ask },
     { path: '/patent-plan', component: PatentPlan },
@@ -22,12 +24,12 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
+  const hasToken = !!localStorage.getItem('kb_token')
   if (await isPublicMode()) {
-    // 公開模式不需要登入頁；匯入要 API token，網頁上不開放
-    if (to.path === '/login' || to.path === '/import') return '/'
+    // 公開模式下：未登入者不可直接進入 /import，導回首頁；已登入者可正常使用匯入與私密領域
+    if (to.path === '/import' && !hasToken) return '/'
     return
   }
-  const hasToken = !!localStorage.getItem('kb_token')
   if (to.path !== '/login' && !hasToken) {
     return '/login'
   }

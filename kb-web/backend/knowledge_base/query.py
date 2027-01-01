@@ -127,6 +127,20 @@ def _merge_result(
         merged[key] = item
 
 
+def _is_excluded_doc(doc: dict[str, Any], excluded_lower: set[str]) -> bool:
+    if not excluded_lower:
+        return False
+    doc_type = str(doc.get("doc_type") or "").strip().lower()
+    if doc_type in excluded_lower:
+        return True
+    tags = doc.get("tags") or []
+    if isinstance(tags, list):
+        for tag in tags:
+            if str(tag).strip().lower() in excluded_lower:
+                return True
+    return False
+
+
 def _collection_lexical_search(
     db: Database,
     collection: str,
@@ -136,6 +150,7 @@ def _collection_lexical_search(
     include_tags: list[str] | None,
     limit: int,
     weight: float,
+    excluded_lower: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     if include_tags:
         matcher: dict[str, Any] = {"$and": [{"tags": {"$in": keywords}}, {"tags": {"$in": include_tags}}]}
@@ -143,7 +158,9 @@ def _collection_lexical_search(
         matcher = {"tags": {"$in": keywords}}
 
     results: list[dict[str, Any]] = []
-    for doc in db[collection].find(matcher).limit(limit):
+    for doc in db[collection].find(matcher):
+        if excluded_lower and _is_excluded_doc(doc, excluded_lower):
+            continue
         key_value = str(doc.get(key_field, "")).strip()
         if not key_value:
             continue
@@ -158,6 +175,8 @@ def _collection_lexical_search(
                 "source": "lexical",
             }
         )
+        if len(results) >= limit:
+            break
     return results
 
 
@@ -168,6 +187,7 @@ def search_knowledge(
     include_tags: list[str] | None = None,
     use_semantic: bool = True,
     scope: str = "session",
+    exclude_doc_types: set[str] | frozenset[str] | list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """
     Search for related knowledge.
@@ -178,6 +198,9 @@ def search_knowledge(
     if not keywords and not use_semantic:
         return []
 
+    excluded_lower = {
+        str(d).strip().lower() for d in (exclude_doc_types or ()) if str(d).strip()
+    }
     merged: dict[str, dict[str, Any]] = {}
 
     lexical_specs = [
@@ -211,6 +234,7 @@ def search_knowledge(
                 include_tags=include_tags,
                 limit=limit,
                 weight=weight,
+                excluded_lower=excluded_lower,
             ):
                 key = f"{doc_type}:{item['doc'].get(key_field, '')}"
                 _merge_result(merged, key, item)
@@ -222,9 +246,13 @@ def search_knowledge(
             top_k=max(top_k * 2, 10),
             include_collections=sorted(allowed),
             scope="all" if scope == "all" else scope,
+            include_tags=include_tags,
+            exclude_doc_types=excluded_lower or None,
         )
         for item in semantic_results:
             doc = item["doc"]
+            if excluded_lower and _is_excluded_doc(doc, excluded_lower):
+                continue
             key_value = (
                 doc.get("slug")
                 or doc.get("decision_id")
@@ -249,7 +277,11 @@ def search_knowledge(
             ) * 0.35
             _merge_result(merged, key, combined)
 
-    final_results = sorted(merged.values(), key=lambda x: float(x["relevance_score"]), reverse=True)
+    candidates = [
+        item for item in merged.values()
+        if not (excluded_lower and _is_excluded_doc(item["doc"], excluded_lower))
+    ]
+    final_results = sorted(candidates, key=lambda x: float(x["relevance_score"]), reverse=True)
     return final_results[:top_k]
 
 

@@ -30,7 +30,8 @@ async def import_file(
     db: Database = Depends(get_db),
     _: str = Depends(require_auth),
 ):
-    suffix = Path(file.filename).suffix.lower()
+    safe_name = Path(file.filename or "upload.md").name
+    suffix = Path(safe_name).suffix.lower()
     if suffix in LEGACY_SUFFIXES:
         raise HTTPException(
             status_code=400,
@@ -50,7 +51,7 @@ async def import_file(
         )
 
     with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp) / file.filename
+        tmp_path = Path(tmp) / safe_name
         tmp_path.write_bytes(content)
         result = ingest_spec_documents(
             db=db,

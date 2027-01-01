@@ -1,7 +1,7 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import api from '../api.js'
-import { isPublicMode } from '../authMode.js'
+import { formatDomainLabel, isAuthenticated, isPublicMode } from '../authMode.js'
 
 const notebooks = ref([])
 const loading = ref(true)
@@ -20,21 +20,38 @@ function formatDate(iso) {
   return d.toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit' })
 }
 
-onMounted(async () => {
+function cardTarget(nb) {
+  if (nb.is_private) {
+    return `/notebooks/${encodeURIComponent(nb.domain)}`
+  }
+  return { path: '/ask', query: { domain: nb.domain } }
+}
+
+async function fetchNotebooks() {
+  loading.value = true
+  error.value = ''
   try {
-    const [{ data }] = await Promise.all([
-      api.get('/notebooks'),
-      isPublicMode().then((v) => {
-        publicMode.value = v
-        authModeReady.value = true
-      }),
-    ])
-    notebooks.value = data
+    const { data } = await api.get('/notebooks')
+    notebooks.value = Array.isArray(data) ? data : []
   } catch (e) {
     error.value = '載入失敗'
   } finally {
     loading.value = false
   }
+}
+
+watch(isAuthenticated, () => {
+  fetchNotebooks()
+})
+
+onMounted(async () => {
+  await Promise.all([
+    fetchNotebooks(),
+    isPublicMode().then((v) => {
+      publicMode.value = v
+      authModeReady.value = true
+    }),
+  ])
 })
 </script>
 
@@ -42,11 +59,11 @@ onMounted(async () => {
   <div class="page">
     <div class="page-header">
       <h1>Notebook 總覽</h1>
-      <p v-if="!authModeReady || publicMode">
+      <p v-if="!authModeReady || (publicMode && !isAuthenticated)">
         依領域分組的知識庫內容，點擊任一領域卡片即可直接向該領域提問。
       </p>
       <p v-else>
-        依領域分組的知識庫內容，點擊卡片即可直接提問，或到「資料匯入」新增更多。
+        依領域分組的知識庫內容，點擊卡片即可提問或瀏覽私密文章，也可到「資料匯入」新增更多。
       </p>
     </div>
 
@@ -57,16 +74,18 @@ onMounted(async () => {
       <router-link
         v-for="nb in notebooks"
         :key="nb.domain"
-        :to="{ path: '/ask', query: { domain: nb.domain } }"
+        :to="cardTarget(nb)"
         class="card nb-card"
-        :aria-label="`前往「${nb.domain}」領域提問（${nb.doc_count} 篇文件）`"
+        :class="{ 'is-private': nb.is_private }"
+        :aria-label="nb.is_private ? `瀏覽私密領域「${formatDomainLabel(nb.domain)}」（${nb.doc_count} 篇文件）` : `前往「${nb.domain}」領域提問（${nb.doc_count} 篇文件）`"
       >
         <div class="nb-top">
-          <h2>{{ nb.domain }}</h2>
+          <h2>{{ formatDomainLabel(nb.domain, nb.is_private) }}</h2>
           <span class="count">{{ nb.doc_count }}</span>
         </div>
         <p class="updated">最後更新 {{ formatDate(nb.last_updated) }}</p>
         <div class="badges">
+          <span v-if="nb.is_private" class="badge private-badge">🔒 私密領域</span>
           <span class="badge" :class="nb.quality_failed ? 'warn' : 'success'">
             品質待複查 {{ nb.quality_failed }}
           </span>
@@ -75,14 +94,14 @@ onMounted(async () => {
           </span>
         </div>
         <div class="nb-cta" aria-hidden="true">
-          <span>點擊直接提問</span>
+          <span>{{ nb.is_private ? '點擊瀏覽私密文章' : '點擊直接提問' }}</span>
           <span class="nb-cta-arrow">→</span>
         </div>
       </router-link>
     </div>
 
     <div v-else class="card empty-state">
-      <template v-if="publicMode">
+      <template v-if="publicMode && !isAuthenticated">
         <p>目前尚無公開的知識庫領域內容，歡迎稍後再回來瀏覽，或先前往問答頁查詢。</p>
         <router-link to="/ask" class="empty-ask-link">前往問答頁 →</router-link>
       </template>
@@ -93,7 +112,7 @@ onMounted(async () => {
 
 <style scoped>
 .hint {
-  font-size: 14px;
+  font-size: 14.5px;
 }
 
 .grid {
@@ -110,6 +129,10 @@ onMounted(async () => {
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.nb-card.is-private {
+  background: color-mix(in srgb, var(--accent-dim) 45%, var(--surface));
 }
 
 .nb-card:hover {
@@ -150,7 +173,7 @@ onMounted(async () => {
 }
 
 .updated {
-  font-size: 12px;
+  font-size: 12.5px;
   margin-bottom: 14px;
 }
 
@@ -161,6 +184,12 @@ onMounted(async () => {
   margin-bottom: 14px;
 }
 
+.private-badge {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .nb-cta {
   margin-top: auto;
   padding-top: 12px;
@@ -168,7 +197,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-dim);
   transition: color 0.15s ease;
@@ -192,7 +221,7 @@ onMounted(async () => {
   border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
 }
 

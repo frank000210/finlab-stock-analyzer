@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import api from '../api.js'
+import { formatDomainLabel, isAuthenticated, openPrivateLogin } from '../authMode.js'
 
 // html:false -- any raw HTML in the LLM's answer is escaped to literal
 // text rather than parsed as markup, so a malicious/injected answer can't
@@ -32,9 +33,10 @@ const domainOptions = computed(() => {
   const list = notebooks.value.map((nb) => ({
     domain: nb.domain,
     doc_count: nb.doc_count,
+    is_private: Boolean(nb.is_private),
   }))
   if (domain.value && !list.some((item) => item.domain === domain.value)) {
-    list.unshift({ domain: domain.value, doc_count: null })
+    list.unshift({ domain: domain.value, doc_count: null, is_private: false })
   }
   return list
 })
@@ -74,7 +76,7 @@ function scrollToLatest() {
   })
 }
 
-onMounted(async () => {
+async function loadNotebookOptions() {
   try {
     const { data } = await api.get('/notebooks')
     if (Array.isArray(data)) {
@@ -83,6 +85,14 @@ onMounted(async () => {
   } catch {
     // 領域清單抓取失敗時仍保留「全部領域」與 URL 預選領域
   }
+}
+
+watch(isAuthenticated, () => {
+  loadNotebookOptions()
+})
+
+onMounted(() => {
+  loadNotebookOptions()
 })
 
 async function ask() {
@@ -142,6 +152,7 @@ async function ask() {
   } catch (e) {
     if (activeConv !== conversationSeq) return
     reactiveTurn.status = 'error'
+    reactiveTurn.requiresLogin = e.response?.status === 401
     reactiveTurn.errorMessage = e.response?.data?.detail || '問答失敗，請稍後再試'
   } finally {
     if (activeConv === conversationSeq) {
@@ -209,9 +220,17 @@ async function sendRating(turn, rating) {
             <span class="thinking-text">思考中…</span>
           </div>
 
-          <p v-else-if="turn.status === 'error'" class="error-text turn-error" role="alert">
-            {{ turn.errorMessage }}
-          </p>
+          <div v-else-if="turn.status === 'error'" class="turn-error" role="alert">
+            <p class="error-text" style="margin-top: 0">{{ turn.errorMessage }}</p>
+            <button
+              v-if="turn.requiresLogin"
+              type="button"
+              style="margin-top: 10px"
+              @click="openPrivateLogin"
+            >
+              🔒 立即私密登入解鎖
+            </button>
+          </div>
 
           <template v-else>
             <h3 class="answer-heading">答案</h3>
@@ -329,7 +348,7 @@ async function sendRating(turn, rating) {
           <select id="ask-domain" v-model="domain" data-testid="domain-select">
             <option value="">全部領域</option>
             <option v-for="opt in domainOptions" :key="opt.domain" :value="opt.domain">
-              {{ opt.doc_count !== null ? `${opt.domain}（${opt.doc_count} 篇）` : opt.domain }}
+              {{ opt.doc_count !== null ? `${formatDomainLabel(opt.domain, opt.is_private)}（${opt.doc_count} 篇）` : formatDomainLabel(opt.domain, opt.is_private) }}
             </option>
           </select>
         </div>

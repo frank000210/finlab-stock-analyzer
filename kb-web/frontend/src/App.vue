@@ -1,7 +1,17 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { isPublicMode } from './authMode'
+import api from './api.js'
+import {
+  clearAuthToken,
+  closePrivateLogin,
+  isAuthenticated,
+  isPublicMode,
+  openPrivateLogin,
+  privateLoginOpen,
+  setAuthToken,
+  syncAuthFromStorage,
+} from './authMode'
 import ThemePicker from './components/ThemePicker.vue'
 
 const route = useRoute()
@@ -9,6 +19,11 @@ const router = useRouter()
 
 const publicMode = ref(false)
 isPublicMode().then((v) => { publicMode.value = v })
+
+const loginPassword = ref('')
+const loginError = ref('')
+const loginBusy = ref(false)
+const loginInputRef = ref(null)
 
 const mainNavItems = [
   { path: '/', label: 'Notebook 總覽' },
@@ -22,7 +37,9 @@ const patentNavItems = [
   { path: '/patent-review', label: '審查備注' },
 ]
 
-const navItems = computed(() => mainNavItems.filter((i) => !(publicMode.value && i.needsLogin)))
+const navItems = computed(() =>
+  mainNavItems.filter((i) => !(publicMode.value && i.needsLogin && !isAuthenticated.value))
+)
 const isPatentActive = computed(() => patentNavItems.some((item) => item.path === route.path))
 
 const patentMenuOpen = ref(false)
@@ -117,8 +134,14 @@ function onDocClick(e) {
 }
 
 function onDocKeydown(e) {
-  if (e.key === 'Escape' && patentMenuOpen.value) {
-    closePatentMenu(true)
+  if (e.key === 'Escape') {
+    if (privateLoginOpen.value) {
+      closePrivateLogin()
+      return
+    }
+    if (patentMenuOpen.value) {
+      closePatentMenu(true)
+    }
   }
 }
 
@@ -132,7 +155,16 @@ watch(() => route.path, () => {
   closePatentMenu(false)
 })
 
+watch(privateLoginOpen, (open) => {
+  if (open) {
+    loginError.value = ''
+    loginPassword.value = ''
+    nextTick(() => loginInputRef.value?.focus())
+  }
+})
+
 onMounted(() => {
+  syncAuthFromStorage()
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onDocKeydown)
   window.addEventListener('resize', onViewportChange)
@@ -144,8 +176,33 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', onViewportChange)
 })
 
+async function submitPrivateLogin() {
+  if (!loginPassword.value || loginBusy.value) return
+  loginError.value = ''
+  loginBusy.value = true
+  try {
+    const { data } = await api.post('/login', { password: loginPassword.value })
+    setAuthToken(data.token)
+    loginPassword.value = ''
+    closePrivateLogin()
+  } catch (e) {
+    loginError.value = e.response?.status === 429
+      ? (e.response?.data?.detail || '登入失敗次數過多，請稍後再試')
+      : '密碼錯誤，請再試一次'
+  } finally {
+    loginBusy.value = false
+  }
+}
+
+function logoutPrivate() {
+  clearAuthToken()
+  if (route.path === '/import') {
+    router.push('/')
+  }
+}
+
 function logout() {
-  localStorage.removeItem('kb_token')
+  clearAuthToken()
   router.push('/login')
 }
 </script>
@@ -231,10 +288,66 @@ function logout() {
 
       <div class="nav-right">
         <ThemePicker />
-        <button v-if="!publicMode" class="secondary logout-btn" @click="logout">登出</button>
+        <button
+          v-if="publicMode && !isAuthenticated"
+          type="button"
+          class="secondary private-auth-btn"
+          data-testid="private-login-btn"
+          title="登入管理員以解鎖私密領域（如感恩日記）"
+          @click="openPrivateLogin"
+        >
+          🔒 私密登入
+        </button>
+        <button
+          v-else-if="publicMode && isAuthenticated"
+          type="button"
+          class="secondary private-auth-btn unlocked"
+          data-testid="private-logout-btn"
+          title="點擊登出並重新上鎖私密領域"
+          @click="logoutPrivate"
+        >
+          🔓 已解鎖私密領域／登出
+        </button>
+        <button v-else-if="!publicMode" class="secondary logout-btn" @click="logout">登出</button>
       </div>
     </div>
   </header>
+
+  <!-- 護眼私密領域登入對話框（公開模式下使用） -->
+  <div
+    v-if="privateLoginOpen"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="private-login-title"
+    data-testid="private-login-modal"
+    @click.self="closePrivateLogin"
+  >
+    <form class="card modal-card" @submit.prevent="submitPrivateLogin">
+      <h2 id="private-login-title" class="modal-title">🔒 私密領域管理員登入</h2>
+      <p class="modal-desc">
+        輸入管理員密碼後即可解鎖瀏覽與問答私密領域（例如感恩日記）。
+      </p>
+      <div class="field">
+        <label class="label modal-label" for="private-login-pw">管理員密碼</label>
+        <input
+          id="private-login-pw"
+          ref="loginInputRef"
+          v-model="loginPassword"
+          type="password"
+          placeholder="請輸入密碼"
+          autocomplete="current-password"
+        />
+      </div>
+      <p v-if="loginError" class="error-text modal-error" role="alert">{{ loginError }}</p>
+      <div class="modal-actions">
+        <button type="button" class="secondary" @click="closePrivateLogin">取消</button>
+        <button type="submit" :disabled="!loginPassword || loginBusy">
+          {{ loginBusy ? '驗證中…' : '🔓 解鎖登入' }}
+        </button>
+      </div>
+    </form>
+  </div>
   <main class="app-main">
     <router-view />
   </main>
@@ -430,6 +543,71 @@ nav > a.active,
   font-size: 13px;
 }
 
+.private-auth-btn {
+  padding: 6px 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.private-auth-btn.unlocked {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(15, 23, 42, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  padding: 24px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+.modal-title {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.modal-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.modal-label {
+  font-size: 14.5px;
+}
+
+.modal-error {
+  font-size: 14.5px;
+  margin-bottom: 12px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.modal-actions button {
+  font-size: 15px;
+  padding: 9px 18px;
+}
+
 .sk-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .login-theme { position: absolute; top: 12px; right: 14px; z-index: 20; }
 
@@ -461,6 +639,14 @@ nav > a.active,
   .nav-right {
     order: 2;
     margin-left: auto;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .private-auth-btn {
+    padding: 5px 10px;
+    font-size: 14.5px;
   }
 
   .nav-wrap {
