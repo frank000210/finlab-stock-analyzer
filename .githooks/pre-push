@@ -18,6 +18,7 @@ BASE_URL="${BASE_URL:-http://localhost:8000}"
 
 MR_DIR="deploy/portal/morning-revival/"
 TOUCHED_MR=0
+TOUCHED_KB_WEB=0
 NEEDS_FINLAB_E2E=0
 SAW_REF=0
 FALLBACK_CORE=0
@@ -66,7 +67,10 @@ while read -r _local_ref local_sha _remote_ref remote_sha || [ -n "${_local_ref:
   if printf '%s\n' "$files" | grep -q "^$MR_DIR"; then
     TOUCHED_MR=1
   fi
-  if printf '%s\n' "$files" | grep -qvE "^(deploy/portal/|deploy/Caddyfile$|hardware/|agent-dashboard/|notebooks/|docs/|scripts/|\.githooks/|\.github/|e2e/)"; then
+  if printf '%s\n' "$files" | grep -q "^kb-web/"; then
+    TOUCHED_KB_WEB=1
+  fi
+  if printf '%s\n' "$files" | grep -qvE "^(deploy/portal/|deploy/Caddyfile$|hardware/|agent-dashboard/|kb-web/|notebooks/|docs/|scripts/|\.githooks/|\.github/|e2e/)"; then
     NEEDS_FINLAB_E2E=1
   fi
 done
@@ -93,6 +97,29 @@ if [ "$SAW_REF" = 1 ] && [ "$NEEDS_FINLAB_E2E" = 0 ]; then
       echo "[pre-push] Static check FAILED — push aborted."
       exit 1
     }
+  fi
+  if [ "$TOUCHED_KB_WEB" = 1 ]; then
+    echo "[pre-push] Running kb-web scoped checks ..."
+    if [ -n "$PYTHON_BIN" ]; then
+      "$PYTHON_BIN" -m compileall -q "$REPO_ROOT/kb-web/backend" || {
+        echo "[pre-push] kb-web backend compile FAILED — push aborted."
+        exit 1
+      }
+      if "$PYTHON_BIN" -c "import pytest" >/dev/null 2>&1; then
+        "$PYTHON_BIN" -m pytest "$REPO_ROOT/kb-web/backend/tests" -q || {
+          echo "[pre-push] kb-web backend pytest FAILED — push aborted."
+          exit 1
+        }
+      fi
+    fi
+    if printf '%s\n' "$ALL_FILES" | grep -q '^kb-web/frontend/'; then
+      if [ -d "$REPO_ROOT/kb-web/frontend/node_modules" ]; then
+        ( cd "$REPO_ROOT/kb-web/frontend" && npm run build ) || {
+          echo "[pre-push] kb-web frontend build FAILED — push aborted."
+          exit 1
+        }
+      fi
+    fi
   fi
   echo "[pre-push] Relevant checks passed — proceeding with push."
   exit 0
