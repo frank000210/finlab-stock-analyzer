@@ -1149,8 +1149,64 @@
   }
 
   .tool-icon-btn.wardrobe-btn,
-  .tool-icon-btn.travel-btn {
-    padding: 0 9px;
+  .tool-icon-btn.travel-btn,
+  .tool-icon-btn.char-btn,
+  .tool-icon-btn.stage-btn {
+    padding: 0 8px;
+  }
+
+  .corner-tools {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 4px;
+  }
+
+  .corner-tools::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cinema-root[data-stage-mode="dual"] .portrait-layer {
+    width: 100vw;
+    max-width: none;
+    left: 0;
+    transform: none;
+  }
+
+  .cinema-root[data-stage-mode="dual"] .portrait-frame,
+  .cinema-root[data-stage-mode="dual"] .co-portrait-frame {
+    width: 50%;
+    top: 0;
+    bottom: 0;
+  }
+
+  .cinema-root[data-stage-mode="dual"][data-character="xiaoqing"] .portrait-frame {
+    left: 0;
+    right: auto;
+  }
+
+  .cinema-root[data-stage-mode="dual"][data-character="xiaoqing"] .co-portrait-frame {
+    right: 0;
+    left: auto;
+  }
+
+  .cinema-root[data-stage-mode="dual"][data-character="xiaoshimei"] .portrait-frame {
+    right: 0;
+    left: auto;
+  }
+
+  .cinema-root[data-stage-mode="dual"][data-character="xiaoshimei"] .co-portrait-frame {
+    left: 0;
+    right: auto;
+  }
+
+  .cinema-root[data-stage-mode="dual"] .co-name-badge {
+    top: 52px;
+    font-size: 13.5px;
+    padding: 3px 10px;
+  }
+
+  .cinema-root[data-character="xiaoshimei"] .portrait-video {
+    object-position: 50% 14%;
   }
 
   .drawer {

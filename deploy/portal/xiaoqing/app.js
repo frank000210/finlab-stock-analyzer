@@ -8,6 +8,7 @@
   var singingMod = window.XIAOQING_SINGING || null;
   var KEY_STORAGE = "xiaoqing_byok_gemini_key";
   var MODEL_STORAGE = "xiaoqing_byok_live_model";
+  var PERSONA_STORAGE = "xiaoqing_persona_preset";
   var TRANSLATE_SOURCE_STORAGE = "xiaoqing_translate_source_lang";
   var TRANSLATE_LANG_STORAGE = "xiaoqing_translate_target_lang";
   var VALID_LIVE_MODELS = ["gemini-3.8-live", "gemini-4-live", "gemini-4-live-translate"];
@@ -53,6 +54,22 @@
   var tabSinging = $("tabSinging");
   var dotSettings = $("dotSettings");
   var speakerPill = $("speakerPill");
+  var btnQuickCharacter = $("btnQuickCharacter");
+  var quickCharIcon = $("quickCharIcon");
+  var quickCharLabel = $("quickCharLabel");
+  var btnStageMode = $("btnStageMode");
+  var stageModeIcon = $("stageModeIcon");
+  var stageModeLabel = $("stageModeLabel");
+  var coPortraitFrame = $("coPortraitFrame");
+  var btnCharXiaoqing = $("btnCharXiaoqing");
+  var btnCharXiaoshimei = $("btnCharXiaoshimei");
+  var personaPresetSection = $("personaPresetSection");
+  var btnPersonaGentle = $("btnPersonaGentle");
+  var btnPersonaTsundere = $("btnPersonaTsundere");
+  var btnPersonaAssistant = $("btnPersonaAssistant");
+  var btnStageSingle = $("btnStageSingle");
+  var btnStageDual = $("btnStageDual");
+  var wardrobeSection = $("wardrobeSection");
   var btnQuickWardrobe = $("btnQuickWardrobe");
   var quickWardrobeIcon = $("quickWardrobeIcon");
   var quickWardrobeLabel = $("quickWardrobeLabel");
@@ -376,7 +393,80 @@
     }
   }
 
+  function getPersonaPresetId() {
+    var list = data.personaPresets || [];
+    try {
+      var saved = localStorage.getItem(PERSONA_STORAGE);
+      if (saved && list.some(function (p) { return p.id === saved; })) return saved;
+    } catch (_) {}
+    return "gentle_daily";
+  }
+
+  function getActivePersonaPreset() {
+    var pid = getPersonaPresetId();
+    var list = data.personaPresets || [];
+    return list.find(function (p) { return p.id === pid; }) || list[0] || {
+      id: "gentle_daily",
+      label: "溫柔日常",
+      title: "小晴・賽博女友語音伴侶",
+      switchReply: "好喔，已經切換成溫柔日常模式。",
+      systemPrompt: "你是小晴，Frank 沉穩溫柔的台灣繁體中文語音伴侶。請用 1 到 2 句自然溫暖的台灣繁體中文回覆（20 到 50 字），不加反問句。"
+    };
+  }
+
+  function getActiveCharacter() {
+    var cid = stage.getState().character || "xiaoqing";
+    return (stage.getCharacterConfig && stage.getCharacterConfig(cid)) || { id: "xiaoqing", name: "小晴", emoji: "🌸", liveVoice: "Zephyr", supportsWardrobe: true };
+  }
+
+  function renderPersonaUI() {
+    var cid = stage.getState().character || "xiaoqing";
+    var sm = stage.getState().stageMode || "single";
+    var show = cid === "xiaoqing" || sm === "dual";
+    if (personaPresetSection) personaPresetSection.style.display = show ? "" : "none";
+    var pid = getPersonaPresetId();
+    if (btnPersonaGentle) btnPersonaGentle.classList.toggle("active", pid === "gentle_daily");
+    if (btnPersonaTsundere) btnPersonaTsundere.classList.toggle("active", pid === "tsundere_ojou");
+    if (btnPersonaAssistant) btnPersonaAssistant.classList.toggle("active", pid === "calm_assistant");
+  }
+
+  function renderStageModeUI() {
+    var sm = stage.getState().stageMode || "single";
+    var isDual = sm === "dual";
+    if (btnStageMode) btnStageMode.classList.toggle("active", isDual);
+    if (stageModeIcon) stageModeIcon.textContent = isDual ? "👥" : "👤";
+    if (stageModeLabel) stageModeLabel.textContent = isDual ? "雙人" : "單人";
+    if (btnStageSingle) btnStageSingle.classList.toggle("active", !isDual);
+    if (btnStageDual) btnStageDual.classList.toggle("active", isDual);
+    renderPersonaUI();
+  }
+
+  function renderCharacterUI() {
+    var ch = getActiveCharacter();
+    var isXq = ch.id === "xiaoqing";
+    var nextCh = isXq ? { id: "xiaoshimei", name: "小師妹", emoji: "🪷" } : { id: "xiaoqing", name: "小晴", emoji: "🌸" };
+    if (btnQuickCharacter) {
+      btnQuickCharacter.classList.toggle("xiaoshimei", !isXq);
+      btnQuickCharacter.dataset.character = nextCh.id;
+      btnQuickCharacter.title = "目前：" + ch.name + "（點一下切換為 " + nextCh.name + "）";
+    }
+    if (quickCharIcon) quickCharIcon.textContent = nextCh.emoji;
+    if (quickCharLabel) quickCharLabel.textContent = nextCh.name;
+    if (btnCharXiaoqing) btnCharXiaoqing.classList.toggle("active", isXq);
+    if (btnCharXiaoshimei) btnCharXiaoshimei.classList.toggle("active", !isXq);
+    if (btnQuickWardrobe) btnQuickWardrobe.style.display = isXq ? "" : "none";
+    if (wardrobeSection) wardrobeSection.style.display = isXq ? "" : "none";
+    if (speakerPill && !stage.getState().speaking) speakerPill.textContent = ch.name;
+    if (chatInput) chatInput.placeholder = "打字跟" + ch.name + "聊…";
+    if (railChatInput) railChatInput.placeholder = "打字跟" + ch.name + "聊…";
+    document.title = (stage.getState().stageMode === "dual")
+      ? "小晴 × 小師妹・語音伴侶"
+      : (isXq ? (getActivePersonaPreset().title || "小晴・賽博女友語音伴侶") : "小師妹・清冷仙俠語音伴侶");
+    renderStageModeUI();
+  }
+
   function renderWardrobeUI() {
+    var ch = getActiveCharacter();
     var w = stage.getState().wardrobe;
     var isHanfu = w === "hanfu";
     if (btnQuickWardrobe) {
@@ -387,17 +477,61 @@
     if (quickWardrobeLabel) quickWardrobeLabel.textContent = isHanfu ? "古裝" : "現代";
     if (btnWardrobeHanfu) btnWardrobeHanfu.classList.toggle("active", isHanfu);
     if (btnWardrobeModern) btnWardrobeModern.classList.toggle("active", !isHanfu);
-    var cfg = stage.getWardrobeConfig(w);
-    if (storyboardHeading) {
-      storyboardHeading.textContent = isHanfu
-        ? "🎬 白衣古裝 " + cfg.panels.length + " 支電影級分鏡預覽（6.0s 全動態）"
-        : "🎬 現代黑襯衫 " + cfg.panels.length + " 支電影級分鏡預覽（6.0s 全動態）";
+    if (ch.id === "xiaoshimei") {
+      if (storyboardHeading) {
+        storyboardHeading.textContent = "🎬 小師妹 " + ((ch.panels && ch.panels.length) || 6) + " 支清冷仙俠分鏡預覽";
+      }
+    } else {
+      var cfg = stage.getWardrobeConfig(w);
+      if (storyboardHeading) {
+        storyboardHeading.textContent = isHanfu
+          ? "🎬 白衣古裝 " + cfg.panels.length + " 支電影級分鏡預覽（6.0s 全動態）"
+          : "🎬 現代黑襯衫 " + cfg.panels.length + " 支電影級分鏡預覽（6.0s 全動態）";
+      }
     }
+    renderCharacterUI();
     renderStoryboardGroups();
   }
 
   function renderStoryboardGroups() {
     if (!storyboardGroups) return;
+    var ch = getActiveCharacter();
+    if (ch.id === "xiaoshimei") {
+      storyboardGroups.innerHTML = "";
+      var smIdleRow = document.createElement("div");
+      smIdleRow.className = "emo-row";
+      smIdleRow.style.marginBottom = "6px";
+      var smIdleBtn = document.createElement("button");
+      smIdleBtn.type = "button";
+      smIdleBtn.className = "emo-chip";
+      smIdleBtn.textContent = "🪷 待命（小師妹）";
+      smIdleBtn.addEventListener("click", function () {
+        stage.stopSpeaking();
+        stage.playIdle();
+        if (subtitleText) subtitleText.textContent = "師兄，我在一旁靜靜守著。";
+      });
+      smIdleRow.appendChild(smIdleBtn);
+      storyboardGroups.appendChild(smIdleRow);
+      var smChips = document.createElement("div");
+      smChips.className = "emo-row";
+      (ch.panels || []).forEach(function (p) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "emo-chip";
+        b.textContent = (p.emoji || "🪷") + " " + p.label;
+        b.addEventListener("click", function () {
+          stage.stopSpeaking();
+          stage.playPanelById(p.id, 6200);
+          if (subtitleText) subtitleText.textContent = p.phrase || "";
+          if (chkPreviewSpeak && chkPreviewSpeak.checked && p.phrase) {
+            stage.speakText(p.phrase, null, 3600, { keepPanelId: p.id, replyText: p.phrase });
+          }
+        });
+        smChips.appendChild(b);
+      });
+      storyboardGroups.appendChild(smChips);
+      return;
+    }
     var cfg = stage.getWardrobeConfig();
     var isHanfu = cfg.id === "hanfu";
     storyboardGroups.innerHTML = "";
@@ -663,6 +797,49 @@
     });
   }
 
+  function switchCharacter(target, announce) {
+    if (!stage.setCharacter) return;
+    var ch = stage.setCharacter(target);
+    renderWardrobeUI();
+    var msg = ch.greeting || (ch.id === "xiaoshimei" ? "師兄，我在。有什麼事吩咐？" : "我在喔，回來陪你了。");
+    if (speakerPill) speakerPill.textContent = ch.name;
+    if (subtitleText) subtitleText.textContent = msg;
+    if (announce) {
+      addMessage("assistant", msg);
+      stage.speakText(msg);
+    }
+    return ch;
+  }
+
+  function switchStageMode(target, announce) {
+    if (!stage.setStageMode) return;
+    var next = stage.setStageMode(target);
+    renderStageModeUI();
+    renderCharacterUI();
+    if (announce) {
+      var msg = next === "dual" ? "已開啟雙角色同台，我和小師妹都在這裡陪你。" : "已切回單角色聚焦模式。";
+      if (subtitleText) subtitleText.textContent = msg;
+      addMessage("assistant", msg);
+    }
+    return next;
+  }
+
+  function switchPersonaPreset(presetId, announce) {
+    var list = data.personaPresets || [];
+    var preset = list.find(function (p) { return p.id === presetId; });
+    if (!preset) return null;
+    try { localStorage.setItem(PERSONA_STORAGE, preset.id); } catch (_) {}
+    renderPersonaUI();
+    renderCharacterUI();
+    var msg = preset.switchReply || ("已切換為「" + preset.label + "」模式，記憶與聲線完整保留。");
+    if (subtitleText) subtitleText.textContent = msg;
+    if (announce) {
+      addMessage("assistant", msg);
+      if (stage.getState().character === "xiaoqing") stage.speakText(msg);
+    }
+    return preset;
+  }
+
   function switchWardrobe(target, announce) {
     var cfg = stage.setWardrobe(target);
     renderWardrobeUI();
@@ -793,13 +970,17 @@
         }
       };
     }
+    var activeCh = getActiveCharacter();
+    var activePersona = getActivePersonaPreset();
+    var sysText = activeCh.id === "xiaoshimei"
+      ? (activeCh.systemPrompt || "你是「小師妹」，稱呼使用者「師兄」，清冷沉穩、外冷內暖，用 1 到 2 句台灣繁體中文短句回覆。")
+      : (activePersona.systemPrompt || "你是小晴，Frank 沉穩溫柔的台灣繁體中文語音伴侶。請用 1 到 2 句自然溫暖的台灣繁體中文回覆（20 到 50 字），不加反問句。");
+    var liveVoiceName = activeCh.id === "xiaoshimei" ? (activeCh.liveVoice || "Leda") : "Zephyr";
     return {
       setup: {
         model: "models/" + modelId,
         systemInstruction: {
-          parts: [{
-            text: "你是小晴，Frank 沉穩溫柔的台灣繁體中文語音伴侶。請用 1 到 2 句自然溫暖的台灣繁體中文回覆（20 到 50 字），不加反問句。"
-          }]
+          parts: [{ text: sysText }]
         },
         inputAudioTranscription: {},
         outputAudioTranscription: {},
@@ -808,7 +989,7 @@
           speechConfig: {
             languageCode: "cmn-TW",
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: "Zephyr" }
+              prebuiltVoiceConfig: { voiceName: liveVoiceName }
             }
           }
         }
@@ -922,9 +1103,12 @@
       }
     } else {
       var intentList = Object.keys(data.intents || {}).join(", ");
-      sysPrompt = "你是小晴，溫柔沉穩的台灣語音伴侶。用台灣繁體中文回答，每次回 1 到 2 句自然溫暖的短句（總長 20 到 55 字），不寫 markdown。"
-        + "請在每一句開頭加上情緒意圖標記 [INTENT:標籤]，標籤只能從以下挑選：" + intentList + "。"
-        + "範例：[INTENT:care]今天辛苦你了，先別硬撐喔。[INTENT:cheer]歇一下，我們再一起加油！";
+      var byokCh = getActiveCharacter();
+      var byokPersona = getActivePersonaPreset();
+      var basePrompt = byokCh.id === "xiaoshimei"
+        ? (byokCh.systemPrompt || "你是「小師妹」，固定稱呼使用者「師兄」，清冷沉穩、外冷內暖。")
+        : (byokPersona.systemPrompt || "你是小晴，溫柔沉穩的台灣語音伴侶。");
+      sysPrompt = basePrompt + " 不寫 markdown。請在每一句開頭加上情緒意圖標記 [INTENT:標籤]，標籤只能從以下挑選：" + intentList + "。";
     }
     var res = await fetch(url, {
       method: "POST",
@@ -948,11 +1132,20 @@
     if (!addMessage("user", clean)) return;
 
     if (singingCtrl && singingCtrl.tryHandleCommand(clean)) return;
-    if (/換.*白衣|換.*古裝|穿古裝/.test(clean)) { switchWardrobe("hanfu", true); return; }
-    if (/換.*現代|換.*黑襯衫|穿現代/.test(clean)) { switchWardrobe("modern", true); return; }
-    if (/換裝|換一套|換衣服/.test(clean)) {
-      switchWardrobe(stage.getState().wardrobe === "hanfu" ? "modern" : "hanfu", true);
-      return;
+    if (/同時顯示雙角色|雙人模式|雙角色同台|兩個一起/.test(clean)) { switchStageMode("dual", true); return; }
+    if (/單人模式|單角色聚焦|切回單角色/.test(clean)) { switchStageMode("single", true); return; }
+    if (/叫小師妹|換小師妹|切到小師妹|切換小師妹/.test(clean)) { switchCharacter("xiaoshimei", true); return; }
+    if (/換回小晴|叫小晴|切回小晴|切換小晴/.test(clean)) { switchCharacter("xiaoqing", true); return; }
+    if (/(?:不要|別)(?:再|那麼|這麼)?(?:傲嬌|兇)|切換?溫柔|改溫柔/.test(clean)) { switchPersonaPreset("gentle_daily", true); return; }
+    if (/切回?傲嬌|換回?傲嬌|傲嬌大小姐/.test(clean)) { switchPersonaPreset("tsundere_ojou", true); return; }
+    if (/切換?特助|俐落特助|工作模式/.test(clean)) { switchPersonaPreset("calm_assistant", true); return; }
+    if (stage.getState().character === "xiaoqing") {
+      if (/換.*白衣|換.*古裝|穿古裝/.test(clean)) { switchWardrobe("hanfu", true); return; }
+      if (/換.*現代|換.*黑襯衫|穿現代/.test(clean)) { switchWardrobe("modern", true); return; }
+      if (/換裝|換一套|換衣服/.test(clean)) {
+        switchWardrobe(stage.getState().wardrobe === "hanfu" ? "modern" : "hanfu", true);
+        return;
+      }
     }
 
     var wId = stage.getState().wardrobe;
@@ -1025,6 +1218,14 @@
     }
 
     var semantic = stage.classifySemantic(clean, clean, null, 0.5);
+    if (stage.getState().character === "xiaoshimei") {
+      var smChar = getActiveCharacter();
+      var smQr = smChar.quickReplies || {};
+      var smKey = (semantic && semantic.intent && smQr[semantic.intent]) ? semantic.intent : "default";
+      var smReply = smQr[smKey] || "嗯，師兄我在聽，有需要隨時吩咐。";
+      deliverReply(smReply, null, clean);
+      return;
+    }
     var intentDef = semantic && data.intents ? data.intents[semantic.intent] : null;
     var replyText = (intentDef && intentDef.reply)
       || (semantic && semantic.panel && semantic.panel.phrase)
@@ -1347,6 +1548,32 @@
       if (s) handleUserInput(s.prompt, s);
     });
   }
+  if (btnQuickCharacter) {
+    btnQuickCharacter.addEventListener("click", function () {
+      var next = btnQuickCharacter.dataset.character || (stage.getState().character === "xiaoqing" ? "xiaoshimei" : "xiaoqing");
+      switchCharacter(next, false);
+    });
+  }
+  if (btnCharXiaoqing) btnCharXiaoqing.addEventListener("click", function () { switchCharacter("xiaoqing", false); });
+  if (btnCharXiaoshimei) btnCharXiaoshimei.addEventListener("click", function () { switchCharacter("xiaoshimei", false); });
+  if (coPortraitFrame) {
+    coPortraitFrame.addEventListener("click", function () {
+      if (stage.getState().stageMode === "dual") {
+        switchCharacter(stage.getState().character === "xiaoqing" ? "xiaoshimei" : "xiaoqing", false);
+      }
+    });
+  }
+  if (btnStageMode) {
+    btnStageMode.addEventListener("click", function () {
+      switchStageMode(stage.getState().stageMode === "dual" ? "single" : "dual", false);
+    });
+  }
+  if (btnStageSingle) btnStageSingle.addEventListener("click", function () { switchStageMode("single", false); });
+  if (btnStageDual) btnStageDual.addEventListener("click", function () { switchStageMode("dual", false); });
+  if (btnPersonaGentle) btnPersonaGentle.addEventListener("click", function () { switchPersonaPreset("gentle_daily", false); });
+  if (btnPersonaTsundere) btnPersonaTsundere.addEventListener("click", function () { switchPersonaPreset("tsundere_ojou", false); });
+  if (btnPersonaAssistant) btnPersonaAssistant.addEventListener("click", function () { switchPersonaPreset("calm_assistant", false); });
+
   if (btnQuickWardrobe) {
     btnQuickWardrobe.addEventListener("click", function () {
       switchWardrobe(stage.getState().wardrobe === "hanfu" ? "modern" : "hanfu", false);

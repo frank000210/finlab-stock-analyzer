@@ -8,6 +8,8 @@
   if (!data) return;
 
   var WARDROBE_KEY = "xiaoqing_wardrobe";
+  var CHARACTER_KEY = "xiaoqing_character";
+  var STAGE_MODE_KEY = "xiaoqing_stage_mode";
   var CROSSFADE_MS = 800;
   var IDLE_RETURN_XFADE_MS = 800;
   var SPEECH_CLOSING_MS = 4200;
@@ -19,6 +21,10 @@
   var videoA = document.getElementById("avatarVideoA");
   var videoB = document.getElementById("avatarVideoB");
   var videoSpeak = document.getElementById("avatarVideoSpeak");
+  var coVideoA = document.getElementById("coAvatarVideoA");
+  var coVideoB = document.getElementById("coAvatarVideoB");
+  var primaryBadgeEl = document.getElementById("primaryPortraitBadge");
+  var coBadgeEl = document.getElementById("coPortraitBadge");
   var badgeEl = document.getElementById("storyboardBadge");
   var dotsEl = document.getElementById("storyboardDots");
   var orbBars = Array.prototype.slice.call(document.querySelectorAll("#orbWave .orb-bar"));
@@ -250,12 +256,29 @@
     var w = localStorage.getItem(WARDROBE_KEY);
     if (w === "modern" || w === "hanfu") savedWardrobe = w;
   } catch (_) {}
+  var savedCharacter = "xiaoqing";
+  try {
+    var ch = localStorage.getItem(CHARACTER_KEY);
+    if (ch === "xiaoshimei" || ch === "xiaoqing") savedCharacter = ch;
+  } catch (_) {}
+  var savedStageMode = "single";
+  try {
+    var sm = localStorage.getItem(STAGE_MODE_KEY);
+    if (sm === "dual" || sm === "single") savedStageMode = sm;
+  } catch (_) {}
 
   var bootPhase = getCircadianPhaseFromClock();
   var state = {
+    character: savedCharacter,
+    stageMode: savedStageMode,
     wardrobe: savedWardrobe,
+    coSlot: "A",
+    coCarouselIndex: 0,
+    coCarouselTimer: null,
     activeSlot: "A",
-    activePanelId: savedWardrobe === "hanfu" ? "hanfu_03_nod_listen" : "flow_video7_care_lean_in_6s",
+    activePanelId: savedCharacter === "xiaoshimei"
+      ? "idle_calm"
+      : (savedWardrobe === "hanfu" ? "hanfu_03_nod_listen" : "flow_video7_care_lean_in_6s"),
     speakingMode: "idle_carousel",
     idleCarouselTheme: "welcome_relax",
     idleCarouselSequence: [],
@@ -333,6 +356,25 @@
     return applyDualAxisAmbient(moodOrIntent || defaultMoodForPhase(getCircadianPhaseFromClock()));
   }
 
+  function getCharacterConfig(cid) {
+    var key = cid || state.character || "xiaoqing";
+    var chars = data.characters || {};
+    return chars[key] || chars.xiaoqing || {
+      id: "xiaoqing",
+      name: "小晴",
+      emoji: "🌸",
+      userTitle: "Frank",
+      liveVoice: "Zephyr",
+      ttsPitch: 1.06,
+      ttsRate: 1.02,
+      supportsWardrobe: true
+    };
+  }
+
+  function getCoCharacterId() {
+    return state.character === "xiaoqing" ? "xiaoshimei" : "xiaoqing";
+  }
+
   function getWardrobeConfig(wId) {
     return data.wardrobes[wId || state.wardrobe] || data.wardrobes.hanfu;
   }
@@ -340,6 +382,20 @@
   function resolvePanelById(panelId, wId) {
     var cfg = getWardrobeConfig(wId);
     if (!panelId) return null;
+    if (state.character === "xiaoshimei" && !wId) {
+      var sm = getCharacterConfig("xiaoshimei");
+      var smFound = (sm.panels || []).find(function (p) { return p.id === panelId; });
+      if (smFound) return smFound;
+      var smSp = (sm.speakingVideos || []).find(function (s) { return s.id === panelId; });
+      if (smSp) return smSp;
+    }
+    var smAll = getCharacterConfig("xiaoshimei");
+    if (smAll && Array.isArray(smAll.panels)) {
+      var smHit = smAll.panels.find(function (p) { return p.id === panelId; });
+      if (smHit && (state.character === "xiaoshimei" || String(panelId).indexOf("idle_") === 0 || String(panelId).indexOf("speak_") === 0 || panelId === "close_nod")) {
+        return smHit;
+      }
+    }
     if (panelId === "hanfu_idle") {
       return {
         id: "hanfu_idle",
@@ -388,6 +444,28 @@
   }
 
   function selectSpeakingVideo(replyText, userText, explicitIntent, wId) {
+    if (state.character === "xiaoshimei") {
+      var smCfg = getCharacterConfig("xiaoshimei");
+      var smList = smCfg.speakingVideos || [];
+      var smIntent = String(explicitIntent || "").trim().toLowerCase();
+      var smCombined = (String(replyText || "") + " " + String(userText || "")).trim();
+      if (!smIntent) {
+        if (/辛苦|累|休息|喝水|照顧|保重|擔心|晚安|拜拜/.test(smCombined)) smIntent = "care";
+        else if (/棒|讚|愛心|謝謝|可愛|害羞|開心|加油|搞定|完成|早安|午安|哈囉|嗨/.test(smCombined)) smIntent = "praise";
+        else smIntent = "explain";
+      }
+      var smPick = smList.find(function (entry) {
+        return entry.id === smIntent || entry.scene === smIntent || (Array.isArray(entry.moods) && entry.moods.indexOf(smIntent) >= 0);
+      }) || smList[0];
+      return {
+        id: smPick.id,
+        scene: smPick.scene,
+        emoji: smPick.emoji || "🪷",
+        label: "說話中 · " + smPick.label,
+        src: smPick.src,
+        mood: smIntent
+      };
+    }
     var cfg = getWardrobeConfig(wId);
     var list = getSpeakingVideosList(cfg.id);
     if (cfg.id === "modern" || list.length <= 1) {
@@ -443,6 +521,15 @@
   }
 
   function selectClosingPanel(replyText, userText, explicitIntent, preferredPanelId, wId) {
+    if (state.character === "xiaoshimei") {
+      var smCloseCfg = getCharacterConfig("xiaoshimei");
+      var smCloseId = preferredPanelId && (smCloseCfg.panels || []).some(function (p) { return p.id === preferredPanelId && String(p.id).indexOf("speak_") !== 0; })
+        ? preferredPanelId
+        : (smCloseCfg.closingPanel || "close_nod");
+      var smClosePanel = (smCloseCfg.panels || []).find(function (p) { return p.id === smCloseId; }) || (smCloseCfg.panels || [])[0];
+      if (smClosePanel) state.lastClosingId = smClosePanel.id;
+      return smClosePanel;
+    }
     var cfg = getWardrobeConfig(wId);
     var activeW = cfg.id;
     var table = CLOSING_MOOD_TO_PANEL[activeW] || CLOSING_MOOD_TO_PANEL.hanfu;
@@ -592,6 +679,7 @@
     }
     var isSpeakingClip =
       String(panel.id || "").indexOf("hanfu_speak_") === 0 ||
+      String(panel.id || "").indexOf("speak_") === 0 ||
       panel.id === "modern_speaking_30s";
     var badgeLabel = isSpeakingClip
       ? (panel.label && String(panel.label).indexOf("說話中") === 0 ? panel.label : ("說話中 · " + (panel.label || "溫柔說明")))
@@ -848,6 +936,11 @@
   }
 
   function buildIdleContextCarousel(replyText, userText, explicitIntent, wId) {
+    if (state.character === "xiaoshimei") {
+      var smIdle = getCharacterConfig("xiaoshimei");
+      var smPool = Array.isArray(smIdle.idlePool) && smIdle.idlePool.length ? smIdle.idlePool.slice() : ["idle_calm", "idle_listen"];
+      return { theme: "welcome_relax", sequence: smPool };
+    }
     var cfg = getWardrobeConfig(wId);
     var activeW = cfg.id;
     var themes = (data.idleCarouselThemes && data.idleCarouselThemes[activeW]) || {};
@@ -1108,7 +1201,7 @@
       playIdle(IDLE_RETURN_XFADE_MS);
       return null;
     }
-    if (String(panelId || "").indexOf("hanfu_speak_") === 0 || panelId === "modern_speaking_30s" || panelId === "speaking_30s") {
+    if (String(panelId || "").indexOf("hanfu_speak_") === 0 || String(panelId || "").indexOf("speak_") === 0 || panelId === "modern_speaking_30s" || panelId === "speaking_30s") {
       return playSpeakingScene({ intent: panelId });
     }
     stopIdleCarousel();
@@ -1145,26 +1238,147 @@
     return playClosingClip(opts || {});
   }
 
+  function stopCoCarousel() {
+    if (state.coCarouselTimer) {
+      clearTimeout(state.coCarouselTimer);
+      state.coCarouselTimer = null;
+    }
+    if (coVideoA) { try { coVideoA.pause(); } catch (_) {} }
+    if (coVideoB) { try { coVideoB.pause(); } catch (_) {} }
+  }
+
+  function getCoClipUrls(coId) {
+    if (coId === "xiaoshimei") {
+      return ["media/xiaoshimei/idle_calm.mp4", "media/xiaoshimei/idle_listen.mp4"];
+    }
+    if (state.wardrobe === "modern") {
+      return ["media/modern/flow_video7_care_lean_in_6s.mp4", "media/modern/flow_video2_worried_to_bloom_6s.mp4"];
+    }
+    return ["media/hanfu/hanfu_03_nod_listen.mp4", "media/hanfu/hanfu_16_care_lean_in.mp4", "media/hanfu/hanfu_15_heart_chest.mp4"];
+  }
+
+  function syncStageBadges() {
+    var prim = getCharacterConfig(state.character);
+    var co = getCharacterConfig(getCoCharacterId());
+    if (rootEl) {
+      rootEl.dataset.character = prim.id;
+      rootEl.dataset.stageMode = state.stageMode;
+    }
+    if (primaryBadgeEl) primaryBadgeEl.textContent = (prim.emoji || "") + " " + prim.name;
+    if (coBadgeEl) coBadgeEl.textContent = (co.emoji || "") + " " + co.name;
+  }
+
+  function swapCoVideo(src) {
+    if (!coVideoA || !coVideoB || !src) return;
+    var incoming = state.coSlot === "A" ? coVideoB : coVideoA;
+    var outgoing = state.coSlot === "A" ? coVideoA : coVideoB;
+    if (outgoing.getAttribute("src") === src && outgoing.classList.contains("active")) {
+      outgoing.play().catch(function () {});
+      return;
+    }
+    incoming.muted = true;
+    incoming.loop = true;
+    incoming.playsInline = true;
+    var done = function () {
+      incoming.onloadeddata = incoming.oncanplay = incoming.onerror = null;
+      incoming.play().catch(function () {});
+      incoming.classList.add("active");
+      outgoing.classList.remove("active");
+      state.coSlot = incoming === coVideoA ? "A" : "B";
+      setTimeout(function () {
+        if (!outgoing.classList.contains("active")) {
+          try { outgoing.pause(); } catch (_) {}
+        }
+      }, 650);
+    };
+    incoming.onloadeddata = done;
+    incoming.oncanplay = done;
+    incoming.onerror = done;
+    if (incoming.getAttribute("src") !== src) {
+      incoming.src = src;
+      incoming.load();
+    } else {
+      done();
+    }
+  }
+
+  function startCoCarousel() {
+    stopCoCarousel();
+    syncStageBadges();
+    if (state.stageMode !== "dual") return;
+    var coId = getCoCharacterId();
+    var clips = getCoClipUrls(coId);
+    if (!clips.length) return;
+    var curIdx = state.coCarouselIndex % clips.length;
+    swapCoVideo(clips[curIdx]);
+    state.coCarouselTimer = setTimeout(function () {
+      state.coCarouselTimer = null;
+      if (state.stageMode !== "dual") return;
+      state.coCarouselIndex = (state.coCarouselIndex + 1) % clips.length;
+      startCoCarousel();
+    }, 5600);
+  }
+
+  function setCharacter(cid) {
+    var next = cid === "xiaoshimei" ? "xiaoshimei" : "xiaoqing";
+    state.character = next;
+    try { localStorage.setItem(CHARACTER_KEY, next); } catch (_) {}
+    syncStageBadges();
+    var plan = buildIdleContextCarousel("", "", "", state.wardrobe);
+    state.idleCarouselTheme = plan.theme;
+    state.idleCarouselSequence = plan.sequence;
+    state.idleCarouselIndex = 0;
+    cancelTailHold();
+    cancelManualPreviewTimer();
+    stopIdleCarousel();
+    if (state.speaking) {
+      playSpeakingScene({ xfadeMs: IDLE_RETURN_XFADE_MS });
+    } else {
+      startIdleCarousel(true, IDLE_RETURN_XFADE_MS);
+    }
+    if (state.stageMode === "dual") {
+      state.coCarouselIndex = 0;
+      startCoCarousel();
+    }
+    return getCharacterConfig(next);
+  }
+
+  function setStageMode(mode) {
+    var next = mode === "dual" ? "dual" : "single";
+    state.stageMode = next;
+    try { localStorage.setItem(STAGE_MODE_KEY, next); } catch (_) {}
+    syncStageBadges();
+    if (next === "dual") {
+      state.coCarouselIndex = 0;
+      startCoCarousel();
+    } else {
+      stopCoCarousel();
+    }
+    return next;
+  }
+
   function setWardrobe(wId) {
     var next = wId === "modern" ? "modern" : "hanfu";
     state.wardrobe = next;
     try { localStorage.setItem(WARDROBE_KEY, next); } catch (_) {}
     var cfg = getWardrobeConfig(next);
-    var ctx = state.lastContext || {};
-    var plan = buildIdleContextCarousel(ctx.replyText, ctx.userText, ctx.explicitIntent, next);
-    state.idleCarouselTheme = plan.theme;
-    state.idleCarouselSequence = plan.sequence;
-    state.idleCarouselIndex = 0;
-
-    prewarmSpeakingVideo(next);
-    cancelTailHold();
-    cancelManualPreviewTimer();
-    stopIdleCarousel();
-
-    if (state.speaking) {
-      playSpeakingScene({ xfadeMs: IDLE_RETURN_XFADE_MS });
-    } else {
-      startIdleCarousel(true, IDLE_RETURN_XFADE_MS);
+    if (state.character === "xiaoqing") {
+      var ctx = state.lastContext || {};
+      var plan = buildIdleContextCarousel(ctx.replyText, ctx.userText, ctx.explicitIntent, next);
+      state.idleCarouselTheme = plan.theme;
+      state.idleCarouselSequence = plan.sequence;
+      state.idleCarouselIndex = 0;
+      prewarmSpeakingVideo(next);
+      cancelTailHold();
+      cancelManualPreviewTimer();
+      stopIdleCarousel();
+      if (state.speaking) {
+        playSpeakingScene({ xfadeMs: IDLE_RETURN_XFADE_MS });
+      } else {
+        startIdleCarousel(true, IDLE_RETURN_XFADE_MS);
+      }
+    } else if (state.stageMode === "dual") {
+      startCoCarousel();
     }
     return cfg;
   }
@@ -1247,9 +1461,10 @@
     }
     try {
       var utter = new SpeechSynthesisUtterance(text);
+      var chCfg = getCharacterConfig(state.character);
       utter.lang = "zh-TW";
-      utter.rate = 1.02;
-      utter.pitch = 1.06;
+      utter.rate = Number(chCfg.ttsRate) || 1.02;
+      utter.pitch = Number(chCfg.ttsPitch) || 1.06;
       if (window.XiaoqingVoiceFx && typeof window.XiaoqingVoiceFx.applyToUtterance === "function") {
         window.XiaoqingVoiceFx.applyToUtterance(utter);
       }
@@ -1301,11 +1516,18 @@
     renderHud(bootPanel);
   }
   prewarmSpeakingVideo(state.wardrobe);
+  syncStageBadges();
   scheduleNextIdleCarouselClip();
+  if (state.stageMode === "dual") startCoCarousel();
   if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
 
   window.XIAOQING_STAGE = {
     getState: function () { return state; },
+    getCharacterConfig: getCharacterConfig,
+    setCharacter: setCharacter,
+    getStageMode: function () { return state.stageMode; },
+    setStageMode: setStageMode,
+    toggleStageMode: function () { return setStageMode(state.stageMode === "dual" ? "single" : "dual"); },
     getWardrobeConfig: getWardrobeConfig,
     setWardrobe: setWardrobe,
     toggleWardrobe: function () { return setWardrobe(state.wardrobe === "hanfu" ? "modern" : "hanfu"); },

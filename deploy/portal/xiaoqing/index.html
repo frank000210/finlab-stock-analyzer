@@ -3,30 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小晴・賽博女友語音伴侶</title>
-  <meta name="description" content="純黑劇院美學的小晴語音伴侶線上版（v6.2）：純關心傾聽待機輪播、6 支古裝語境說話片、說完優雅收尾、心境×晝夜雙軸微光、台灣女聲語音互動與 BYOK Gemini。" />
+  <title>小晴 × 小師妹・語音伴侶</title>
+  <meta name="description" content="純黑劇院美學的小晴 × 小師妹語音伴侶線上版（v6.7）：雙角色同台、小晴三種個性轉換、純關心傾聽待機輪播、自訂變聲器、心境×晝夜雙軸微光與 BYOK Gemini。" />
   <link rel="icon" href="media/logo.png" />
-  <link rel="stylesheet" href="style.css?v=20261224-v66" />
-  <link rel="stylesheet" href="stage.css?v=20261224-v66" />
-  <link rel="stylesheet" href="travel-translate.css?v=20261224-v66" />
+  <link rel="stylesheet" href="style.css?v=20270101-v67" />
+  <link rel="stylesheet" href="stage.css?v=20270101-v67" />
+  <link rel="stylesheet" href="travel-translate.css?v=20270101-v67" />
 </head>
 <body>
-  <div id="cinemaRoot" class="cinema-root">
+  <div id="cinemaRoot" class="cinema-root" data-character="xiaoqing" data-stage-mode="single">
     <!-- 低調角落站內小膠囊（維持純黑沉浸感） -->
     <nav class="corner-links" aria-label="站內連結">
       <a class="corner-pill" href="/">← 入口</a>
       <a class="corner-pill" href="/share/xiaoqing-companion/">教學</a>
-      <button id="btnSoulPulse" type="button" class="corner-pill corner-soul-btn" title="查看小晴晝夜心境與進化脈動" aria-label="小晴進化脈動">🌙 Gen 21</button>
+      <button id="btnSoulPulse" type="button" class="corner-pill corner-soul-btn" title="查看小晴晝夜心境與進化脈動" aria-label="小晴進化脈動">🌙 Gen 31</button>
     </nav>
 
-    <!-- 右側無框滿高小晴 6 秒電影人像舞台（融黑無縫銜接） -->
-    <section class="portrait-layer" aria-label="小晴寫實動態人像">
+    <!-- 中央／雙角無框滿高 6 秒電影人像舞台（融黑無縫銜接） -->
+    <section class="portrait-layer" aria-label="小晴與小師妹寫實動態人像">
       <div class="portrait-ambient"></div>
-      <div id="portraitFrame" class="portrait-frame video-active" title="點一下小晴打招呼">
+      <div id="portraitFrame" class="portrait-frame video-active" title="點一下打招呼">
         <video id="avatarVideoA" class="portrait-video active" src="media/hanfu/hanfu_03_nod_listen.mp4" poster="media/hanfu_poster.jpg" autoplay loop muted playsinline preload="auto"></video>
         <video id="avatarVideoB" class="portrait-video" autoplay loop muted playsinline preload="auto"></video>
         <video id="avatarVideoSpeak" class="portrait-video" src="media/hanfu/speaking/hanfu_speak_explain.mp4" loop muted playsinline preload="auto"></video>
         <video id="singingMvVideo" class="portrait-video" muted playsinline preload="auto"></video>
+        <span id="primaryPortraitBadge" class="co-name-badge">🌸 小晴</span>
+      </div>
+      <div id="coPortraitFrame" class="co-portrait-frame" title="點一下切換為此角色說話" aria-label="同台副角色">
+        <video id="coAvatarVideoA" class="portrait-video active" src="media/xiaoshimei/idle_calm.mp4" poster="media/xiaoshimei_poster.jpg" loop muted playsinline preload="none"></video>
+        <video id="coAvatarVideoB" class="portrait-video" loop muted playsinline preload="none"></video>
+        <span id="coPortraitBadge" class="co-name-badge">🪷 小師妹</span>
       </div>
       <div class="portrait-feather-left"></div>
       <div class="portrait-feather-bottom"></div>
@@ -139,6 +145,16 @@
         <span>🎤</span>
       </button>
 
+      <button id="btnQuickCharacter" type="button" class="tool-icon-btn char-btn" title="一鍵切換：小晴 / 小師妹" aria-label="切換人物">
+        <span id="quickCharIcon">🪷</span>
+        <span id="quickCharLabel">小師妹</span>
+      </button>
+
+      <button id="btnStageMode" type="button" class="tool-icon-btn stage-btn" title="切換單角色聚焦 / 雙角色同台" aria-label="舞台模式">
+        <span id="stageModeIcon">👤</span>
+        <span id="stageModeLabel">單人</span>
+      </button>
+
       <button id="btnQuickWardrobe" type="button" class="tool-icon-btn wardrobe-btn" title="一鍵換裝：白衣古裝 / 現代黑襯衫" aria-label="一鍵換裝">
         <span id="quickWardrobeIcon">👘</span>
         <span id="quickWardrobeLabel">古裝</span>
@@ -194,6 +210,31 @@
         </div>
 
         <div>
+          <span class="field-label">🎭 數位人物切換（各自獨立人格、聲線與影片）</span>
+          <div id="characterSeg" class="wardrobe-seg" role="group" aria-label="人物切換">
+            <button id="btnCharXiaoqing" type="button" class="wardrobe-seg-btn active" data-character="xiaoqing">🌸 小晴（Zephyr）</button>
+            <button id="btnCharXiaoshimei" type="button" class="wardrobe-seg-btn" data-character="xiaoshimei">🪷 小師妹（Leda）</button>
+          </div>
+        </div>
+
+        <div id="personaPresetSection">
+          <span class="field-label">🎭 小晴個性轉換（不影響記憶與聲線）</span>
+          <div id="personaPresetSeg" class="wardrobe-seg persona-seg" role="group" aria-label="小晴個性轉換">
+            <button id="btnPersonaGentle" type="button" class="wardrobe-seg-btn active" data-persona-preset="gentle_daily">🌸 溫柔日常</button>
+            <button id="btnPersonaTsundere" type="button" class="wardrobe-seg-btn" data-persona-preset="tsundere_ojou">👑 傲嬌大小姐</button>
+            <button id="btnPersonaAssistant" type="button" class="wardrobe-seg-btn" data-persona-preset="calm_assistant">⚡ 俐落特助</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">👥 舞台顯示模式（單人聚焦 / 雙角色同台）</span>
+          <div id="stageModeSeg" class="wardrobe-seg" role="group" aria-label="舞台模式">
+            <button id="btnStageSingle" type="button" class="wardrobe-seg-btn active" data-stage-mode="single">👤 單角色聚焦</button>
+            <button id="btnStageDual" type="button" class="wardrobe-seg-btn" data-stage-mode="dual">👥 雙角色同台</button>
+          </div>
+        </div>
+
+        <div id="wardrobeSection">
           <span class="field-label">👗 一鍵換裝（即時切換服裝與演出分鏡）</span>
           <div class="wardrobe-seg" role="group" aria-label="服裝切換">
             <button id="btnWardrobeHanfu" type="button" class="wardrobe-seg-btn active" data-wardrobe="hanfu">👘 白衣古裝 (24)</button>
@@ -444,11 +485,11 @@
     </div>
   </div>
 
-  <script src="data.js?v=20261224-v66"></script>
-  <script src="voice-fx.js?v=20261224-v66"></script>
-  <script src="stage.js?v=20261224-v66"></script>
-  <script src="singing.js?v=20261224-v66"></script>
-  <script src="travel-translate.js?v=20261224-v66"></script>
-  <script src="app.js?v=20261224-v66"></script>
+  <script src="data.js?v=20270101-v67"></script>
+  <script src="voice-fx.js?v=20270101-v67"></script>
+  <script src="stage.js?v=20270101-v67"></script>
+  <script src="singing.js?v=20270101-v67"></script>
+  <script src="travel-translate.js?v=20270101-v67"></script>
+  <script src="app.js?v=20270101-v67"></script>
 </body>
 </html>
