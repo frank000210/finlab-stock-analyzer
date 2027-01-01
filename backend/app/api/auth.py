@@ -136,10 +136,23 @@ async def _get_allowed_admins() -> list[str]:
     return cleaned or default_admins
 
 
+async def _get_google_client_id() -> str:
+    env_client_id = str(get_settings().google_client_id or "").strip()
+    if env_client_id:
+        return env_client_id
+    if get_setting is None:
+        return ""
+    try:
+        client_id = await get_setting("google_client_id", "")
+    except Exception:
+        return ""
+    return str(client_id or "").strip()
+
+
 @router.post("/google/verify", dependencies=[Depends(_check_google_verify_rate_limit)])
 async def verify_google_token(payload: GoogleVerifyPayload):
-    settings = get_settings()
-    if not settings.google_client_id:
+    client_id = await _get_google_client_id()
+    if not client_id:
         return {
             "valid": False,
             "is_admin": False,
@@ -163,9 +176,10 @@ async def verify_google_token(payload: GoogleVerifyPayload):
         token_info = google_id_token.verify_oauth2_token(
             payload.id_token,
             google_requests.Request(),
-            settings.google_client_id,
+            client_id,
         )
-    except Exception:
+    except Exception as exc:
+        logger.warning("google token verify failed: %s", type(exc).__name__)
         return {
             "valid": False,
             "is_admin": False,
