@@ -19,7 +19,7 @@ if __package__ in (None, ""):
 
 from local_trader.broker_base import BrokerAdapter, OrderRequest, Quote
 from local_trader.masterlink_broker import MasterLinkBroker
-from local_trader.sim_broker import SimBroker
+from local_trader.sim_broker import SimBroker, SimBrokerRiskError
 from local_trader.taishin_quote_provider import TaishinQuoteProvider, is_tw_market_open
 
 logging.basicConfig(
@@ -254,6 +254,7 @@ def run_cycle(
 
     filled_results: list[dict[str, Any]] = []
     closed_results: list[dict[str, Any]] = []
+    rejected_results: list[dict[str, Any]] = []
 
     for order in armed_orders:
         sym = str(order.get("symbol") or "").upper()
@@ -263,16 +264,35 @@ def run_cycle(
         cond = str(order.get("condition_op") or "<=")
         trig = float(order.get("trigger_price") or 0)
         if check_entry_condition(cond, q.price, trig):
-            report = broker.place_order(
-                OrderRequest(
-                    order_id=order["order_id"],
-                    symbol=sym,
-                    side=str(order.get("side") or "BUY"),
-                    quantity=int(order["quantity"]),
-                    price=q.price,
-                    reason=f"{cond} {trig} 觸發",
+            sl_raw = order.get("stop_loss_price")
+            tp_raw = order.get("take_profit_price")
+            try:
+                report = broker.place_order(
+                    OrderRequest(
+                        order_id=order["order_id"],
+                        symbol=sym,
+                        side=str(order.get("side") or "BUY"),
+                        quantity=int(order["quantity"]),
+                        price=q.price,
+                        reason=f"{cond} {trig} 觸發",
+                        stop_loss_price=float(sl_raw) if sl_raw is not None else None,
+                        take_profit_price=float(tp_raw) if tp_raw is not None else None,
+                        trigger_price=trig,
+                        condition_op=cond,
+                    )
                 )
-            )
+            except SimBrokerRiskError as exc:
+                logger.warning("🛡️ %s", exc)
+                rejected_results.append(
+                    {
+                        "order_id": order["order_id"],
+                        "symbol": sym,
+                        "price": q.price,
+                        "stop_loss_price": sl_raw,
+                        "reason": str(exc),
+                    }
+                )
+                continue
             res = api_client.report_fill(
                 order_id=report.order_id,
                 event="FILL",
@@ -312,7 +332,13 @@ def run_cycle(
             closed_results.append(res)
             logger.info("🔔 模擬平倉（%s）：%s %s 股 @ %.2f", exit_reason, sym, report.quantity, report.filled_price)
 
-    return {"paused": False, "filled": filled_results, "closed": closed_results, "pushed_quotes": pushed_quotes}
+    return {
+        "paused": False,
+        "filled": filled_results,
+        "closed": closed_results,
+        "rejected": rejected_results,
+        "pushed_quotes": pushed_quotes,
+    }
 
 
 def build_broker(kind: str) -> BrokerAdapter:

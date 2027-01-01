@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Optional
 
 
 @dataclass(frozen=True)
@@ -23,6 +23,10 @@ class OrderRequest:
     quantity: int
     price: float
     reason: str = ""
+    stop_loss_price: Optional[float] = None
+    take_profit_price: Optional[float] = None
+    trigger_price: Optional[float] = None
+    condition_op: str = ""
 
 
 @dataclass(frozen=True)

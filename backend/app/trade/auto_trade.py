@@ -332,6 +332,109 @@ def _build_runner_status(
     }
 
 
+def _extract_live_quote_price(lq: Optional[dict[str, Any]]) -> Optional[float]:
+    """依序取台新即時報價之 last_price -> close_price -> reference_price（須大於 0）。"""
+    if not isinstance(lq, dict):
+        return None
+    for key in ("last_price", "close_price", "reference_price"):
+        val = _opt_float(lq.get(key))
+        if val is not None and val > 0:
+            return round(val, 2)
+    return None
+
+
+async def _load_live_quote_map(symbols: list[str], mongo) -> dict[str, dict[str, Any]]:
+    clean = sorted({str(s or "").strip().upper() for s in symbols if str(s or "").strip()})
+    if not clean:
+        return {}
+    try:
+        docs = await mongo[QUOTES_COLL].find(
+            {"symbol": {"$in": clean}},
+            {"_id": 0},
+        ).to_list(length=max(50, len(clean) * 2))
+        return {
+            str(d.get("symbol") or "").upper(): d
+            for d in docs
+            if d.get("symbol")
+        }
+    except Exception as exc:
+        logger.debug("auto_trade live_quotes read skipped: %s", exc)
+        return {}
+
+
+async def _resolve_reference_price(symbol: str, mongo) -> Optional[float]:
+    """取得標的最新參考現價：優先台新 live_quotes，完全無即時報價時才回退本地 md_price。"""
+    sym = str(symbol or "").strip().upper()
+    if not _SYMBOL_RE.match(sym):
+        return None
+    try:
+        lq = await mongo[QUOTES_COLL].find_one({"symbol": sym}, {"_id": 0})
+        live_p = _extract_live_quote_price(lq)
+        if live_p is not None and live_p > 0:
+            return live_p
+    except Exception as exc:
+        logger.debug("auto_trade _resolve_reference_price live_quotes skipped: %s", exc)
+
+    try:
+        docs = await (
+            mongo.md_price.find({"symbol": sym}, {"_id": 0, "date": 1, "close": 1})
+            .sort("date", -1)
+            .limit(1)
+            .to_list(length=1)
+        )
+        if docs:
+            close_p = _opt_float(docs[0].get("close"))
+            if close_p is not None and close_p > 0:
+                return round(close_p, 2)
+    except Exception as exc:
+        logger.debug("auto_trade _resolve_reference_price md_price skipped: %s", exc)
+    return None
+
+
+def _validate_price_sanity(
+    *,
+    side: str,
+    condition_op: str,
+    trigger_price: float,
+    stop_loss_price: Optional[float],
+    take_profit_price: Optional[float],
+    live_price: Optional[float] = None,
+) -> None:
+    """買單價格合理性與停損防呆校驗（核准、手動建單、AI 提案共用）。"""
+    side_u = str(side or "").upper()
+    if side_u != "BUY":
+        return
+
+    if stop_loss_price is None or float(stop_loss_price) <= 0:
+        raise AutoTradeValidationError("買進條件單必須設定強制停損價（stop_loss_price > 0）")
+
+    sl = float(stop_loss_price)
+    tp = float(trigger_price)
+    if sl >= tp:
+        raise AutoTradeValidationError(
+            f"停損價（{sl:.2f}）必須嚴格低於觸發買價（{tp:.2f}）"
+        )
+    if take_profit_price is not None and float(take_profit_price) <= tp:
+        raise AutoTradeValidationError(
+            f"停利價（{float(take_profit_price):.2f}）必須嚴格高於觸發買價（{tp:.2f}）"
+        )
+
+    if live_price is not None and float(live_price) > 0:
+        lp = float(live_price)
+        if sl >= lp:
+            raise AutoTradeValidationError(
+                f"風控攔截：停損價（{sl:.2f}）不可高於或等於最新現價（{lp:.2f}），否則成交瞬間會異常停損。"
+            )
+        if condition_op == "<=" and tp > lp:
+            raise AutoTradeValidationError(
+                f"風控攔截：低接買進（<=）觸發價（{tp:.2f}）不可高於最新現價（{lp:.2f}），否則開盤會立刻無條件市價成交。"
+            )
+        if condition_op == ">=" and tp > round(lp * 1.15, 4):
+            raise AutoTradeValidationError(
+                f"風控攔截：突破買進（>=）觸發價（{tp:.2f}）高於最新現價（{lp:.2f}）超過 15%，疑似過期價格，請重新確認。"
+            )
+
+
 def validate_order_risk(
     *,
     symbol: str,
@@ -345,8 +448,9 @@ def validate_order_risk(
     mode: str = EXECUTION_MODE,
     today_used_amount: float = 0.0,
     check_daily_limit: bool = True,
+    live_price: Optional[float] = None,
 ) -> tuple[str, float]:
-    """三道硬風控檢查：模式鎖 + 白名單 + 單筆/單日上限 + 買單強制停損鎖。"""
+    """三道硬風控檢查：模式鎖 + 白名單 + 單筆/單日上限 + 買單強制停損與現價合理性鎖。"""
     if str(mode or "").upper() != EXECUTION_MODE:
         raise AutoTradeValidationError("第一期僅開放 SIMULATION 模擬模式，拒絕未授權實盤模式")
 
@@ -384,17 +488,14 @@ def validate_order_risk(
                 f"將超過單日上限 NT$ {max_daily:,.0f}"
             )
 
-    if side_u == "BUY":
-        if stop_loss_price is None or float(stop_loss_price) <= 0:
-            raise AutoTradeValidationError("買進條件單必須設定強制停損價（stop_loss_price > 0）")
-        if float(stop_loss_price) >= float(trigger_price):
-            raise AutoTradeValidationError(
-                f"停損價（{stop_loss_price}）必須嚴格低於觸發買價（{trigger_price}）"
-            )
-        if take_profit_price is not None and float(take_profit_price) <= float(trigger_price):
-            raise AutoTradeValidationError(
-                f"停利價（{take_profit_price}）必須嚴格高於觸發買價（{trigger_price}）"
-            )
+    _validate_price_sanity(
+        side=side_u,
+        condition_op=condition_op,
+        trigger_price=float(trigger_price),
+        stop_loss_price=stop_loss_price,
+        take_profit_price=take_profit_price,
+        live_price=live_price,
+    )
 
     return sym, estimated_amount
 
@@ -405,35 +506,66 @@ def compute_proposal_from_stats(
     stats: dict[str, Any],
     config: dict[str, Any],
 ) -> dict[str, Any]:
-    """依本地日 K 統計（收盤、MA20、ATR14）產出不超額、必帶 2×ATR 停損的買進條件單。"""
-    close = float(stats.get("close") or 0.0)
+    """依台新即時現價（優先）或本地日 K 統計，產出不超額、必帶合理停損的買進條件單。"""
+    live_p = _opt_float(stats.get("live_price"))
+    close = round(float(live_p if live_p and live_p > 0 else (stats.get("close") or 0.0)), 2)
+    price_source = str(stats.get("price_source") or ("TAISHIN_LIVE" if live_p and live_p > 0 else "MD_PRICE"))
     if close <= 0:
         ref = BUILTIN_REF_STATS.get(symbol) or {"close": 100.0, "atr_14": 2.5, "ma20": 98.5}
         close = ref["close"]
+        price_source = "BUILTIN_FALLBACK"
+
     ma20 = float(stats.get("ma20") or close)
-    atr_14 = float(stats.get("atr_14") or round(close * 0.025, 2))
-    if atr_14 <= 0:
-        atr_14 = round(close * 0.025, 2)
+    atr_14 = float(stats.get("atr_14") or round(max(0.05, close * 0.025), 2))
+    if atr_14 <= 0 or atr_14 > close * 0.15:
+        atr_14 = round(max(0.05, close * 0.025), 2)
+
+    if price_source == "TAISHIN_LIVE":
+        src_prefix = f"依台新 Nova 最新現價 {close:.2f} 計算"
+        ma_label = f"參考均價（{ma20:.2f}）"
+    elif price_source == "MD_PRICE":
+        src_prefix = f"依本地日線收盤 {close:.2f} 計算"
+        ma_label = f"月線 MA20（{ma20:.2f}）"
+    else:
+        src_prefix = f"尚無台新即時報價與本地日線，暫以基準價 {close:.2f} 試算"
+        ma_label = f"參考均價（{ma20:.2f}）"
 
     if close >= ma20:
         condition_op = "<="
-        trigger_price = round(max(ma20, close - 0.35 * atr_14), 2)
+        # 低接買單必滿足 trigger_price < live_price（現價 -1% ~ -2%）
+        min_low_buy = round(close * 0.98, 2)
+        max_low_buy = round(close * 0.99, 2)
+        candidate = round(max(ma20, close - 0.6 * atr_14), 2)
+        trigger_price = min(max(candidate, min_low_buy), max_low_buy)
+        if trigger_price >= close:
+            trigger_price = round(max(0.01, close - 0.05), 2)
         strategy_desc = (
-            f"收盤 {close:.2f} 站穩月線 MA20（{ma20:.2f}），採支撐回測低接承接（現價 <= {trigger_price:.2f}）。"
+            f"{src_prefix}，站穩{ma_label}，採支撐回測低接承接（現價 <= {trigger_price:.2f}）。"
         )
     else:
         condition_op = ">="
-        trigger_price = round(min(ma20, close + 0.45 * atr_14), 2)
+        # 突破買單必滿足 trigger_price > live_price（現價 +0.5% ~ +2.5%）
+        min_breakout = round(close * 1.005, 2)
+        max_breakout = round(close * 1.025, 2)
+        candidate = round(min(ma20, close + 0.5 * atr_14), 2)
+        trigger_price = min(max(candidate, min_breakout), max_breakout)
         if trigger_price <= close:
-            trigger_price = round(close + 0.3 * atr_14, 2)
+            trigger_price = round(close + 0.05, 2)
         strategy_desc = (
-            f"收盤 {close:.2f} 位於月線 MA20（{ma20:.2f}）下方，採突破轉強確認進場（現價 >= {trigger_price:.2f}）。"
+            f"{src_prefix}，位於{ma_label}下方，採突破轉強確認進場（現價 >= {trigger_price:.2f}）。"
         )
 
     stop_loss_price = round(max(0.01, trigger_price - 2.0 * atr_14), 2)
-    if stop_loss_price >= trigger_price:
-        stop_loss_price = round(trigger_price * 0.95, 2)
+    # 停損價必須同時嚴格低於觸發價與最新現價（不可突破買進後停損反高於現價）
+    upper_sl_bound = min(trigger_price, close)
+    if stop_loss_price >= upper_sl_bound:
+        stop_loss_price = round(max(0.01, upper_sl_bound - max(atr_14, upper_sl_bound * 0.03)), 2)
+    if stop_loss_price >= upper_sl_bound:
+        stop_loss_price = round(max(0.01, upper_sl_bound * 0.95), 2)
+
     take_profit_price = round(trigger_price + 3.0 * atr_14, 2)
+    if take_profit_price <= trigger_price:
+        take_profit_price = round(trigger_price * 1.05, 2)
 
     max_order = float(config.get("max_order_amount") or DEFAULT_MAX_ORDER_AMOUNT)
     raw_qty = int(max_order // trigger_price)
@@ -448,8 +580,9 @@ def compute_proposal_from_stats(
         quantity -= 1
 
     estimated_amount = round(trigger_price * quantity, 2)
+    atr_note = "（依現價重估）" if stats.get("atr_rescaled") else ""
     reasoning = (
-        f"{strategy_desc} 依 14 日 ATR（{atr_14:.2f}）鎖定 2×ATR 停損 {stop_loss_price:.2f}、"
+        f"{strategy_desc} 依 14 日 ATR（{atr_14:.2f}{atr_note}）鎖定 2×ATR 停損 {stop_loss_price:.2f}、"
         f"3×ATR 停利 {take_profit_price:.2f}，建議 {quantity} 股（預估 NT$ {estimated_amount:,.0f}）。"
     )
 
@@ -464,6 +597,8 @@ def compute_proposal_from_stats(
         "stop_loss_price": stop_loss_price,
         "take_profit_price": take_profit_price,
         "atr_14": round(atr_14, 2),
+        "reference_price": close,
+        "price_source": price_source,
         "valid_until": default_valid_until(),
         "reasoning": reasoning,
         "mode": EXECUTION_MODE,
@@ -758,7 +893,11 @@ async def _load_symbol_stats_and_names(symbols: list[str], mongo) -> tuple[dict[
     except Exception:
         pass
 
+    # 讀取雲端已收存的台新即時報價（優先權最高）
+    live_quote_map = await _load_live_quote_map(symbols, mongo)
+
     # 讀取本地 md_price 日 K 計算 MA20 與 ATR(14)
+    md_stats_map: dict[str, dict[str, Any]] = {}
     try:
         docs = await (
             mongo.md_price.find(
@@ -775,18 +914,79 @@ async def _load_symbol_stats_and_names(symbols: list[str], mongo) -> tuple[dict[
         for sym, rows in grouped.items():
             computed = compute_db_daily_stats(rows)
             if computed:
-                stats_map[sym] = computed
+                md_stats_map[sym] = computed
     except Exception as exc:
         logger.debug("auto_trade md_price read skipped: %s", exc)
 
     for sym in symbols:
-        if sym not in stats_map:
+        lq = live_quote_map.get(sym)
+        if lq and lq.get("name"):
+            name_map[sym] = str(lq["name"]).strip()
+        live_p = _extract_live_quote_price(lq)
+        md_s = md_stats_map.get(sym)
+
+        if live_p is not None and live_p > 0:
+            atr_rescaled = False
+            if md_s and float(md_s.get("close") or 0) > 0:
+                md_close = float(md_s["close"])
+                md_atr = float(md_s.get("atr_14") or 0.0)
+                md_ma20 = float(md_s.get("ma20") or 0.0)
+                divergence = abs(md_close - live_p) / live_p
+                if divergence > 0.15:
+                    # 舊資料價差超過 15%（例如未除權息／分割）：絕對以台新現價為準，並依比例重估 2%~3% ATR14
+                    raw_ratio = (md_atr / md_close) if md_atr > 0 else 0.025
+                    atr_ratio = min(0.03, max(0.02, raw_ratio))
+                    atr_14 = round(max(0.05, live_p * atr_ratio), 2)
+                    if md_ma20 > 0:
+                        ma_ratio = min(1.08, max(0.92, md_ma20 / md_close))
+                        ma20 = round(live_p * ma_ratio, 2)
+                    else:
+                        ma20 = live_p
+                    atr_rescaled = True
+                else:
+                    if 0.005 * live_p <= md_atr <= 0.10 * live_p:
+                        atr_14 = round(md_atr, 2)
+                    else:
+                        atr_14 = round(max(0.05, live_p * 0.025), 2)
+                        atr_rescaled = True
+                    ma20 = round(md_ma20, 2) if md_ma20 > 0 else live_p
+            else:
+                atr_14 = round(max(0.05, live_p * 0.025), 2)
+                ref_p = _opt_float(lq.get("reference_price")) if lq else None
+                if ref_p and ref_p > 0 and abs(ref_p - live_p) / live_p <= 0.15:
+                    ma20 = round(ref_p, 2)
+                else:
+                    ma20 = live_p
+                atr_rescaled = True
+
+            stats_map[sym] = {
+                "as_of": str((lq or {}).get("date") or today_str()),
+                "close": live_p,
+                "live_price": live_p,
+                "ma20": ma20,
+                "atr_14": atr_14,
+                "price_source": "TAISHIN_LIVE",
+                "quote_source": str((lq or {}).get("source") or "TAISHIN_NOVA_READONLY"),
+                "quote_time": str((lq or {}).get("quote_time") or ""),
+                "atr_rescaled": atr_rescaled,
+            }
+        elif md_s:
+            stats_map[sym] = {
+                **md_s,
+                "live_price": None,
+                "price_source": "MD_PRICE",
+                "atr_rescaled": False,
+            }
+        else:
             ref = BUILTIN_REF_STATS.get(sym) or {"close": 100.0, "atr_14": 2.5, "ma20": 98.5}
             stats_map[sym] = {
                 "as_of": today_str(),
                 "close": ref["close"],
+                "live_price": None,
                 "ma20": ref["ma20"],
                 "atr_14": ref["atr_14"],
+                "price_source": "BUILTIN_FALLBACK",
+                "atr_rescaled": False,
             }
     return stats_map, name_map
 
@@ -830,6 +1030,9 @@ async def generate_proposals(actor: str = "admin", db=None) -> dict[str, Any]:
             skipped.append(sym)
             continue
         proposal = compute_proposal_from_stats(sym, name_map.get(sym, sym), stats_map[sym], cfg)
+        ref_live_price = stats_map[sym].get("live_price") or (
+            stats_map[sym].get("close") if stats_map[sym].get("price_source") == "MD_PRICE" else None
+        )
         validate_order_risk(
             symbol=proposal["symbol"],
             side=proposal["side"],
@@ -841,6 +1044,7 @@ async def generate_proposals(actor: str = "admin", db=None) -> dict[str, Any]:
             config=cfg,
             mode=EXECUTION_MODE,
             check_daily_limit=False,
+            live_price=ref_live_price,
         )
         doc = {
             **proposal,
@@ -884,6 +1088,9 @@ async def create_manual_order(payload: dict[str, Any], actor: str = "admin", db=
     cfg = await get_config(db=mongo)
     today_used = await _compute_today_used_amount(mongo)
 
+    raw_sym = str(payload.get("symbol") or "").strip().upper()
+    live_price = await _resolve_reference_price(raw_sym, mongo)
+
     sym, estimated_amount = validate_order_risk(
         symbol=payload.get("symbol", ""),
         side=payload.get("side", "BUY"),
@@ -896,6 +1103,7 @@ async def create_manual_order(payload: dict[str, Any], actor: str = "admin", db=
         mode=str(payload.get("mode") or EXECUTION_MODE),
         today_used_amount=today_used,
         check_daily_limit=True,
+        live_price=live_price,
     )
 
     stats_map, name_map = await _load_symbol_stats_and_names([sym], mongo)
@@ -980,6 +1188,7 @@ async def approve_order(
     )
     condition_op = str(ov.get("condition_op") or order["condition_op"])
 
+    live_price = await _resolve_reference_price(order["symbol"], mongo)
     sym, estimated_amount = validate_order_risk(
         symbol=order["symbol"],
         side=order["side"],
@@ -992,6 +1201,7 @@ async def approve_order(
         mode=EXECUTION_MODE,
         today_used_amount=today_used,
         check_daily_limit=True,
+        live_price=live_price,
     )
 
     ts = now_iso()
@@ -1260,7 +1470,7 @@ async def get_overview(status: Optional[str] = None, db=None) -> dict[str, Any]:
             qty = int(o.get("quantity") or 0)
             open_positions_cost += entry_p * qty
             lq = live_quote_map.get(o["symbol"], {})
-            live_p = lq.get("last_price") or lq.get("close_price")
+            live_p = _extract_live_quote_price(lq)
             ref_p = float(live_p or stats_map.get(o["symbol"], {}).get("close") or entry_p)
             est_exit_fee = calc_commission_fee(ref_p * qty)
             est_exit_tax = calc_securities_tax(o["symbol"], ref_p * qty)
@@ -1270,13 +1480,14 @@ async def get_overview(status: Optional[str] = None, db=None) -> dict[str, Any]:
     for sym in watch_syms:
         if sym in stats_map:
             lq = live_quote_map.get(sym)
-            live_p = (lq.get("last_price") or lq.get("close_price")) if lq else None
+            live_p = _extract_live_quote_price(lq)
             quotes[sym] = {
                 "symbol": sym,
                 "name": (lq.get("name") if lq and lq.get("name") else None) or name_map.get(sym, sym),
                 "close": float(live_p) if live_p else stats_map[sym]["close"],
                 "ma20": stats_map[sym]["ma20"],
                 "atr_14": stats_map[sym]["atr_14"],
+                "price_source": stats_map[sym].get("price_source", "MD_PRICE"),
             }
 
     summary = {

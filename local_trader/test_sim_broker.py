@@ -17,6 +17,7 @@ from local_trader.masterlink_broker import MasterLinkBroker
 from local_trader.runner import check_entry_condition, check_exit_condition, run_cycle
 from local_trader.sim_broker import (
     SimBroker,
+    SimBrokerRiskError,
     calc_commission_fee,
     calc_securities_tax,
     parse_cnyes_quotes,
@@ -288,6 +289,116 @@ class TestSimBrokerAndRunner(unittest.TestCase):
         self.assertEqual(len(res["closed"]), 1)
         self.assertEqual(res["closed"][0]["order_id"], "AT-3041")
         self.assertEqual(res["closed"][0]["reason"], "STOP_LOSS")
+
+    def test_sim_broker_blocks_stop_loss_above_or_equal_current_price(self):
+        broker = SimBroker()
+        # 1) 停損價 42.92 > 現價 32.65 -> 必拋 SimBrokerRiskError 拒絕成交
+        with self.assertRaises(SimBrokerRiskError) as ctx_gt:
+            broker.place_order(
+                OrderRequest(
+                    order_id="AT-BAD-2498",
+                    symbol="2498",
+                    side="BUY",
+                    quantity=2000,
+                    price=32.65,
+                    stop_loss_price=42.92,
+                    trigger_price=46.22,
+                    condition_op="<=",
+                )
+            )
+        self.assertIn("不可高於或等於當前現價", str(ctx_gt.exception))
+
+        # 2) 停損價 == 現價 -> 同樣攔截
+        with self.assertRaises(SimBrokerRiskError):
+            broker.place_order(
+                OrderRequest(
+                    order_id="AT-EQ-3041",
+                    symbol="3041",
+                    side="BUY",
+                    quantity=1000,
+                    price=17.75,
+                    stop_loss_price=17.75,
+                )
+            )
+
+        # 3) 正常買單（停損 30.50 < 現價 32.65）-> 放行成交
+        ok_fill = broker.place_order(
+            OrderRequest(
+                order_id="AT-OK-2498",
+                symbol="2498",
+                side="BUY",
+                quantity=2000,
+                price=32.65,
+                stop_loss_price=30.50,
+            )
+        )
+        self.assertEqual(ok_fill.filled_price, 32.65)
+
+        # 4) 端到端 run_cycle：2498 舊異常單被 SimBroker 擋下不回報成交，0050 正常單順利成交
+        fake_quotes_data = {
+            "2498": {"date": "2027-01-01", "symbol": "2498", "name": "宏達電", "lastPrice": 32.65, "closePrice": 32.65},
+            "0050": {"date": "2027-01-01", "symbol": "0050", "name": "元大台灣50", "lastPrice": 90.20, "closePrice": 90.20},
+        }
+
+        class _FakeTaishinSDK:
+            def __init__(self):
+                self.marketdata = SimpleNamespace(
+                    rest_client=SimpleNamespace(
+                        stock=SimpleNamespace(intraday=SimpleNamespace(quote=lambda symbol: fake_quotes_data.get(symbol)))
+                    )
+                )
+
+            def login(self, pid, pwd, cert_path, cert_pass):
+                return [SimpleNamespace(account="0001234")]
+
+            def get_market_time(self, acc, date_str):
+                return {"date": date_str}
+
+            def init_realtime(self, acc):
+                return None
+
+        provider = TaishinQuoteProvider(
+            sdk_factory=_FakeTaishinSDK,
+            credentials_loader=lambda: {
+                "personal_id": "A100000000",
+                "password": "dummy",
+                "cert_path": "dummy.pfx",
+                "cert_pass": "dummy",
+            },
+        )
+        armed = [
+            {
+                "order_id": "AT-BAD-2498",
+                "symbol": "2498",
+                "side": "BUY",
+                "condition_op": "<=",
+                "trigger_price": 46.22,
+                "stop_loss_price": 42.92,
+                "quantity": 2000,
+            },
+            {
+                "order_id": "AT-OK-0050",
+                "symbol": "0050",
+                "side": "BUY",
+                "condition_op": "<=",
+                "trigger_price": 90.50,
+                "stop_loss_price": 86.00,
+                "quantity": 1000,
+            },
+        ]
+        api = _FakeApiClient(paused=False, armed=armed, whitelist=["0050", "2498"])
+        res = run_cycle(
+            api_client=api,
+            broker=broker,
+            quote_source="taishin",
+            quote_provider=provider,
+            host_name="TEST-PC",
+        )
+        self.assertEqual([f["order_id"] for f in res["filled"]], ["AT-OK-0050"])
+        self.assertEqual(len(res["rejected"]), 1)
+        self.assertEqual(res["rejected"][0]["order_id"], "AT-BAD-2498")
+        self.assertIn("不可高於或等於當前現價", res["rejected"][0]["reason"])
+        self.assertEqual([r["order_id"] for r in api.reports], ["AT-OK-0050"])
 
 
 if __name__ == "__main__":

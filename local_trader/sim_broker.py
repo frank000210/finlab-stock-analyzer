@@ -122,6 +122,10 @@ def parse_cnyes_quotes(payload: dict[str, Any]) -> dict[str, Quote]:
     return out
 
 
+class SimBrokerRiskError(ValueError):
+    """SimBroker 執行前硬風控攔截：拒絕停損價異常或過期價格單成交。"""
+
+
 class SimBroker(BrokerAdapter):
     """第一期模擬券商：只讀免費盤中報價與本地模擬撮合，絕不送出實盤委託。"""
 
@@ -215,7 +219,30 @@ class SimBroker(BrokerAdapter):
                 )
         return out
 
+    @staticmethod
+    def validate_pre_execution(order: OrderRequest) -> None:
+        """執行前最後一道硬風控防線：拒絕買單停損價高於或等於當前現價的瞬間秒殺單。"""
+        if str(order.side or "").upper() != "BUY":
+            return
+        cur_price = float(order.price)
+        if cur_price <= 0:
+            raise SimBrokerRiskError(
+                f"SimBroker 風控拒絕成交：買單 {order.symbol}（{order.order_id}）成交價 {cur_price:.2f} 無效"
+            )
+        if order.stop_loss_price is not None:
+            sl = float(order.stop_loss_price)
+            if sl <= 0:
+                raise SimBrokerRiskError(
+                    f"SimBroker 風控拒絕成交：買單 {order.symbol}（{order.order_id}）停損價必須大於 0"
+                )
+            if sl >= cur_price:
+                raise SimBrokerRiskError(
+                    f"SimBroker 風控拒絕成交：買單 {order.symbol}（{order.order_id}）停損價（{sl:.2f}）"
+                    f"不可高於或等於當前現價（{cur_price:.2f}），拒絕瞬間異常停損單成交"
+                )
+
     def place_order(self, order: OrderRequest) -> FillReport:
+        self.validate_pre_execution(order)
         amount = round(float(order.price) * int(order.quantity), 2)
         fee = calc_commission_fee(amount)
         tax = calc_securities_tax(order.symbol, amount) if order.side.upper() == "SELL" else 0

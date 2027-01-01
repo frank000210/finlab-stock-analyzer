@@ -290,7 +290,7 @@ class TestAutoTradeApiAndStateMachine(unittest.TestCase):
         o1 = self.client.post(
             "/api/v1/auto-trade/orders/manual",
             headers=self.admin_headers,
-            json={"symbol": "3041", "condition_op": "<=", "trigger_price": 40, "quantity": 1000, "stop_loss_price": 36},
+            json={"symbol": "3041", "condition_op": "<=", "trigger_price": 25, "quantity": 1600, "stop_loss_price": 22},
         ).json()["data"]
         o2 = self.client.post(
             "/api/v1/auto-trade/orders/manual",
@@ -311,7 +311,7 @@ class TestAutoTradeApiAndStateMachine(unittest.TestCase):
             self.client.post(
                 "/api/v1/auto-trade/executor/report-fill",
                 headers=self.exec_headers,
-                json={"order_id": o1["order_id"], "event": "FILL", "price": 40.0},
+                json={"order_id": o1["order_id"], "event": "FILL", "price": 25.0},
             ).status_code,
             409,
         )
@@ -322,7 +322,7 @@ class TestAutoTradeApiAndStateMachine(unittest.TestCase):
             self.client.post(
                 "/api/v1/auto-trade/executor/report-fill",
                 headers=self.exec_headers,
-                json={"order_id": o1["order_id"], "event": "FILL", "price": 40.0},
+                json={"order_id": o1["order_id"], "event": "FILL", "price": 25.0},
             ).status_code,
             200,
         )
@@ -434,6 +434,175 @@ class TestAutoTradeApiAndStateMachine(unittest.TestCase):
         stale_status = at._build_runner_status({"last_quote_push_at": stale_ts, "symbols_count": 3})
         self.assertFalse(stale_status["is_online"])
         self.assertGreaterEqual(stale_status["seconds_ago"], 115)
+
+    def test_generate_proposals_prefers_taishin_live_quotes_and_rescales_atr(self):
+        # 推播與舊 md_price 價差超過 15% 的台新真實現價（重現 0050 / 3041 / 2498 除權息或大幅回檔情境）
+        live_prices = {"0050": 91.5, "3041": 17.75, "2498": 32.65}
+        push_res = self.client.post(
+            "/api/v1/auto-trade/quotes/push",
+            headers=self.exec_headers,
+            json={
+                "quotes": [
+                    {"symbol": "0050", "name": "元大台灣50", "last_price": 91.5, "close_price": 91.5, "reference_price": 90.8},
+                    {"symbol": "3041", "name": "揚智", "last_price": 17.75, "close_price": 17.75, "reference_price": 18.0},
+                    {"symbol": "2498", "name": "宏達電", "last_price": 32.65, "close_price": 32.65, "reference_price": 32.4},
+                ],
+                "runner_mode": "SIMULATION",
+                "market_open": False,
+                "host": "FRANK-HOME-PC",
+            },
+        )
+        self.assertEqual(push_res.status_code, 200)
+
+        gen = self.client.post("/api/v1/auto-trade/proposals/generate", headers=self.admin_headers)
+        self.assertEqual(gen.status_code, 200)
+        created = gen.json()["data"]["created"]
+        self.assertEqual(len(created), 3)
+
+        for order in created:
+            sym = order["symbol"]
+            lp = live_prices[sym]
+            self.assertEqual(order["price_source"], "TAISHIN_LIVE")
+            self.assertAlmostEqual(order["reference_price"], lp, places=2)
+            # 說明必標註台新 Nova 最新現價，不出現舊假基準價
+            self.assertIn(f"依台新 Nova 最新現價 {lp:.2f} 計算", order["reasoning"])
+            for stale_txt in ("195.50", "28.40", "46.80"):
+                self.assertNotIn(stale_txt, order["reasoning"])
+            # ATR14 應按現價 2%~3% 區間重估（絕不直接套用舊價 ATR）
+            self.assertGreaterEqual(order["atr_14"], round(lp * 0.018, 2))
+            self.assertLessEqual(order["atr_14"], round(lp * 0.035, 2))
+            # 核心價位防呆不變式
+            self.assertLess(order["stop_loss_price"], order["trigger_price"])
+            self.assertLess(order["stop_loss_price"], lp)
+            self.assertGreater(order["take_profit_price"], order["trigger_price"])
+            if order["condition_op"] == "<=":
+                self.assertLess(order["trigger_price"], lp)
+            else:
+                self.assertGreater(order["trigger_price"], lp)
+                self.assertLessEqual(order["trigger_price"], round(lp * 1.15, 2))
+
+        # 額外驗證：突破買進 (>=) 即使 ATR 偏小，停損價也必嚴格低於現價
+        breakout_prop = at.compute_proposal_from_stats(
+            "3041",
+            "揚智",
+            {"close": 17.75, "live_price": 17.75, "ma20": 18.20, "atr_14": 0.12, "price_source": "TAISHIN_LIVE"},
+            {"max_order_amount": 100_000},
+        )
+        self.assertEqual(breakout_prop["condition_op"], ">=")
+        self.assertGreater(breakout_prop["trigger_price"], 17.75)
+        self.assertLess(breakout_prop["stop_loss_price"], 17.75)
+        self.assertGreater(breakout_prop["take_profit_price"], breakout_prop["trigger_price"])
+
+    def test_price_sanity_guard_blocks_bad_approve_and_manual(self):
+        # 推播台新現價：3041=17.75、2498=32.65
+        push_res = self.client.post(
+            "/api/v1/auto-trade/quotes/push",
+            headers=self.exec_headers,
+            json={
+                "quotes": [
+                    {"symbol": "3041", "name": "揚智", "last_price": 17.75, "close_price": 17.75},
+                    {"symbol": "2498", "name": "宏達電", "last_price": 32.65, "close_price": 32.65},
+                ],
+                "runner_mode": "SIMULATION",
+            },
+        )
+        self.assertEqual(push_res.status_code, 200)
+
+        # 1) 手動單停損價 >= 現價（3041 停損 26.62 > 現價 17.75）-> 400
+        r_sl = self.client.post(
+            "/api/v1/auto-trade/orders/manual",
+            headers=self.admin_headers,
+            json={
+                "symbol": "3041",
+                "condition_op": ">=",
+                "trigger_price": 28.0,
+                "quantity": 1000,
+                "stop_loss_price": 26.62,
+                "take_profit_price": 31.0,
+            },
+        )
+        self.assertEqual(r_sl.status_code, 400)
+        self.assertIn("風控攔截：停損價", r_sl.json()["detail"])
+
+        # 2) 手動單低接 (<=) 觸發價 > 現價（2498 買價 46.22 > 現價 32.65）-> 400
+        r_low = self.client.post(
+            "/api/v1/auto-trade/orders/manual",
+            headers=self.admin_headers,
+            json={
+                "symbol": "2498",
+                "condition_op": "<=",
+                "trigger_price": 46.22,
+                "quantity": 1000,
+                "stop_loss_price": 30.0,
+                "take_profit_price": 50.0,
+            },
+        )
+        self.assertEqual(r_low.status_code, 400)
+        self.assertIn("低接買進（<=）觸發價", r_low.json()["detail"])
+
+        # 3) 手動單突破 (>=) 觸發價超過現價 15%（2498 買價 40.0 > 32.65 * 1.15）-> 400
+        r_brk = self.client.post(
+            "/api/v1/auto-trade/orders/manual",
+            headers=self.admin_headers,
+            json={
+                "symbol": "2498",
+                "condition_op": ">=",
+                "trigger_price": 40.0,
+                "quantity": 1000,
+                "stop_loss_price": 30.0,
+                "take_profit_price": 45.0,
+            },
+        )
+        self.assertEqual(r_brk.status_code, 400)
+        self.assertIn("超過 15%", r_brk.json()["detail"])
+
+        # 4) 舊過期 PENDING 提案在核准時必被攔截（停損 42.92 > 32.65 且 <= 46.22 > 32.65）
+        stale_order_id = "AT-STALE-2498"
+        self.fake_db.auto_trade_orders.docs.append(
+            {
+                "order_id": stale_order_id,
+                "symbol": "2498",
+                "name": "宏達電",
+                "side": "BUY",
+                "condition_op": "<=",
+                "trigger_price": 46.22,
+                "quantity": 2000,
+                "estimated_amount": 92440.0,
+                "stop_loss_price": 42.92,
+                "take_profit_price": 51.17,
+                "atr_14": 1.65,
+                "valid_until": "2027-01-02 13:30",
+                "reasoning": "舊提案",
+                "mode": "SIMULATION",
+                "status": "PENDING",
+                "created_at": at.now_iso(),
+                "updated_at": at.now_iso(),
+            }
+        )
+        bad_app1 = self.client.post(
+            f"/api/v1/auto-trade/orders/{stale_order_id}/approve",
+            headers=self.admin_headers,
+        )
+        self.assertEqual(bad_app1.status_code, 400)
+        self.assertIn("風控攔截：停損價", bad_app1.json()["detail"])
+
+        # 只降停損但仍維持低接 <= 46.22 > 32.65 -> 仍被 400 攔下
+        bad_app2 = self.client.post(
+            f"/api/v1/auto-trade/orders/{stale_order_id}/approve",
+            headers=self.admin_headers,
+            json={"stop_loss_price": 30.0},
+        )
+        self.assertEqual(bad_app2.status_code, 400)
+        self.assertIn("低接買進（<=）觸發價", bad_app2.json()["detail"])
+
+        # 修正觸發價與停損價至合理區間後，核准成功 -> 200 ARMED
+        ok_app = self.client.post(
+            f"/api/v1/auto-trade/orders/{stale_order_id}/approve",
+            headers=self.admin_headers,
+            json={"trigger_price": 32.2, "stop_loss_price": 30.5, "take_profit_price": 35.2, "quantity": 2000},
+        )
+        self.assertEqual(ok_app.status_code, 200)
+        self.assertEqual(ok_app.json()["data"]["status"], "ARMED")
 
 
 if __name__ == "__main__":

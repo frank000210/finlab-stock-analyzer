@@ -249,11 +249,24 @@
             <span>進場理由</span>
             <input v-model.trim="manualForm.reasoning" class="inp" placeholder="簡短說明為何在這個價位接" />
           </label>
+          <div v-if="manualRisk.hasRisk" class="risk-alert-box field-full" role="alert" data-testid="manual-risk-alert">
+            <strong>⚠️ 停損價高於現價／價格已過期，請調整價格再送出</strong>
+            <ul>
+              <li v-for="(msg, idx) in manualRisk.issues" :key="idx">{{ msg }}</li>
+            </ul>
+          </div>
           <div class="manual-submit">
             <span class="est-amt" :class="{ 'is-over': manualEstimated > config.max_order_amount }">
               預估金額：{{ formatCurrency(manualEstimated) }}
+              <small v-if="manualRisk.refPrice != null">（最新現價 {{ formatPrice(manualRisk.refPrice) }}）</small>
             </span>
-            <button type="submit" class="btn btn-primary" :disabled="busyAction">送入待審核區</button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              :disabled="busyAction || manualRisk.hasRisk || manualEstimated > config.max_order_amount"
+            >
+              {{ manualRisk.hasRisk ? '⛔ 價格異常，不可送出' : '送入待審核區' }}
+            </button>
           </div>
         </form>
       </section>
@@ -350,16 +363,39 @@
       <!-- 分頁 1：待審核提案 -->
       <section v-if="activeTab === 'PENDING'" class="tab-content" data-testid="panel-pending">
         <div v-if="pendingOrders.length" class="order-grid">
-          <article v-for="order in pendingOrders" :key="order.order_id" class="card order-card" :data-testid="`pending-card-${order.symbol}`">
+          <article
+            v-for="order in pendingOrders"
+            :key="order.order_id"
+            class="card order-card"
+            :class="{ 'has-risk-alert': pendingRisk(order).hasRisk }"
+            :data-testid="`pending-card-${order.symbol}`"
+          >
             <div class="order-head">
               <div>
                 <div class="symbol-line">
                   <h2>{{ order.symbol }} {{ order.name }}</h2>
-                  <span class="cond-pill">{{ order.side }} {{ order.condition_op }} {{ getEdit(order).trigger_price }}</span>
+                  <span class="cond-pill">{{ order.side }} {{ getEdit(order).condition_op }} {{ getEdit(order).trigger_price }}</span>
+                  <span v-if="getReferencePrice(order.symbol) != null" class="ref-price-pill">
+                    現價 {{ formatPrice(getReferencePrice(order.symbol)) }}
+                  </span>
                 </div>
                 <p class="order-meta">單號 {{ order.order_id }} · 有效至 {{ order.valid_until }}</p>
               </div>
-              <span class="status-badge is-pending">待審核</span>
+              <span class="status-badge" :class="pendingRisk(order).hasRisk ? 'is-danger' : 'is-pending'">
+                {{ pendingRisk(order).hasRisk ? '⚠️ 價格異常' : '待審核' }}
+              </span>
+            </div>
+
+            <div
+              v-if="pendingRisk(order).hasRisk"
+              class="risk-alert-box"
+              role="alert"
+              :data-testid="`pending-risk-alert-${order.symbol}`"
+            >
+              <strong>⚠️ 停損價高於現價／價格已過期，請調整價格或撤單重算</strong>
+              <ul>
+                <li v-for="(msg, idx) in pendingRisk(order).issues" :key="idx">{{ msg }}</li>
+              </ul>
             </div>
 
             <div class="edit-grid">
@@ -406,10 +442,11 @@
               <button
                 type="button"
                 class="btn approve-btn"
-                :disabled="busyAction"
+                :data-testid="`approve-btn-${order.symbol}`"
+                :disabled="busyAction || pendingRisk(order).hasRisk || editEstimated(order) > config.max_order_amount"
                 @click="handleApprove(order)"
               >
-                ✅ 核准交給 PC 待命
+                {{ pendingRisk(order).hasRisk ? '⛔ 價格異常，已鎖定核准' : '✅ 核准交給 PC 待命' }}
               </button>
               <button
                 type="button"
@@ -430,7 +467,13 @@
       <!-- 分頁 2：PC 監看待命中 -->
       <section v-if="activeTab === 'ARMED'" class="tab-content" data-testid="panel-armed">
         <div v-if="armedOrders.length" class="order-grid">
-          <article v-for="order in armedOrders" :key="order.order_id" class="card order-card">
+          <article
+            v-for="order in armedOrders"
+            :key="order.order_id"
+            class="card order-card"
+            :class="{ 'has-risk-alert': armedRisk(order).hasRisk }"
+            :data-testid="`armed-card-${order.symbol}`"
+          >
             <div class="order-head">
               <div>
                 <div class="symbol-line">
@@ -439,7 +482,21 @@
                 </div>
                 <p class="order-meta">核准時間 {{ formatTime(order.approved_at) }} · 核准人 {{ order.approved_by }}</p>
               </div>
-              <span class="status-badge is-armed">{{ config.kill_switch ? '已暫停（煞車）' : 'PC 監看中' }}</span>
+              <span class="status-badge" :class="armedRisk(order).hasRisk ? 'is-danger' : 'is-armed'">
+                {{ armedRisk(order).hasRisk ? '⚠️ 價格異常，請撤單' : (config.kill_switch ? '已暫停（煞車）' : 'PC 監看中') }}
+              </span>
+            </div>
+
+            <div
+              v-if="armedRisk(order).hasRisk"
+              class="risk-alert-box"
+              role="alert"
+              :data-testid="`armed-risk-alert-${order.symbol}`"
+            >
+              <strong>⚠️ 停損價高於現價／價格已過期，請立即點擊下方「撤單（Cancel）」並重新產生提案！</strong>
+              <ul>
+                <li v-for="(msg, idx) in armedRisk(order).issues" :key="idx">{{ msg }}</li>
+              </ul>
             </div>
 
             <div class="armed-metrics">
@@ -449,7 +506,7 @@
               </div>
               <div>
                 <span class="label">距離觸發價</span>
-                <strong>{{ distanceToTriggerPct(order) }}</strong>
+                <strong :class="{ 'is-risk-val': armedRisk(order).hasRisk }">{{ distanceToTriggerPct(order) }}</strong>
               </div>
               <div>
                 <span class="label">委託股數／金額</span>
@@ -457,7 +514,9 @@
               </div>
               <div>
                 <span class="label">停損 ／ 停利鎖定</span>
-                <strong>{{ order.stop_loss_price }} ／ {{ order.take_profit_price || '—' }}</strong>
+                <strong :class="{ 'is-risk-val': armedRisk(order).stopLossInvalid }">
+                  {{ order.stop_loss_price }} ／ {{ order.take_profit_price || '—' }}
+                </strong>
               </div>
             </div>
 
@@ -830,6 +889,13 @@ function strategyHint(q) {
   }
 
   if (armed) {
+    const risk = armedRisk(armed)
+    if (risk.hasRisk) {
+      return {
+        tone: 'is-danger',
+        text: `⚠️ 已核准監看單價格異常（${armed.condition_op} ${armed.trigger_price}｜停損 ${armed.stop_loss_price}），請立即撤單重算！`,
+      }
+    }
     return {
       tone: 'is-armed',
       text: `🎯 已核准觸發 ${armed.condition_op} ${armed.trigger_price}（距 ${pctDiff(armed.trigger_price)}）｜停損 ${armed.stop_loss_price}（距 ${pctDiff(armed.stop_loss_price)}）`,
@@ -842,6 +908,13 @@ function strategyHint(q) {
     }
   }
   if (pending) {
+    const risk = pendingRisk(pending)
+    if (risk.hasRisk) {
+      return {
+        tone: 'is-danger',
+        text: `⚠️ 待審提案價格異常（${pending.condition_op} ${pending.trigger_price}｜停損 ${pending.stop_loss_price}），請調整或駁回重算！`,
+      }
+    }
     return {
       tone: 'is-pending',
       text: `📝 待審提案 ${pending.condition_op} ${pending.trigger_price}（距 ${pctDiff(pending.trigger_price)}）｜停損 ${pending.stop_loss_price}`,
@@ -885,15 +958,101 @@ function editEstimated(order) {
   return Math.round(Number(ed.trigger_price || 0) * Number(ed.quantity || 0))
 }
 
+function getReferencePrice(symbol) {
+  const sym = String(symbol || '').trim().toUpperCase()
+  if (!sym) return null
+  const lq = liveQuotes.value.find(item => String(item?.symbol || '').toUpperCase() === sym)
+  const liveP = effectiveLivePrice(lq)
+  if (liveP != null) return liveP
+  const q = quotes.value[sym]
+  const fallback = Number(q?.close)
+  return Number.isFinite(fallback) && fallback > 0 ? fallback : null
+}
+
+function evaluateBuyPriceRisks({ symbol, side = 'BUY', condition_op, trigger_price, stop_loss_price, take_profit_price }) {
+  const refPrice = getReferencePrice(symbol)
+  if (String(side || 'BUY').toUpperCase() !== 'BUY') {
+    return { hasRisk: false, stopLossInvalid: false, issues: [], refPrice }
+  }
+  const issues = []
+  let stopLossInvalid = false
+  const trig = Number(trigger_price)
+  const sl = Number(stop_loss_price)
+  const hasTp = take_profit_price != null && take_profit_price !== ''
+  const tp = hasTp ? Number(take_profit_price) : null
+  const op = String(condition_op || '<=')
+
+  if (!Number.isFinite(sl) || sl <= 0) {
+    stopLossInvalid = true
+    issues.push('買單必須設定有效停損價（需大於 0）。')
+  } else if (Number.isFinite(trig) && trig > 0 && sl >= trig) {
+    stopLossInvalid = true
+    issues.push(`停損價（${sl.toFixed(2)}）不可高於或等於觸發買價（${trig.toFixed(2)}）。`)
+  }
+
+  if (tp != null && Number.isFinite(tp) && Number.isFinite(trig) && trig > 0 && tp <= trig) {
+    issues.push(`停利價（${tp.toFixed(2)}）必須高於觸發買價（${trig.toFixed(2)}）。`)
+  }
+
+  if (refPrice != null && refPrice > 0) {
+    if (Number.isFinite(sl) && sl > 0 && sl >= refPrice) {
+      stopLossInvalid = true
+      issues.push(`停損價（${sl.toFixed(2)}）高於或等於最新現價（${refPrice.toFixed(2)}），成交瞬間會異常停損。`)
+    }
+    if (op === '<=' && Number.isFinite(trig) && trig > refPrice) {
+      issues.push(`低接買進（<=）觸發價（${trig.toFixed(2)}）高於最新現價（${refPrice.toFixed(2)}），開盤會立刻無條件市價成交。`)
+    }
+    if (op === '>=' && Number.isFinite(trig) && trig > refPrice * 1.15) {
+      issues.push(`突破買進（>=）觸發價（${trig.toFixed(2)}）高於最新現價（${refPrice.toFixed(2)}）逾 15%，疑似過期價格。`)
+    }
+  }
+
+  return { hasRisk: issues.length > 0, stopLossInvalid, issues, refPrice }
+}
+
+function pendingRisk(order) {
+  const ed = getEdit(order)
+  return evaluateBuyPriceRisks({
+    symbol: order.symbol,
+    side: order.side,
+    condition_op: ed.condition_op,
+    trigger_price: ed.trigger_price,
+    stop_loss_price: ed.stop_loss_price,
+    take_profit_price: ed.take_profit_price,
+  })
+}
+
+function armedRisk(order) {
+  return evaluateBuyPriceRisks({
+    symbol: order.symbol,
+    side: order.side,
+    condition_op: order.condition_op,
+    trigger_price: order.trigger_price,
+    stop_loss_price: order.stop_loss_price,
+    take_profit_price: order.take_profit_price,
+  })
+}
+
+const manualRisk = computed(() =>
+  evaluateBuyPriceRisks({
+    symbol: manualForm.symbol,
+    side: 'BUY',
+    condition_op: manualForm.condition_op,
+    trigger_price: manualForm.trigger_price,
+    stop_loss_price: manualForm.stop_loss_price,
+    take_profit_price: manualForm.take_profit_price,
+  })
+)
+
 function quotePrice(symbol) {
-  const q = quotes.value[symbol]
-  return q?.close != null ? Number(q.close).toFixed(2) : '—'
+  const p = getReferencePrice(symbol)
+  return p != null ? p.toFixed(2) : '—'
 }
 
 function distanceToTriggerPct(order) {
-  const q = quotes.value[order.symbol]
-  if (!q?.close || !order.trigger_price) return '—'
-  const pct = ((Number(order.trigger_price) - Number(q.close)) / Number(q.close)) * 100
+  const cur = getReferencePrice(order.symbol)
+  if (!cur || !order.trigger_price) return '—'
+  const pct = ((Number(order.trigger_price) - cur) / cur) * 100
   return `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`
 }
 
@@ -1767,6 +1926,15 @@ onBeforeUnmount(() => {
   border-color: var(--color-warning);
 }
 
+.lq-strategy.is-danger {
+  background: var(--up-soft);
+  color: var(--color-up);
+  border-style: solid;
+  border-width: 2px;
+  border-color: var(--color-up);
+  font-weight: 700;
+}
+
 .live-empty {
   padding: 18px 20px;
   border-radius: 12px;
@@ -2010,6 +2178,54 @@ onBeforeUnmount(() => {
   padding: 20px;
 }
 
+.order-card.has-risk-alert {
+  border: 2px solid var(--color-up);
+  box-shadow: 0 0 0 3px var(--up-soft);
+}
+
+.risk-alert-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--up-soft);
+  border: 2px solid var(--color-up);
+  color: var(--color-up);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.risk-alert-box strong {
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.risk-alert-box ul {
+  margin: 0;
+  padding-left: 20px;
+  font-weight: 600;
+}
+
+.field-full {
+  grid-column: 1 / -1;
+}
+
+.ref-price-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--bg-well);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-risk-val {
+  color: var(--color-up);
+}
+
 .order-head,
 .trade-head {
   display: flex;
@@ -2058,7 +2274,8 @@ onBeforeUnmount(() => {
 .status-badge.is-filled { background: var(--down-soft); color: var(--color-down); }
 .status-badge.is-closed { background: var(--bg-well); color: var(--text-primary); }
 .status-badge.is-rejected,
-.status-badge.is-cancelled { background: var(--up-soft); color: var(--color-up); }
+.status-badge.is-cancelled,
+.status-badge.is-danger { background: var(--up-soft); color: var(--color-up); border: 1px solid var(--color-up); }
 
 .edit-grid {
   display: grid;
