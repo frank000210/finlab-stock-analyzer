@@ -13,6 +13,10 @@
 		rewrite * /api/wake{path}
 		reverse_proxy dashboard:8080
 	}
+	handle /formulagym* {
+		root * /srv/portal
+		file_server
+	}
 	handle {
 		root * /srv/portal
 		templates
